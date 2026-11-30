@@ -964,8 +964,8 @@
     <string name="l_tpl_normal">Normal</string>
     <string name="l_tpl_setup">For game setups (repacks)</string>
     <string name="l_tpl_setup_name">Game setup</string>
-    <string name="l_tpl_setup_summary">Proton 9.0 x86_64 · translation preset: Compatibility · CPU translator: Box64 %1$s (downloaded if missing).</string>
-    <string name="l_tpl_setup_warning">These settings are not universal: some setups need another Proton, preset or Box64 version. Install the game here, then play it in your normal container.</string>
+    <string name="l_tpl_setup_summary">Proton 11.0-1 arm64ec · translation preset: Compatibility · CPU translator: FEXCore.</string>
+    <string name="l_tpl_setup_warning">These settings are not universal: some setups need another Proton or translation preset. Install the game here, then play it in your normal container.</string>
     <string name="l_thm_accent">Accent colour</string>
     <string name="l_thm_accent_hint">Buttons, switches and highlights. \"A\" follows the interface colour.</string>
     <string name="l_thm_tint">Interface colour</string>

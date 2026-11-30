@@ -5,6 +5,7 @@ package com.winlator.cmod.ui.container
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.ui.L10nDict
 import com.winlator.cmod.ui.components.GlossaryButton
+import com.winlator.cmod.ui.components.ToggleTiles
 import com.winlator.cmod.session.MediaDecoder
 import com.winlator.cmod.ui.settings.CodecsCard
 import com.winlator.cmod.ui.shortcut.ShortcutDriveLettersEditorV2
@@ -468,19 +469,16 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
     fun applySetupTemplate() {
         template = "setup"
         if (state.name.isBlank() || state.name.startsWith("Container-")) state.name = uiStr(R.string.l_tpl_setup_name)
-        // Proton 9.0 x86_64 (installed one first; otherwise it is downloaded now).
-        val proton9 = Regex("(?i)proton[^0-9]*9(\\.0)?\\b.*(x86_64|x64)")
-        val candidates = runtimeOptions.filter { proton9.containsMatchIn(it.label) || proton9.containsMatchIn(it.id) }
-            .filterNot { it.label.contains("arm64ec", true) }
-        val pick = candidates.firstOrNull { it.installed } ?: candidates.firstOrNull()
-        if (pick != null) { if (pick.installed) state.runtime = pick.id else installWine(pick) }
-        // Box64 0.3.9 with the Compatibility translation preset.
-        state.emulator = "Box64"
-        state.boxPreset = com.winlator.cmod.box64.Box64Preset.COMPATIBILITY
+        // FEXCore with its Compatibility translation preset.
+        state.emulator = "FEXCore"
         state.fexPreset = com.winlator.cmod.fexcore.FEXCorePreset.COMPATIBILITY
-        val box = SETUP_BOX64
-        if (catalog?.box?.installed?.any { it.equals(box, true) } == true) state.boxVersion = box
-        else installRuntime("Box64", box) { state.boxVersion = it }
+    }
+
+    LaunchedEffect(template, runtimeOptions, revision) {
+        if (template != "setup" || editing != null) return@LaunchedEffect
+        val proton11 = runtimeOptions.firstOrNull { it.id.equals("proton-11.0-1-arm64ec", true) }
+            ?: return@LaunchedEffect
+        if (proton11.installed) state.runtime = proton11.id else installWine(proton11)
     }
 
     fun installDriver(option: DriverOption) {
@@ -631,6 +629,20 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
                 put("lc_all", state.locale)
                 put("extraData", JSONObject()
                     .put("hudMode", state.hudMode.toString())
+                    .put("hud_show_fps", state.showFps.toString())
+                    .put("hud_show_cpu", state.showCpu.toString())
+                    .put("hud_show_gpu", state.showGpu.toString())
+                    .put("hud_show_batt", state.showBatt.toString())
+                    .put("hud_show_ram", state.showRam.toString())
+                    .put("hud_show_renderer", state.showRenderer.toString())
+                    .put("hud_show_gpu_name", state.showGpuName.toString())
+                    .put("hud_show_cpu_temp", state.showCpuTemp.toString())
+                    .put("hud_show_battery_temp", state.showBatteryTemp.toString())
+                    .put("hud_show_charge_state", state.showChargeState.toString())
+                    .put("hud_show_cpu_clock", state.showCpuClock.toString())
+                    .put("hud_show_gpu_temp", state.showGpuTemp.toString())
+                    .put("hud_show_gpu_clock", state.showGpuClock.toString())
+                    .put("hud_show_lows", state.showLows.toString())
                     .put("forceSsbs", if (state.forceSsbs) "1" else "0")
                     .put("mangohudPreload", if (state.mangoPreload) "1" else "0")
                     .put("mouseWarpOverride", state.mouseWarp)
@@ -917,6 +929,7 @@ private fun ContainerCategoryV2(
                     s.hudMode = when (it) { "MangoHud" -> 3; "Bannerlator" -> 4; "YurNLator" -> 2; else -> 0 }
                 }
                 if (s.hudMode == 2) {
+                    SettingsDivider()
                     var hudExpanded by remember { mutableStateOf(false) }
                     Surface(
                         onClick = { hudExpanded = !hudExpanded },
@@ -942,20 +955,46 @@ private fun ContainerCategoryV2(
                             }
                             if (hudExpanded) {
                                 SettingsDivider()
-                                SettingToggle("Show FPS", s.showFps) { s.showFps = it }
-                                SettingToggle("Show CPU", s.showCpu) { s.showCpu = it }
-                                SettingToggle("Show GPU", s.showGpu) { s.showGpu = it }
-                                SettingToggle("Show Battery", s.showBatt) { s.showBatt = it }
-                                SettingToggle("Show RAM", s.showRam) { s.showRam = it }
-                                SettingToggle("Show Renderer", s.showRenderer) { s.showRenderer = it }
-                                SettingToggle("Show GPU Name", s.showGpuName) { s.showGpuName = it }
-                                SettingToggle("Show CPU Temp", s.showCpuTemp) { s.showCpuTemp = it }
-                                SettingToggle("Show Battery Temp", s.showBatteryTemp) { s.showBatteryTemp = it }
-                                SettingToggle("Show Charge State", s.showChargeState) { s.showChargeState = it }
-                                SettingToggle("Show CPU Clock", s.showCpuClock) { s.showCpuClock = it }
-                                SettingToggle("Show GPU Temp", s.showGpuTemp) { s.showGpuTemp = it }
-                                SettingToggle("Show GPU Clock", s.showGpuClock) { s.showGpuClock = it }
-                                SettingToggle("1% and 0.1% lows", s.showLows) { s.showLows = it }
+                                ToggleTiles(
+                                    listOf(
+                                        0 to "FPS", 13 to "1% / 0.1%", 6 to "Renderer",
+                                        2 to "GPU Load", 8 to "GPU Clock", 9 to "GPU Temp",
+                                        3 to "CPU Load", 10 to "CPU Clock", 11 to "CPU Temp",
+                                        7 to "RAM", 4 to "Power", 12 to "Battery Temp",
+                                        14 to "GPU Name"
+                                    ),
+                                    isOn = { index -> when (index) {
+                                        0 -> s.showFps
+                                        13 -> s.showLows
+                                        6 -> s.showRenderer
+                                        2 -> s.showGpu
+                                        8 -> s.showGpuClock
+                                        9 -> s.showGpuTemp
+                                        3 -> s.showCpu
+                                        10 -> s.showCpuClock
+                                        11 -> s.showCpuTemp
+                                        7 -> s.showRam
+                                        4 -> s.showBatt || s.showChargeState
+                                        12 -> s.showBatteryTemp
+                                        14 -> s.showGpuName
+                                        else -> false
+                                    } },
+                                    onToggle = { index, enabled -> when (index) {
+                                        0 -> s.showFps = enabled
+                                        13 -> s.showLows = enabled
+                                        6 -> s.showRenderer = enabled
+                                        2 -> s.showGpu = enabled
+                                        8 -> s.showGpuClock = enabled
+                                        9 -> s.showGpuTemp = enabled
+                                        3 -> s.showCpu = enabled
+                                        10 -> s.showCpuClock = enabled
+                                        11 -> s.showCpuTemp = enabled
+                                        7 -> s.showRam = enabled
+                                        4 -> { s.showBatt = enabled; s.showChargeState = enabled }
+                                        12 -> s.showBatteryTemp = enabled
+                                        14 -> s.showGpuName = enabled
+                                    } }
+                                )
                             }
                         }
                     }
@@ -1403,8 +1442,6 @@ private fun containerDesktopThemeValueV2(theme: String, background: String, wall
         "$themeId,$backgroundId,#0277bd"
 }
 
-private const val SETUP_BOX64 = "0.3.9"
-
 /** New container: a normal one, or one for installing games from setup files / repacks. */
 @Composable
 private fun ContainerTemplateCard(selected: String, onNormal: () -> Unit, onSetup: () -> Unit) {
@@ -1418,7 +1455,7 @@ private fun ContainerTemplateCard(selected: String, onNormal: () -> Unit, onSetu
                     label = { Text(uiStr(R.string.l_tpl_setup)) })
             }
             if (selected == "setup") {
-                Text(uiStr(R.string.l_tpl_setup_summary, SETUP_BOX64), style = MaterialTheme.typography.bodySmall)
+                Text(uiStr(R.string.l_tpl_setup_summary), style = MaterialTheme.typography.bodySmall)
                 Text(uiStr(R.string.l_tpl_setup_warning), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary)
             }

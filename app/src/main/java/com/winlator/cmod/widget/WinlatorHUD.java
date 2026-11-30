@@ -21,6 +21,7 @@ import android.view.View;
 
 import com.winlator.cmod.XServerDisplayActivity;
 import com.winlator.cmod.container.Container;
+import com.winlator.cmod.container.Shortcut;
 import com.winlator.cmod.core.CPUStatus;
 import com.winlator.cmod.core.GPUInformation;
 
@@ -1611,6 +1612,33 @@ public class WinlatorHUD extends View {
         int mask = prefs.getInt(KEY_SHOW, SHOW_DEFAULT);
         mask = enabled ? (mask | bit) : (mask & ~bit);
         prefs.edit().putInt(KEY_SHOW, mask).apply();
+    }
+
+    /** Applies per-container / per-shortcut metric choices to this live HUD instance. */
+    public void applyContainerMetricOptions(Container container, Shortcut shortcut) {
+        int mask = 0;
+        if (metricEnabled(container, shortcut, "hud_show_fps")) mask |= SHOW_FPS;
+        if (metricEnabled(container, shortcut, "hud_show_cpu")) mask |= SHOW_CPU_USAGE;
+        if (metricEnabled(container, shortcut, "hud_show_gpu")) mask |= SHOW_GPU_USAGE;
+        if (metricEnabled(container, shortcut, "hud_show_batt")) mask |= SHOW_POWER;
+        if (metricEnabled(container, shortcut, "hud_show_ram")) mask |= SHOW_RAM;
+        if (metricEnabled(container, shortcut, "hud_show_renderer")) mask |= SHOW_RENDERER;
+        if (metricEnabled(container, shortcut, "hud_show_gpu_name")) mask |= SHOW_GPU_NAME;
+        if (metricEnabled(container, shortcut, "hud_show_cpu_temp")) mask |= SHOW_CPU_TEMP;
+        if (metricEnabled(container, shortcut, "hud_show_battery_temp")) mask |= SHOW_BATTERY_TEMP;
+        if (metricEnabled(container, shortcut, "hud_show_charge_state")) mask |= SHOW_CHARGE_STATE;
+        if (metricEnabled(container, shortcut, "hud_show_cpu_clock")) mask |= SHOW_CPU_CLOCK;
+        if (metricEnabled(container, shortcut, "hud_show_gpu_temp")) mask |= SHOW_GPU_TEMP;
+        if (metricEnabled(container, shortcut, "hud_show_gpu_clock")) mask |= SHOW_GPU_CLOCK;
+        if (metricEnabled(container, shortcut, "hud_show_lows")) mask |= SHOW_LOWS;
+        showMask = mask;
+        requestRelayout();
+    }
+
+    private static boolean metricEnabled(Container container, Shortcut shortcut, String key) {
+        String value = shortcut != null ? shortcut.getExtra(key, "") : "";
+        if ((value == null || value.isEmpty()) && container != null) value = container.getExtra(key, "true");
+        return value == null || (!"false".equalsIgnoreCase(value) && !"0".equals(value));
     }
 
     public boolean hasSavedPref() {

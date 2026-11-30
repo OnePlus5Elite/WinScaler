@@ -129,6 +129,7 @@ public final class HudController {
     private void create() {
         XServerRendererView renderer = host.renderer();
         WinlatorHUD hud = new WinlatorHUD(host.activity());
+        hud.applyContainerMetricOptions(host.container(), host.shortcut());
         if (renderer instanceof VulkanXServerView && !host.wayland())
             hud.setPresentCounter(((VulkanXServerView) renderer)::getPresentStats);
         if (host.wayland()) hud.setCompositorFrameGen(host.compositorFrameGen());

@@ -5,6 +5,7 @@ package com.winlator.cmod.ui.shortcut
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.ui.L10nDict
 import com.winlator.cmod.ui.components.GlossaryButton
+import com.winlator.cmod.ui.components.ToggleTiles
 import com.winlator.cmod.session.MediaDecoder
 import com.winlator.cmod.ui.settings.CodecsRows
 import com.winlator.cmod.ui.settings.PresetKind
@@ -279,6 +280,20 @@ private class ShortcutEditorStateV2(val shortcut: Shortcut) {
     var winlatorHudMode by mutableIntStateOf(
         shortcut.getExtra("hudMode", container.getExtra("hudMode", if (container.isShowFPS) "1" else "0")).toIntOrNull() ?: 0
     )
+    var hudShowFps by mutableStateOf(shortcut.getExtra("hud_show_fps", container.getExtra("hud_show_fps", "true")) != "false")
+    var hudShowCpu by mutableStateOf(shortcut.getExtra("hud_show_cpu", container.getExtra("hud_show_cpu", "true")) != "false")
+    var hudShowGpu by mutableStateOf(shortcut.getExtra("hud_show_gpu", container.getExtra("hud_show_gpu", "true")) != "false")
+    var hudShowBattery by mutableStateOf(shortcut.getExtra("hud_show_batt", container.getExtra("hud_show_batt", "true")) != "false")
+    var hudShowRam by mutableStateOf(shortcut.getExtra("hud_show_ram", container.getExtra("hud_show_ram", "true")) != "false")
+    var hudShowRenderer by mutableStateOf(shortcut.getExtra("hud_show_renderer", container.getExtra("hud_show_renderer", "true")) != "false")
+    var hudShowGpuName by mutableStateOf(shortcut.getExtra("hud_show_gpu_name", container.getExtra("hud_show_gpu_name", "true")) != "false")
+    var hudShowCpuTemp by mutableStateOf(shortcut.getExtra("hud_show_cpu_temp", container.getExtra("hud_show_cpu_temp", "true")) != "false")
+    var hudShowBatteryTemp by mutableStateOf(shortcut.getExtra("hud_show_battery_temp", container.getExtra("hud_show_battery_temp", "true")) != "false")
+    var hudShowChargeState by mutableStateOf(shortcut.getExtra("hud_show_charge_state", container.getExtra("hud_show_charge_state", "true")) != "false")
+    var hudShowCpuClock by mutableStateOf(shortcut.getExtra("hud_show_cpu_clock", container.getExtra("hud_show_cpu_clock", "true")) != "false")
+    var hudShowGpuTemp by mutableStateOf(shortcut.getExtra("hud_show_gpu_temp", container.getExtra("hud_show_gpu_temp", "true")) != "false")
+    var hudShowGpuClock by mutableStateOf(shortcut.getExtra("hud_show_gpu_clock", container.getExtra("hud_show_gpu_clock", "true")) != "false")
+    var hudShowLows by mutableStateOf(shortcut.getExtra("hud_show_lows", container.getExtra("hud_show_lows", "true")) != "false")
     var dxvkHud by mutableStateOf(!envValue(envVars, "DXVK_HUD").isNullOrBlank())
     var renderingMode by mutableStateOf(
         when {
@@ -300,6 +315,46 @@ private class ShortcutEditorStateV2(val shortcut: Shortcut) {
     fun extra(key: String, value: String?) {
         shortcut.putExtra(key, value)
         save()
+    }
+
+    fun hudMetricEnabled(index: Int): Boolean = when (index) {
+        0 -> hudShowFps
+        13 -> hudShowLows
+        6 -> hudShowRenderer
+        2 -> hudShowGpu
+        8 -> hudShowGpuClock
+        9 -> hudShowGpuTemp
+        3 -> hudShowCpu
+        10 -> hudShowCpuClock
+        11 -> hudShowCpuTemp
+        7 -> hudShowRam
+        4 -> hudShowBattery || hudShowChargeState
+        12 -> hudShowBatteryTemp
+        14 -> hudShowGpuName
+        else -> false
+    }
+
+    fun setHudMetric(index: Int, enabled: Boolean) {
+        when (index) {
+            0 -> { hudShowFps = enabled; extra("hud_show_fps", enabled.toString()) }
+            13 -> { hudShowLows = enabled; extra("hud_show_lows", enabled.toString()) }
+            6 -> { hudShowRenderer = enabled; extra("hud_show_renderer", enabled.toString()) }
+            2 -> { hudShowGpu = enabled; extra("hud_show_gpu", enabled.toString()) }
+            8 -> { hudShowGpuClock = enabled; extra("hud_show_gpu_clock", enabled.toString()) }
+            9 -> { hudShowGpuTemp = enabled; extra("hud_show_gpu_temp", enabled.toString()) }
+            3 -> { hudShowCpu = enabled; extra("hud_show_cpu", enabled.toString()) }
+            10 -> { hudShowCpuClock = enabled; extra("hud_show_cpu_clock", enabled.toString()) }
+            11 -> { hudShowCpuTemp = enabled; extra("hud_show_cpu_temp", enabled.toString()) }
+            7 -> { hudShowRam = enabled; extra("hud_show_ram", enabled.toString()) }
+            4 -> {
+                hudShowBattery = enabled
+                hudShowChargeState = enabled
+                extra("hud_show_batt", enabled.toString())
+                extra("hud_show_charge_state", enabled.toString())
+            }
+            12 -> { hudShowBatteryTemp = enabled; extra("hud_show_battery_temp", enabled.toString()) }
+            14 -> { hudShowGpuName = enabled; extra("hud_show_gpu_name", enabled.toString()) }
+        }
     }
 
     fun graphics(key: String, value: String) {
@@ -758,6 +813,24 @@ private fun ShortcutCategoryV2(
                     s.extra("hudMode", s.winlatorHudMode.toString())
                 }
                 SettingsDivider()
+                if (s.winlatorHudMode == 2) {
+                    Text("Show metrics", Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    androidx.compose.foundation.layout.Column(Modifier.padding(horizontal = 14.dp)) {
+                        ToggleTiles(
+                            listOf(
+                                0 to "FPS", 13 to "1% / 0.1%", 6 to "Renderer",
+                                2 to "GPU Load", 8 to "GPU Clock", 9 to "GPU Temp",
+                                3 to "CPU Load", 10 to "CPU Clock", 11 to "CPU Temp",
+                                7 to "RAM", 4 to "Power", 12 to "Battery Temp",
+                                14 to "GPU Name"
+                            ),
+                            isOn = { index -> s.hudMetricEnabled(index) },
+                            onToggle = s::setHudMetric
+                        )
+                    }
+                    SettingsDivider()
+                }
                 // Loaded hidden with the game, so the quick menu can switch MangoHud on any time (a small cost).
                 SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it; s.extra("mangohudPreload", if (it) "1" else "0") }
                 SettingsDivider()

@@ -2,6 +2,7 @@ package com.winlator.cmod.ui.quickmenu
 
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
+import com.winlator.cmod.ui.components.ToggleTiles
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -652,33 +653,6 @@ private fun PerformanceSection(bridge: QuickMenuBridge, opened: Int) {
         }
 
         TextButton(onClick = { perf.resetToDefaults(); rev++ }) { Text(uiStr(R.string.l_qm_use_the_default_settings_for_this)) }
-    }
-}
-
-/** On / off switches as small tiles, [perRow] in a row: lit (accent) = on. */
-@Composable
-private fun ToggleTiles(items: List<Pair<Int, String>>, perRow: Int = 3, isOn: @Composable (Int) -> Boolean, onToggle: (Int, Boolean) -> Unit) {
-    val scheme = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (row in items.chunked(perRow)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for ((idx, name) in row) {
-                    val on = isOn(idx)
-                    Surface(
-                        onClick = { onToggle(idx, !on) },
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (on) scheme.primary else scheme.surfaceVariant.copy(alpha = 0.45f),
-                        modifier = Modifier.weight(1f).height(46.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 6.dp)) {
-                            Text(name, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1,
-                                color = if (on) scheme.onPrimary else scheme.onSurfaceVariant)
-                        }
-                    }
-                }
-                repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }
-            }
-        }
     }
 }
 
