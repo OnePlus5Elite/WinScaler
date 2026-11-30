@@ -500,11 +500,11 @@ private fun HudSection(bridge: QuickMenuBridge, opened: Int) {
                 Text(uiStr(R.string.l_qm_shown_in_the_hud), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
                 // Tiles, 3 per row: a lit tile is shown (WinlatorHUD item indices).
                 ToggleTiles(listOf(
-                    0 to "FPS", 13 to "1% / 0.1%", 6 to uiStr(R.string.l_qm_renderer),
+                    0 to uiStr(R.string.l_hud_fps), 12 to uiStr(R.string.l_qm_battery_temp), 7 to uiStr(R.string.l_hud_ram),
                     2 to uiStr(R.string.l_qm_gpu_load), 8 to uiStr(R.string.l_qm_gpu_clock), 9 to uiStr(R.string.l_qm_gpu_temp),
                     3 to uiStr(R.string.l_qm_cpu_load), 10 to uiStr(R.string.l_qm_cpu_clock), 11 to uiStr(R.string.l_qm_cpu_temp),
-                    7 to "RAM", 4 to uiStr(R.string.l_qm_power), 12 to uiStr(R.string.l_qm_battery_temp),
-                    14 to uiStr(R.string.l_qm_gpu_name),
+                    4 to uiStr(R.string.l_qm_power), 6 to uiStr(R.string.l_qm_renderer), 14 to uiStr(R.string.l_qm_gpu_name),
+                    13 to uiStr(R.string.l_hud_lows),
                 ), isOn = { idx -> remember(opened, rev, idx) { bridge.hudElement(idx) } }) { idx, on -> bridge.setHudElement(idx, on); rev++ }
                 TextButton(onClick = { bridge.resetHud(); rev++ }) { Text(uiStr(R.string.l_qm_reset_hud_position)) }
             }

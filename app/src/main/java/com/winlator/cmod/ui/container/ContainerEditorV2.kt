@@ -957,11 +957,11 @@ private fun ContainerCategoryV2(
                             if (hudExpanded) {
                                 ToggleTiles(
                                     listOf(
-                                        0 to uiStr(R.string.l_hud_fps), 13 to uiStr(R.string.l_hud_lows), 6 to uiStr(R.string.l_qm_renderer),
+                                        0 to uiStr(R.string.l_hud_fps), 12 to uiStr(R.string.l_qm_battery_temp), 7 to uiStr(R.string.l_hud_ram),
                                         2 to uiStr(R.string.l_qm_gpu_load), 8 to uiStr(R.string.l_qm_gpu_clock), 9 to uiStr(R.string.l_qm_gpu_temp),
                                         3 to uiStr(R.string.l_qm_cpu_load), 10 to uiStr(R.string.l_qm_cpu_clock), 11 to uiStr(R.string.l_qm_cpu_temp),
-                                        7 to uiStr(R.string.l_hud_ram), 4 to uiStr(R.string.l_qm_power), 12 to uiStr(R.string.l_qm_battery_temp),
-                                        14 to uiStr(R.string.l_qm_gpu_name)
+                                        4 to uiStr(R.string.l_qm_power), 6 to uiStr(R.string.l_qm_renderer), 14 to uiStr(R.string.l_qm_gpu_name),
+                                        13 to uiStr(R.string.l_hud_lows)
                                     ),
                                     isOn = { index -> when (index) {
                                         0 -> s.showFps

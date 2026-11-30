@@ -27,7 +27,7 @@ internal fun ToggleTiles(
     onToggle: (Int, Boolean) -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for (row in items.chunked(perRow)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for ((idx, name) in row) {
