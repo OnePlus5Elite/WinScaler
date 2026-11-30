@@ -933,6 +933,7 @@ private fun ContainerCategoryV2(
                     s.hudMode = when (it) { hudMangoHud -> 3; hudBannerlator -> 4; hudYurNLator -> 2; else -> 0 }
                 }
                 if (s.hudMode == 2) {
+                    SettingsDivider()
                     var hudExpanded by remember { mutableStateOf(false) }
                     Surface(
                         onClick = { hudExpanded = !hudExpanded },

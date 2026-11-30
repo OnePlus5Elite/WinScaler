@@ -240,7 +240,37 @@ final class XServerQuickMenuBridge implements QuickMenuBridge, OnGetProcessInfoL
     @Override public com.winlator.cmod.session.PerfSession performance() { return a.perf; }
 
     @Override public boolean hudElement(int index) { return a.hud.modern() == null || a.hud.modern().isElementOn(index); }
-    @Override public void setHudElement(int index, boolean on) { { WinlatorHUD m = a.hud.modern(); if (m != null) m.toggleElement(index, on); } }
+    @Override public void setHudElement(int index, boolean on) {
+        WinlatorHUD hud = a.hud.modern();
+        if (hud != null) hud.toggleElement(index, on);
+
+        String[] keys;
+        switch (index) {
+            case 0: keys = new String[] {"hud_show_fps"}; break;
+            case 13: keys = new String[] {"hud_show_lows"}; break;
+            case 6: keys = new String[] {"hud_show_renderer"}; break;
+            case 2: keys = new String[] {"hud_show_gpu"}; break;
+            case 8: keys = new String[] {"hud_show_gpu_clock"}; break;
+            case 9: keys = new String[] {"hud_show_gpu_temp"}; break;
+            case 3: keys = new String[] {"hud_show_cpu"}; break;
+            case 10: keys = new String[] {"hud_show_cpu_clock"}; break;
+            case 11: keys = new String[] {"hud_show_cpu_temp"}; break;
+            case 7: keys = new String[] {"hud_show_ram"}; break;
+            case 4: keys = new String[] {"hud_show_batt", "hud_show_charge_state"}; break;
+            case 12: keys = new String[] {"hud_show_battery_temp"}; break;
+            case 14: keys = new String[] {"hud_show_gpu_name"}; break;
+            default: return;
+        }
+
+        String value = Boolean.toString(on);
+        if (a.shortcut != null) {
+            for (String key : keys) a.shortcut.putExtra(key, value);
+            a.shortcut.saveData();
+        } else if (a.container != null) {
+            for (String key : keys) a.container.putExtra(key, value);
+            a.container.saveData();
+        }
+    }
     @Override public float hudScale() { return a.hud.modern() != null ? a.hud.modern().getHudScale() : 1f; }
     @Override public void setHudScale(float scale) { { WinlatorHUD m = a.hud.modern(); if (m != null) m.setHudScale(scale); } }
     @Override public float hudAlpha() { return a.hud.modern() != null ? a.hud.modern().getHudAlpha() : 1f; }
