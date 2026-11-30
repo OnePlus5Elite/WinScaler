@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- UI texts moved out of the Kotlin code (YurNLator localization). -->
 <resources>
+    <string name="l_hud_settings">HUD Settings</string>
+    <string name="l_hud_show_metrics">Show metrics</string>
+    <string name="l_hud_fps">FPS</string>
+    <string name="l_hud_lows">1% / 0.1%</string>
+    <string name="l_hud_ram">RAM</string>
+    <string name="l_hud_mode_off">Off</string>
+    <string name="l_hud_mode_yurnlator">YurNLator</string>
+    <string name="l_hud_mode_bannerlator">Bannerlator</string>
+    <string name="l_hud_mode_mangohud">MangoHud</string>
     <string name="l_qm_bannerlator_s_hud_styles_tap_the">Bannerlator\'s HUD styles: tap the HUD for the next one (Fusion Full, Tiles, Pill, Minimal, Mega, GameHub, GameNative). Drag to move it, long-press to lock it in place. Clocks and temperatures are exact with precise sensors (Settings › Performance HUD).</string>
     <string name="l_qm_capped_at_1_d_fps">Capped at %1$d FPS</string>
     <string name="l_qm_this_game"> · this game</string>

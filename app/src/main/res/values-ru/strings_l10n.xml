@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- UI texts moved out of the Kotlin code (YurNLator localization). -->
 <resources>
+    <string name="l_hud_settings">Настройки HUD</string>
+    <string name="l_hud_show_metrics">Показывать метрики</string>
+    <string name="l_hud_fps">FPS</string>
+    <string name="l_hud_lows">Минимумы 1% / 0,1%</string>
+    <string name="l_hud_ram">ОЗУ</string>
+    <string name="l_hud_mode_off">Выключен</string>
+    <string name="l_hud_mode_yurnlator">YurNLator</string>
+    <string name="l_hud_mode_bannerlator">Bannerlator</string>
+    <string name="l_hud_mode_mangohud">MangoHud</string>
     <string name="l_qm_bannerlator_s_hud_styles_tap_the">Стили HUD из Bannerlator: нажмите на HUD, чтобы переключить на следующий (Fusion Full, Tiles, Pill, Minimal, Mega, GameHub, GameNative). Перетащите, чтобы переместить, долгое нажатие закрепляет. С точными датчиками частоты и температуры точные (Настройки › HUD производительности).</string>
     <string name="l_qm_capped_at_1_d_fps">Ограничено: %1$d FPS</string>
     <string name="l_qm_this_game"> · для этой игры</string>

@@ -806,24 +806,28 @@ private fun ShortcutCategoryV2(
             }
             SettingsCard {
                 // 0 off, 2 YurNLator HUD, 3 MangoHud, 4 Bannerlator styles (the classic HUD, 1, opens the YurNLator one).
-                val hudEntries = listOf("Off", "YurNLator", "Bannerlator", "MangoHud")
-                val hudLabel = when (s.winlatorHudMode) { 0 -> "Off"; 3 -> "MangoHud"; 4 -> "Bannerlator"; else -> "YurNLator" }
+                val hudOff = uiStr(R.string.l_hud_mode_off)
+                val hudYurNLator = uiStr(R.string.l_hud_mode_yurnlator)
+                val hudBannerlator = uiStr(R.string.l_hud_mode_bannerlator)
+                val hudMangoHud = uiStr(R.string.l_hud_mode_mangohud)
+                val hudEntries = listOf(hudOff, hudYurNLator, hudBannerlator, hudMangoHud)
+                val hudLabel = when (s.winlatorHudMode) { 0 -> hudOff; 3 -> hudMangoHud; 4 -> hudBannerlator; else -> hudYurNLator }
                 SettingChoice("Performance HUD", hudLabel, hudEntries) {
-                    s.winlatorHudMode = when (it) { "MangoHud" -> 3; "Bannerlator" -> 4; "YurNLator" -> 2; else -> 0 }
+                    s.winlatorHudMode = when (it) { hudMangoHud -> 3; hudBannerlator -> 4; hudYurNLator -> 2; else -> 0 }
                     s.extra("hudMode", s.winlatorHudMode.toString())
                 }
                 SettingsDivider()
                 if (s.winlatorHudMode == 2) {
-                    Text("Show metrics", Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                    Text(uiStr(R.string.l_hud_show_metrics), Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                         style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     androidx.compose.foundation.layout.Column(Modifier.padding(horizontal = 14.dp)) {
                         ToggleTiles(
                             listOf(
-                                0 to "FPS", 13 to "1% / 0.1%", 6 to "Renderer",
-                                2 to "GPU Load", 8 to "GPU Clock", 9 to "GPU Temp",
-                                3 to "CPU Load", 10 to "CPU Clock", 11 to "CPU Temp",
-                                7 to "RAM", 4 to "Power", 12 to "Battery Temp",
-                                14 to "GPU Name"
+                                0 to uiStr(R.string.l_hud_fps), 13 to uiStr(R.string.l_hud_lows), 6 to uiStr(R.string.l_qm_renderer),
+                                2 to uiStr(R.string.l_qm_gpu_load), 8 to uiStr(R.string.l_qm_gpu_clock), 9 to uiStr(R.string.l_qm_gpu_temp),
+                                3 to uiStr(R.string.l_qm_cpu_load), 10 to uiStr(R.string.l_qm_cpu_clock), 11 to uiStr(R.string.l_qm_cpu_temp),
+                                7 to uiStr(R.string.l_hud_ram), 4 to uiStr(R.string.l_qm_power), 12 to uiStr(R.string.l_qm_battery_temp),
+                                14 to uiStr(R.string.l_qm_gpu_name)
                             ),
                             isOn = { index -> s.hudMetricEnabled(index) },
                             onToggle = s::setHudMetric

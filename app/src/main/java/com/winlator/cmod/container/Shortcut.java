@@ -154,13 +154,6 @@ public class Shortcut {
             }
             else extraData.remove(name);
 
-            if ("hudMode".equals(name) && container != null && value != null) {
-                int mode = 0;
-                try { mode = Integer.parseInt(value); } catch (NumberFormatException ignored) {}
-                container.putExtra("hudMode", String.valueOf(mode));
-                container.setShowFPS(mode != 0);
-                container.saveData();
-            }
         }
         catch (JSONException e) {}
     }

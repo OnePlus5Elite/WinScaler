@@ -923,13 +923,16 @@ private fun ContainerCategoryV2(
                 }
                 SettingsDivider()
                 // 0 off, 2 YurNLator HUD, 3 MangoHud, 4 Bannerlator styles (the classic HUD, 1, opens the YurNLator one).
-                val hudEntries = listOf("Off", "YurNLator", "Bannerlator", "MangoHud")
-                val hudLabel = when (s.hudMode) { 0 -> "Off"; 3 -> "MangoHud"; 4 -> "Bannerlator"; else -> "YurNLator" }
+                val hudOff = uiStr(R.string.l_hud_mode_off)
+                val hudYurNLator = uiStr(R.string.l_hud_mode_yurnlator)
+                val hudBannerlator = uiStr(R.string.l_hud_mode_bannerlator)
+                val hudMangoHud = uiStr(R.string.l_hud_mode_mangohud)
+                val hudEntries = listOf(hudOff, hudYurNLator, hudBannerlator, hudMangoHud)
+                val hudLabel = when (s.hudMode) { 0 -> hudOff; 3 -> hudMangoHud; 4 -> hudBannerlator; else -> hudYurNLator }
                 SettingChoice("Performance HUD", hudLabel, hudEntries) {
-                    s.hudMode = when (it) { "MangoHud" -> 3; "Bannerlator" -> 4; "YurNLator" -> 2; else -> 0 }
+                    s.hudMode = when (it) { hudMangoHud -> 3; hudBannerlator -> 4; hudYurNLator -> 2; else -> 0 }
                 }
                 if (s.hudMode == 2) {
-                    SettingsDivider()
                     var hudExpanded by remember { mutableStateOf(false) }
                     Surface(
                         onClick = { hudExpanded = !hudExpanded },
@@ -937,31 +940,27 @@ private fun ContainerCategoryV2(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp)) {
-                            Text("HUD Settings", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    "Show metrics",
-                                    modifier = Modifier.weight(1f),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Medium
-                                )
+                                Column(Modifier.weight(1f)) {
+                                    Text(uiStr(R.string.l_hud_settings), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(uiStr(R.string.l_hud_show_metrics), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                                }
                                 Icon(
                                     imageVector = if (hudExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                                     contentDescription = null
                                 )
                             }
                             if (hudExpanded) {
-                                SettingsDivider()
                                 ToggleTiles(
                                     listOf(
-                                        0 to "FPS", 13 to "1% / 0.1%", 6 to "Renderer",
-                                        2 to "GPU Load", 8 to "GPU Clock", 9 to "GPU Temp",
-                                        3 to "CPU Load", 10 to "CPU Clock", 11 to "CPU Temp",
-                                        7 to "RAM", 4 to "Power", 12 to "Battery Temp",
-                                        14 to "GPU Name"
+                                        0 to uiStr(R.string.l_hud_fps), 13 to uiStr(R.string.l_hud_lows), 6 to uiStr(R.string.l_qm_renderer),
+                                        2 to uiStr(R.string.l_qm_gpu_load), 8 to uiStr(R.string.l_qm_gpu_clock), 9 to uiStr(R.string.l_qm_gpu_temp),
+                                        3 to uiStr(R.string.l_qm_cpu_load), 10 to uiStr(R.string.l_qm_cpu_clock), 11 to uiStr(R.string.l_qm_cpu_temp),
+                                        7 to uiStr(R.string.l_hud_ram), 4 to uiStr(R.string.l_qm_power), 12 to uiStr(R.string.l_qm_battery_temp),
+                                        14 to uiStr(R.string.l_qm_gpu_name)
                                     ),
                                     isOn = { index -> when (index) {
                                         0 -> s.showFps
