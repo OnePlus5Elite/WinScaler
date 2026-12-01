@@ -308,11 +308,12 @@ public class OnboardingActivity extends AppCompatActivity {
             boolean removed = !WineRuntimeGuard.isInUse(this, DEFAULT_INITIAL_RUNTIME_IDENTIFIER);
             if (removed) ProtonPackageManager.deletePackage(this, DEFAULT_INITIAL_RUNTIME_IDENTIFIER);
             removed = removed && !isDefaultInitialRuntimeInstalled();
+            final boolean removalSucceeded = removed;
             runOnUiThread(() -> {
                 installBusy = false;
                 composeController.setInstallBusy(null, false);
                 refreshBundledRuntimeState();
-                if (!removed) Toast.makeText(this, BUNDLED_RUNTIME_NAME + " could not be deleted.", Toast.LENGTH_LONG).show();
+                if (!removalSucceeded) Toast.makeText(this, BUNDLED_RUNTIME_NAME + " could not be deleted.", Toast.LENGTH_LONG).show();
             });
         });
     }
