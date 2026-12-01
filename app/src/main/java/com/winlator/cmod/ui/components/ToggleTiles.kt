@@ -42,7 +42,7 @@ internal fun ToggleTiles(
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 6.dp)) {
                             Text(
                                 name,
-                                style = MaterialTheme.typography.labelLarge.copy(fontSize = MaterialTheme.typography.labelLarge.fontSize - 2.sp),
+                                style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp),
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
