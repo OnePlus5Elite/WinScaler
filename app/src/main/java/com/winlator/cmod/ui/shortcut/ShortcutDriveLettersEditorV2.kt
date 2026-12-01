@@ -159,7 +159,7 @@ private fun ShortcutDriveLetterRowV2(
         Box {
             Surface(
                 onClick = { letterMenuOpen = true },
-                modifier = Modifier.width(72.dp).offset(y = 5.dp),
+                modifier = Modifier.width(72.dp).offset(y = 4.dp),
                 shape = RoundedCornerShape(10.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
