@@ -219,6 +219,10 @@ private class ContainerEditorStateV2(
         }
     )
     var driverVersion by mutableStateOf(readConfig(graphicsConfig, "version", ';').ifBlank { preferredDriver })
+    var rendererDriverFollowsVulkan by mutableStateOf(
+        editing?.getExtra("rendererDriverFollowsVulkan")?.let { it == "1" }
+            ?: (editing == null || editing.rendererDriverId == "system" || editing.rendererDriverId.equals(driverVersion, true))
+    )
     var blacklistedExtensions by mutableStateOf(readConfig(graphicsConfig, "blacklistedExtensions", ';'))
     var vulkanVersion by mutableStateOf(readConfig(graphicsConfig, "vulkanVersion", ';').ifBlank { "1.3" })
     var gpuName by mutableStateOf(readConfig(graphicsConfig, "gpuName", ';').ifBlank { "Device" })
@@ -300,6 +304,20 @@ private class ContainerEditorStateV2(
         if (key == "blacklistedExtensions") blacklistedExtensions = value
     }
 
+    fun selectVulkanDriver(value: String, rendererDriverIds: Set<String>) {
+        if (rendererDriverFollowsVulkan) {
+            rendererDriverIds.firstOrNull { it.equals(value, true) }?.let { rendererDriver = it }
+        }
+        driverVersion = value
+        graphics("version", value)
+    }
+
+    fun syncRendererDriver(rendererDriverIds: Set<String>) {
+        if (rendererDriverFollowsVulkan) {
+            rendererDriverIds.firstOrNull { it.equals(driverVersion, true) }?.let { rendererDriver = it }
+        }
+    }
+
     fun selectGraphicsDriver(value: String) {
         graphicsDriver = value
         if (value.equals("freedreno", true)) {
@@ -355,7 +373,7 @@ private class ContainerEditorStateV2(
     fun fingerprint(): String = listOf(
         name, screen, audio, oboeProfile, oboeApi, oboeAdaptive, oboeExclusive, hudMode, showFps, showCpu, showGpu, showBatt, showRam, showRenderer, showGpuName, showCpuTemp, showBatteryTemp, showChargeState, showCpuClock, showGpuTemp, showGpuClock, showLows, locale, soundFont,
         fullscreen, desktopTheme, desktopBackground, wallpaperStamp, mouseWarp,
-        renderer, rendererPresentMode, rendererDriver, filterMode, surfaceFormat, trueDisplayX, displayBackend,
+        renderer, rendererPresentMode, rendererDriver, rendererDriverFollowsVulkan, filterMode, surfaceFormat, trueDisplayX, displayBackend,
         displayXPerformanceMode, displayXPresentAtRefreshRate, graphicsDriver, graphicsConfig,
         wrapper, wrapperConfig, emulator, fexVersion, boxVersion, fexPreset, boxPreset, exclusive, xinput, dinput, padApi, runAsAdmin,
         syncCpu, forceSsbs, mangoPreload, startup, openGlDefaultInitialized, autoMesaGlVersionOverride, envVars,
@@ -430,6 +448,9 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
             state.fexVersion, state.boxVersion, state.driverVersion
         )
     }
+    LaunchedEffect(catalog?.rendererDrivers, state.driverVersion) {
+        state.syncRendererDriver(catalog?.rendererDrivers?.keys.orEmpty())
+    }
 
     fun installRuntime(type: String, version: String, done: (String) -> Unit) {
         val key = "$type:$version"
@@ -491,8 +512,7 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
             installing = installing - key
             if (installed == null) Toast.makeText(context, uiStr(R.string.l_ed_unable_to_install_1_s, option.label), Toast.LENGTH_SHORT).show()
             else {
-                state.driverVersion = installed
-                state.graphics("version", installed)
+                state.selectVulkanDriver(installed, catalog?.rendererDrivers?.keys.orEmpty())
                 revision++
             }
         }
@@ -520,6 +540,7 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
         container.setRendererNative(state.renderer == "EGL")
         container.setRendererPresentMode(state.rendererPresentMode)
         container.setRendererDriverId(state.rendererDriver)
+        container.putExtra("rendererDriverFollowsVulkan", if (state.rendererDriverFollowsVulkan) "1" else "0")
         container.setRendererFilterMode(state.filterMode)
         container.setUseDisplayX(false)
         container.setSurfaceFormat(state.surfaceFormat)
@@ -605,6 +626,7 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
                 put("rendererNative", state.renderer == "EGL")
                 put("rendererPresentMode", state.rendererPresentMode)
                 if (state.rendererDriver.isNotBlank()) put("rendererDriverId", state.rendererDriver)
+                put("rendererDriverFollowsVulkan", if (state.rendererDriverFollowsVulkan) "1" else "0")
                 if (state.filterMode != 0) put("rendererFilterMode", state.filterMode)
                 put("dxwrapper", state.wrapper)
                 put("dxwrapperConfig", state.wrapperConfig)
@@ -1089,12 +1111,18 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                 }
             }
             SettingsCard {
-                Text(
-                    uiStr(R.string.l_cov_advanced),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                var advancedExpanded by remember { mutableStateOf(false) }
+                Row(
+                    modifier = Modifier.fillMaxWidth().clickable { advancedExpanded = !advancedExpanded }
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(uiStr(R.string.l_cov_advanced), modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                    Icon(if (advancedExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                        contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
+                }
+                if (advancedExpanded) {
                 SettingsDivider()
                 SettingChoice(
                     "Color order (BGRA = swap red / blue)",
@@ -1152,6 +1180,7 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                 SettingChoice("Resource Type", s.resourceType, listOf("auto", "dmabuf", "ahb", "opaque")) {
                     s.resourceType = it; s.graphics("resourceType", it)
                 }
+                }
             }
         }
 
@@ -1159,8 +1188,7 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
             catalog?.let { c ->
                 SettingsCard {
                     SettingDriverChoice("Driver Version", s.driverVersion, c.drivers, installing, installDriver) {
-                        s.driverVersion = it
-                        s.graphics("version", it)
+                        s.selectVulkanDriver(it, c.rendererDrivers.keys)
                     }
                 }
             }
@@ -1228,16 +1256,23 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                 }
             }
             SettingsCard {
-                Text(
-                    uiStr(R.string.l_cov_advanced),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                var advancedExpanded by remember { mutableStateOf(false) }
+                Row(
+                    modifier = Modifier.fillMaxWidth().clickable { advancedExpanded = !advancedExpanded }
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(uiStr(R.string.l_cov_advanced), modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                    Icon(if (advancedExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                        contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
+                }
+                if (advancedExpanded) {
                 SettingsDivider()
                 catalog?.let { c ->
                     SettingMappedChoice("Renderer Driver", s.rendererDriver, c.rendererDrivers) {
                         s.rendererDriver = it
+                        s.rendererDriverFollowsVulkan = it.equals(s.driverVersion, true)
                     }
                     SettingsDivider()
                 }
@@ -1276,6 +1311,7 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                     SettingToggle("BCN Emulation Cache", s.bcnCache) {
                         s.bcnCache = it; s.graphics("bcnEmulationCache", if (it) "1" else "0")
                     }
+                }
                 }
             }
             SettingsCard {

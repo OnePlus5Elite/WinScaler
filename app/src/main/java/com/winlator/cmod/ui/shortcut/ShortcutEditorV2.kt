@@ -192,6 +192,11 @@ private class ShortcutEditorStateV2(val shortcut: Shortcut) {
         }
     )
     var driverVersion by mutableStateOf(readConfig(graphicsConfig, "version", ';').ifBlank { defaultDriverVersion })
+    var rendererDriverFollowsVulkan by mutableStateOf(
+        shortcut.getExtra("rendererDriverFollowsVulkan", container.getExtra("rendererDriverFollowsVulkan", ""))
+            .takeIf { it.isNotBlank() }?.let { it == "1" }
+            ?: (rendererDriver == "system" || rendererDriver.equals(driverVersion, true))
+    )
     var vulkanVersion by mutableStateOf(readConfig(graphicsConfig, "vulkanVersion", ';').ifBlank { "1.3" })
     var maxMemory by mutableStateOf(readConfig(graphicsConfig, "maxDeviceMemory", ';').ifBlank { "0" })
     var graphicsPresentMode by mutableStateOf(readConfig(graphicsConfig, "presentMode", ';').ifBlank { "mailbox" })
@@ -360,7 +365,28 @@ private class ShortcutEditorStateV2(val shortcut: Shortcut) {
     fun graphics(key: String, value: String) {
         graphicsConfig = writeConfig(graphicsConfig, key, value, ';')
         shortcut.putExtra("graphicsDriverConfig", graphicsConfig)
+        shortcut.putExtra("rendererDriverFollowsVulkan", if (rendererDriverFollowsVulkan) "1" else "0")
         save()
+    }
+
+    fun selectVulkanDriver(value: String, rendererDriverIds: Set<String>) {
+        if (rendererDriverFollowsVulkan) {
+            rendererDriverIds.firstOrNull { it.equals(value, true) }?.let { rendererDriver = it }
+        }
+        driverVersion = value
+        graphics("version", value)
+        if (rendererDriverFollowsVulkan) saveRenderer()
+    }
+
+    fun syncRendererDriver(rendererDriverIds: Set<String>) {
+        if (rendererDriverFollowsVulkan) {
+            rendererDriverIds.firstOrNull { it.equals(driverVersion, true) }?.let {
+                if (rendererDriver != it) {
+                    rendererDriver = it
+                    saveRenderer()
+                }
+            }
+        }
     }
 
     fun wrapperValue(key: String, value: String) {
@@ -452,6 +478,7 @@ private class ShortcutEditorStateV2(val shortcut: Shortcut) {
         shortcut.setUseDisplayX(renderer == "DisplayX")
         shortcut.setRendererPresentMode(presentMode)
         shortcut.setRendererDriverId(rendererDriver)
+        shortcut.putExtra("rendererDriverFollowsVulkan", if (rendererDriverFollowsVulkan) "1" else "0")
         shortcut.setRendererFilterMode(filterMode)
         shortcut.setSurfaceFormat(surfaceFormat)
         shortcut.setTrueDisplayX(trueDisplayX)
@@ -532,6 +559,9 @@ internal fun ShortcutEditorV2(fragment: Fragment, shortcut: Shortcut, close: () 
             state.fexVersion, state.boxVersion, state.driverVersion
         )
     }
+    LaunchedEffect(catalog?.rendererDrivers, state.driverVersion) {
+        state.syncRendererDriver(catalog?.rendererDrivers?.keys.orEmpty())
+    }
 
     fun installRuntime(type: String, version: String, done: (String) -> Unit) {
         val key = "$type:$version"
@@ -557,8 +587,7 @@ internal fun ShortcutEditorV2(fragment: Fragment, shortcut: Shortcut, close: () 
             state.installing = state.installing - key
             if (installed == null) Toast.makeText(context, uiStr(R.string.l_ed_unable_to_install_1_s, option.label), Toast.LENGTH_SHORT).show()
             else {
-                state.driverVersion = installed
-                state.graphics("version", installed)
+                state.selectVulkanDriver(installed, catalog?.rendererDrivers?.keys.orEmpty())
                 state.revision++
             }
         }
@@ -930,6 +959,7 @@ private fun ShortcutCategoryV2(
                             SettingsDivider()
                             SettingMappedChoice("Renderer Driver", s.rendererDriver, c.rendererDrivers) {
                                 s.rendererDriver = it
+                                s.rendererDriverFollowsVulkan = it.equals(s.driverVersion, true)
                                 s.saveRenderer()
                             }
                         }
@@ -950,7 +980,7 @@ private fun ShortcutCategoryV2(
                 catalog?.let { c ->
                     SettingsDivider()
                     SettingDriverChoice("Driver Version", s.driverVersion, c.drivers, s.installing, installDriver) {
-                        s.driverVersion = it; s.graphics("version", it)
+                        s.selectVulkanDriver(it, c.rendererDrivers.keys)
                     }
                     SettingsDivider()
                     SettingWrapperChoice(readConfig(s.graphicsConfig, "wrapper", ';')) { s.graphics("wrapper", it) }
