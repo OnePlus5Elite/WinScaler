@@ -250,8 +250,8 @@ fun ChoiceSheet(
                         }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(action.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = scheme.primary)
-                            Text(action.subtitle, style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+                            Text(action.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
+                            Text(action.subtitle, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurface)
                         }
                     }
                 }

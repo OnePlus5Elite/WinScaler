@@ -152,7 +152,11 @@ fun EnvironmentVariablesEditor(
                 }
             }
         }
-        OutlinedButton(onClick = { addOpen = true }, modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(
+            onClick = { addOpen = true },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp)
+        ) {
             Icon(Icons.Outlined.Add, null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.size(7.dp))
             Text(uiStr(R.string.l_lbl_add_variable))
