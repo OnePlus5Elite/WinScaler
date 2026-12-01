@@ -246,12 +246,12 @@ fun ChoiceSheet(
                             contentAlignment = Alignment.Center
                         ) {
                             if (action.busy) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-                            else Icon(action.icon, null, Modifier.size(26.dp), tint = scheme.primary)
+                            else Icon(action.icon, null, Modifier.size(26.dp), tint = scheme.onSurface)
                         }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(action.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = scheme.onSurface)
-                            Text(action.subtitle, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurface)
+                            Text(action.subtitle, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
                         }
                     }
                 }

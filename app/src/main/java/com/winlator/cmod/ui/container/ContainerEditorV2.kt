@@ -1389,7 +1389,10 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                 SettingsCard {
                     androidx.compose.material3.TextButton(
                         onClick = { com.winlator.cmod.ui.components.WindowsComponentsDialog.show(ctx, editing) },
-                        modifier = Modifier.fillMaxWidth().padding(4.dp)
+                        modifier = Modifier.fillMaxWidth().padding(4.dp),
+                        colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        )
                     ) { Text(uiStr(R.string.l_ed_download_windows_components_visual_c_net)) }
                 }
             }

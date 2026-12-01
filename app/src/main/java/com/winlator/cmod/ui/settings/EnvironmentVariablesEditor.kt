@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -117,21 +118,14 @@ fun EnvironmentVariablesEditor(
     fun commit() = onChanged(serializeEnvironmentVariables(rows))
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (rows.isEmpty()) {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                color = MaterialTheme.colorScheme.surface
-            ) {
+        SettingsCard {
+            if (rows.isEmpty()) {
                 Text(
                     uiStr(R.string.l_env_no_environment_variables_added),
                     modifier = Modifier.padding(14.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-            }
-        } else {
-            SettingsCard {
+            } else {
                 rows.forEachIndexed { index, row ->
                     EnvironmentVariableRow(
                         row = row,
@@ -151,15 +145,17 @@ fun EnvironmentVariablesEditor(
                     if (index != rows.lastIndex) SettingsDivider()
                 }
             }
-        }
-        OutlinedButton(
-            onClick = { addOpen = true },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp)
-        ) {
-            Icon(Icons.Outlined.Add, null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.size(7.dp))
-            Text(uiStr(R.string.l_lbl_add_variable))
+            SettingsDivider()
+            Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
+                OutlinedButton(
+                    onClick = { addOpen = true },
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Icon(Icons.Outlined.Add, null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.size(7.dp))
+                    Text(uiStr(R.string.l_lbl_add_variable))
+                }
+            }
         }
     }
 
