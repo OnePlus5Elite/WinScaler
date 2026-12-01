@@ -4,7 +4,7 @@
     <string name="l_hud_settings">Настройки HUD</string>
     <string name="l_hud_show_metrics">Показывать метрики</string>
     <string name="l_hud_fps">FPS</string>
-    <string name="l_hud_lows">Минимумы 1% / 0,1%</string>
+    <string name="l_hud_lows">1%/0.1%</string>
     <string name="l_hud_ram">ОЗУ</string>
     <string name="l_hud_mode_off">Выключен</string>
     <string name="l_hud_mode_yurnlator">YurNLator</string>
@@ -805,7 +805,7 @@
     <string name="l_dev_save_gpu_drivers">Сохранить драйверы GPU</string>
     <string name="l_dev_couldn_t_load_the_driver_lists">Не удалось загрузить списки драйверов. Проверьте подключение.</string>
     <string name="l_dev_saved">Сохранён</string>
-    <string name="l_drv_drive_letters">Буквы дисков</string>
+    <string name="l_drv_drive_letters">Диски</string>
     <string name="l_drv_changes_apply_to_this_container">Изменения применяются к этому контейнеру</string>
     <string name="l_drv_add_drive">Добавить диск</string>
     <string name="l_drv_no_custom_drives">Своих дисков нет</string>

@@ -4,7 +4,7 @@
     <string name="l_hud_settings">HUD Settings</string>
     <string name="l_hud_show_metrics">Show metrics</string>
     <string name="l_hud_fps">FPS</string>
-    <string name="l_hud_lows">1% / 0.1%</string>
+    <string name="l_hud_lows">1%/0.1%</string>
     <string name="l_hud_ram">RAM</string>
     <string name="l_hud_mode_off">Off</string>
     <string name="l_hud_mode_yurnlator">YurNLator</string>
