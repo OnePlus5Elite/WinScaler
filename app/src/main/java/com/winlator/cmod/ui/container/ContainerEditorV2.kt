@@ -888,40 +888,6 @@ private fun ContainerCategoryV2(
                 SettingWineRuntimeChoice("Wine / Proton", s.runtime, runtimes, installing, installWine) { s.runtime = it }
             }
             SettingsCard {
-                SettingChoice(
-                    "Audio Driver",
-                    audioEntries.firstOrNull { StringUtils.parseIdentifier(it).equals(s.audio, true) } ?: s.audio,
-                    audioEntries
-                ) { s.audio = StringUtils.parseIdentifier(it) }
-                if (s.audio == "oboe") {
-                    SettingsDivider()
-                    val latencyLabel = when (s.oboeProfile) {
-                        "ultra" -> "Low Latency"
-                        "stable" -> "Stable"
-                        else -> "Automatic"
-                    }
-                    SettingChoice("Oboe latency", latencyLabel, listOf("Automatic", "Low Latency", "Stable")) {
-                        s.oboeProfile = when (it) {
-                            "Low Latency" -> "ultra"
-                            "Stable" -> "stable"
-                            else -> "low"
-                        }
-                    }
-                    SettingsDivider()
-                    val apiLabel = when (s.oboeApi) {
-                        "aaudio" -> "AAudio"
-                        "opensles" -> "OpenSL ES"
-                        else -> "Automatic"
-                    }
-                    SettingChoice("Oboe backend", apiLabel, listOf("Automatic", "AAudio", "OpenSL ES")) {
-                        s.oboeApi = when (it) {
-                            "AAudio" -> "aaudio"
-                            "OpenSL ES" -> "opensles"
-                            else -> "auto"
-                        }
-                    }
-                }
-                SettingsDivider()
                 // 0 off, 2 YurNLator HUD, 3 MangoHud, 4 Bannerlator styles (the classic HUD, 1, opens the YurNLator one).
                 val hudOff = uiStr(R.string.l_hud_mode_off)
                 val hudYurNLator = uiStr(R.string.l_hud_mode_yurnlator)
@@ -1008,6 +974,40 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                     s.locale = normalizeLocaleValue(it)
                 }
                 SettingsDivider()
+                SettingChoice(
+                    "Audio Driver",
+                    audioEntries.firstOrNull { StringUtils.parseIdentifier(it).equals(s.audio, true) } ?: s.audio,
+                    audioEntries
+                ) { s.audio = StringUtils.parseIdentifier(it) }
+                if (s.audio == "oboe") {
+                    SettingsDivider()
+                    val latencyLabel = when (s.oboeProfile) {
+                        "ultra" -> "Low Latency"
+                        "stable" -> "Stable"
+                        else -> "Automatic"
+                    }
+                    SettingChoice("Oboe latency", latencyLabel, listOf("Automatic", "Low Latency", "Stable")) {
+                        s.oboeProfile = when (it) {
+                            "Low Latency" -> "ultra"
+                            "Stable" -> "stable"
+                            else -> "low"
+                        }
+                    }
+                    SettingsDivider()
+                    val apiLabel = when (s.oboeApi) {
+                        "aaudio" -> "AAudio"
+                        "opensles" -> "OpenSL ES"
+                        else -> "Automatic"
+                    }
+                    SettingChoice("Oboe backend", apiLabel, listOf("Automatic", "AAudio", "OpenSL ES")) {
+                        s.oboeApi = when (it) {
+                            "AAudio" -> "aaudio"
+                            "OpenSL ES" -> "opensles"
+                            else -> "auto"
+                        }
+                    }
+                }
+                SettingsDivider()
                 SettingChoice("MIDI SoundFont", s.soundFont.ifBlank { "Disabled" }, soundFonts) {
                     s.soundFont = if (it == "Disabled") "" else it
                 }
@@ -1015,8 +1015,6 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                 SettingToggle("Fullscreen Stretched", s.fullscreen) { s.fullscreen = it }
             }
             SettingsCard {
-                SettingChoice("Desktop Theme", s.desktopTheme, listOf("Dark", "Light")) { s.desktopTheme = it }
-                SettingsDivider()
                 SettingChoice("Desktop Background", s.desktopBackground, listOf("Image", "Solid Color")) { s.desktopBackground = it }
                 if (s.desktopBackground == "Image") {
                     SettingsDivider()
@@ -1041,6 +1039,8 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                         }
                     }
                 }
+                SettingsDivider()
+                SettingChoice("Desktop Theme", s.desktopTheme, listOf("Dark", "Light")) { s.desktopTheme = it }
                 SettingsDivider()
                 SettingChoice("Mouse Warp Override", s.mouseWarp, listOf("disable", "enable", "force")) { s.mouseWarp = it }
             }
