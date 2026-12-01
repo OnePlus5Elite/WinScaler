@@ -58,9 +58,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.winlator.cmod.core.ProtonPackageManager
 
-private val bundledRuntimeId = "bundled:${ProtonPackageManager.DEFAULT_IDENTIFIER}"
-private val bundledRuntimeName = ProtonPackageManager.getPackage(ProtonPackageManager.DEFAULT_IDENTIFIER)?.title
-    ?: "Proton 10.0-5 arm64ec"
+private val bundledRuntimeId = "bundled:${ProtonPackageManager.DEFAULT_INITIAL_IDENTIFIER}"
+private val bundledRuntimeName = ProtonPackageManager.getPackage(ProtonPackageManager.DEFAULT_INITIAL_IDENTIFIER)?.title
+    ?: "Proton 11.0-1 arm64ec"
 
 private val componentCategories = listOf(
     "Recommended", "Wine & Proton", "DXVK", "VKD3D", "FEXCore", "Box64", "WOWBox64", "GPU driver"

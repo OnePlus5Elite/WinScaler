@@ -39,9 +39,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.winlator.cmod.core.ProtonPackageManager
 
-private val bundledRuntimeId = "bundled:${ProtonPackageManager.DEFAULT_IDENTIFIER}"
-private val bundledRuntimeName = ProtonPackageManager.getPackage(ProtonPackageManager.DEFAULT_IDENTIFIER)?.title
-    ?: "Proton 10.0-5 arm64ec"
+private val bundledRuntimeId = "bundled:${ProtonPackageManager.DEFAULT_INITIAL_IDENTIFIER}"
+private val bundledRuntimeName = ProtonPackageManager.getPackage(ProtonPackageManager.DEFAULT_INITIAL_IDENTIFIER)?.title
+    ?: "Proton 11.0-1 arm64ec"
 
 @Composable
 internal fun OnboardingRuntimeSelectionScreen(
@@ -62,7 +62,7 @@ internal fun OnboardingRuntimeSelectionScreen(
                         installed = true,
                         recommended = true,
                         removable = true,
-                        runtimeIdentifier = ProtonPackageManager.DEFAULT_IDENTIFIER,
+                        runtimeIdentifier = ProtonPackageManager.DEFAULT_INITIAL_IDENTIFIER,
                         bundled = true
                     )
                 )
@@ -71,13 +71,19 @@ internal fun OnboardingRuntimeSelectionScreen(
                 .asSequence()
                 .filter { it.installed && (it.type == "Wine" || it.type == "Proton") }
                 .filter { !it.runtimeIdentifier.isNullOrBlank() }
-                .filterNot { it.runtimeIdentifier == ProtonPackageManager.DEFAULT_IDENTIFIER }
+                .filterNot {
+                    it.runtimeIdentifier == ProtonPackageManager.DEFAULT_IDENTIFIER ||
+                            it.runtimeIdentifier == ProtonPackageManager.DEFAULT_INITIAL_IDENTIFIER
+                }
                 .distinctBy { it.runtimeIdentifier }
                 .forEach(::add)
         }
     }
     var selected by rememberSaveable(runtimes) {
-        mutableStateOf(runtimes.firstOrNull()?.runtimeIdentifier.orEmpty())
+        mutableStateOf(
+            runtimes.firstOrNull { it.runtimeIdentifier == ProtonPackageManager.DEFAULT_INITIAL_IDENTIFIER }?.runtimeIdentifier
+                ?: runtimes.firstOrNull()?.runtimeIdentifier.orEmpty()
+        )
     }
 
     Column(Modifier.fillMaxSize()) {

@@ -85,6 +85,7 @@ import com.winlator.cmod.core.DefaultVersion
 import com.winlator.cmod.core.FileUtils
 import com.winlator.cmod.core.GPUInformation
 import com.winlator.cmod.core.ImageUtils
+import com.winlator.cmod.core.ProtonPackageManager
 import com.winlator.cmod.core.StringUtils
 import com.winlator.cmod.core.WineInfo
 import com.winlator.cmod.core.WineRegistryEditor
@@ -473,7 +474,7 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
 
     LaunchedEffect(editing?.id, runtimeOptions, revision) {
         if (editing != null || state.runtime.isNotBlank()) return@LaunchedEffect
-        val proton11 = runtimeOptions.firstOrNull { it.id.equals("proton-11.0-1-arm64ec", true) }
+        val proton11 = runtimeOptions.firstOrNull { it.id.equals(ProtonPackageManager.DEFAULT_INITIAL_IDENTIFIER, true) }
             ?: run {
                 state.runtime = runtimeOptions.firstOrNull { it.installed }?.id.orEmpty()
                 return@LaunchedEffect

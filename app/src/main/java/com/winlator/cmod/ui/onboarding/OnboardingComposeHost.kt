@@ -249,8 +249,16 @@ private fun OnboardingFlow(
         mutableStateOf(if (managerMode) OnboardingPage.Components else OnboardingPage.Theme)
     }
 
-    val hasInstalledRuntime = bundledInstalled.value || components.value.any {
-        it.installed && (it.type == "Wine" || it.type == "Proton") && !it.runtimeIdentifier.isNullOrBlank()
+    val hasInstalledRuntime = if (managerMode) {
+        components.value.any {
+            it.installed && (it.type == "Wine" || it.type == "Proton") && !it.runtimeIdentifier.isNullOrBlank()
+        }
+    } else {
+        bundledInstalled.value || components.value.any {
+            it.installed && (it.type == "Wine" || it.type == "Proton") &&
+                    !it.runtimeIdentifier.isNullOrBlank() &&
+                    it.runtimeIdentifier != WineInfo.MAIN_WINE_VERSION.identifier()
+        }
     }
 
     val runtimeReady = ready.value && hasInstalledRuntime

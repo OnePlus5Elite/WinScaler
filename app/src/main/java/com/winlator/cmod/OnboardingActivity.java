@@ -76,11 +76,12 @@ public class OnboardingActivity extends AppCompatActivity {
     public static final String EXTRA_AUTO_INSTALL_VERSION_CODE = "auto_install_version_code";
 
     private static final String PREF_INITIAL_WINE = "winz_initial_wine_version";
-    private static final String BUNDLED_RUNTIME_ID = "bundled:" + ProtonPackageManager.DEFAULT_IDENTIFIER;
+    public static final String DEFAULT_INITIAL_RUNTIME_IDENTIFIER = ProtonPackageManager.DEFAULT_INITIAL_IDENTIFIER;
+    private static final String BUNDLED_RUNTIME_ID = "bundled:" + DEFAULT_INITIAL_RUNTIME_IDENTIFIER;
     private static final String BUNDLED_RUNTIME_NAME =
-            ProtonPackageManager.getPackage(ProtonPackageManager.DEFAULT_IDENTIFIER) != null
-                    ? ProtonPackageManager.getPackage(ProtonPackageManager.DEFAULT_IDENTIFIER).title
-                    : ProtonPackageManager.DEFAULT_IDENTIFIER;
+            ProtonPackageManager.getPackage(DEFAULT_INITIAL_RUNTIME_IDENTIFIER) != null
+                    ? ProtonPackageManager.getPackage(DEFAULT_INITIAL_RUNTIME_IDENTIFIER).title
+                    : DEFAULT_INITIAL_RUNTIME_IDENTIFIER;
     private static final int REQUEST_STORAGE = 820;
     private static final int REQUEST_NOTIFICATIONS = 821;
     private static final int REQUEST_LOCAL_COMPONENT = 822;
@@ -129,8 +130,8 @@ public class OnboardingActivity extends AppCompatActivity {
                 this,
                 coreReady,
                 coreProgress,
-                WineRuntimeGuard.isBundledMainInstalled(this),
-                WineRuntimeGuard.isInUse(this, WineInfo.MAIN_WINE_VERSION.identifier()),
+                isDefaultInitialRuntimeInstalled(),
+                WineRuntimeGuard.isInUse(this, DEFAULT_INITIAL_RUNTIME_IDENTIFIER),
                 componentManagerMode,
                 new OnboardingCallbacks() {
                     @Override
@@ -199,6 +200,7 @@ public class OnboardingActivity extends AppCompatActivity {
         // Driver downloads are offered in Components / the container editor, not on first launch.
         if (componentManagerMode) loadRemoteDrivers();
         if (!coreReady) startCoreInstallation();
+        else if (!componentManagerMode && !isDefaultInitialRuntimeInstalled()) installBundledRuntime();
     }
 
     @Override
@@ -223,6 +225,7 @@ public class OnboardingActivity extends AppCompatActivity {
                 composeController.updateCore(coreReady, coreProgress);
                 refreshBundledRuntimeState();
                 syncComposeCatalog();
+                if (success && !componentManagerMode && !isDefaultInitialRuntimeInstalled()) installBundledRuntime();
                 if (!success) {
                     Toast.makeText(OnboardingActivity.this,
                             "WinZ core installation failed. Tap retry to try again.", Toast.LENGTH_LONG).show();
@@ -234,37 +237,53 @@ public class OnboardingActivity extends AppCompatActivity {
     private void refreshBundledRuntimeState() {
         if (composeController == null) return;
         composeController.updateBundledRuntime(
-                WineRuntimeGuard.isBundledMainInstalled(this),
-                WineRuntimeGuard.isInUse(this, WineInfo.MAIN_WINE_VERSION.identifier())
+                isDefaultInitialRuntimeInstalled(),
+                WineRuntimeGuard.isInUse(this, DEFAULT_INITIAL_RUNTIME_IDENTIFIER)
         );
     }
 
+    private boolean isDefaultInitialRuntimeInstalled() {
+        return ProtonPackageManager.isInstalled(this, DEFAULT_INITIAL_RUNTIME_IDENTIFIER);
+    }
+
     private void installBundledRuntime() {
-        if (installBusy || !coreReady) return;
+        if (installBusy || !coreReady || isDefaultInitialRuntimeInstalled()) return;
         installBusy = true;
         composeController.setInstallBusy(BUNDLED_RUNTIME_ID, true);
-        composeController.updateInstallProgress("Installing " + BUNDLED_RUNTIME_NAME, -1);
+        composeController.updateInstallProgress("Preparing " + BUNDLED_RUNTIME_NAME, 0);
         io.execute(() -> {
-            boolean success;
+            boolean installed = false;
+            boolean cancelled = false;
+            ProtonPackageManager.PackageInfo packageInfo = ProtonPackageManager.getPackage(DEFAULT_INITIAL_RUNTIME_IDENTIFIER);
+            File archive = new File(getCacheDir(), DEFAULT_INITIAL_RUNTIME_IDENTIFIER + ".pkg");
+            String key = "cmp:" + BUNDLED_RUNTIME_ID;
+            DownloadTracker.begin(key);
             try {
-                ImageFsInstaller.installWineFromAssets(null, OnboardingActivity.this);
-                success = WineRuntimeGuard.isBundledMainInstalled(OnboardingActivity.this);
-            } catch (Exception error) {
-                success = false;
+                if (packageInfo != null && ProtonPackageManager.downloadPackage(packageInfo, archive, key)) {
+                    DownloadTracker.installing(key);
+                    postInstallProgress("Installing " + BUNDLED_RUNTIME_NAME, 72);
+                    installed = ProtonPackageManager.installPackage(this, DEFAULT_INITIAL_RUNTIME_IDENTIFIER, archive);
+                }
+            } catch (DownloadTracker.CancelledException error) {
+                cancelled = true;
+            } finally {
+                archive.delete();
+                DownloadTracker.finish(key);
             }
-            final boolean installed = success;
+            final boolean installSucceeded = installed;
+            final boolean wasCancelled = cancelled;
             runOnUiThread(() -> {
                 installBusy = false;
                 composeController.setInstallBusy(null, false);
                 refreshBundledRuntimeState();
                 syncComposeCatalog();
-                if (!installed) Toast.makeText(this, "Unable to install " + BUNDLED_RUNTIME_NAME + ".", Toast.LENGTH_LONG).show();
+                if (!installSucceeded && !wasCancelled) Toast.makeText(this, "Unable to install " + BUNDLED_RUNTIME_NAME + ".", Toast.LENGTH_LONG).show();
             });
         });
     }
 
     private void requestRemoveBundledRuntime() {
-        String using = WineRuntimeGuard.getContainerUsing(this, WineInfo.MAIN_WINE_VERSION.identifier());
+        String using = WineRuntimeGuard.getContainerUsing(this, DEFAULT_INITIAL_RUNTIME_IDENTIFIER);
         if (using != null) {
             new AlertDialog.Builder(this)
                     .setTitle("Proton is in use")
@@ -286,7 +305,9 @@ public class OnboardingActivity extends AppCompatActivity {
         installBusy = true;
         composeController.setInstallBusy(BUNDLED_RUNTIME_ID, true);
         io.execute(() -> {
-            boolean removed = WineRuntimeGuard.removeBundledMain(this);
+            boolean removed = !WineRuntimeGuard.isInUse(this, DEFAULT_INITIAL_RUNTIME_IDENTIFIER);
+            if (removed) ProtonPackageManager.deletePackage(this, DEFAULT_INITIAL_RUNTIME_IDENTIFIER);
+            removed = removed && !isDefaultInitialRuntimeInstalled();
             runOnUiThread(() -> {
                 installBusy = false;
                 composeController.setInstallBusy(null, false);
@@ -362,7 +383,8 @@ public class OnboardingActivity extends AppCompatActivity {
         }
 
         for (ProtonPackageManager.PackageInfo packageInfo : ProtonPackageManager.getPackages()) {
-            if (ProtonPackageManager.DEFAULT_IDENTIFIER.equals(packageInfo.identifier)) continue;
+            if (ProtonPackageManager.DEFAULT_IDENTIFIER.equals(packageInfo.identifier)
+                    || DEFAULT_INITIAL_RUNTIME_IDENTIFIER.equals(packageInfo.identifier)) continue;
             ComponentItem item = new ComponentItem();
             item.packageInfo = packageInfo;
             item.type = "Proton";
@@ -990,6 +1012,7 @@ public class OnboardingActivity extends AppCompatActivity {
         if (selectedInitialWine != null && !selectedInitialWine.isEmpty() && runtimeInstalled(selectedInitialWine)) {
             return selectedInitialWine;
         }
+        if (isDefaultInitialRuntimeInstalled()) return DEFAULT_INITIAL_RUNTIME_IDENTIFIER;
         if (WineRuntimeGuard.isBundledMainInstalled(this)) return WineInfo.MAIN_WINE_VERSION.identifier();
         for (ContentProfile.ContentType type : ContentProfile.ContentType.values()) {
             String typeName = displayType(type);
