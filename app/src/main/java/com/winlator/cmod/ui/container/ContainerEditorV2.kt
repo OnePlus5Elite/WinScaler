@@ -1082,38 +1082,34 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                     if (it == "EGL" && s.filterMode > 1) s.filterMode = 0
                 }
                 SettingsDivider()
+                SettingChoice("GPU Name", s.gpuName, gpuNames) { s.gpuName = it; s.graphics("gpuName", it) }
+                SettingsDivider()
+                SettingChoice("Max Device Memory", s.maxMemory, listOf("0", "512", "1024", "2048", "4096", "8192", "12288", "16384")) {
+                    s.maxMemory = it; s.graphics("maxDeviceMemory", it)
+                }
+            }
+            SettingsCard {
+                Text(
+                    uiStr(R.string.l_cov_advanced),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                SettingsDivider()
                 SettingChoice(
                     "Color order (BGRA = swap red / blue)",
                     if (s.surfaceFormat == "bgra8") "BGRA" else "RGBA",
                     listOf("RGBA", "BGRA")
                 ) { s.surfaceFormat = if (it == "BGRA") "bgra8" else "rgba8" }
+                SettingsDivider()
                 if (s.renderer == "DisplayX") {
+                    SettingToggle("Bypass X11", s.trueDisplayX) { s.trueDisplayX = it }
                     SettingsDivider()
-                    SettingToggle("Bypass X11", s.trueDisplayX) {
-                        s.trueDisplayX = it
-                    }
+                    SettingToggle("Performance mode", s.displayXPerformanceMode) { s.displayXPerformanceMode = it }
                     SettingsDivider()
-                    SettingToggle("Performance mode", s.displayXPerformanceMode) {
-                        s.displayXPerformanceMode = it
-                    }
+                    SettingToggle("Present at refresh rate", s.displayXPresentAtRefreshRate) { s.displayXPresentAtRefreshRate = it }
                     SettingsDivider()
-                    SettingToggle("Present at refresh rate", s.displayXPresentAtRefreshRate) {
-                        s.displayXPresentAtRefreshRate = it
-                    }
                 } else {
-                    if (s.renderer != "EGL") {
-                        SettingsDivider()
-                        SettingChoice("Present Mode", s.rendererPresentMode, listOf("fifo", "mailbox")) {
-                            s.rendererPresentMode = it
-                        }
-                        catalog?.let { c ->
-                            SettingsDivider()
-                            SettingMappedChoice("Renderer Driver", s.rendererDriver, c.rendererDrivers) {
-                                s.rendererDriver = it
-                            }
-                        }
-                    }
-                    SettingsDivider()
                     val filters = if (s.renderer == "EGL") listOf("Bilinear", "Nearest neighbor")
                     else listOf(
                         "Bilinear",
@@ -1125,38 +1121,24 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                     SettingChoice("Texture Filter", filters.getOrElse(s.filterMode) { filters.first() }, filters) {
                         s.filterMode = filters.indexOf(it).coerceAtLeast(0)
                     }
+                    SettingsDivider()
                 }
-            }
-            SettingsCard {
                 SettingChoice(
                     "Graphics Driver",
                     graphicsEntries.firstOrNull { StringUtils.parseIdentifier(it).equals(s.graphicsDriver, true) } ?: s.graphicsDriver,
                     graphicsEntries
                 ) { s.selectGraphicsDriver(StringUtils.parseIdentifier(it)) }
+                SettingsDivider()
+                SettingChoice("Vulkan Version", s.vulkanVersion, listOf("1.1", "1.2", "1.3")) {
+                    s.vulkanVersion = it; s.graphics("vulkanVersion", it)
+                }
                 catalog?.let { c ->
-                    SettingsDivider()
-                    SettingDriverChoice("Driver Version", s.driverVersion, c.drivers, installing, installDriver) {
-                        s.driverVersion = it
-                        s.graphics("version", it)
-                    }
-                    SettingsDivider()
-                    SettingWrapperChoice(readConfig(s.graphicsConfig, "wrapper", ';')) { s.graphics("wrapper", it) }
                     SettingsDivider()
                     ContainerVulkanExtensionsV2(context, s.driverVersion, s.blacklistedExtensions) {
                         s.graphics("blacklistedExtensions", it)
                     }
                     SettingsDivider()
                 }
-                SettingChoice("Vulkan Version", s.vulkanVersion, listOf("1.1", "1.2", "1.3")) {
-                    s.vulkanVersion = it; s.graphics("vulkanVersion", it)
-                }
-                SettingsDivider()
-                SettingChoice("GPU Name", s.gpuName, gpuNames) { s.gpuName = it; s.graphics("gpuName", it) }
-                SettingsDivider()
-                SettingChoice("Max Device Memory", s.maxMemory, listOf("0", "512", "1024", "2048", "4096", "8192", "12288", "16384")) {
-                    s.maxMemory = it; s.graphics("maxDeviceMemory", it)
-                }
-                SettingsDivider()
                 SettingChoice("Driver Present Mode", s.driverPresentMode, listOf("mailbox", "fifo", "immediate", "relaxed")) {
                     s.driverPresentMode = it; s.graphics("presentMode", it)
                 }
@@ -1170,39 +1152,18 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                 SettingChoice("Resource Type", s.resourceType, listOf("auto", "dmabuf", "ahb", "opaque")) {
                     s.resourceType = it; s.graphics("resourceType", it)
                 }
-                // BCn emulation is for Mali and other GPUs without BCn; Adreno reads BCn itself.
-                if (com.winlator.cmod.core.GpuProfileManager.current(context) != com.winlator.cmod.core.GpuProfile.ADRENO) {
-                    SettingsDivider()
-                    SettingChoice("BCN Emulation", s.bcn, listOf("none", "partial", "full", "auto")) {
-                        s.bcn = it; s.graphics("bcnEmulation", it)
-                    }
-                    SettingsDivider()
-                    SettingChoice("BCN Emulation Type", s.bcnType, listOf("software", "compute")) {
-                        s.bcnType = it; s.graphics("bcnEmulationType", it)
-                    }
-                    if (s.bcnType == "compute") {
-                        SettingsDivider()
-                        val forcedLegacy = com.winlator.cmod.core.MaliCompat.forcesLegacyBcn(context, readConfig(s.graphicsConfig, "wrapper", ';'))
-                        SettingChoice("BCn layer (Winlator Mali)", if (forcedLegacy) "legacy" else s.bcnVersion, listOf("current", "legacy", "xclipse", "july13", "gseries")) { s.bcnVersion = it; s.graphics("bcnVersion", it) }
-                        if (forcedLegacy) Text(uiStr(R.string.l_ed_legacy_is_used_with_this_wrapper),
-                            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp))
-                        if (forcedLegacy || s.bcnVersion == "legacy") {
-                            SettingsDivider()
-                            SettingChoice("BCn transcode to", s.bcnTranscode, listOf("astc", "etc2", "etc1")) { s.bcnTranscode = it; s.graphics("bcnTranscode", it) }
-                            SettingsDivider()
-                            SettingChoice("BCn quality", s.bcnQuality, listOf("auto", "fast", "balanced", "high")) { s.bcnQuality = it; s.graphics("bcnQuality", it) }
-                        }
-                    }
-                    SettingsDivider()
-                    SettingToggle("BCN Emulation Cache", s.bcnCache) {
-                        s.bcnCache = it; s.graphics("bcnEmulationCache", if (it) "1" else "0")
-                    }
-                }
             }
         }
 
         "Compatibility" -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            catalog?.let { c ->
+                SettingsCard {
+                    SettingDriverChoice("Driver Version", s.driverVersion, c.drivers, installing, installDriver) {
+                        s.driverVersion = it
+                        s.graphics("version", it)
+                    }
+                }
+            }
             SettingsCard {
                 val shownWrapper = wrapperEntries.firstOrNull { StringUtils.parseIdentifier(it).equals(s.wrapper, true) } ?: s.wrapper
                 SettingChoice("DX Wrapper", shownWrapper, wrapperEntries) { s.wrapper = StringUtils.parseIdentifier(it) }
@@ -1263,6 +1224,57 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                     SettingsDivider()
                     SettingChoice("DDraw Wrapper", s.ddrawWrapper, listOf("none", "wined3d", "cnc-ddraw", "dd7to9", "d7vk")) {
                         s.ddrawWrapper = it; s.wrapperValue("ddrawrapper", it)
+                    }
+                }
+            }
+            SettingsCard {
+                Text(
+                    uiStr(R.string.l_cov_advanced),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                SettingsDivider()
+                catalog?.let { c ->
+                    SettingMappedChoice("Renderer Driver", s.rendererDriver, c.rendererDrivers) {
+                        s.rendererDriver = it
+                    }
+                    SettingsDivider()
+                }
+                if (s.renderer != "EGL") {
+                    SettingChoice("Present Mode", s.rendererPresentMode, listOf("fifo", "mailbox")) {
+                        s.rendererPresentMode = it
+                    }
+                    SettingsDivider()
+                }
+                SettingWrapperChoice(readConfig(s.graphicsConfig, "wrapper", ';')) { s.graphics("wrapper", it) }
+                // BCn emulation is for Mali and other GPUs without BCn; Adreno reads BCn itself.
+                if (com.winlator.cmod.core.GpuProfileManager.current(context) != com.winlator.cmod.core.GpuProfile.ADRENO) {
+                    SettingsDivider()
+                    SettingChoice("BCN Emulation", s.bcn, listOf("none", "partial", "full", "auto")) {
+                        s.bcn = it; s.graphics("bcnEmulation", it)
+                    }
+                    SettingsDivider()
+                    SettingChoice("BCN Emulation Type", s.bcnType, listOf("software", "compute")) {
+                        s.bcnType = it; s.graphics("bcnEmulationType", it)
+                    }
+                    if (s.bcnType == "compute") {
+                        SettingsDivider()
+                        val forcedLegacy = com.winlator.cmod.core.MaliCompat.forcesLegacyBcn(context, readConfig(s.graphicsConfig, "wrapper", ';'))
+                        SettingChoice("BCn layer (Winlator Mali)", if (forcedLegacy) "legacy" else s.bcnVersion, listOf("current", "legacy", "xclipse", "july13", "gseries")) { s.bcnVersion = it; s.graphics("bcnVersion", it) }
+                        if (forcedLegacy) Text(uiStr(R.string.l_ed_legacy_is_used_with_this_wrapper),
+                            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp))
+                        if (forcedLegacy || s.bcnVersion == "legacy") {
+                            SettingsDivider()
+                            SettingChoice("BCn transcode to", s.bcnTranscode, listOf("astc", "etc2", "etc1")) { s.bcnTranscode = it; s.graphics("bcnTranscode", it) }
+                            SettingsDivider()
+                            SettingChoice("BCn quality", s.bcnQuality, listOf("auto", "fast", "balanced", "high")) { s.bcnQuality = it; s.graphics("bcnQuality", it) }
+                        }
+                    }
+                    SettingsDivider()
+                    SettingToggle("BCN Emulation Cache", s.bcnCache) {
+                        s.bcnCache = it; s.graphics("bcnEmulationCache", if (it) "1" else "0")
                     }
                 }
             }
