@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -239,16 +240,24 @@ fun ChoiceSheet(
                     color = scheme.surface,
                     border = BorderStroke(1.dp, scheme.outlineVariant)
                 ) {
-                    Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (action.busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                        else Icon(action.icon, null, Modifier.size(20.dp), tint = scheme.primary)
-                        Spacer(Modifier.width(10.dp))
+                    Row(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            Modifier.size(42.dp).background(scheme.surfaceVariant, RoundedCornerShape(10.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (action.busy) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                            else Icon(action.icon, null, Modifier.size(26.dp), tint = scheme.primary)
+                        }
+                        Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
                             Text(action.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = scheme.primary)
                             Text(action.subtitle, style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
                         }
                     }
                 }
+            }
+            if (actions.isNotEmpty()) {
+                item(key = "choice-actions-spacing") { Spacer(Modifier.height(8.dp)) }
             }
             blocks.forEach { block ->
                 val head = block.first()
