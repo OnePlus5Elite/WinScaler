@@ -1230,88 +1230,6 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                     SettingText("Frame Rate", s.frameRate) {
                         s.frameRate = it.filter(Char::isDigit).take(4); s.wrapperValue("framerate", s.frameRate.ifBlank { "0" })
                     }
-                    SettingsDivider()
-                    SettingToggle("Max Frame Latency", s.maxFrameLatency) {
-                        s.maxFrameLatency = it; s.wrapperValue("maxFrameLatency", if (it) "1" else "0")
-                    }
-                    if (!com.winlator.cmod.core.GPUInformation.isAdrenoGPU(context)) {
-                        SettingsDivider()
-                        SettingToggle("Mali barrier tweaks", s.maliTweaks) {
-                            s.maliTweaks = it; s.wrapperValue("maliTweaks", if (it) "1" else "0")
-                        }
-                    }
-                    val asyncMode = dxvkAsyncMode(s.dxvkVersion)
-                    if (asyncMode != DxvkAsyncMode.NONE) {
-                        SettingsDivider()
-                        SettingToggle("Async", s.async) { s.async = it; s.wrapperValue("async", if (it) "1" else "0") }
-                    }
-                    if (asyncMode == DxvkAsyncMode.GPL_ASYNC) {
-                        SettingsDivider()
-                        SettingToggle("Async Cache", s.asyncCache) { s.asyncCache = it; s.wrapperValue("asyncCache", if (it) "1" else "0") }
-                    }
-                    SettingsDivider()
-                    SettingChoice("DDraw Wrapper", s.ddrawWrapper, listOf("none", "wined3d", "cnc-ddraw", "dd7to9", "d7vk")) {
-                        s.ddrawWrapper = it; s.wrapperValue("ddrawrapper", it)
-                    }
-                }
-            }
-            SettingsCard {
-                var advancedExpanded by remember { mutableStateOf(false) }
-                Row(
-                    modifier = Modifier.fillMaxWidth().clickable { advancedExpanded = !advancedExpanded }
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(uiStr(R.string.l_cov_advanced), modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
-                    Icon(if (advancedExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                        contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
-                }
-                if (advancedExpanded) {
-                SettingsDivider()
-                catalog?.let { c ->
-                    SettingMappedChoice("Renderer Driver", s.rendererDriver, c.rendererDrivers) {
-                        s.rendererDriver = it
-                        s.rendererDriverFollowsVulkan = it.equals(s.driverVersion, true)
-                    }
-                    SettingsDivider()
-                }
-                if (s.renderer != "EGL") {
-                    SettingChoice("Present Mode", s.rendererPresentMode, listOf("fifo", "mailbox")) {
-                        s.rendererPresentMode = it
-                    }
-                    SettingsDivider()
-                }
-                SettingWrapperChoice(readConfig(s.graphicsConfig, "wrapper", ';')) { s.graphics("wrapper", it) }
-                // BCn emulation is for Mali and other GPUs without BCn; Adreno reads BCn itself.
-                if (com.winlator.cmod.core.GpuProfileManager.current(context) != com.winlator.cmod.core.GpuProfile.ADRENO) {
-                    SettingsDivider()
-                    SettingChoice("BCN Emulation", s.bcn, listOf("none", "partial", "full", "auto")) {
-                        s.bcn = it; s.graphics("bcnEmulation", it)
-                    }
-                    SettingsDivider()
-                    SettingChoice("BCN Emulation Type", s.bcnType, listOf("software", "compute")) {
-                        s.bcnType = it; s.graphics("bcnEmulationType", it)
-                    }
-                    if (s.bcnType == "compute") {
-                        SettingsDivider()
-                        val forcedLegacy = com.winlator.cmod.core.MaliCompat.forcesLegacyBcn(context, readConfig(s.graphicsConfig, "wrapper", ';'))
-                        SettingChoice("BCn layer (Winlator Mali)", if (forcedLegacy) "legacy" else s.bcnVersion, listOf("current", "legacy", "xclipse", "july13", "gseries")) { s.bcnVersion = it; s.graphics("bcnVersion", it) }
-                        if (forcedLegacy) Text(uiStr(R.string.l_ed_legacy_is_used_with_this_wrapper),
-                            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp))
-                        if (forcedLegacy || s.bcnVersion == "legacy") {
-                            SettingsDivider()
-                            SettingChoice("BCn transcode to", s.bcnTranscode, listOf("astc", "etc2", "etc1")) { s.bcnTranscode = it; s.graphics("bcnTranscode", it) }
-                            SettingsDivider()
-                            SettingChoice("BCn quality", s.bcnQuality, listOf("auto", "fast", "balanced", "high")) { s.bcnQuality = it; s.graphics("bcnQuality", it) }
-                        }
-                    }
-                    SettingsDivider()
-                    SettingToggle("BCN Emulation Cache", s.bcnCache) {
-                        s.bcnCache = it; s.graphics("bcnEmulationCache", if (it) "1" else "0")
-                    }
-                }
                 }
             }
             SettingsCard {
@@ -1337,6 +1255,90 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                     }
                     SettingsDivider()
                     SettingPresetChoice(if (arm64) "WOWBox64 Preset" else "Box64 Preset", PresetKind.BOX64, s.boxPreset, "container-${s.editing?.id ?: "new"}") { s.boxPreset = it }
+                }
+            }
+            SettingsCard {
+                var advancedExpanded by remember { mutableStateOf(false) }
+                Row(
+                    modifier = Modifier.fillMaxWidth().clickable { advancedExpanded = !advancedExpanded }
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(uiStr(R.string.l_cov_advanced), modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                    Icon(if (advancedExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                        contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
+                }
+                if (advancedExpanded) {
+                    SettingsDivider()
+                    catalog?.let { c ->
+                        SettingMappedChoice("Renderer Driver", s.rendererDriver, c.rendererDrivers) {
+                            s.rendererDriver = it
+                            s.rendererDriverFollowsVulkan = it.equals(s.driverVersion, true)
+                        }
+                        SettingsDivider()
+                    }
+                    if (s.renderer != "EGL") {
+                        SettingChoice("Present Mode", s.rendererPresentMode, listOf("fifo", "mailbox")) {
+                            s.rendererPresentMode = it
+                        }
+                        SettingsDivider()
+                    }
+                    SettingWrapperChoice(readConfig(s.graphicsConfig, "wrapper", ';')) { s.graphics("wrapper", it) }
+                    if (s.wrapper.contains("dxvk", true)) {
+                        SettingsDivider()
+                        SettingToggle("Max Frame Latency", s.maxFrameLatency) {
+                            s.maxFrameLatency = it; s.wrapperValue("maxFrameLatency", if (it) "1" else "0")
+                        }
+                        if (!com.winlator.cmod.core.GPUInformation.isAdrenoGPU(context)) {
+                            SettingsDivider()
+                            SettingToggle("Mali barrier tweaks", s.maliTweaks) {
+                                s.maliTweaks = it; s.wrapperValue("maliTweaks", if (it) "1" else "0")
+                            }
+                        }
+                        val asyncMode = dxvkAsyncMode(s.dxvkVersion)
+                        if (asyncMode != DxvkAsyncMode.NONE) {
+                            SettingsDivider()
+                            SettingToggle("Async", s.async) { s.async = it; s.wrapperValue("async", if (it) "1" else "0") }
+                        }
+                        if (asyncMode == DxvkAsyncMode.GPL_ASYNC) {
+                            SettingsDivider()
+                            SettingToggle("Async Cache", s.asyncCache) { s.asyncCache = it; s.wrapperValue("asyncCache", if (it) "1" else "0") }
+                        }
+                        SettingsDivider()
+                        SettingChoice("DDraw Wrapper", s.ddrawWrapper, listOf("none", "wined3d", "cnc-ddraw", "dd7to9", "d7vk")) {
+                            s.ddrawWrapper = it; s.wrapperValue("ddrawrapper", it)
+                        }
+                    }
+                    // BCn emulation is for Mali and other GPUs without BCn; Adreno reads BCn itself.
+                    if (com.winlator.cmod.core.GpuProfileManager.current(context) != com.winlator.cmod.core.GpuProfile.ADRENO) {
+                        SettingsDivider()
+                        SettingChoice("BCN Emulation", s.bcn, listOf("none", "partial", "full", "auto")) {
+                            s.bcn = it; s.graphics("bcnEmulation", it)
+                        }
+                        SettingsDivider()
+                        SettingChoice("BCN Emulation Type", s.bcnType, listOf("software", "compute")) {
+                            s.bcnType = it; s.graphics("bcnEmulationType", it)
+                        }
+                        if (s.bcnType == "compute") {
+                            SettingsDivider()
+                            val forcedLegacy = com.winlator.cmod.core.MaliCompat.forcesLegacyBcn(context, readConfig(s.graphicsConfig, "wrapper", ';'))
+                            SettingChoice("BCn layer (Winlator Mali)", if (forcedLegacy) "legacy" else s.bcnVersion, listOf("current", "legacy", "xclipse", "july13", "gseries")) { s.bcnVersion = it; s.graphics("bcnVersion", it) }
+                            if (forcedLegacy) Text(uiStr(R.string.l_ed_legacy_is_used_with_this_wrapper),
+                                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp))
+                            if (forcedLegacy || s.bcnVersion == "legacy") {
+                                SettingsDivider()
+                                SettingChoice("BCn transcode to", s.bcnTranscode, listOf("astc", "etc2", "etc1")) { s.bcnTranscode = it; s.graphics("bcnTranscode", it) }
+                                SettingsDivider()
+                                SettingChoice("BCn quality", s.bcnQuality, listOf("auto", "fast", "balanced", "high")) { s.bcnQuality = it; s.graphics("bcnQuality", it) }
+                            }
+                        }
+                        SettingsDivider()
+                        SettingToggle("BCN Emulation Cache", s.bcnCache) {
+                            s.bcnCache = it; s.graphics("bcnEmulationCache", if (it) "1" else "0")
+                        }
+                    }
                 }
             }
         }
