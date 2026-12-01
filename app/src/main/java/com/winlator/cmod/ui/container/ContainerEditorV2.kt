@@ -1118,7 +1118,7 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(uiStr(R.string.l_cov_advanced), modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+                        style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                     Icon(if (advancedExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
                         contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
                 }
@@ -1185,17 +1185,15 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
         }
 
         "Compatibility" -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            catalog?.let { c ->
-                SettingsCard {
-                    SettingDriverChoice("Driver Version", s.driverVersion, c.drivers, installing, installDriver) {
-                        s.selectVulkanDriver(it, c.rendererDrivers.keys)
-                    }
-                }
-            }
             SettingsCard {
                 val shownWrapper = wrapperEntries.firstOrNull { StringUtils.parseIdentifier(it).equals(s.wrapper, true) } ?: s.wrapper
                 SettingChoice("DX Wrapper", shownWrapper, wrapperEntries) { s.wrapper = StringUtils.parseIdentifier(it) }
-                if (s.wrapper.contains("dxvk", true)) catalog?.let { c ->
+                catalog?.let { c ->
+                    SettingsDivider()
+                    SettingDriverChoice("Driver Version", s.driverVersion, c.drivers, installing, installDriver) {
+                        s.selectVulkanDriver(it, c.rendererDrivers.keys)
+                    }
+                    if (s.wrapper.contains("dxvk", true)) {
                     val dxvkCatalog = filterDxvkForVkd3d(c.dxvk, s.vkd3dVersion)
                     SettingsDivider()
                     SettingInstallChoice("DXVK Version", s.dxvkVersion, dxvkCatalog, installing, "DXVK", { v ->
