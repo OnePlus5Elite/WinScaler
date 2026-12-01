@@ -24,6 +24,12 @@ add_library(ssbs SHARED
 )
 target_link_libraries(ssbs dl)
 
+# Freeze wall-clock time for the GTA V Social Club launch chain; monotonic clocks stay real.
+add_library(fakeclock SHARED
+        winlator/fakeclock.c
+)
+target_link_libraries(fakeclock dl)
+
 # HUD (Bannerlator's styles): Adreno GPU load and clock through kgsl when its sysfs is closed to apps.
 add_library(gpuclock SHARED
         gpuclock/kgsl_clock.c

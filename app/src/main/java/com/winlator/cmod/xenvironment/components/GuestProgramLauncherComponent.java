@@ -606,6 +606,21 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
             Log.d("GuestLauncher", "Force SSBS: " + (forceSsbs ? "on" : "off"));
         }
 
+        if (this.envVars != null && this.envVars.has("YURN_GTA_FIXED_TIME_EPOCH")) {
+            File fakeClockSrc = new File(nativeLibDir, "libfakeclock.so");
+            File fakeClockDest = new File(imageFs.getLibDir(), "libfakeclock.so");
+            try {
+                if (fakeClockSrc.isFile()) FileUtils.copy(fakeClockSrc, fakeClockDest);
+                else Log.e("GuestLauncher", "libfakeclock.so missing from APK: " + fakeClockSrc);
+            } catch (Exception e) {
+                Log.e("GuestLauncher", "libfakeclock.so copy failed: " + e.getMessage());
+            }
+            if (fakeClockDest.isFile()) {
+                if (!ld_preload.isEmpty()) ld_preload += ":";
+                ld_preload += fakeClockDest.getAbsolutePath();
+            }
+        }
+
         Log.d("GuestLauncher", "Final LD_PRELOAD: " + ld_preload);
         execEnvVars.put("LD_PRELOAD", ld_preload);
 

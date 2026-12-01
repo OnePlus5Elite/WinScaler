@@ -11,6 +11,10 @@ import com.winlator.cmod.xenvironment.components.GuestProgramLauncherComponent;
 import com.winlator.cmod.xserver.ScreenInfo;
 
 import java.util.ArrayList;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
@@ -27,6 +31,12 @@ public final class GuestLaunch {
                                                        Shortcut shortcut, WineInfo wineInfo, LaunchConfig lc,
                                                        ScreenInfo screen, EnvVars overrides, boolean wayland,
                                                        Consumer<String> log) {
+        String exePath = shortcut != null ? shortcut.path : overrides.get("EXTRA_EXEC_ARGS");
+        Long fixedGtaEpoch = fixedGtaEpoch(exePath);
+        if (fixedGtaEpoch != null) {
+            overrides.put("YURN_GTA_FIXED_TIME_EPOCH", fixedGtaEpoch);
+            log.accept("[YurNLator] GTA V wall clock fixed to 2026-11-18");
+        }
         GuestProgramLauncherComponent launcher = new GuestProgramLauncherComponent(
                 contents, contents.getProfileByEntryName(container.getWineVersion()), shortcut);
         launcher.setContainer(container);
@@ -92,5 +102,23 @@ public final class GuestLaunch {
         LaunchEnv.user(envVars, container, shortcut);
         OpenGLEnv.apply(envVars, graphicsDriver, container, shortcut);
         LaunchEnv.defaults(envVars, container, shortcut, cpuTopology);
+    }
+
+    private static Long fixedGtaEpoch(String shortcutPath) {
+        if (!isGtaVLauncher(shortcutPath)) return null;
+        return LocalDate.of(2026, 11, 18).atTime(LocalTime.NOON)
+                .atZone(ZoneId.systemDefault()).toEpochSecond();
+    }
+
+    private static boolean isGtaVLauncher(String shortcutPath) {
+        if (shortcutPath == null) return false;
+        String path = shortcutPath.trim().replace('"', ' ');
+        int exeEnd = path.toLowerCase(Locale.ROOT).indexOf(".exe");
+        if (exeEnd >= 0) path = path.substring(0, exeEnd + 4);
+        int slash = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'));
+        String name = path.substring(slash + 1).trim().toLowerCase(Locale.ROOT);
+        return name.equals("playgtav.exe") || name.equals("gtavlauncher.exe") || name.equals("gta5.exe") ||
+                name.equals("gtav.exe") || name.equals("playgtav_be.exe") || name.equals("gtav_be.exe") ||
+                name.equals("gta5_be.exe");
     }
 }
