@@ -383,9 +383,6 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
         value = loadWineRuntimeOptions(context, allowNetwork = false)
         value = loadWineRuntimeOptions(context)
     }
-    LaunchedEffect(runtimeOptions, editing?.id) {
-        if (state.runtime.isBlank()) state.runtime = runtimeOptions.firstOrNull { it.installed }?.id.orEmpty()
-    }
     LaunchedEffect(editing?.id, state.driverVersion) {
         if (!state.openGlDefaultInitialized) {
             if (isTurnipDriver(state.driverVersion)) state.selectGraphicsDriver("freedreno")
@@ -474,10 +471,13 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
         state.fexPreset = com.winlator.cmod.fexcore.FEXCorePreset.COMPATIBILITY
     }
 
-    LaunchedEffect(template, runtimeOptions, revision) {
-        if (template != "setup" || editing != null) return@LaunchedEffect
+    LaunchedEffect(editing?.id, runtimeOptions, revision) {
+        if (editing != null || state.runtime.isNotBlank()) return@LaunchedEffect
         val proton11 = runtimeOptions.firstOrNull { it.id.equals("proton-11.0-1-arm64ec", true) }
-            ?: return@LaunchedEffect
+            ?: run {
+                state.runtime = runtimeOptions.firstOrNull { it.installed }?.id.orEmpty()
+                return@LaunchedEffect
+            }
         if (proton11.installed) state.runtime = proton11.id else installWine(proton11)
     }
 
@@ -1012,7 +1012,6 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                     s.soundFont = if (it == "Disabled") "" else it
                 }
                 SettingsDivider()
-                SettingToggle("Fullscreen Stretched", s.fullscreen) { s.fullscreen = it }
             }
             SettingsCard {
                 SettingChoice("Desktop Background", s.desktopBackground, listOf("Image", "Solid Color")) { s.desktopBackground = it }
@@ -1041,6 +1040,8 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                 }
                 SettingsDivider()
                 SettingChoice("Desktop Theme", s.desktopTheme, listOf("Dark", "Light")) { s.desktopTheme = it }
+                SettingsDivider()
+                SettingToggle("Fullscreen Stretched", s.fullscreen) { s.fullscreen = it }
                 SettingsDivider()
                 SettingChoice("Mouse Warp Override", s.mouseWarp, listOf("disable", "enable", "force")) { s.mouseWarp = it }
             }
