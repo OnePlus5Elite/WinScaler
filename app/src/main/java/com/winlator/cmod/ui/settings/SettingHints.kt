@@ -13,13 +13,6 @@ import com.winlator.cmod.ui.uiStr
  */
 internal object SettingHints {
     private val hardware: Map<String, Int> = mapOf(
-        "BCN Emulation" to R.string.l_hint_non_adreno,
-        "BCN Emulation Type" to R.string.l_hint_non_adreno,
-        "BCN Emulation Cache" to R.string.l_hint_non_adreno,
-        "BCn layer (Winlator Mali)" to R.string.l_hint_mali,
-        "BCn transcode to" to R.string.l_hint_mali,
-        "BCn quality" to R.string.l_hint_mali,
-        "Mali barrier tweaks" to R.string.l_hint_mali,
         "Rendering Mode" to R.string.l_hint_turnip,
         "Force SSBS (CPU speed fix, arm64ec)" to R.string.l_hint_ssbs,
         "Display backend" to R.string.l_hint_wayland,

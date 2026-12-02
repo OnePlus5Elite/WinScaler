@@ -4,7 +4,7 @@ package com.winlator.cmod.ui.container
 
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.ui.components.GlossaryButton
-import com.winlator.cmod.ui.components.ToggleTiles
+import com.winlator.cmod.ui.components.CollapsibleHudMetricTiles
 import com.winlator.cmod.session.MediaDecoder
 import com.winlator.cmod.ui.settings.BcnAdvancedSettings
 import com.winlator.cmod.ui.settings.EditorAdvancedCard
@@ -51,8 +51,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -925,74 +923,43 @@ private fun ContainerCategoryV2(
                 }
                 if (s.hudMode == 2) {
                     SettingsDivider()
-                    var hudExpanded by remember { mutableStateOf(false) }
-                    Surface(
-                        onClick = { hudExpanded = !hudExpanded },
-                        color = Color.Transparent,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(uiStr(R.string.l_hud_settings), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Text(uiStr(R.string.l_hud_show_metrics), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
-                                }
-                                Icon(
-                                    imageVector = if (hudExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                    contentDescription = null
-                                )
-                            }
-                            if (hudExpanded) {
-                                ToggleTiles(
-                                    listOf(
-                                        0 to uiStr(R.string.l_hud_fps), 12 to uiStr(R.string.l_qm_battery_temp), 7 to uiStr(R.string.l_hud_ram),
-                                        2 to uiStr(R.string.l_qm_gpu_load), 8 to uiStr(R.string.l_qm_gpu_clock), 9 to uiStr(R.string.l_qm_gpu_temp),
-                                        3 to uiStr(R.string.l_qm_cpu_load), 10 to uiStr(R.string.l_qm_cpu_clock), 11 to uiStr(R.string.l_qm_cpu_temp),
-                                        4 to uiStr(R.string.l_qm_power), 6 to uiStr(R.string.l_qm_renderer), 14 to uiStr(R.string.l_qm_gpu_name),
-                                        13 to uiStr(R.string.l_hud_lows)
-                                    ),
-                                    isOn = { index -> when (index) {
-                                        0 -> s.showFps
-                                        13 -> s.showLows
-                                        6 -> s.showRenderer
-                                        2 -> s.showGpu
-                                        8 -> s.showGpuClock
-                                        9 -> s.showGpuTemp
-                                        3 -> s.showCpu
-                                        10 -> s.showCpuClock
-                                        11 -> s.showCpuTemp
-                                        7 -> s.showRam
-                                        4 -> s.showBatt || s.showChargeState
-                                        12 -> s.showBatteryTemp
-                                        14 -> s.showGpuName
-                                        else -> false
-                                    } },
-                                    onToggle = { index, enabled -> when (index) {
-                                        0 -> s.showFps = enabled
-                                        13 -> s.showLows = enabled
-                                        6 -> s.showRenderer = enabled
-                                        2 -> s.showGpu = enabled
-                                        8 -> s.showGpuClock = enabled
-                                        9 -> s.showGpuTemp = enabled
-                                        3 -> s.showCpu = enabled
-                                        10 -> s.showCpuClock = enabled
-                                        11 -> s.showCpuTemp = enabled
-                                        7 -> s.showRam = enabled
-                                        4 -> { s.showBatt = enabled; s.showChargeState = enabled }
-                                        12 -> s.showBatteryTemp = enabled
-                                        14 -> s.showGpuName = enabled
-                                    } }
-                                )
-                            }
-                        }
-                    }
+                    CollapsibleHudMetricTiles(
+                        isOn = { index -> when (index) {
+                            0 -> s.showFps
+                            13 -> s.showLows
+                            6 -> s.showRenderer
+                            2 -> s.showGpu
+                            8 -> s.showGpuClock
+                            9 -> s.showGpuTemp
+                            3 -> s.showCpu
+                            10 -> s.showCpuClock
+                            11 -> s.showCpuTemp
+                            7 -> s.showRam
+                            4 -> s.showBatt || s.showChargeState
+                            12 -> s.showBatteryTemp
+                            14 -> s.showGpuName
+                            else -> false
+                        } },
+                        onToggle = { index, enabled -> when (index) {
+                            0 -> s.showFps = enabled
+                            13 -> s.showLows = enabled
+                            6 -> s.showRenderer = enabled
+                            2 -> s.showGpu = enabled
+                            8 -> s.showGpuClock = enabled
+                            9 -> s.showGpuTemp = enabled
+                            3 -> s.showCpu = enabled
+                            10 -> s.showCpuClock = enabled
+                            11 -> s.showCpuTemp = enabled
+                            7 -> s.showRam = enabled
+                            4 -> { s.showBatt = enabled; s.showChargeState = enabled }
+                            12 -> s.showBatteryTemp = enabled
+                            14 -> s.showGpuName = enabled
+                        } }
+                    )
                 }
-SettingsDivider()
-// Loaded hidden with the games, so the quick menu can switch MangoHud on any time (a small cost).
-SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
+                SettingsDivider()
+                // Loaded hidden with the games, so the quick menu can switch MangoHud on any time (a small cost).
+                SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
             }
             SettingsCard {
                 SettingChoice("Locale (LC_ALL)", localeDisplayValue(s.locale), localeEntries) {

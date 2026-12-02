@@ -89,16 +89,9 @@ internal fun BcnAdvancedSettings(context: Context, graphicsConfig: String, onCha
         SettingChoice(
             "BCn layer (Winlator Mali)",
             if (forcedLegacy) "legacy" else layer,
-            listOf("current", "legacy", "xclipse", "july13", "gseries")
+            listOf("current", "legacy", "xclipse", "july13", "gseries"),
+            supportingText = if (forcedLegacy) uiStr(R.string.l_ed_legacy_is_used_with_this_wrapper) else null
         ) { onChange("bcnVersion", it) }
-        if (forcedLegacy) {
-            Text(
-                uiStr(R.string.l_ed_legacy_is_used_with_this_wrapper),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
-            )
-        }
         if (forcedLegacy || layer == "legacy") {
             SettingsDivider()
             val transcode = readConfig(graphicsConfig, "bcnTranscode", ';').ifBlank { "astc" }

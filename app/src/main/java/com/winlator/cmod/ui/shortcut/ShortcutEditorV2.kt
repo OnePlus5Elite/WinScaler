@@ -4,7 +4,7 @@ package com.winlator.cmod.ui.shortcut
 
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.ui.components.GlossaryButton
-import com.winlator.cmod.ui.components.ToggleTiles
+import com.winlator.cmod.ui.components.CollapsibleHudMetricTiles
 import com.winlator.cmod.session.MediaDecoder
 import com.winlator.cmod.ui.settings.BcnAdvancedSettings
 import com.winlator.cmod.ui.settings.EditorAdvancedCard
@@ -753,21 +753,10 @@ private fun ShortcutCategoryV2(
                 }
                 SettingsDivider()
                 if (s.winlatorHudMode == 2) {
-                    Text(uiStr(R.string.l_hud_show_metrics), Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    androidx.compose.foundation.layout.Column(Modifier.padding(horizontal = 14.dp)) {
-                        ToggleTiles(
-                            listOf(
-                                0 to uiStr(R.string.l_hud_fps), 12 to uiStr(R.string.l_qm_battery_temp), 7 to uiStr(R.string.l_hud_ram),
-                                2 to uiStr(R.string.l_qm_gpu_load), 8 to uiStr(R.string.l_qm_gpu_clock), 9 to uiStr(R.string.l_qm_gpu_temp),
-                                3 to uiStr(R.string.l_qm_cpu_load), 10 to uiStr(R.string.l_qm_cpu_clock), 11 to uiStr(R.string.l_qm_cpu_temp),
-                                4 to uiStr(R.string.l_qm_power), 6 to uiStr(R.string.l_qm_renderer), 14 to uiStr(R.string.l_qm_gpu_name),
-                                13 to uiStr(R.string.l_hud_lows)
-                            ),
-                            isOn = { index -> s.hudMetricEnabled(index) },
-                            onToggle = s::setHudMetric
-                        )
-                    }
+                    CollapsibleHudMetricTiles(
+                        isOn = { index -> s.hudMetricEnabled(index) },
+                        onToggle = s::setHudMetric
+                    )
                     SettingsDivider()
                 }
                 // Loaded hidden with the game, so the quick menu can switch MangoHud on any time (a small cost).
@@ -903,8 +892,8 @@ private fun ShortcutCategoryV2(
                     s.surfaceFormat = if (it == "BGRA") "bgra8" else "rgba8"
                     s.saveRenderer()
                 }
+                SettingsDivider()
                 if (s.renderer == "DisplayX") {
-                    SettingsDivider()
                     SettingToggle("Bypass X11", s.trueDisplayX) {
                         s.trueDisplayX = it
                         s.saveRenderer()

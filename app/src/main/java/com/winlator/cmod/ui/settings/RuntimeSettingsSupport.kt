@@ -548,6 +548,7 @@ internal fun SettingChoice(
     label: String,
     selected: String,
     entries: List<String>,
+    supportingText: String? = null,
     onSelected: (String) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -575,6 +576,13 @@ internal fun SettingChoice(
                             overflow = TextOverflow.Ellipsis
                         )
                         SettingHint(label)
+                        if (supportingText != null) {
+                            Text(
+                                supportingText,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                     GlossaryHelpIcon(label)
                     // Kept away from the arrow: taps meant for the list often hit "?".
