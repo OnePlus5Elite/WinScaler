@@ -6,7 +6,6 @@ import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.Rect
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.view.ViewCompat
@@ -27,17 +26,10 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     defStyleAttr: Int = com.google.android.material.R.attr.bottomNavigationStyle
 ) : BottomNavigationView(context, attrs, defStyleAttr) {
 
-    private val outlinedItems = intArrayOf(
-        R.id.bottom_nav_stores,
-        R.id.bottom_nav_library,
-        R.id.bottom_nav_containers,
-        R.id.bottom_nav_settings
-    )
     private val preferences = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
     private val themeListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
         postInvalidateOnAnimation()
     }
-    private val itemBounds = Rect()
     private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
 
     init {
@@ -90,21 +82,11 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
         val density = resources.displayMetrics.density
-        val inset = 3f * density
-        val radius = 16f * density
         outlinePaint.color = WinlatorLegacyTheme.primary(context)
         outlinePaint.strokeWidth = 1.5f * density
-        for (id in outlinedItems) {
-            val item = findViewById<View>(id) ?: continue
-            if (item.visibility != View.VISIBLE || item.width == 0 || item.height == 0) continue
-            item.getDrawingRect(itemBounds)
-            offsetDescendantRectToMyCoords(item, itemBounds)
-            canvas.drawRoundRect(
-                itemBounds.left + inset, itemBounds.top + inset,
-                itemBounds.right - inset, itemBounds.bottom - inset,
-                radius, radius, outlinePaint
-            )
-        }
+        val inset = outlinePaint.strokeWidth / 2f
+        val radius = 25f * density - inset
+        canvas.drawRoundRect(inset, inset, width - inset, height - inset, radius, radius, outlinePaint)
     }
 
     private fun restoreForCurrentOrientation() {
