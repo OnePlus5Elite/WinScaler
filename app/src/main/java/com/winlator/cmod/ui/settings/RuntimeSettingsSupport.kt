@@ -98,6 +98,8 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import com.winlator.cmod.core.MaliCompat
 import com.winlator.cmod.core.DownloadTracker
+import com.winlator.cmod.ui.theme.WinlatorThemeManager
+import com.winlator.cmod.ui.theme.WinlatorThemeType
 
 /** Mali profile: hide versions that only work on Adreno (see [MaliCompat]). */
 internal class MaliFilter(val active: Boolean, val showAll: Boolean) {
@@ -905,6 +907,11 @@ internal fun CpuSelectorRow(
     selected: List<Boolean>,
     onToggle: (Int, Boolean) -> Unit
 ) {
+    val theme = WinlatorThemeManager.currentTheme()
+    val defaultLightAccent = theme == WinlatorThemeType.WHITE &&
+        WinlatorThemeManager.accent == 0 && WinlatorThemeManager.tint == 0
+    val activeBackground = if (defaultLightAccent) Color.Black else MaterialTheme.colorScheme.primary
+    val activeForeground = if (defaultLightAccent) Color.White else MaterialTheme.colorScheme.onPrimary
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(L10nDict.t(title), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -918,14 +925,14 @@ internal fun CpuSelectorRow(
                 Surface(
                     onClick = { onToggle(index, !selected[index]) },
                     shape = RoundedCornerShape(9.dp),
-                    color = if (selected[index]) Color.White else Color.Transparent,
-                    contentColor = if (selected[index]) Color.Black else MaterialTheme.colorScheme.onSurface,
-                    border = BorderStroke(1.dp, if (selected[index]) Color.White else MaterialTheme.colorScheme.outlineVariant)
+                    color = if (selected[index]) activeBackground else Color.Transparent,
+                    contentColor = if (selected[index]) activeForeground else MaterialTheme.colorScheme.onSurface,
+                    border = BorderStroke(1.dp, if (selected[index]) activeBackground else MaterialTheme.colorScheme.outlineVariant)
                 ) {
                     Text(
                         "CPU$index",
                         modifier = Modifier.padding(horizontal = 11.dp, vertical = 8.dp),
-                        color = if (selected[index]) Color.Black else MaterialTheme.colorScheme.onSurface,
+                        color = if (selected[index]) activeForeground else MaterialTheme.colorScheme.onSurface,
                         fontWeight = if (selected[index]) FontWeight.SemiBold else FontWeight.Normal
                     )
                 }
