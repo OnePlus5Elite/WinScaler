@@ -3,10 +3,17 @@
 package com.winlator.cmod.ui.container
 
 import com.winlator.cmod.ui.uiStr
-import com.winlator.cmod.ui.L10nDict
 import com.winlator.cmod.ui.components.GlossaryButton
 import com.winlator.cmod.ui.components.ToggleTiles
 import com.winlator.cmod.session.MediaDecoder
+import com.winlator.cmod.ui.settings.BcnAdvancedSettings
+import com.winlator.cmod.ui.settings.EditorAdvancedCard
+import com.winlator.cmod.ui.settings.EditorCategoryTile
+import com.winlator.cmod.ui.settings.WineD3dAdvancedSettings
+import com.winlator.cmod.ui.settings.editorCategories
+import com.winlator.cmod.ui.settings.turnipRenderingMode
+import com.winlator.cmod.ui.settings.turnipRenderingModes
+import com.winlator.cmod.ui.settings.withTurnipRenderingMode
 import com.winlator.cmod.ui.settings.CodecsCard
 import com.winlator.cmod.ui.settings.AdrenoUpscalerCard
 import com.winlator.cmod.core.Fsr4NpuManager
@@ -26,7 +33,6 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -131,7 +137,6 @@ import com.winlator.cmod.ui.settings.readConfig
 import com.winlator.cmod.ui.settings.writeConfig
 import com.winlator.cmod.winhandler.WinHandler
 import com.winlator.cmod.ui.components.SelectionFilterChip
-import com.winlator.cmod.ui.components.selectionTileBorder
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
@@ -240,12 +245,6 @@ private class ContainerEditorStateV2(
     var syncFrame by mutableStateOf(readConfig(graphicsConfig, "syncFrame", ';') == "1")
     var disablePresentWait by mutableStateOf(readConfig(graphicsConfig, "disablePresentWait", ';') == "1")
     var resourceType by mutableStateOf(readConfig(graphicsConfig, "resourceType", ';').ifBlank { "auto" })
-    var bcn by mutableStateOf(readConfig(graphicsConfig, "bcnEmulation", ';').ifBlank { "auto" })
-    var bcnType by mutableStateOf(readConfig(graphicsConfig, "bcnEmulationType", ';').ifBlank { "compute" })
-    var bcnVersion by mutableStateOf(readConfig(graphicsConfig, "bcnVersion", ';').ifBlank { "current" })
-    var bcnTranscode by mutableStateOf(readConfig(graphicsConfig, "bcnTranscode", ';').ifBlank { "astc" })
-    var bcnQuality by mutableStateOf(readConfig(graphicsConfig, "bcnQuality", ';').ifBlank { "auto" })
-    var bcnCache by mutableStateOf(readConfig(graphicsConfig, "bcnEmulationCache", ';') == "1")
 
     var wrapper by mutableStateOf(editing?.dxWrapper ?: Container.DEFAULT_DXWRAPPER)
     var wrapperConfig by mutableStateOf(editing?.dxWrapperConfig ?: Container.DEFAULT_DXWRAPPERCONFIG)
@@ -295,7 +294,7 @@ private class ContainerEditorStateV2(
     var runAsAdmin by mutableStateOf(editing?.let { com.winlator.cmod.session.AdminRun.containerOn(it) } ?: true)
     var startup by mutableIntStateOf(editing?.startupSelection?.toInt() ?: Container.STARTUP_SELECTION_ESSENTIAL.toInt())
     var openGlDefaultInitialized by mutableStateOf((editing?.getExtra("openGlDefaultInitialized", "0") ?: "0") == "1")
-    private val initialEnvVars = cleanContainerEnvironment(editing?.envVars ?: GpuProfileManager.defaultEnvVars(context))
+    private val initialEnvVars = cleanContainerEnvironment(editing?.envVars ?: GpuProfileManager.defaultEnvVars(context), keepTurnipDebug = editing != null)
     private val shouldAddMesaGlOverride = graphicsDriver.equals("freedreno", true) &&
         envValue(initialEnvVars, "MESA_GL_VERSION_OVERRIDE").isNullOrBlank()
     var autoMesaGlVersionOverride by mutableStateOf(
@@ -343,7 +342,7 @@ private class ContainerEditorStateV2(
     }
 
     fun setEnvironment(value: String) {
-        val cleaned = cleanContainerEnvironment(value)
+        val cleaned = cleanContainerEnvironment(value, keepTurnipDebug = true)
         if (autoMesaGlVersionOverride && envValue(cleaned, "MESA_GL_VERSION_OVERRIDE") != "3.3") {
             autoMesaGlVersionOverride = false
         }
@@ -400,7 +399,7 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
     val scope = rememberCoroutineScope()
 
     var category by remember { mutableStateOf("General") }
-    val categories = listOf("General", "Video", "Compatibility", "Input", "Advanced")
+    val categories = editorCategories
     val landscape = LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
     var revision by remember { mutableIntStateOf(0) }
     var installing by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -538,7 +537,7 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
     fun saveExisting(container: Container) {
         container.setName(state.name.trim().ifBlank { container.name })
         container.setScreenSize(normalizeResolution(state.screen))
-        container.setEnvVars(cleanContainerEnvironment(state.envVars))
+        container.setEnvVars(cleanContainerEnvironment(state.envVars, keepTurnipDebug = true))
         container.setCPUList(state.cpu64.indices.filter { state.cpu64[it] }.joinToString(","))
         container.setCPUListWoW64(state.cpu32.indices.filter { state.cpu32[it] }.joinToString(","))
         container.setSyncCpuTopology(state.syncCpu)
@@ -631,7 +630,7 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
             val data = JSONObject().apply {
                 put("name", state.name.trim().ifBlank { "Container-${manager.nextContainerId}" })
                 put("screenSize", normalizeResolution(state.screen))
-                put("envVars", cleanContainerEnvironment(state.envVars))
+                put("envVars", cleanContainerEnvironment(state.envVars, keepTurnipDebug = true))
                 put("cpuList", state.cpu64.indices.filter { state.cpu64[it] }.joinToString(","))
                 put("cpuListWoW64", state.cpu32.indices.filter { state.cpu32[it] }.joinToString(","))
                 if (state.syncCpu) put("syncCpuTopology", true)
@@ -817,7 +816,7 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
                                 modifier = Modifier.padding(8.dp)
                             )
                         }
-                        items(categories) { item -> ContainerNavItemV2(item, category == item) { category = item } }
+                        items(categories) { item -> EditorCategoryTile(item, category == item) { category = item } }
                     }
                 }
                 LazyColumn(
@@ -844,7 +843,7 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    items(categories) { item -> ContainerNavItemV2(item, category == item) { category = item } }
+                    items(categories) { item -> EditorCategoryTile(item, category == item) { category = item } }
                 }
                 LazyColumn(
                     Modifier.fillMaxSize().padding(horizontal = 14.dp),
@@ -864,24 +863,6 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun ContainerNavItemV2(label: String, selected: Boolean, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(10.dp),
-        color = if (selected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
-        border = MaterialTheme.colorScheme.selectionTileBorder(selected),
-        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
-    ) {
-        Text(
-            L10nDict.t(label),
-            Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-            color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }
 
@@ -1144,20 +1125,7 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                 onBackend = { s.upscalerBackend = it },
                 onSharpness = { s.upscalerSharpness = it }
             )
-            SettingsCard {
-                var advancedExpanded by remember { mutableStateOf(false) }
-                Row(
-                    modifier = Modifier.fillMaxWidth().clickable { advancedExpanded = !advancedExpanded }
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(uiStr(R.string.l_cov_advanced), modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                    Icon(if (advancedExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                        contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
-                }
-                if (advancedExpanded) {
-                SettingsDivider()
+            EditorAdvancedCard {
                 SettingChoice(
                     "Color order (BGRA = swap red / blue)",
                     if (s.surfaceFormat == "bgra8") "BGRA" else "RGBA",
@@ -1194,13 +1162,17 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                 SettingChoice("Vulkan Version", s.vulkanVersion, listOf("1.1", "1.2", "1.3")) {
                     s.vulkanVersion = it; s.graphics("vulkanVersion", it)
                 }
-                catalog?.let { c ->
+                if (isTurnipDriver(s.driverVersion)) {
                     SettingsDivider()
-                    ContainerVulkanExtensionsV2(context, s.driverVersion, s.blacklistedExtensions) {
-                        s.graphics("blacklistedExtensions", it)
+                    SettingChoice("Rendering Mode", turnipRenderingMode(s.envVars), turnipRenderingModes) {
+                        s.setEnvironment(withTurnipRenderingMode(s.envVars, it))
                     }
-                    SettingsDivider()
                 }
+                SettingsDivider()
+                ContainerVulkanExtensionsV2(context, s.driverVersion, s.blacklistedExtensions) {
+                    s.graphics("blacklistedExtensions", it)
+                }
+                SettingsDivider()
                 SettingChoice("Driver Present Mode", s.driverPresentMode, listOf("mailbox", "fifo", "immediate", "relaxed")) {
                     s.driverPresentMode = it; s.graphics("presentMode", it)
                 }
@@ -1214,7 +1186,7 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                 SettingChoice("Resource Type", s.resourceType, listOf("auto", "dmabuf", "ahb", "opaque")) {
                     s.resourceType = it; s.graphics("resourceType", it)
                 }
-                }
+                BcnAdvancedSettings(context, s.graphicsConfig, s::graphics)
             }
         }
 
@@ -1227,26 +1199,29 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                     SettingDriverChoice("Driver Version", s.driverVersion, c.drivers, installing, installDriver) {
                         s.selectVulkanDriver(it, c.rendererDrivers.keys)
                     }
-                    if (s.wrapper.contains("dxvk", true)) {
-                    val dxvkCatalog = filterDxvkForVkd3d(c.dxvk, s.vkd3dVersion)
-                    SettingsDivider()
-                    SettingInstallChoice("DXVK Version", s.dxvkVersion, dxvkCatalog, installing, "DXVK", { v ->
-                        installRuntime("DXVK", v) { installed -> s.selectDxvkVersion(installed) }
-                    }) { s.selectDxvkVersion(it) }
-                    SettingsDivider()
-                    SettingInstallChoice("VKD3D Version", s.vkd3dVersion, c.vkd3d, installing, "VKD3D", { v ->
-                        installRuntime("VKD3D", v) { installed ->
-                            s.vkd3dVersion = installed
-                            s.wrapperValue("vkd3dVersion", installed)
-                            if (isVkd3dEnabled(installed) && !isDxvkCompatibleWithVkd3d(s.dxvkVersion)) {
+                }
+                if (s.wrapper.contains("dxvk", true)) {
+                    catalog?.let { c ->
+                        val dxvkCatalog = filterDxvkForVkd3d(c.dxvk, s.vkd3dVersion)
+                        SettingsDivider()
+                        SettingInstallChoice("DXVK Version", s.dxvkVersion, dxvkCatalog, installing, "DXVK", { v ->
+                            installRuntime("DXVK", v) { installed -> s.selectDxvkVersion(installed) }
+                        }) { s.selectDxvkVersion(it) }
+                        SettingsDivider()
+                        SettingInstallChoice("VKD3D Version", s.vkd3dVersion, c.vkd3d, installing, "VKD3D", { v ->
+                            installRuntime("VKD3D", v) { installed ->
+                                s.vkd3dVersion = installed
+                                s.wrapperValue("vkd3dVersion", installed)
+                                if (isVkd3dEnabled(installed) && !isDxvkCompatibleWithVkd3d(s.dxvkVersion)) {
+                                    c.dxvk.all.firstOrNull { candidate -> isDxvkCompatibleWithVkd3d(candidate) && candidate in c.dxvk.installed }?.let(s::selectDxvkVersion)
+                                }
+                            }
+                        }) {
+                            s.vkd3dVersion = it
+                            s.wrapperValue("vkd3dVersion", it)
+                            if (isVkd3dEnabled(it) && !isDxvkCompatibleWithVkd3d(s.dxvkVersion)) {
                                 c.dxvk.all.firstOrNull { candidate -> isDxvkCompatibleWithVkd3d(candidate) && candidate in c.dxvk.installed }?.let(s::selectDxvkVersion)
                             }
-                        }
-                    }) {
-                        s.vkd3dVersion = it
-                        s.wrapperValue("vkd3dVersion", it)
-                        if (isVkd3dEnabled(it) && !isDxvkCompatibleWithVkd3d(s.dxvkVersion)) {
-                            c.dxvk.all.firstOrNull { candidate -> isDxvkCompatibleWithVkd3d(candidate) && candidate in c.dxvk.installed }?.let(s::selectDxvkVersion)
                         }
                     }
                     SettingsDivider()
@@ -1261,7 +1236,6 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                     SettingsDivider()
                     SettingText("Frame Rate", s.frameRate) {
                         s.frameRate = it.filter(Char::isDigit).take(4); s.wrapperValue("framerate", s.frameRate.ifBlank { "0" })
-                    }
                     }
                 }
             }
@@ -1290,88 +1264,47 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                     SettingPresetChoice(if (arm64) "WOWBox64 Preset" else "Box64 Preset", PresetKind.BOX64, s.boxPreset, "container-${s.editing?.id ?: "new"}") { s.boxPreset = it }
                 }
             }
-            SettingsCard {
-                var advancedExpanded by remember { mutableStateOf(false) }
-                Row(
-                    modifier = Modifier.fillMaxWidth().clickable { advancedExpanded = !advancedExpanded }
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(uiStr(R.string.l_cov_advanced), modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                    Icon(if (advancedExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                        contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
-                }
-                if (advancedExpanded) {
+            EditorAdvancedCard {
+                catalog?.let { c ->
+                    SettingMappedChoice("Renderer Driver", s.rendererDriver, c.rendererDrivers) {
+                        s.rendererDriver = it
+                        s.rendererDriverFollowsVulkan = it.equals(s.driverVersion, true)
+                    }
                     SettingsDivider()
-                    catalog?.let { c ->
-                        SettingMappedChoice("Renderer Driver", s.rendererDriver, c.rendererDrivers) {
-                            s.rendererDriver = it
-                            s.rendererDriverFollowsVulkan = it.equals(s.driverVersion, true)
-                        }
-                        SettingsDivider()
+                }
+                if (s.renderer != "EGL") {
+                    SettingChoice("Present Mode", s.rendererPresentMode, listOf("fifo", "mailbox")) {
+                        s.rendererPresentMode = it
                     }
-                    if (s.renderer != "EGL") {
-                        SettingChoice("Present Mode", s.rendererPresentMode, listOf("fifo", "mailbox")) {
-                            s.rendererPresentMode = it
-                        }
-                        SettingsDivider()
+                    SettingsDivider()
+                }
+                SettingWrapperChoice(readConfig(s.graphicsConfig, "wrapper", ';')) { s.graphics("wrapper", it) }
+                if (s.wrapper.contains("dxvk", true)) {
+                    SettingsDivider()
+                    SettingToggle("Max Frame Latency", s.maxFrameLatency) {
+                        s.maxFrameLatency = it; s.wrapperValue("maxFrameLatency", if (it) "1" else "0")
                     }
-                    SettingWrapperChoice(readConfig(s.graphicsConfig, "wrapper", ';')) { s.graphics("wrapper", it) }
-                    if (s.wrapper.contains("dxvk", true)) {
+                    if (!com.winlator.cmod.core.GPUInformation.isAdrenoGPU(context)) {
                         SettingsDivider()
-                        SettingToggle("Max Frame Latency", s.maxFrameLatency) {
-                            s.maxFrameLatency = it; s.wrapperValue("maxFrameLatency", if (it) "1" else "0")
-                        }
-                        if (!com.winlator.cmod.core.GPUInformation.isAdrenoGPU(context)) {
-                            SettingsDivider()
-                            SettingToggle("Mali barrier tweaks", s.maliTweaks) {
-                                s.maliTweaks = it; s.wrapperValue("maliTweaks", if (it) "1" else "0")
-                            }
-                        }
-                        val asyncMode = dxvkAsyncMode(s.dxvkVersion)
-                        if (asyncMode != DxvkAsyncMode.NONE) {
-                            SettingsDivider()
-                            SettingToggle("Async", s.async) { s.async = it; s.wrapperValue("async", if (it) "1" else "0") }
-                        }
-                        if (asyncMode == DxvkAsyncMode.GPL_ASYNC) {
-                            SettingsDivider()
-                            SettingToggle("Async Cache", s.asyncCache) { s.asyncCache = it; s.wrapperValue("asyncCache", if (it) "1" else "0") }
-                        }
-                        SettingsDivider()
-                        SettingChoice("DDraw Wrapper", s.ddrawWrapper, listOf("none", "wined3d", "cnc-ddraw", "dd7to9", "d7vk")) {
-                            s.ddrawWrapper = it; s.wrapperValue("ddrawrapper", it)
+                        SettingToggle("Mali barrier tweaks", s.maliTweaks) {
+                            s.maliTweaks = it; s.wrapperValue("maliTweaks", if (it) "1" else "0")
                         }
                     }
-                    // BCn emulation is for Mali and other GPUs without BCn; Adreno reads BCn itself.
-                    if (com.winlator.cmod.core.GpuProfileManager.current(context) != com.winlator.cmod.core.GpuProfile.ADRENO) {
+                    val asyncMode = dxvkAsyncMode(s.dxvkVersion)
+                    if (asyncMode != DxvkAsyncMode.NONE) {
                         SettingsDivider()
-                        SettingChoice("BCN Emulation", s.bcn, listOf("none", "partial", "full", "auto")) {
-                            s.bcn = it; s.graphics("bcnEmulation", it)
-                        }
-                        SettingsDivider()
-                        SettingChoice("BCN Emulation Type", s.bcnType, listOf("software", "compute")) {
-                            s.bcnType = it; s.graphics("bcnEmulationType", it)
-                        }
-                        if (s.bcnType == "compute") {
-                            SettingsDivider()
-                            val forcedLegacy = com.winlator.cmod.core.MaliCompat.forcesLegacyBcn(context, readConfig(s.graphicsConfig, "wrapper", ';'))
-                            SettingChoice("BCn layer (Winlator Mali)", if (forcedLegacy) "legacy" else s.bcnVersion, listOf("current", "legacy", "xclipse", "july13", "gseries")) { s.bcnVersion = it; s.graphics("bcnVersion", it) }
-                            if (forcedLegacy) Text(uiStr(R.string.l_ed_legacy_is_used_with_this_wrapper),
-                                style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp))
-                            if (forcedLegacy || s.bcnVersion == "legacy") {
-                                SettingsDivider()
-                                SettingChoice("BCn transcode to", s.bcnTranscode, listOf("astc", "etc2", "etc1")) { s.bcnTranscode = it; s.graphics("bcnTranscode", it) }
-                                SettingsDivider()
-                                SettingChoice("BCn quality", s.bcnQuality, listOf("auto", "fast", "balanced", "high")) { s.bcnQuality = it; s.graphics("bcnQuality", it) }
-                            }
-                        }
-                        SettingsDivider()
-                        SettingToggle("BCN Emulation Cache", s.bcnCache) {
-                            s.bcnCache = it; s.graphics("bcnEmulationCache", if (it) "1" else "0")
-                        }
+                        SettingToggle("Async", s.async) { s.async = it; s.wrapperValue("async", if (it) "1" else "0") }
                     }
+                    if (asyncMode == DxvkAsyncMode.GPL_ASYNC) {
+                        SettingsDivider()
+                        SettingToggle("Async Cache", s.asyncCache) { s.asyncCache = it; s.wrapperValue("asyncCache", if (it) "1" else "0") }
+                    }
+                    SettingsDivider()
+                    SettingChoice("DDraw Wrapper", s.ddrawWrapper, listOf("none", "wined3d", "cnc-ddraw", "dd7to9", "d7vk")) {
+                        s.ddrawWrapper = it; s.wrapperValue("ddrawrapper", it)
+                    }
+                } else {
+                    WineD3dAdvancedSettings(s.wrapperConfig, s::wrapperValue)
                 }
             }
         }
@@ -1408,7 +1341,7 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                 SettingsDivider()
                 SettingSyncChoice(s.envVars) { s.setEnvironment(it) }
             }
-            EnvironmentVariablesEditor(cleanContainerEnvironment(s.envVars), onChanged = { s.setEnvironment(it) })
+            EnvironmentVariablesEditor(cleanContainerEnvironment(s.envVars, keepTurnipDebug = true), onChanged = { s.setEnvironment(it) })
             SettingsCard {
                 containerComponentRowsV2.forEachIndexed { index, (key, label) ->
                     val entries = listOf("Builtin (Wine)", "Native (Windows)")

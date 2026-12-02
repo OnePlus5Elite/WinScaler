@@ -3,10 +3,17 @@
 package com.winlator.cmod.ui.shortcut
 
 import com.winlator.cmod.ui.uiStr
-import com.winlator.cmod.ui.L10nDict
 import com.winlator.cmod.ui.components.GlossaryButton
 import com.winlator.cmod.ui.components.ToggleTiles
 import com.winlator.cmod.session.MediaDecoder
+import com.winlator.cmod.ui.settings.BcnAdvancedSettings
+import com.winlator.cmod.ui.settings.EditorAdvancedCard
+import com.winlator.cmod.ui.settings.EditorCategoryTile
+import com.winlator.cmod.ui.settings.WineD3dAdvancedSettings
+import com.winlator.cmod.ui.settings.editorCategories
+import com.winlator.cmod.ui.settings.turnipRenderingMode
+import com.winlator.cmod.ui.settings.turnipRenderingModes
+import com.winlator.cmod.ui.settings.withTurnipRenderingMode
 import com.winlator.cmod.ui.settings.CodecsRows
 import com.winlator.cmod.ui.settings.AdrenoUpscalerCard
 import com.winlator.cmod.core.Fsr4NpuManager
@@ -43,12 +50,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Extension
-import androidx.compose.material.icons.outlined.Gamepad
-import androidx.compose.material.icons.outlined.Monitor
 import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.Terminal
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -78,7 +80,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.OutlinedButton
@@ -135,7 +136,6 @@ import com.winlator.cmod.ui.settings.normalizeResolution
 import com.winlator.cmod.ui.settings.readConfig
 import com.winlator.cmod.ui.settings.writeConfig
 import com.winlator.cmod.winhandler.WinHandler
-import com.winlator.cmod.ui.components.selectionTileBorder
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import java.io.File
@@ -165,7 +165,6 @@ private val execArgumentPresetsV2 = listOf(
     "/d3d9"
 )
 
-private data class ShortcutCategoryItemV2(val label: String, val icon: ImageVector)
 
 private class ShortcutEditorStateV2(val shortcut: Shortcut) {
     val container: Container = shortcut.container
@@ -211,12 +210,6 @@ private class ShortcutEditorStateV2(val shortcut: Shortcut) {
     var syncFrame by mutableStateOf(readConfig(graphicsConfig, "syncFrame", ';') == "1")
     var disablePresentWait by mutableStateOf(readConfig(graphicsConfig, "disablePresentWait", ';') == "1")
     var resourceType by mutableStateOf(readConfig(graphicsConfig, "resourceType", ';').ifBlank { "auto" })
-    var bcn by mutableStateOf(readConfig(graphicsConfig, "bcnEmulation", ';').ifBlank { "auto" })
-    var bcnType by mutableStateOf(readConfig(graphicsConfig, "bcnEmulationType", ';').ifBlank { "compute" })
-    var bcnVersion by mutableStateOf(readConfig(graphicsConfig, "bcnVersion", ';').ifBlank { "current" })
-    var bcnTranscode by mutableStateOf(readConfig(graphicsConfig, "bcnTranscode", ';').ifBlank { "astc" })
-    var bcnQuality by mutableStateOf(readConfig(graphicsConfig, "bcnQuality", ';').ifBlank { "auto" })
-    var bcnCache by mutableStateOf(readConfig(graphicsConfig, "bcnEmulationCache", ';') == "1")
     var gpuName by mutableStateOf(readConfig(graphicsConfig, "gpuName", ';').ifBlank { "Device" })
     var blacklistedExtensions by mutableStateOf(readConfig(graphicsConfig, "blacklistedExtensions", ';'))
 
@@ -236,11 +229,6 @@ private class ShortcutEditorStateV2(val shortcut: Shortcut) {
     var async by mutableStateOf(readConfig(wrapperConfig, "async", ',') == "1")
     var asyncCache by mutableStateOf(readConfig(wrapperConfig, "asyncCache", ',') == "1")
     var ddrawWrapper by mutableStateOf(readConfig(wrapperConfig, "ddrawrapper", ',').ifBlank { "wined3d" })
-    var csmt by mutableStateOf(readConfig(wrapperConfig, "csmt", ',') != "0")
-    var strictShaderMath by mutableStateOf(readConfig(wrapperConfig, "strict_shader_math", ',') == "1")
-    var offscreenMode by mutableStateOf(readConfig(wrapperConfig, "OffscreenRenderingMode", ',').ifBlank { "fbo" })
-    var wineRenderer by mutableStateOf(readConfig(wrapperConfig, "renderer", ',').ifBlank { "vulkan" })
-    var videoMemory by mutableStateOf(readConfig(wrapperConfig, "videoMemorySize", ',').ifBlank { "2048" })
 
     private val emulatorRaw = StringUtils.parseIdentifier(shortcut.getExtra("emulator", container.getEmulator()))
     var emulator by mutableStateOf(if (!arm64) "Box64" else if (emulatorRaw.equals("FEXCore", true)) "FEXCore" else "WOWBox64")
@@ -308,14 +296,6 @@ private class ShortcutEditorStateV2(val shortcut: Shortcut) {
     var hudShowGpuClock by mutableStateOf(shortcut.getExtra("hud_show_gpu_clock", container.getExtra("hud_show_gpu_clock", "true")) != "false")
     var hudShowLows by mutableStateOf(shortcut.getExtra("hud_show_lows", container.getExtra("hud_show_lows", "true")) != "false")
     var dxvkHud by mutableStateOf(!envValue(envVars, "DXVK_HUD").isNullOrBlank())
-    var renderingMode by mutableStateOf(
-        when {
-            envValue(envVars, "TU_AUTOTUNE_ALGO").equals("profiled", true) -> "Autotuner Profiled"
-            envValue(envVars, "TU_DEBUG")?.split(',')?.any { it.equals("gmem", true) } == true -> "Gmem"
-            envValue(envVars, "TU_DEBUG")?.split(',')?.any { it.equals("sysmem", true) } == true -> "Sysmem"
-            else -> "None"
-        }
-    )
     val components = mutableStateMapOf<String, Int>().apply {
         putAll(parseShortcutComponentsV2(shortcut.getExtra("wincomponents", container.getWinComponents())))
     }
@@ -468,19 +448,6 @@ private class ShortcutEditorStateV2(val shortcut: Shortcut) {
         setEnvironment(envPut(envVars, "DXVK_HUD", if (enabled) "fps,devinfo,gpuload,version" else null))
     }
 
-    fun applyRenderingMode(mode: String) {
-        renderingMode = mode
-        var next = envPut(envVars, "TU_DEBUG", null)
-        next = envPut(next, "TU_AUTOTUNE_ALGO", null)
-        next = when (mode) {
-            "Sysmem" -> envPut(next, "TU_DEBUG", "sysmem")
-            "Gmem" -> envPut(next, "TU_DEBUG", "gmem")
-            "Autotuner Profiled" -> envPut(next, "TU_AUTOTUNE_ALGO", "profiled")
-            else -> next
-        }
-        setEnvironment(next)
-    }
-
     fun saveRenderer() {
         shortcut.setRendererNative(renderer == "EGL")
         shortcut.setUseDisplayX(renderer == "DisplayX")
@@ -631,13 +598,7 @@ internal fun ShortcutEditorV2(fragment: Fragment, shortcut: Shortcut, close: () 
     }
 
     var category by remember { mutableStateOf("General") }
-    val categories = listOf(
-        ShortcutCategoryItemV2("General", Icons.Outlined.Settings),
-        ShortcutCategoryItemV2("Video", Icons.Outlined.Monitor),
-        ShortcutCategoryItemV2("Compatibility", Icons.Outlined.Tune),
-        ShortcutCategoryItemV2("Input", Icons.Outlined.Gamepad),
-        ShortcutCategoryItemV2("Advanced", Icons.Outlined.Terminal)
-    )
+    val categories = editorCategories
     val landscape = LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
 
     Scaffold(
@@ -675,13 +636,13 @@ internal fun ShortcutEditorV2(fragment: Fragment, shortcut: Shortcut, close: () 
                             )
                         }
                         items(categories) { item ->
-                            ShortcutNavItemV2(item.label, item.icon, category == item.label) { category = item.label }
+                            EditorCategoryTile(item, category == item) { category = item }
                         }
                     }
                 }
                 LazyColumn(
                     Modifier.weight(1f).fillMaxHeight(),
-                    contentPadding = PaddingValues(bottom = 16.dp),
+                    contentPadding = PaddingValues(bottom = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item(category) {
@@ -702,12 +663,12 @@ internal fun ShortcutEditorV2(fragment: Fragment, shortcut: Shortcut, close: () 
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     items(categories) { item ->
-                        ShortcutNavItemV2(item.label, item.icon, category == item.label) { category = item.label }
+                        EditorCategoryTile(item, category == item) { category = item }
                     }
                 }
                 LazyColumn(
                     Modifier.fillMaxSize().padding(horizontal = 14.dp),
-                    contentPadding = PaddingValues(bottom = 18.dp),
+                    contentPadding = PaddingValues(bottom = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item(category) {
@@ -724,31 +685,6 @@ internal fun ShortcutEditorV2(fragment: Fragment, shortcut: Shortcut, close: () 
     }
 }
 
-@Composable
-private fun ShortcutNavItemV2(label: String, icon: ImageVector, selected: Boolean, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-        shape = RoundedCornerShape(10.dp),
-        color = if (selected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
-        contentColor = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-        border = MaterialTheme.colorScheme.selectionTileBorder(selected)
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Icon(icon, null, modifier = Modifier.size(16.dp))
-            Text(
-                L10nDict.t(label),
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
-            )
-        }
-    }
-}
-
-@Suppress("LongParameterList")
 @Composable
 private fun ShortcutCategoryV2(
     category: String,
@@ -804,45 +740,6 @@ private fun ShortcutCategoryV2(
                 }
             }
             SettingsCard {
-                SettingChoice("Audio Driver", audioEntries.firstOrNull { StringUtils.parseIdentifier(it).equals(s.audio, true) } ?: s.audio, audioEntries) {
-                    s.audio = StringUtils.parseIdentifier(it); s.extra("audioDriver", s.audio)
-                }
-                if (s.audio == "oboe") {
-                    SettingsDivider()
-                    val latencyLabel = when (s.oboeProfile) {
-                        "ultra" -> "Low Latency"
-                        "stable" -> "Stable"
-                        else -> "Automatic"
-                    }
-                    SettingChoice("Oboe latency", latencyLabel, listOf("Automatic", "Low Latency", "Stable")) {
-                        s.oboeProfile = when (it) {
-                            "Low Latency" -> "ultra"
-                            "Stable" -> "stable"
-                            else -> "low"
-                        }
-                        s.extra("oboeProfile", s.oboeProfile)
-                    }
-                    SettingsDivider()
-                    val apiLabel = when (s.oboeApi) {
-                        "aaudio" -> "AAudio"
-                        "opensles" -> "OpenSL ES"
-                        else -> "Automatic"
-                    }
-                    SettingChoice("Oboe backend", apiLabel, listOf("Automatic", "AAudio", "OpenSL ES")) {
-                        s.oboeApi = when (it) {
-                            "AAudio" -> "aaudio"
-                            "OpenSL ES" -> "opensles"
-                            else -> "auto"
-                        }
-                        s.extra("oboeApi", s.oboeApi)
-                    }
-                }
-                SettingsDivider()
-                SettingToggle("Fullscreen Stretched", s.fullscreen) {
-                    s.fullscreen = it; s.extra("fullscreenStretched", if (it) "1" else null)
-                }
-            }
-            SettingsCard {
                 // 0 off, 2 YurNLator HUD, 3 MangoHud, 4 Bannerlator styles (the classic HUD, 1, opens the YurNLator one).
                 val hudOff = uiStr(R.string.l_hud_mode_off)
                 val hudYurNLator = uiStr(R.string.l_hud_mode_yurnlator)
@@ -889,10 +786,50 @@ private fun ShortcutCategoryV2(
                     s.gameLang, linkedMapOf("" to "Don't change") + com.winlator.cmod.session.GameLanguage.LANGUAGES.mapValues { it.value.third }) {
                     s.gameLang = it; s.extra(com.winlator.cmod.session.GameLanguage.KEY, it.ifEmpty { null })
                 }
+            }
+            SettingsCard {
+                SettingChoice("Audio Driver", audioEntries.firstOrNull { StringUtils.parseIdentifier(it).equals(s.audio, true) } ?: s.audio, audioEntries) {
+                    s.audio = StringUtils.parseIdentifier(it); s.extra("audioDriver", s.audio)
+                }
+                if (s.audio == "oboe") {
+                    SettingsDivider()
+                    val latencyLabel = when (s.oboeProfile) {
+                        "ultra" -> "Low Latency"
+                        "stable" -> "Stable"
+                        else -> "Automatic"
+                    }
+                    SettingChoice("Oboe latency", latencyLabel, listOf("Automatic", "Low Latency", "Stable")) {
+                        s.oboeProfile = when (it) {
+                            "Low Latency" -> "ultra"
+                            "Stable" -> "stable"
+                            else -> "low"
+                        }
+                        s.extra("oboeProfile", s.oboeProfile)
+                    }
+                    SettingsDivider()
+                    val apiLabel = when (s.oboeApi) {
+                        "aaudio" -> "AAudio"
+                        "opensles" -> "OpenSL ES"
+                        else -> "Automatic"
+                    }
+                    SettingChoice("Oboe backend", apiLabel, listOf("Automatic", "AAudio", "OpenSL ES")) {
+                        s.oboeApi = when (it) {
+                            "AAudio" -> "aaudio"
+                            "OpenSL ES" -> "opensles"
+                            else -> "auto"
+                        }
+                        s.extra("oboeApi", s.oboeApi)
+                    }
+                }
                 SettingsDivider()
                 val sound = s.midiSoundFont.ifBlank { "Disabled" }
                 SettingChoice("MIDI SoundFont", sound, soundFonts) {
                     s.midiSoundFont = if (it == "Disabled") "" else it; s.extra("midiSoundFont", s.midiSoundFont.ifBlank { null })
+                }
+            }
+            SettingsCard {
+                SettingToggle("Fullscreen Stretched", s.fullscreen) {
+                    s.fullscreen = it; s.extra("fullscreenStretched", if (it) "1" else null)
                 }
             }
             ShortcutDriveLettersEditorV2(s.container)
@@ -926,6 +863,11 @@ private fun ShortcutCategoryV2(
                     linkedMapOf("" to "Container default", "x11" to "X11", "wayland" to "Wayland (experimental)")) {
                     s.displayBackend = it; s.extra("displayBackend", it)
                 }
+                if (s.displayBackend == "wayland") Text(
+                    uiStr(R.string.l_ed_needs_a_bannerlator_proton_layer_with),
+                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
+                )
                 SettingsDivider()
                 SettingChoice("Renderer", s.renderer, listOf("Vulkan", "EGL", "DisplayX")) {
                     s.renderer = it
@@ -933,6 +875,26 @@ private fun ShortcutCategoryV2(
                     s.saveRenderer()
                 }
                 SettingsDivider()
+                SettingChoice("GPU Name", s.gpuName, gpuNames) { s.gpuName = it; s.graphics("gpuName", it) }
+                SettingsDivider()
+                SettingChoice("Max Device Memory", s.maxMemory, listOf("0", "512", "1024", "2048", "4096", "8192", "12288", "16384")) {
+                    s.maxMemory = it; s.graphics("maxDeviceMemory", it)
+                }
+            }
+            AdrenoUpscalerCard(
+                context = context,
+                mode = s.upscalerMode,
+                backend = s.upscalerBackend,
+                power = s.upscalerPower,
+                npuSync = s.upscalerNpuSync,
+                sharpness = s.upscalerSharpness,
+                onPower = { s.upscalerPower = it; s.extra("fsr4NpuPower", it) },
+                onNpuSync = { s.upscalerNpuSync = it; s.extra("fsr4NpuSync", it) },
+                onMode = { s.upscalerMode = it; s.extra("fsr4NpuMode", it) },
+                onBackend = { s.upscalerBackend = it; s.extra("fsr4NpuEngine", it) },
+                onSharpness = { s.upscalerSharpness = it; s.extra("fsr4Sharpness", it.toString()) }
+            )
+            EditorAdvancedCard {
                 SettingChoice(
                     "Color order (BGRA = swap red / blue)",
                     if (s.surfaceFormat == "bgra8") "BGRA" else "RGBA",
@@ -958,22 +920,6 @@ private fun ShortcutCategoryV2(
                         s.saveRenderer()
                     }
                 } else {
-                    if (s.renderer != "EGL") {
-                        SettingsDivider()
-                        SettingChoice("Present Mode", s.presentMode, listOf("mailbox", "fifo")) {
-                            s.presentMode = it
-                            s.saveRenderer()
-                        }
-                        catalog?.let { c ->
-                            SettingsDivider()
-                            SettingMappedChoice("Renderer Driver", s.rendererDriver, c.rendererDrivers) {
-                                s.rendererDriver = it
-                                s.rendererDriverFollowsVulkan = it.equals(s.driverVersion, true)
-                                s.saveRenderer()
-                            }
-                        }
-                    }
-                    SettingsDivider()
                     val filters = if (s.renderer == "EGL") listOf("Bilinear", "Nearest neighbor")
                     else listOf("Bilinear", "Nearest neighbor", "Snapdragon Super Resolution", "AMD FidelityFX Super Resolution", "Lanczos 2 (16-tap)")
                     SettingChoice("Texture Filter", filters.getOrElse(s.filterMode) { filters.first() }, filters) {
@@ -981,47 +927,21 @@ private fun ShortcutCategoryV2(
                         s.saveRenderer()
                     }
                 }
-            }
-            AdrenoUpscalerCard(
-                context = context,
-                mode = s.upscalerMode,
-                backend = s.upscalerBackend,
-                power = s.upscalerPower,
-                npuSync = s.upscalerNpuSync,
-                sharpness = s.upscalerSharpness,
-                onPower = { s.upscalerPower = it; s.extra("fsr4NpuPower", it) },
-                onNpuSync = { s.upscalerNpuSync = it; s.extra("fsr4NpuSync", it) },
-                onMode = { s.upscalerMode = it; s.extra("fsr4NpuMode", it) },
-                onBackend = { s.upscalerBackend = it; s.extra("fsr4NpuEngine", it) },
-                onSharpness = { s.upscalerSharpness = it; s.extra("fsr4Sharpness", it.toString()) }
-            )
-            SettingsCard {
+                SettingsDivider()
                 SettingChoice("Graphics Driver", graphicsEntries.firstOrNull { StringUtils.parseIdentifier(it).equals(s.graphicsDriver, true) } ?: s.graphicsDriver, graphicsEntries) {
                     s.selectGraphicsDriver(StringUtils.parseIdentifier(it))
                 }
-                catalog?.let { c ->
+                SettingsDivider()
+                SettingChoice("Vulkan Version", s.vulkanVersion, listOf("1.1", "1.2", "1.3")) { s.vulkanVersion = it; s.graphics("vulkanVersion", it) }
+                if (isTurnipDriver(s.driverVersion)) {
                     SettingsDivider()
-                    SettingDriverChoice("Driver Version", s.driverVersion, c.drivers, s.installing, installDriver) {
-                        s.selectVulkanDriver(it, c.rendererDrivers.keys)
+                    SettingChoice("Rendering Mode", turnipRenderingMode(s.envVars, s.container.envVars), turnipRenderingModes) {
+                        s.setEnvironment(withTurnipRenderingMode(s.envVars, it, s.container.envVars))
                     }
-                    SettingsDivider()
-                    SettingWrapperChoice(readConfig(s.graphicsConfig, "wrapper", ';')) { s.graphics("wrapper", it) }
                 }
                 SettingsDivider()
                 ShortcutVulkanExtensionsV2(context, s.driverVersion, s.blacklistedExtensions) {
                     s.blacklistedExtensions = it; s.graphics("blacklistedExtensions", it)
-                }
-                if (isTurnipDriver(s.driverVersion)) {
-                    SettingsDivider()
-                    SettingChoice("Rendering Mode", s.renderingMode, listOf("None", "Sysmem", "Gmem", "Autotuner Profiled")) { s.applyRenderingMode(it) }
-                }
-                SettingsDivider()
-                SettingChoice("Vulkan Version", s.vulkanVersion, listOf("1.1", "1.2", "1.3")) { s.vulkanVersion = it; s.graphics("vulkanVersion", it) }
-                SettingsDivider()
-                SettingChoice("GPU Name", s.gpuName, gpuNames) { s.gpuName = it; s.graphics("gpuName", it) }
-                SettingsDivider()
-                SettingChoice("Max Device Memory", s.maxMemory, listOf("0", "512", "1024", "2048", "4096", "8192", "12288", "16384")) {
-                    s.maxMemory = it; s.graphics("maxDeviceMemory", it)
                 }
                 SettingsDivider()
                 SettingChoice("Driver Present Mode", s.graphicsPresentMode, listOf("mailbox", "fifo", "immediate", "relaxed")) {
@@ -1033,29 +953,7 @@ private fun ShortcutCategoryV2(
                 SettingToggle("Disable Present Wait", s.disablePresentWait) { s.disablePresentWait = it; s.graphics("disablePresentWait", if (it) "1" else "0") }
                 SettingsDivider()
                 SettingChoice("Resource Type", s.resourceType, listOf("auto", "dmabuf", "ahb", "opaque")) { s.resourceType = it; s.graphics("resourceType", it) }
-                // BCn emulation is for Mali and other GPUs without BCn; Adreno reads BCn itself.
-                if (com.winlator.cmod.core.GpuProfileManager.current(context) != com.winlator.cmod.core.GpuProfile.ADRENO) {
-                    SettingsDivider()
-                    SettingChoice("BCN Emulation", s.bcn, listOf("none", "partial", "full", "auto")) { s.bcn = it; s.graphics("bcnEmulation", it) }
-                    SettingsDivider()
-                    SettingChoice("BCN Emulation Type", s.bcnType, listOf("software", "compute")) { s.bcnType = it; s.graphics("bcnEmulationType", it) }
-                    if (s.bcnType == "compute") {
-                        SettingsDivider()
-                        val forcedLegacy = com.winlator.cmod.core.MaliCompat.forcesLegacyBcn(context, readConfig(s.graphicsConfig, "wrapper", ';'))
-                        SettingChoice("BCn layer (Winlator Mali)", if (forcedLegacy) "legacy" else s.bcnVersion, listOf("current", "legacy", "xclipse", "july13", "gseries")) { s.bcnVersion = it; s.graphics("bcnVersion", it) }
-                        if (forcedLegacy) Text(uiStr(R.string.l_ed_legacy_is_used_with_this_wrapper),
-                            style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp))
-                        if (forcedLegacy || s.bcnVersion == "legacy") {
-                            SettingsDivider()
-                            SettingChoice("BCn transcode to", s.bcnTranscode, listOf("astc", "etc2", "etc1")) { s.bcnTranscode = it; s.graphics("bcnTranscode", it) }
-                            SettingsDivider()
-                            SettingChoice("BCn quality", s.bcnQuality, listOf("auto", "fast", "balanced", "high")) { s.bcnQuality = it; s.graphics("bcnQuality", it) }
-                        }
-                    }
-                    SettingsDivider()
-                    SettingToggle("BCN Emulation Cache", s.bcnCache) { s.bcnCache = it; s.graphics("bcnEmulationCache", if (it) "1" else "0") }
-                }
+                BcnAdvancedSettings(context, s.graphicsConfig, s::graphics)
             }
         }
 
@@ -1063,6 +961,12 @@ private fun ShortcutCategoryV2(
             SettingsCard {
                 val shown = wrapperEntries.firstOrNull { StringUtils.parseIdentifier(it).equals(s.wrapper, true) } ?: s.wrapper
                 SettingChoice("DX Wrapper", shown, wrapperEntries) { s.wrapper = StringUtils.parseIdentifier(it); s.extra("dxwrapper", s.wrapper) }
+                catalog?.let { c ->
+                    SettingsDivider()
+                    SettingDriverChoice("Driver Version", s.driverVersion, c.drivers, s.installing, installDriver) {
+                        s.selectVulkanDriver(it, c.rendererDrivers.keys)
+                    }
+                }
                 if (s.wrapper.contains("dxvk", true)) {
                     catalog?.let { c ->
                         val dxvkCatalog = filterDxvkForVkd3d(c.dxvk, s.vkd3dVersion)
@@ -1094,34 +998,6 @@ private fun ShortcutCategoryV2(
                         color = androidx.compose.material3.MaterialTheme.colorScheme.error)
                     SettingsDivider()
                     SettingText("Frame Rate", s.frameRate) { s.frameRate = it.filter(Char::isDigit).take(4); s.wrapperValue("framerate", s.frameRate.ifBlank { "0" }) }
-                    SettingsDivider()
-                    SettingToggle("Max Frame Latency", s.maxFrameLatency) { s.maxFrameLatency = it; s.wrapperValue("maxFrameLatency", if (it) "1" else "0") }
-                    if (!com.winlator.cmod.core.GPUInformation.isAdrenoGPU(context)) {
-                        SettingsDivider()
-                        SettingToggle("Mali barrier tweaks", s.maliTweaks) { s.maliTweaks = it; s.wrapperValue("maliTweaks", if (it) "1" else "0") }
-                    }
-                    val asyncMode = dxvkAsyncMode(s.dxvkVersion)
-                    if (asyncMode != DxvkAsyncMode.NONE) {
-                        SettingsDivider()
-                        SettingToggle("Async", s.async) { s.async = it; s.wrapperValue("async", if (it) "1" else "0") }
-                    }
-                    if (asyncMode == DxvkAsyncMode.GPL_ASYNC) {
-                        SettingsDivider()
-                        SettingToggle("Async Cache", s.asyncCache) { s.asyncCache = it; s.wrapperValue("asyncCache", if (it) "1" else "0") }
-                    }
-                    SettingsDivider()
-                    SettingChoice("DDraw Wrapper", s.ddrawWrapper, listOf("wined3d", "cnc-ddraw", "dd7to9", "d7vk", "none")) { s.ddrawWrapper = it; s.wrapperValue("ddrawrapper", it) }
-                } else {
-                    SettingsDivider()
-                    SettingToggle("CSMT", s.csmt) { s.csmt = it; s.wrapperValue("csmt", if (it) "3" else "0") }
-                    SettingsDivider()
-                    SettingToggle("Strict Shader Math", s.strictShaderMath) { s.strictShaderMath = it; s.wrapperValue("strict_shader_math", if (it) "1" else "0") }
-                    SettingsDivider()
-                    SettingChoice("Offscreen Rendering Mode", s.offscreenMode, listOf("fbo", "backbuffer")) { s.offscreenMode = it; s.wrapperValue("OffscreenRenderingMode", it) }
-                    SettingsDivider()
-                    SettingChoice("Wine Renderer", s.wineRenderer, listOf("vulkan", "gl")) { s.wineRenderer = it; s.wrapperValue("renderer", it) }
-                    SettingsDivider()
-                    SettingText("Video Memory", s.videoMemory) { s.videoMemory = it.filter(Char::isDigit).take(6); s.wrapperValue("videoMemorySize", s.videoMemory) }
                 }
             }
             SettingsCard {
@@ -1143,7 +1019,7 @@ private fun ShortcutCategoryV2(
                     catalog?.let { c ->
                         val versionCatalog = if (s.arm64) c.wow else c.box
                         val type = if (s.arm64) "WOWBox64" else "Box64"
-                        SettingsDivider()
+                        if (s.arm64) SettingsDivider()
                         SettingInstallChoice("$type Version", s.boxVersion, versionCatalog, s.installing, type,
                             { v -> installRuntime(type, v) { installed -> s.boxVersion = installed; s.extra("box64Version", installed) } }) {
                             s.boxVersion = it; s.extra("box64Version", it)
@@ -1153,17 +1029,56 @@ private fun ShortcutCategoryV2(
                     SettingPresetChoice(if (s.arm64) "WOWBox64 Preset" else "Box64 Preset", PresetKind.BOX64, s.boxPreset, "game-${s.shortcut.name}") { s.boxPreset = it; s.extra("box64Preset", it) }
                 }
             }
+            EditorAdvancedCard {
+                catalog?.let { c ->
+                    SettingMappedChoice("Renderer Driver", s.rendererDriver, c.rendererDrivers) {
+                        s.rendererDriver = it
+                        s.rendererDriverFollowsVulkan = it.equals(s.driverVersion, true)
+                        s.saveRenderer()
+                    }
+                    SettingsDivider()
+                }
+                if (s.renderer == "Vulkan") {
+                    SettingChoice("Present Mode", s.presentMode, listOf("fifo", "mailbox")) {
+                        s.presentMode = it
+                        s.saveRenderer()
+                    }
+                    SettingsDivider()
+                }
+                SettingWrapperChoice(readConfig(s.graphicsConfig, "wrapper", ';')) { s.graphics("wrapper", it) }
+                if (s.wrapper.contains("dxvk", true)) {
+                    SettingsDivider()
+                    SettingToggle("Max Frame Latency", s.maxFrameLatency) { s.maxFrameLatency = it; s.wrapperValue("maxFrameLatency", if (it) "1" else "0") }
+                    if (!com.winlator.cmod.core.GPUInformation.isAdrenoGPU(context)) {
+                        SettingsDivider()
+                        SettingToggle("Mali barrier tweaks", s.maliTweaks) { s.maliTweaks = it; s.wrapperValue("maliTweaks", if (it) "1" else "0") }
+                    }
+                    val asyncMode = dxvkAsyncMode(s.dxvkVersion)
+                    if (asyncMode != DxvkAsyncMode.NONE) {
+                        SettingsDivider()
+                        SettingToggle("Async", s.async) { s.async = it; s.wrapperValue("async", if (it) "1" else "0") }
+                    }
+                    if (asyncMode == DxvkAsyncMode.GPL_ASYNC) {
+                        SettingsDivider()
+                        SettingToggle("Async Cache", s.asyncCache) { s.asyncCache = it; s.wrapperValue("asyncCache", if (it) "1" else "0") }
+                    }
+                    SettingsDivider()
+                    SettingChoice("DDraw Wrapper", s.ddrawWrapper, listOf("none", "wined3d", "cnc-ddraw", "dd7to9", "d7vk")) { s.ddrawWrapper = it; s.wrapperValue("ddrawrapper", it) }
+                } else {
+                    WineD3dAdvancedSettings(s.wrapperConfig, s::wrapperValue)
+                }
+            }
         }
 
         "Input" -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SettingsCard {
-                SettingMappedChoice("Controls Profile", s.controlsProfile, profiles) { s.controlsProfile = it; s.extra("controlsProfile", it.takeUnless { id -> id == "0" }) }
-                SettingsDivider()
                 SettingMappedChoice("Gamepad API", s.padApi, linkedMapOf("" to "As container", "auto" to "Auto", "xinput" to "XInput", "both" to "XInput + DirectInput", "pc" to "PC (keyboard + mouse)")) { s.choosePadApi(it) }
                 if (com.winlator.cmod.session.GamepadApi.mode(s.container, s.shortcut) == com.winlator.cmod.session.GamepadApi.PC || s.padApi == com.winlator.cmod.session.GamepadApi.PC)
                     com.winlator.cmod.ui.settings.PcStickSpeedSetting(com.winlator.cmod.inputcontrols.PcInput.speed(s.container, s.shortcut)) {
                         com.winlator.cmod.inputcontrols.PcInput.save(s.container, s.shortcut, it)
                     }
+                SettingsDivider()
+                SettingMappedChoice("Controls Profile", s.controlsProfile, profiles) { s.controlsProfile = it; s.extra("controlsProfile", it.takeUnless { id -> id == "0" }) }
                 SettingsDivider()
                 SettingToggle("Disable XInput", s.disableXInput) { s.disableXInput = it; s.extra("disableXinput", if (it) "1" else null) }
                 SettingsDivider()

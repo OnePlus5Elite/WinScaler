@@ -1,0 +1,136 @@
+package com.winlator.cmod.ui.settings
+
+import android.content.Context
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.winlator.cmod.R
+import com.winlator.cmod.core.GPUInformation
+import com.winlator.cmod.core.MaliCompat
+import com.winlator.cmod.ui.L10nDict
+import com.winlator.cmod.ui.components.selectionTileBorder
+import com.winlator.cmod.ui.uiStr
+
+internal val editorCategories = listOf("General", "Video", "Compatibility", "Input", "Advanced")
+
+@Composable
+internal fun EditorCategoryTile(label: String, selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(10.dp),
+        color = if (selected) colors.surfaceVariant else Color.Transparent,
+        border = colors.selectionTileBorder(selected),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+    ) {
+        Text(
+            L10nDict.t(label),
+            Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            color = if (selected) colors.onSurface else colors.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+internal fun EditorAdvancedCard(content: @Composable () -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    SettingsCard {
+        Row(
+            modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { expanded = !expanded }
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(uiStr(R.string.l_cov_advanced), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null)
+        }
+        if (expanded) {
+            SettingsDivider()
+            content()
+        }
+    }
+}
+
+@Composable
+internal fun BcnAdvancedSettings(context: Context, graphicsConfig: String, onChange: (String, String) -> Unit) {
+    if (GPUInformation.isAdrenoGPU(context)) return
+
+    val emulation = readConfig(graphicsConfig, "bcnEmulation", ';').ifBlank { "auto" }
+    val type = readConfig(graphicsConfig, "bcnEmulationType", ';').ifBlank { "compute" }
+    val layer = readConfig(graphicsConfig, "bcnVersion", ';').ifBlank { "current" }
+    val wrapper = readConfig(graphicsConfig, "wrapper", ';')
+    val forcedLegacy = MaliCompat.forcesLegacyBcn(context, wrapper)
+    SettingsDivider()
+    SettingChoice("BCN Emulation", emulation, listOf("none", "partial", "full", "auto")) { onChange("bcnEmulation", it) }
+    SettingsDivider()
+    SettingChoice("BCN Emulation Type", type, listOf("software", "compute")) { onChange("bcnEmulationType", it) }
+    if (type == "compute") {
+        SettingsDivider()
+        SettingChoice(
+            "BCn layer (Winlator Mali)",
+            if (forcedLegacy) "legacy" else layer,
+            listOf("current", "legacy", "xclipse", "july13", "gseries")
+        ) { onChange("bcnVersion", it) }
+        if (forcedLegacy) {
+            Text(
+                uiStr(R.string.l_ed_legacy_is_used_with_this_wrapper),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
+            )
+        }
+        if (forcedLegacy || layer == "legacy") {
+            SettingsDivider()
+            val transcode = readConfig(graphicsConfig, "bcnTranscode", ';').ifBlank { "astc" }
+            SettingChoice("BCn transcode to", transcode, listOf("astc", "etc2", "etc1")) { onChange("bcnTranscode", it) }
+            SettingsDivider()
+            val quality = readConfig(graphicsConfig, "bcnQuality", ';').ifBlank { "auto" }
+            SettingChoice("BCn quality", quality, listOf("auto", "fast", "balanced", "high")) { onChange("bcnQuality", it) }
+        }
+    }
+    SettingsDivider()
+    val cache = readConfig(graphicsConfig, "bcnEmulationCache", ';').ifBlank { "1" } == "1"
+    SettingToggle("BCN Emulation Cache", cache) { onChange("bcnEmulationCache", if (it) "1" else "0") }
+}
+
+@Composable
+internal fun WineD3dAdvancedSettings(wrapperConfig: String, onChange: (String, String) -> Unit) {
+    val csmt = readConfig(wrapperConfig, "csmt", ',') != "0"
+    val strictShaderMath = readConfig(wrapperConfig, "strict_shader_math", ',') == "1"
+    val offscreenMode = readConfig(wrapperConfig, "OffscreenRenderingMode", ',').ifBlank { "fbo" }
+    val wineRenderer = readConfig(wrapperConfig, "renderer", ',').ifBlank { "vulkan" }
+    var videoMemory by remember { mutableStateOf(readConfig(wrapperConfig, "videoMemorySize", ',').ifBlank { "2048" }) }
+    SettingsDivider()
+    SettingToggle("CSMT", csmt) { onChange("csmt", if (it) "3" else "0") }
+    SettingsDivider()
+    SettingToggle("Strict Shader Math", strictShaderMath) { onChange("strict_shader_math", if (it) "1" else "0") }
+    SettingsDivider()
+    SettingChoice("Offscreen Rendering Mode", offscreenMode, listOf("fbo", "backbuffer")) { onChange("OffscreenRenderingMode", it) }
+    SettingsDivider()
+    SettingChoice("Wine Renderer", wineRenderer, listOf("vulkan", "gl")) { onChange("renderer", it) }
+    SettingsDivider()
+    SettingText("Video Memory", videoMemory) {
+        videoMemory = it.filter(Char::isDigit).take(6)
+        onChange("videoMemorySize", videoMemory)
+    }
+}
