@@ -137,9 +137,9 @@ internal fun AppUpdateSheet(start: AppUpdater.Update? = null, onDismiss: () -> U
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SelectionFilterChip(selected = !dev, onClick = { if (dev) { dev = false; AppUpdater.setDevChannel(context, false) } },
+                SelectionFilterChip(accentFill = false, selected = !dev, onClick = { if (dev) { dev = false; AppUpdater.setDevChannel(context, false) } },
                     label = { Text(uiStr(R.string.l_upd_stable)) })
-                SelectionFilterChip(selected = dev, onClick = { if (!dev) { dev = true; AppUpdater.setDevChannel(context, true) } },
+                SelectionFilterChip(accentFill = false, selected = dev, onClick = { if (!dev) { dev = true; AppUpdater.setDevChannel(context, true) } },
                     label = { Text(uiStr(R.string.l_upd_dev)) })
             }
             Text(uiStr(if (dev) R.string.l_upd_dev_hint else R.string.l_upd_stable_hint),

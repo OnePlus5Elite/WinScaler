@@ -24,6 +24,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -47,6 +48,7 @@ import com.winlator.cmod.core.FileUtils;
 import com.winlator.cmod.core.StringUtils;
 import com.winlator.cmod.core.WineUtils;
 import com.winlator.cmod.ui.FileManagerLandscapeNavHost;
+import com.winlator.cmod.ui.WinZBottomNavigationView;
 import com.winlator.cmod.ui.theme.WinlatorLegacyTheme;
 import com.winlator.cmod.xenvironment.ImageFs;
 
@@ -140,7 +142,14 @@ public class FileManagerFragment extends Fragment {
         if (llDriveSelect != null) llDriveSelect.setOnClickListener(v -> toggleDriveOptions());
 
         fabPaste = view.findViewById(R.id.fabPaste);
+        int bottomInset = WinZBottomNavigationView.contentInsetPx(
+                requireContext(), getResources().getConfiguration().orientation);
+        recyclerView.setPadding(recyclerView.getPaddingLeft(), recyclerView.getPaddingTop(),
+                recyclerView.getPaddingRight(), recyclerView.getPaddingBottom() + bottomInset);
         if (fabPaste != null) {
+            FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) fabPaste.getLayoutParams();
+            params.bottomMargin += bottomInset;
+            fabPaste.setLayoutParams(params);
             fabPaste.setVisibility(View.GONE);
             fabPaste.setOnClickListener(v -> startPasteOperation());
         }

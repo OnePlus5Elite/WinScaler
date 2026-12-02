@@ -36,9 +36,11 @@ internal fun SelectionFilterChip(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     leadingIcon: @Composable (() -> Unit)? = null,
-    shape: Shape = FilterChipDefaults.shape
+    shape: Shape = FilterChipDefaults.shape,
+    accentFill: Boolean = true
 ) {
     val scheme = MaterialTheme.colorScheme
+    val selectedContentColor = if (accentFill) scheme.onPrimaryContainer else scheme.onSurface
     FilterChip(
         selected = selected,
         onClick = onClick,
@@ -49,9 +51,9 @@ internal fun SelectionFilterChip(
         shape = shape,
         border = scheme.selectionTileBorder(selected, enabled),
         colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = scheme.primaryContainer,
-            selectedLabelColor = scheme.onPrimaryContainer,
-            selectedLeadingIconColor = scheme.onPrimaryContainer
+            selectedContainerColor = if (accentFill) scheme.primaryContainer else scheme.surfaceVariant,
+            selectedLabelColor = selectedContentColor,
+            selectedLeadingIconColor = selectedContentColor
         )
     )
 }

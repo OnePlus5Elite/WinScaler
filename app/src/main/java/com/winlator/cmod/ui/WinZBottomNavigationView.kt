@@ -3,11 +3,23 @@ package com.winlator.cmod.ui
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.SharedPreferences
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
+import android.graphics.drawable.StateListDrawable
 import android.util.AttributeSet
 import android.view.View
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.compose.ui.unit.dp
 import androidx.preference.PreferenceManager
@@ -19,11 +31,18 @@ import com.winlator.cmod.MainActivity
 import com.winlator.cmod.R
 import com.winlator.cmod.SettingsFragment
 import com.winlator.cmod.ShortcutsFragment
+import com.winlator.cmod.store.StoresFragment
 import com.winlator.cmod.ui.theme.WinlatorLegacyTheme
 import com.winlator.cmod.ui.theme.accentOutlineColor
 
 internal val NavigationOutlineWidth = 1.dp
-private val NavigationOutlineRadius = 25.dp
+private val NavigationOutlineRadius = 14.dp
+
+@Composable
+internal fun bottomNavigationContentInset(): Dp {
+    val inset = WinZBottomNavigationView.contentInsetPx(LocalContext.current, LocalConfiguration.current.orientation)
+    return with(LocalDensity.current) { inset.toDp() }
+}
 
 class WinZBottomNavigationView @JvmOverloads constructor(
     context: Context,
@@ -33,11 +52,15 @@ class WinZBottomNavigationView @JvmOverloads constructor(
 
     private val preferences = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
     private val themeListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-        postInvalidateOnAnimation()
+        post { if (isAttachedToWindow) refreshPalette() }
     }
+    private val panelBackground = GradientDrawable()
     private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
 
     init {
+        backgroundTintList = null
+        background = panelBackground
+        clipToOutline = true
         ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
             view.setPadding(0, 0, 0, 0)
             insets
@@ -48,7 +71,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         preferences.registerOnSharedPreferenceChangeListener(themeListener)
-        invalidate()
+        refreshPalette()
         setPadding(0, 0, 0, 0)
         ViewCompat.requestApplyInsets(this)
         post { restoreForCurrentOrientation() }
@@ -76,7 +99,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        invalidate()
+        refreshPalette()
         post {
             if (newConfig.orientation == Configuration.ORIENTATION_PORTRAIT) {
                 restoreForCurrentOrientation()
@@ -84,12 +107,36 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         }
     }
 
+    private fun refreshPalette() {
+        val primary = WinlatorLegacyTheme.primary(context)
+        val checked = intArrayOf(android.R.attr.state_checked)
+        val tint = ColorStateList(
+            arrayOf(checked, intArrayOf()),
+            intArrayOf(primary, WinlatorLegacyTheme.onSurfaceVariant(context))
+        )
+        panelBackground.cornerRadius = NavigationOutlineRadius.value * resources.displayMetrics.density
+        panelBackground.setColor(WinlatorLegacyTheme.background(context))
+        val itemStates = StateListDrawable().apply {
+            addState(checked, GradientDrawable().apply {
+                cornerRadius = panelBackground.cornerRadius
+                setColor(WinlatorLegacyTheme.surfaceVariant(context))
+            })
+            addState(intArrayOf(), ColorDrawable(Color.TRANSPARENT))
+        }
+        itemBackground = RippleDrawable(
+            ColorStateList.valueOf(ColorUtils.setAlphaComponent(primary, 36)),
+            itemStates,
+            ColorDrawable(Color.WHITE)
+        )
+        itemIconTintList = tint
+        itemTextColor = tint
+        outlinePaint.color = accentOutlineColor(WinlatorLegacyTheme.outlineVariant(context), primary)
+        invalidate()
+    }
+
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
         val density = resources.displayMetrics.density
-        outlinePaint.color = accentOutlineColor(
-            WinlatorLegacyTheme.outlineVariant(context), WinlatorLegacyTheme.primary(context)
-        )
         outlinePaint.strokeWidth = NavigationOutlineWidth.value * density
         val inset = outlinePaint.strokeWidth / 2f
         val radius = NavigationOutlineRadius.value * density - inset
@@ -99,14 +146,30 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     private fun restoreForCurrentOrientation() {
         if (resources.configuration.orientation != Configuration.ORIENTATION_PORTRAIT) return
         val activity = context.findMainActivity() ?: return
-        val current = activity.supportFragmentManager.findFragmentById(R.id.FLFragmentContainer)
+        val fragments = activity.supportFragmentManager
+        if (fragments.findFragmentById(R.id.FLOverlayContainer) != null) return
+        val current = fragments.findFragmentById(R.id.FLFragmentContainer)
         val topLevel = current is ShortcutsFragment ||
             current is ContainersFragment ||
             current is InputControlsFragment ||
             current is SettingsFragment ||
+            current is StoresFragment ||
             current is FileManagerFragment ||
             current is com.winlator.cmod.bench.BenchFragment
         if (topLevel && visibility != View.VISIBLE) visibility = View.VISIBLE
+    }
+
+    companion object {
+        /** Space at the end of a scrollable page, so its last item can move above the panel. */
+        @JvmStatic
+        fun contentInsetPx(context: Context, orientation: Int): Int {
+            if (orientation == Configuration.ORIENTATION_LANDSCAPE || context.findMainActivity() == null) return 0
+            return with(context.resources) {
+                getDimensionPixelSize(R.dimen.bottom_navigation_height) +
+                    getDimensionPixelSize(R.dimen.bottom_navigation_bottom_margin) +
+                    getDimensionPixelSize(R.dimen.bottom_navigation_content_gap)
+            }
+        }
     }
 }
 

@@ -104,7 +104,7 @@ fun FrameGenPreferenceCard() {
             Text(uiStr(R.string.l_fg_default_engine), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(WinFrameGen.ENGINE_WINFG to "Win-FG", WinFrameGen.ENGINE_WFG to "WFG", WinFrameGen.ENGINE_LSFG to "LSFG").forEach { (id, label) ->
-                    SelectionFilterChip(selected = engine == id, onClick = {
+                    SelectionFilterChip(accentFill = false, selected = engine == id, onClick = {
                         engine = id
                         WinFrameGen.setDefaultEngine(context, id)
                     }, label = { Text(label) })

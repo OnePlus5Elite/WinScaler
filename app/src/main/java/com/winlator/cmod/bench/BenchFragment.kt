@@ -1,5 +1,6 @@
 package com.winlator.cmod.bench
 
+import com.winlator.cmod.ui.bottomNavigationContentInset
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
 import kotlinx.coroutines.launch
@@ -242,7 +243,7 @@ private fun BenchScreen(
     LazyColumn(
         Modifier.fillMaxWidth().weight(1f),
         // Portrait: no top bar (as on Stores), this title stands in its place.
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = if (landscape) 16.dp else 22.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = if (landscape) 16.dp else 22.dp, bottom = 16.dp + bottomNavigationContentInset()), verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
             if (!landscape) Text(uiStr(R.string.l_nav_benchmark), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)

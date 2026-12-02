@@ -1,5 +1,6 @@
 package com.winlator.cmod.ui.library
 
+import com.winlator.cmod.ui.bottomNavigationContentInset
 import com.winlator.cmod.ui.components.MotionSheet
 
 import com.winlator.cmod.ui.uiStr
@@ -233,7 +234,7 @@ internal fun LibraryRoot(
                 columns = GridCells.Adaptive(if (grid) 172.dp else 360.dp),
                 state = gridState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 112.dp),
+                contentPadding = PaddingValues(bottom = 112.dp + bottomNavigationContentInset()),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -252,7 +253,7 @@ internal fun LibraryRoot(
 private fun AddGamesFab(activity: MainActivity?, modifier: Modifier) {
     FloatingActionButton(
         onClick = { activity?.navigateToMainDestination(R.id.main_menu_file_manager) },
-        modifier = modifier.padding(18.dp),
+        modifier = modifier.padding(bottom = bottomNavigationContentInset()).padding(18.dp),
         containerColor = MaterialTheme.colorScheme.primary,
         contentColor = MaterialTheme.colorScheme.onPrimary
     ) { Icon(Icons.Outlined.Add, uiStr(R.string.l_lib_add_games)) }

@@ -1,5 +1,6 @@
 package com.winlator.cmod.ui.containers
 
+import com.winlator.cmod.ui.bottomNavigationContentInset
 import com.winlator.cmod.ui.uiStr
 import android.content.Context
 import android.content.res.Configuration
@@ -170,7 +171,7 @@ private fun ContainersScreen(
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 88.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 88.dp + bottomNavigationContentInset()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(items = containers, key = { it.id }) { container ->
@@ -183,7 +184,7 @@ private fun ContainersScreen(
     run {
         FloatingActionButton(
             onClick = callbacks::onAdd,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(18.dp),
+            modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = bottomNavigationContentInset()).padding(18.dp),
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = MaterialTheme.colorScheme.onPrimary
         ) { Icon(Icons.Outlined.Add, uiStr(R.string.l_ctr_add_container)) }

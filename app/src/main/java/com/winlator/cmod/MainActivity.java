@@ -502,6 +502,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         View rail = findViewById(R.id.LandscapeNavRail);
         if (rail == null) return;
         boolean landscape = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        if (landscape) setBottomNavigationVisible(false);
         // Composed the first time it's needed: nothing of it runs in portrait.
         if (landscape && !navRailInstalled && rail instanceof androidx.compose.ui.platform.ComposeView) {
             navRailInstalled = true;
@@ -523,7 +524,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     }
 
     public void setBottomNavigationVisible(boolean visible) {
-        if (bottomNavigation != null) bottomNavigation.setVisibility(visible ? View.VISIBLE : View.GONE);
+        boolean landscape = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        if (bottomNavigation != null) bottomNavigation.setVisibility(visible && !landscape ? View.VISIBLE : View.GONE);
     }
 
     /** Tabs whose page starts with its own big title: no top bar over them (portrait). */

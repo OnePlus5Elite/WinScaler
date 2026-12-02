@@ -1,5 +1,6 @@
 package com.winlator.cmod.store
 
+import com.winlator.cmod.ui.bottomNavigationContentInset
 import com.winlator.cmod.ui.components.MotionSheet
 
 import android.content.Intent
@@ -123,7 +124,11 @@ private fun StoresScreen() {
 
 @Composable
 private fun StorePicker(onPick: (Store) -> Unit) {
-    Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 16.dp + bottomNavigationContentInset()),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         Text(uiStr(R.string.l_st_stores), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text(uiStr(R.string.l_st_pick_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         StoreCard(Store.STEAM, "Steam", uiStr(R.string.l_st_steam_desc), Color(0xFF1B2838), Color(0xFF66C0F4)) { onPick(Store.STEAM) }
@@ -205,7 +210,11 @@ private fun StoreScreen(store: Store, onBack: () -> Unit) {
         }
         return
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + bottomNavigationContentInset()),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         item { StoreHeader(store, tab, { tab = it }, onBack) }
         item {
             OutlinedTextField(

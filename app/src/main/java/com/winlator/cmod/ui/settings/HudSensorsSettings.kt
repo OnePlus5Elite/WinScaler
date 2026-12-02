@@ -97,7 +97,7 @@ fun HudSensorsCard() {
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(HudSensorAccess.OFF to uiStr(R.string.l_qm_off), HudSensorAccess.ROOT to "Root", HudSensorAccess.ADB to "ADB (Shizuku)").forEach { (key, label) ->
-                    SelectionFilterChip(selected = mode == key, onClick = { choose(key) }, label = { Text(label) }, enabled = !busy)
+                    SelectionFilterChip(accentFill = false, selected = mode == key, onClick = { choose(key) }, label = { Text(label) }, enabled = !busy)
                 }
             }
             if (mode != HudSensorAccess.OFF) {

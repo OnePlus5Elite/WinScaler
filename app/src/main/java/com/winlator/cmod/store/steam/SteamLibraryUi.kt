@@ -1,5 +1,6 @@
 package com.winlator.cmod.store.steam
 
+import com.winlator.cmod.ui.bottomNavigationContentInset
 import com.winlator.cmod.ui.components.MotionSheet
 
 import android.app.Activity
@@ -220,7 +221,11 @@ private fun Library(status: SteamSession.Status, onSignOut: () -> Unit) {
         (filter.isBlank() || a.name.contains(filter.trim(), ignoreCase = true)) &&
             (!onlyInstalled || installed.containsKey(a.id) || jobs.containsKey(a.id))
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + bottomNavigationContentInset()),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
         sweep?.let { text ->
             item(key = "achievement-sweep") {
                 androidx.compose.material3.Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.secondaryContainer,

@@ -29,14 +29,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.graphics.ColorUtils
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.preference.PreferenceManager
-import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.navigation.NavigationView
 import com.winlator.cmod.R
 
@@ -390,14 +388,6 @@ private fun ApplyLegacyChrome(colors: ColorScheme) {
             )
             val navColors = intArrayOf(colors.primary.toArgb(), colors.onSurfaceVariant.toArgb())
             val tint = ColorStateList(selectedStates, navColors)
-
-            host.findViewById<BottomNavigationView>(R.id.BottomNavigation)?.let { bottom ->
-                // The bar in the page's own colour: no lighter strip under the content.
-                ViewCompat.setBackgroundTintList(bottom, ColorStateList.valueOf(background))
-                bottom.itemIconTintList = tint
-                bottom.itemTextColor = tint
-                bottom.itemRippleColor = ColorStateList.valueOf(colors.primary.copy(alpha = 0.14f).toArgb())
-            }
 
             host.findViewById<NavigationView>(R.id.NavigationView)?.let { drawer ->
                 drawer.setBackgroundColor(surface)

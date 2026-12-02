@@ -185,8 +185,8 @@ internal fun DriverSaverDialog(onDismiss: () -> Unit) {
                 }
                 val authors = remember(list) { list.map { it.repository }.distinct() }
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item { SelectionFilterChip(selected = author == null, onClick = { author = null }, label = { Text(uiStr(R.string.l_dev_all_1_s, list.size)) }) }
-                    items(authors) { a -> SelectionFilterChip(selected = author == a, onClick = { author = a }, label = { Text(a) }) }
+                    item { SelectionFilterChip(accentFill = false, selected = author == null, onClick = { author = null }, label = { Text(uiStr(R.string.l_dev_all_1_s, list.size)) }) }
+                    items(authors) { a -> SelectionFilterChip(accentFill = false, selected = author == a, onClick = { author = a }, label = { Text(a) }) }
                 }
                 OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), singleLine = true,
                     leadingIcon = { Icon(Icons.Outlined.Search, null) }, placeholder = { Text("Turnip 26, v805, Mesa…") })
