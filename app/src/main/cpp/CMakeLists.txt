@@ -17,6 +17,9 @@ add_subdirectory(thirdparty/dxbc)
 # Wayland display backend: Bannerlator's embedded compositor (libbannerwayland.so).
 add_subdirectory(waylandcomp)
 
+# Adreno-only FSR / DLSS Vulkan interception layer (GPL-3.0 source from Winlator NeuralScale).
+add_subdirectory(fsr4npu)
+
 # Force SSBS (from Bannerlator): keeps PSTATE.SSBS set across Wine's signal returns on arm64ec layers
 # (LD_PRELOAD when the container / game switch is on). sigaction / signal must stay visible.
 add_library(ssbs SHARED

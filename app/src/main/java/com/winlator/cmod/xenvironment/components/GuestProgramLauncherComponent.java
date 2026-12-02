@@ -635,6 +635,8 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
         if (this.envVars != null) {
             execEnvVars.putAll(this.envVars);
         }
+        com.winlator.cmod.core.Fsr4NpuManager.prepareAndApply(
+                context, imageFs, container, shortcut, execEnvVars);
         // MangoHud chosen as the HUD (session/MangoHud): its Vulkan layer with our config file.
         String mango = execEnvVars.get("YURN_MANGOHUD_CONFIGFILE");
         if (mango != null && !mango.isEmpty()) {

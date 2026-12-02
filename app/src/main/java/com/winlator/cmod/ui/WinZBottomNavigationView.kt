@@ -3,6 +3,7 @@ package com.winlator.cmod.ui
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.Configuration
+import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.view.ViewCompat
@@ -14,6 +15,7 @@ import com.winlator.cmod.MainActivity
 import com.winlator.cmod.R
 import com.winlator.cmod.SettingsFragment
 import com.winlator.cmod.ShortcutsFragment
+import com.winlator.cmod.ui.theme.WinlatorLegacyTheme
 
 class WinZBottomNavigationView @JvmOverloads constructor(
     context: Context,
@@ -31,6 +33,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        applyAccentOutline()
         setPadding(0, 0, 0, 0)
         ViewCompat.requestApplyInsets(this)
         post { restoreForCurrentOrientation() }
@@ -46,16 +49,27 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
         super.onWindowFocusChanged(hasWindowFocus)
         if (hasWindowFocus) {
+            applyAccentOutline()
             post { restoreForCurrentOrientation() }
         }
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        applyAccentOutline()
         post {
             if (newConfig.orientation == Configuration.ORIENTATION_PORTRAIT) {
                 restoreForCurrentOrientation()
             }
+        }
+    }
+
+    private fun applyAccentOutline() {
+        val density = resources.displayMetrics.density
+        background = GradientDrawable().apply {
+            setColor(android.graphics.Color.TRANSPARENT)
+            cornerRadius = 25f * density
+            setStroke((density + 0.5f).toInt().coerceAtLeast(1), WinlatorLegacyTheme.primary(context))
         }
     }
 

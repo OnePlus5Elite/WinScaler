@@ -8,6 +8,7 @@ import com.winlator.cmod.ui.components.GlossaryButton
 import com.winlator.cmod.ui.components.ToggleTiles
 import com.winlator.cmod.session.MediaDecoder
 import com.winlator.cmod.ui.settings.CodecsCard
+import com.winlator.cmod.ui.settings.AdrenoUpscalerCard
 import com.winlator.cmod.ui.shortcut.ShortcutDriveLettersEditorV2
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
@@ -203,6 +204,9 @@ private class ContainerEditorStateV2(
     var displayBackend by mutableStateOf(editing?.getExtra("displayBackend", "x11")?.ifBlank { "x11" } ?: "x11")
     var rendererDriver by mutableStateOf(editing?.rendererDriverId ?: "system")
     var filterMode by mutableIntStateOf(editing?.rendererFilterMode ?: 0)
+    var upscalerMode by mutableStateOf(editing?.getExtra("fsr4NpuMode", com.winlator.cmod.core.Fsr4NpuManager.MODE_OFF) ?: com.winlator.cmod.core.Fsr4NpuManager.MODE_OFF)
+    var upscalerBackend by mutableStateOf(editing?.getExtra("fsr4NpuEngine", com.winlator.cmod.core.Fsr4NpuManager.BACKEND_FSR4_1_LITE_GPU) ?: com.winlator.cmod.core.Fsr4NpuManager.BACKEND_FSR4_1_LITE_GPU)
+    var upscalerSharpness by mutableIntStateOf(editing?.getExtra("fsr4Sharpness", "55")?.toIntOrNull() ?: 55)
     var surfaceFormat by mutableStateOf(editing?.getSurfaceFormat() ?: "rgba8")
     var trueDisplayX by mutableStateOf(editing?.getTrueDisplayX() ?: false)
     var displayXPerformanceMode by mutableStateOf(editing?.getDisplayXPerformanceMode() ?: true)
@@ -542,6 +546,9 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
         container.setRendererDriverId(state.rendererDriver)
         container.putExtra("rendererDriverFollowsVulkan", if (state.rendererDriverFollowsVulkan) "1" else "0")
         container.setRendererFilterMode(state.filterMode)
+        container.putExtra("fsr4NpuMode", state.upscalerMode)
+        container.putExtra("fsr4NpuEngine", state.upscalerBackend)
+        container.putExtra("fsr4Sharpness", state.upscalerSharpness.toString())
         container.setUseDisplayX(false)
         container.setSurfaceFormat(state.surfaceFormat)
         container.setTrueDisplayX(state.trueDisplayX)
@@ -668,6 +675,9 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
                     .put("hud_show_lows", state.showLows.toString())
                     .put("forceSsbs", if (state.forceSsbs) "1" else "0")
                     .put("mangohudPreload", if (state.mangoPreload) "1" else "0")
+                    .put("fsr4NpuMode", state.upscalerMode)
+                    .put("fsr4NpuEngine", state.upscalerBackend)
+                    .put("fsr4Sharpness", state.upscalerSharpness.toString())
                     .put("mouseWarpOverride", state.mouseWarp)
                     .put("useDisplayX", "0")
                     .put("surfaceFormat", state.surfaceFormat)
@@ -1075,6 +1085,15 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
         }
 
         "Video" -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            AdrenoUpscalerCard(
+                context = context,
+                mode = s.upscalerMode,
+                backend = s.upscalerBackend,
+                sharpness = s.upscalerSharpness,
+                onMode = { s.upscalerMode = it },
+                onBackend = { s.upscalerBackend = it },
+                onSharpness = { s.upscalerSharpness = it }
+            )
             SettingsCard {
                 var customScreenSelected by remember {
                     mutableStateOf(screenEntries.none { normalizeResolution(it).equals(s.screen, true) })

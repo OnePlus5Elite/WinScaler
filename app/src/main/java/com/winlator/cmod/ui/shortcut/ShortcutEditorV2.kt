@@ -8,6 +8,7 @@ import com.winlator.cmod.ui.components.GlossaryButton
 import com.winlator.cmod.ui.components.ToggleTiles
 import com.winlator.cmod.session.MediaDecoder
 import com.winlator.cmod.ui.settings.CodecsRows
+import com.winlator.cmod.ui.settings.AdrenoUpscalerCard
 import com.winlator.cmod.ui.settings.PresetKind
 import com.winlator.cmod.ui.settings.SettingSyncChoice
 import com.winlator.cmod.ui.settings.SettingPresetChoice
@@ -176,6 +177,9 @@ private class ShortcutEditorStateV2(val shortcut: Shortcut) {
     var displayBackend by mutableStateOf(shortcut.getExtra("displayBackend", ""))
     var rendererDriver by mutableStateOf(shortcut.getRendererDriverId())
     var filterMode by mutableIntStateOf(shortcut.getRendererFilterMode())
+    var upscalerMode by mutableStateOf(com.winlator.cmod.core.Fsr4NpuManager.resolveMode(container, shortcut))
+    var upscalerBackend by mutableStateOf(com.winlator.cmod.core.Fsr4NpuManager.resolveEngine(container, shortcut))
+    var upscalerSharpness by mutableIntStateOf(com.winlator.cmod.core.Fsr4NpuManager.resolveSharpnessPct(container, shortcut))
     var surfaceFormat by mutableStateOf(shortcut.getSurfaceFormat())
     var trueDisplayX by mutableStateOf(shortcut.getTrueDisplayX())
     var displayXPerformanceMode by mutableStateOf(shortcut.getDisplayXPerformanceMode())
@@ -891,6 +895,15 @@ private fun ShortcutCategoryV2(
         }
 
         "Video" -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            AdrenoUpscalerCard(
+                context = context,
+                mode = s.upscalerMode,
+                backend = s.upscalerBackend,
+                sharpness = s.upscalerSharpness,
+                onMode = { s.upscalerMode = it; s.extra("fsr4NpuMode", it) },
+                onBackend = { s.upscalerBackend = it; s.extra("fsr4NpuEngine", it) },
+                onSharpness = { s.upscalerSharpness = it; s.extra("fsr4Sharpness", it.toString()) }
+            )
             SettingsCard {
                 var customScreenSelected by remember {
                     mutableStateOf(screenEntries.none { normalizeResolution(it).equals(s.screen, true) })

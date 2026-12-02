@@ -76,6 +76,13 @@ interface QuickMenuBridge {
     fun zeroCopy(): Int = -1
     fun setZeroCopy(on: Boolean) {}
     fun isVulkanRenderer(): Boolean
+    /** DLSS / FSR interception configured for the current Adreno game. */
+    fun adrenoUpscalerEnabled(): Boolean = false
+    fun adrenoUpscalerUsesDlss(): Boolean = false
+    fun adrenoUpscalerBackend(): String = "fsr4_1_lite_gpu"
+    fun adrenoUpscalerSharpness(): Int = 55
+    fun setAdrenoUpscalerBackend(backend: String) {}
+    fun setAdrenoUpscalerSharpness(sharpness: Int) {}
     /** -1 off, 0 SGSR, 1 FSR. */
     fun upscaler(): Int
     fun setUpscaler(mode: Int)

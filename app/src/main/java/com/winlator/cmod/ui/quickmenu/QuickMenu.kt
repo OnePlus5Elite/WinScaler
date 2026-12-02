@@ -682,6 +682,10 @@ private fun ScreenSection(bridge: QuickMenuBridge, opened: Int) {
     var bright by remember(opened) { mutableIntStateOf(bridge.brightness()) }
     var contrast by remember(opened) { mutableIntStateOf(bridge.contrast()) }
     var gamma by remember(opened) { mutableFloatStateOf(bridge.gamma()) }
+    val adrenoUpscalerEnabled = remember(opened) { bridge.adrenoUpscalerEnabled() }
+    val adrenoUpscalerUsesDlss = remember(opened) { bridge.adrenoUpscalerUsesDlss() }
+    var adrenoBackend by remember(opened) { mutableStateOf(bridge.adrenoUpscalerBackend()) }
+    var adrenoSharpness by remember(opened) { mutableIntStateOf(bridge.adrenoUpscalerSharpness()) }
     var shaderMenu by remember { mutableStateOf(false) }
 
     SectionPage(uiStr(R.string.l_qm_screen_effects)) {
@@ -743,6 +747,40 @@ private fun ScreenSection(bridge: QuickMenuBridge, opened: Int) {
                 StepSlider(if (shader >= 10) uiStr(R.string.l_qm_effect_strength) else uiStr(R.string.l_qm_sharpness), sharp / 100f, "$sharp%",
                     onChange = { f -> sharp = (f * 100).roundToInt(); bridge.setSharpness(sharp, false) },
                     onCommit = { bridge.setSharpness(sharp, true) })
+            }
+        }
+        if (vulkan && adrenoUpscalerEnabled) {
+            Card {
+                Text(
+                    if (adrenoUpscalerUsesDlss) "DLSS → FSR (RTX 2060 profile)" else "Game FSR upscaler",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Medium
+                )
+                Text(
+                    "Change the backend live. Enable DLSS / FSR interception in the container or shortcut settings.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Chips(
+                    listOf(
+                        "fsr3_gpu" to "FSR 3.1",
+                        "fsr4_1_lite_gpu" to "FSR 4 Lite",
+                        "fsr4_1_full_gpu" to "FSR 4 Full"
+                    ),
+                    adrenoBackend
+                ) {
+                    adrenoBackend = it
+                    bridge.setAdrenoUpscalerBackend(it)
+                }
+                StepSlider(
+                    "Game upscaler sharpness",
+                    adrenoSharpness / 100f,
+                    "$adrenoSharpness%",
+                    onChange = { value ->
+                        adrenoSharpness = (value * 100).roundToInt()
+                        bridge.setAdrenoUpscalerSharpness(adrenoSharpness)
+                    }
+                )
             }
         }
         FrameGenCard(bridge, opened)

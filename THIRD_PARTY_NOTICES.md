@@ -13,8 +13,12 @@ It contains code from these projects, under their own licenses:
 | [RADV for Xclipse](https://github.com/JimVulkan/radv-xclipse) by JimVulkan | MIT (Mesa: MIT and others) | not bundled: listed in the driver downloads for Samsung Xclipse GPUs |
 | [libwayland](https://gitlab.freedesktop.org/wayland/wayland) | MIT | Wayland server library (prebuilt, bionic) |
 | [lsfg-vk](https://github.com/PancakeTAS/lsfg-vk), Eden Emulator Project | GPL-3.0-or-later | LSFG frame generation (needs the user's own Lossless.dll, not bundled) |
+| [Winlator NeuralScale](https://github.com/michaelisomer-cyber/Winlator-NeuralScale) | GPL-3.0 | Adreno Vulkan FSR / DLSS compatibility layer and Windows bridge sources |
 
 The MIT notices of the Winlator base are kept as required by that license.
+
+The NeuralScale-derived layer is based on commit `a0ab6b0f770e1a6786b4e68def46b4edb8baafd0`.
+Hexagon NPU and official Intel XeSS runtime binaries from that project are not included.
 
 ## LSFG frame generation (app/src/main/cpp/winlator/lsfg)
 Native Lossless Scaling frame-generation chain, ported from Bannerlator (GPL-3.0), which ported it
