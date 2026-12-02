@@ -22,10 +22,10 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.PopupMenu;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -33,6 +33,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.ListPopupWindow;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -1202,41 +1203,67 @@ public class FileManagerFragment extends Fragment {
         return name.endsWith(".exe") || name.endsWith(".msi") || name.endsWith(".bat");
     }
 
-    private void showFileOptions(File file, View anchor) {
-        PopupMenu popup = new PopupMenu(getContext(), anchor);
-        if (isExecutable(file)) {
-            popup.getMenu().add(UiStrings.get(R.string.l_fm_run_open)).setOnMenuItemClickListener(item -> {
-                performContainerAction(file, container -> runFileDirectly(file, container));
-                return true;
-            });
-            popup.getMenu().add(UiStrings.get(R.string.l_fm_add_this_game)).setOnMenuItemClickListener(item -> {
-                performContainerAction(file, container -> createShortcutDirectly(file, container));
-                return true;
-            });
+    private static final class FileAction {
+        final String label;
+        final Runnable callback;
+
+        FileAction(int labelRes, Runnable callback) {
+            this.label = UiStrings.get(labelRes);
+            this.callback = callback;
         }
-        popup.getMenu().add(UiStrings.get(R.string.l_fm_copy)).setOnMenuItemClickListener(item -> {
-            copyToClipboard(file, false);
-            return true;
+
+        @NonNull @Override
+        public String toString() {
+            return label;
+        }
+    }
+
+    private void showFileOptions(File file, View anchor) {
+        Context context = anchor.getContext();
+        List<FileAction> actions = new ArrayList<>();
+        if (isExecutable(file)) {
+            actions.add(new FileAction(R.string.l_fm_run_open,
+                    () -> performContainerAction(file, container -> runFileDirectly(file, container))));
+            actions.add(new FileAction(R.string.l_fm_add_this_game,
+                    () -> performContainerAction(file, container -> createShortcutDirectly(file, container))));
+        }
+        actions.add(new FileAction(R.string.l_fm_copy, () -> copyToClipboard(file, false)));
+        actions.add(new FileAction(R.string.l_fm_cut_move, () -> copyToClipboard(file, true)));
+        actions.add(new FileAction(R.string.l_fm_rename, () -> renameFile(file)));
+        actions.add(new FileAction(R.string.l_set_delete, () ->
+                new AlertDialog.Builder(context)
+                        .setTitle(UiStrings.get(R.string.l_set_delete))
+                        .setMessage(UiStrings.get(R.string.l_fm_are_you_sure_you_want_to, file.getName()))
+                        .setPositiveButton(UiStrings.get(R.string.l_fm_yes), (d, w) -> {
+                            deleteRecursive(file);
+                            loadDirectory(currentDir);
+                        })
+                        .setNegativeButton(UiStrings.get(R.string.l_fm_no), null)
+                        .show()));
+
+        GradientDrawable background = roundedBackground(WinlatorLegacyTheme.surface(context), 14);
+        background.setStroke(dp(1), WinlatorLegacyTheme.outlineVariant(context));
+        int textColor = WinlatorLegacyTheme.onSurface(context);
+
+        ListPopupWindow popup = new ListPopupWindow(context);
+        popup.setAnchorView(anchor);
+        popup.setContentWidth(Math.min(dp(260), anchor.getRootView().getWidth()));
+        popup.setBackgroundDrawable(background);
+        popup.setModal(true);
+        popup.setAdapter(new ArrayAdapter<FileAction>(context, android.R.layout.simple_list_item_1, actions) {
+            @NonNull @Override
+            public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
+                TextView text = (TextView) super.getView(position, convertView, parent);
+                text.setTextColor(textColor);
+                text.setTextSize(16);
+                text.setMinHeight(dp(48));
+                text.setPaddingRelative(dp(16), dp(8), dp(16), dp(8));
+                return text;
+            }
         });
-        popup.getMenu().add(UiStrings.get(R.string.l_fm_cut_move)).setOnMenuItemClickListener(item -> {
-            copyToClipboard(file, true);
-            return true;
-        });
-        popup.getMenu().add(UiStrings.get(R.string.l_fm_rename)).setOnMenuItemClickListener(item -> {
-            renameFile(file);
-            return true;
-        });
-        popup.getMenu().add(UiStrings.get(R.string.l_set_delete)).setOnMenuItemClickListener(item -> {
-            new AlertDialog.Builder(getContext())
-                    .setTitle(UiStrings.get(R.string.l_set_delete))
-                    .setMessage(UiStrings.get(R.string.l_fm_are_you_sure_you_want_to, file.getName()))
-                    .setPositiveButton(UiStrings.get(R.string.l_fm_yes), (d, w) -> {
-                        deleteRecursive(file);
-                        loadDirectory(currentDir);
-                    })
-                    .setNegativeButton(UiStrings.get(R.string.l_fm_no), null)
-                    .show();
-            return true;
+        popup.setOnItemClickListener((parent, view, position, id) -> {
+            popup.dismiss();
+            actions.get(position).callback.run();
         });
         popup.show();
     }

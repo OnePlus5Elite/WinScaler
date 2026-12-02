@@ -8,6 +8,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.preference.PreferenceManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -82,8 +83,10 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
         val density = resources.displayMetrics.density
-        outlinePaint.color = WinlatorLegacyTheme.primary(context)
-        outlinePaint.strokeWidth = 1.5f * density
+        outlinePaint.color = ColorUtils.blendARGB(
+            WinlatorLegacyTheme.outlineVariant(context), WinlatorLegacyTheme.primary(context), 0.25f
+        )
+        outlinePaint.strokeWidth = density
         val inset = outlinePaint.strokeWidth / 2f
         val radius = 25f * density - inset
         canvas.drawRoundRect(inset, inset, width - inset, height - inset, radius, radius, outlinePaint)

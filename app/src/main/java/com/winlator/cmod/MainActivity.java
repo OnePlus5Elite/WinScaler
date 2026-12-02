@@ -1,12 +1,12 @@
 package com.winlator.cmod;
 
 import com.winlator.cmod.ui.UiStrings;
+import com.winlator.cmod.ui.settings.AboutComposeDialog;
 import android.Manifest;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
-import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -16,10 +16,8 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.os.StatFs;
 import android.provider.Settings;
-import android.text.Html;
 import android.text.format.Formatter;
 import android.text.SpannableString;
-import android.text.method.LinkMovementMethod;
 import android.text.style.ForegroundColorSpan;
 import android.util.Log;
 import android.view.MenuItem;
@@ -50,7 +48,6 @@ import com.google.android.material.navigation.NavigationView;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.winlator.cmod.FileManagerFragment;
 import com.winlator.cmod.R;
-import com.winlator.cmod.contentdialog.ContentDialog;
 import com.winlator.cmod.core.Callback;
 import com.winlator.cmod.core.ImageUtils;
 import com.winlator.cmod.core.PreloaderDialog;
@@ -626,82 +623,9 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         showAboutDialog(null);
     }
 
-    /** onDevOptionsChanged: run when tapping the version (or the app icon) five times switched the developer options on. */
+    /** Refreshes settings when the version or app icon enables developer options. */
     public void showAboutDialog(Runnable onDevOptionsChanged) {
-        ContentDialog dialog = new ContentDialog(this, R.layout.about_dialog);
-        dialog.findViewById(R.id.LLBottomBar).setVisibility(View.GONE);
-
-        if (isDarkMode) {
-            dialog.getWindow().setBackgroundDrawableResource(R.drawable.content_dialog_background_dark);
-        } else {
-            dialog.getWindow().setBackgroundDrawableResource(R.drawable.content_dialog_background);
-        }
-
-        try {
-            final PackageInfo pInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
-
-            TextView tvWebpage = dialog.findViewById(R.id.TVWebpage);
-            tvWebpage.setText(Html.fromHtml("<a href=\"https://github.com/YurNayt/YurNLator\">github.com/YurNayt/YurNLator</a>", Html.FROM_HTML_MODE_LEGACY));
-            tvWebpage.setMovementMethod(LinkMovementMethod.getInstance());
-
-            TextView tvVersion = dialog.findViewById(R.id.TVAppVersion);
-            tvVersion.setText(getString(R.string.version) + " " + pInfo.versionName);
-            // Like Android's build number: five taps on the version unlock the developer options.
-            final int[] taps = {0};
-            View.OnClickListener devTap = v -> {
-                if (com.winlator.cmod.ui.settings.DeveloperOptions.INSTANCE.enabled(this)) {
-                    Toast.makeText(this, UiStrings.get(R.string.l_set_developer_options_are_already_on), Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                int left = com.winlator.cmod.ui.settings.DeveloperOptions.TAPS - ++taps[0];
-                if (left <= 0) {
-                    com.winlator.cmod.ui.settings.DeveloperOptions.INSTANCE.setEnabled(this, true);
-                    Toast.makeText(this, UiStrings.get(R.string.l_set_developer_options_are_on), Toast.LENGTH_SHORT).show();
-                    if (onDevOptionsChanged != null) onDevOptionsChanged.run();
-                } else if (left <= 2) {
-                    Toast.makeText(this, UiStrings.get(R.string.l_set_1_d_more, left), Toast.LENGTH_SHORT).show();
-                }
-            };
-            // The version and the app icon both count: the icon is a big target away from the link.
-            tvVersion.setOnClickListener(devTap);
-            dialog.findViewById(R.id.IVAppIcon).setOnClickListener(devTap);
-
-            String creditsAndThirdPartyAppsHTML = String.join("<br />",
-                    "Winlator by brunodev85 (<a href=\"https://github.com/brunodev85/winlator\">github.com/brunodev85/winlator</a>)",
-                    "Winlator CMOD by coffincolors (<a href=\"https://github.com/coffincolors/winlator\">github.com/coffincolors/winlator</a>)",
-                    "Winlator Ludashi by StevenMX, pipetto-crypto (<a href=\"https://github.com/StevenMXZ/Winlator-Ludashi\">Fork</a>, <a href=\"https://github.com/Pipetto-crypto/winlator\">Fork</a>)",
-                    "Bannerlator by The412Banner (<a href=\"https://github.com/The412Banner/bannerlator\">github.com/The412Banner/bannerlator</a>)",
-                    "GameNative (<a href=\"https://github.com/utkarshdalal/GameNative\">github.com/utkarshdalal/GameNative</a>)",
-                    "Big Picture Mode Music by",
-                    "Dale Melvin Blevens III (Fumer)",
-                    "---",
-                    "Termux Package(<a href=\"https://github.com/termux/termux-packages\">github.com/termux/termux-package</a>)",
-                    "Wine (<a href=\"https://www.winehq.org\">winehq.org</a>)",
-                    "Box64 (<a href=\"https://github.com/ptitSeb/box64\">github.com/ptitSeb/box64</a>)",
-                    "Mesa (Turnip/Zink/Wrapper) (<a href=\"https://github.com/xMeM/mesa/tree/wrapper\">github.com/xMeM/mesa</a>)",
-                    "DXVK (<a href=\"https://github.com/doitsujin/dxvk\">github.com/doitsujin/dxvk</a>)",
-                    "VKD3D (<a href=\"https://gitlab.winehq.org/wine/vkd3d\">gitlab.winehq.org/wine/vkd3d</a>)",
-                    "D8VK (<a href=\"https://github.com/AlpyneDreams/d8vk\">github.com/AlpyneDreams/d8vk</a>)",
-                    "CNC DDraw (<a href=\"https://github.com/FunkyFr3sh/cnc-ddraw\">github.com/FunkyFr3sh/cnc-ddraw</a>)",
-                    "dxwrapper (<a href=\"https://github.com/elishacloud/dxwrapper\">github.com/elishacloud/dxwrapper</a>)",
-                    "FEX-Emu (<a href=\"https://github.com/FEX-Emu/FEX\">github.com/FEX-Emu/FEX</a>)",
-                    "libadrenotools (<a href=\"https://github.com/bylaws/libadrenotools\">github.com/bylaws/libadrenotools</a>)"
-            );
-
-            TextView tvCreditsAndThirdPartyApps = dialog.findViewById(R.id.TVCreditsAndThirdPartyApps);
-            tvCreditsAndThirdPartyApps.setText(Html.fromHtml(creditsAndThirdPartyAppsHTML, Html.FROM_HTML_MODE_LEGACY));
-            tvCreditsAndThirdPartyApps.setMovementMethod(LinkMovementMethod.getInstance());
-
-            String glibcExpVersionForkHTML = String.join("<br />",
-                    "longjunyu2's <a href=\"https://github.com/longjunyu2/winlator/tree/use-glibc-instead-of-proot\">(GLIBC Fork)</a>");
-            TextView tvGlibcExpVersionFork = dialog.findViewById(R.id.TVGlibcExpVersionFork);
-            tvGlibcExpVersionFork.setText(Html.fromHtml(glibcExpVersionForkHTML, Html.FROM_HTML_MODE_LEGACY));
-            tvGlibcExpVersionFork.setMovementMethod(LinkMovementMethod.getInstance());
-        } catch (PackageManager.NameNotFoundException e) {
-            e.printStackTrace();
-        }
-
-        dialog.show();
+        AboutComposeDialog.show(this, onDevOptionsChanged);
     }
 
     private void setNavigationViewItemTextColor(NavigationView navigationView, int color) {
