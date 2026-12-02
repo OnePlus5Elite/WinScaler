@@ -55,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.winlator.cmod.ui.theme.WinZTheme
+import com.winlator.cmod.ui.components.selectionTileBorder
 
 object ContainerOverviewLandscapeComposeHost {
     @JvmStatic
@@ -155,7 +156,8 @@ private fun LandscapeSectionRow(item: LandscapeSection, selected: Boolean, onCli
     Surface(
         onClick = onClick, modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp), shape = RoundedCornerShape(11.dp),
         color = if (selected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
-        contentColor = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+        contentColor = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+        border = MaterialTheme.colorScheme.selectionTileBorder(selected)
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(item.icon, null, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(11.dp))

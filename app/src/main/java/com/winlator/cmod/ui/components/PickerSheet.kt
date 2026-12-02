@@ -144,7 +144,7 @@ private fun SheetCard(selected: Boolean = false, onClick: () -> Unit, content: @
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         color = if (selected) scheme.secondaryContainer else scheme.surface,
-        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) scheme.primary else scheme.outlineVariant)
+        border = scheme.selectionTileBorder(selected)
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) { content() }
     }
@@ -308,7 +308,7 @@ private fun ChoiceRow(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         color = if (isSelected) scheme.secondaryContainer else scheme.surface,
-        border = BorderStroke(if (isSelected) 2.dp else 1.dp, if (isSelected) scheme.primary else scheme.outlineVariant)
+        border = scheme.selectionTileBorder(isSelected)
     ) {
         Row(
             Modifier.padding(start = 12.dp, end = if (onToggle != null) 2.dp else 12.dp,

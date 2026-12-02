@@ -63,7 +63,6 @@ import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Vibration
 import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -105,6 +104,8 @@ import androidx.compose.ui.unit.dp
 import com.winlator.cmod.ui.theme.WinlatorThemeManager
 import com.winlator.cmod.ui.theme.WinlatorThemeType
 import com.winlator.cmod.ui.theme.winlatorColorScheme
+import com.winlator.cmod.ui.components.SelectionFilterChip
+import com.winlator.cmod.ui.components.selectionTileBorder
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -329,7 +330,7 @@ private fun <T> Chips(options: List<Pair<T, String>>, selected: T, onSelect: (T)
                 shape = RoundedCornerShape(50),
                 color = if (on) scheme.primary else Color.Transparent,
                 contentColor = if (on) scheme.onPrimary else scheme.onSurface,
-                border = if (on) null else BorderStroke(1.dp, scheme.outlineVariant)
+                border = scheme.selectionTileBorder(on)
             ) {
                 Text(label, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge, maxLines = 1)
             }
@@ -1186,7 +1187,7 @@ private fun NewTaskDialog(bridge: QuickMenuBridge, onDone: () -> Unit) {
                     label = { Text(uiStr(R.string.l_qm_program)) }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp))
                 androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("taskmgr.exe", "cmd.exe", "regedit.exe", "winecfg.exe").forEach { c ->
-                        FilterChip(selected = command == c, onClick = { command = c }, label = { Text(c.removeSuffix(".exe")) }, shape = RoundedCornerShape(12.dp))
+                        SelectionFilterChip(selected = command == c, onClick = { command = c }, label = { Text(c.removeSuffix(".exe")) }, shape = RoundedCornerShape(12.dp))
                     }
                 }
             }

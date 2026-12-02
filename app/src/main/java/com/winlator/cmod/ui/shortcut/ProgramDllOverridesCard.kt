@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,6 +35,7 @@ import com.winlator.cmod.session.ProgramDllOverrides
 import com.winlator.cmod.ui.settings.SettingsCard
 import com.winlator.cmod.ui.settings.SettingsDivider
 import com.winlator.cmod.ui.uiStr
+import com.winlator.cmod.ui.components.SelectionFilterChip
 
 /** Expert settings, folded away: DLL choices for single programs of the game (ProgramDllOverrides). */
 @Composable
@@ -73,7 +73,7 @@ internal fun ProgramDllOverridesCard(shortcut: Shortcut) {
                 placeholder = { Text("d3d9, dxgi, xinput1_3…") }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp))
             // Scrolls sideways: three chips don't fit a phone's width.
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                modes.forEach { (v, label) -> FilterChip(selected = mode == v, onClick = { mode = v }, label = { Text(label, maxLines = 1, softWrap = false) }) }
+                modes.forEach { (v, label) -> SelectionFilterChip(selected = mode == v, onClick = { mode = v }, label = { Text(label, maxLines = 1, softWrap = false) }) }
             }
             TextButton(enabled = exe.isNotBlank() && dll.isNotBlank(), onClick = {
                 val e = ProgramDllOverrides.Entry(exe, dll.removeSuffix(".dll"), mode)

@@ -40,7 +40,6 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -83,6 +82,7 @@ import com.winlator.cmod.store.LocalStoreStyle
 import com.winlator.cmod.store.StoreNet
 import com.winlator.cmod.ui.components.KeepDialogFullscreen
 import com.winlator.cmod.ui.uiStr
+import com.winlator.cmod.ui.components.SelectionFilterChip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -133,8 +133,8 @@ private fun SignIn(auth: SteamSession.Auth) {
         Text(uiStr(R.string.l_sts_sign_in_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text(uiStr(R.string.l_sts_sign_in_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = mode == 0, onClick = { SteamSession.cancelAuth(); mode = 0 }, label = { Text(uiStr(R.string.l_sts_qr)) })
-            FilterChip(selected = mode == 1, onClick = { SteamSession.cancelAuth(); mode = 1 }, label = { Text(uiStr(R.string.l_sts_password)) })
+            SelectionFilterChip(selected = mode == 0, onClick = { SteamSession.cancelAuth(); mode = 0 }, label = { Text(uiStr(R.string.l_sts_qr)) })
+            SelectionFilterChip(selected = mode == 1, onClick = { SteamSession.cancelAuth(); mode = 1 }, label = { Text(uiStr(R.string.l_sts_password)) })
         }
         when (auth) {
             is SteamSession.Auth.Working -> Row(verticalAlignment = Alignment.CenterVertically) {
@@ -264,7 +264,7 @@ private fun Library(status: SteamSession.Status, onSignOut: () -> Unit) {
                 trailingIcon = { if (filter.isNotEmpty()) IconButton(onClick = { filter = "" }) { Icon(Icons.Outlined.Close, null) } })
             Spacer(Modifier.height(6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                FilterChip(selected = onlyInstalled, onClick = { onlyInstalled = !onlyInstalled }, label = { Text(uiStr(R.string.l_sts_installed_only)) })
+                SelectionFilterChip(selected = onlyInstalled, onClick = { onlyInstalled = !onlyInstalled }, label = { Text(uiStr(R.string.l_sts_installed_only)) })
                 Spacer(Modifier.weight(1f))
                 var push by remember { mutableStateOf(SteamSync.pushAchievements(context)) }
                 Text(uiStr(R.string.l_sts_push_ach), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

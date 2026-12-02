@@ -66,6 +66,7 @@ import com.winlator.cmod.core.StringUtils
 import com.winlator.cmod.fexcore.FEXCorePreset
 import com.winlator.cmod.fexcore.FEXCorePresetManager
 import com.winlator.cmod.ui.components.KeepDialogFullscreen
+import com.winlator.cmod.ui.components.selectionTileBorder
 import org.json.JSONArray
 import java.util.Locale
 
@@ -272,7 +273,7 @@ private fun PresetSheet(
                             shape = RoundedCornerShape(50),
                             color = if (sel) scheme.primary else scheme.surface,
                             contentColor = if (sel) scheme.onPrimary else scheme.onSurface,
-                            border = if (sel) null else BorderStroke(1.dp, scheme.outlineVariant)
+                            border = scheme.selectionTileBorder(sel)
                         ) {
                             Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 if (!p.custom) {
@@ -413,7 +414,7 @@ private fun VariableCard(v: PresetVar, value: String, onHelp: () -> Unit, onChan
                                 .defaultMinSize(minWidth = 40.dp)
                                 .clip(shape)
                                 .background(if (sel) scheme.primary else scheme.onSurface.copy(alpha = 0.11f))
-                                .border(1.dp, if (sel) scheme.primary else scheme.onSurface.copy(alpha = 0.16f), shape)
+                                .border(scheme.selectionTileBorder(sel), shape)
                                 .clickable(role = Role.RadioButton) { if (!sel) onChange(c) },
                             contentAlignment = Alignment.Center
                         ) {

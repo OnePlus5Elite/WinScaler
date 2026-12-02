@@ -51,7 +51,6 @@ import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -87,6 +86,7 @@ import com.winlator.cmod.community.PresetHub
 import com.winlator.cmod.container.Shortcut
 import com.winlator.cmod.ui.components.KeepDialogFullscreen
 import com.winlator.cmod.ui.theme.WinZTheme
+import com.winlator.cmod.ui.components.SelectionFilterChip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -285,9 +285,9 @@ private fun PresetList(
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                FilterChip(selected = !everything, onClick = { everything = false }, label = { Text(uiStr(R.string.l_pre_this_game)) })
-                FilterChip(selected = everything, onClick = { everything = true }, label = { Text(uiStr(R.string.l_pre_all_games)) })
-                FilterChip(selected = controlsOnly, onClick = { controlsOnly = !controlsOnly },
+                SelectionFilterChip(selected = !everything, onClick = { everything = false }, label = { Text(uiStr(R.string.l_pre_this_game)) })
+                SelectionFilterChip(selected = everything, onClick = { everything = true }, label = { Text(uiStr(R.string.l_pre_all_games)) })
+                SelectionFilterChip(selected = controlsOnly, onClick = { controlsOnly = !controlsOnly },
                     leadingIcon = { Icon(Icons.Outlined.SportsEsports, null, Modifier.size(16.dp)) },
                     label = { Text(uiStr(R.string.l_pre_chip_controls)) })
                 Spacer(Modifier.weight(1f))

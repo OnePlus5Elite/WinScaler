@@ -33,6 +33,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.graphics.ColorUtils
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.preference.PreferenceManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -259,6 +260,9 @@ val WINLATOR_ACCENTS: List<Int> = listOf(
 
 internal fun accentFor(argb: Int, light: Boolean): Color =
     if (light) androidx.compose.ui.graphics.lerp(Color(argb), Color.Black, 0.45f) else Color(argb)
+
+internal fun accentOutlineColor(outline: Int, accent: Int): Int =
+    ColorUtils.blendARGB(outline, accent, 0.25f)
 
 private fun ColorScheme.withAccent(argb: Int, light: Boolean): ColorScheme {
     if (argb == 0) return this

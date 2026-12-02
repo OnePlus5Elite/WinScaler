@@ -130,6 +130,8 @@ import com.winlator.cmod.ui.settings.normalizeResolution
 import com.winlator.cmod.ui.settings.readConfig
 import com.winlator.cmod.ui.settings.writeConfig
 import com.winlator.cmod.winhandler.WinHandler
+import com.winlator.cmod.ui.components.SelectionFilterChip
+import com.winlator.cmod.ui.components.selectionTileBorder
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
@@ -871,7 +873,7 @@ private fun ContainerNavItemV2(label: String, selected: Boolean, onClick: () -> 
         onClick = onClick,
         shape = RoundedCornerShape(10.dp),
         color = if (selected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
-        border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
+        border = MaterialTheme.colorScheme.selectionTileBorder(selected),
         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
     ) {
         Text(
@@ -1535,9 +1537,9 @@ private fun ContainerTemplateCard(selected: String, onNormal: () -> Unit, onSetu
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(uiStr(R.string.l_tpl_title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                androidx.compose.material3.FilterChip(selected = selected == "normal", onClick = onNormal,
+                SelectionFilterChip(selected = selected == "normal", onClick = onNormal,
                     label = { Text(uiStr(R.string.l_tpl_normal)) })
-                androidx.compose.material3.FilterChip(selected = selected == "setup", onClick = onSetup,
+                SelectionFilterChip(selected = selected == "setup", onClick = onSetup,
                     label = { Text(uiStr(R.string.l_tpl_setup)) })
             }
             if (selected == "setup") {

@@ -135,6 +135,7 @@ import com.winlator.cmod.ui.settings.normalizeResolution
 import com.winlator.cmod.ui.settings.readConfig
 import com.winlator.cmod.ui.settings.writeConfig
 import com.winlator.cmod.winhandler.WinHandler
+import com.winlator.cmod.ui.components.selectionTileBorder
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import java.io.File
@@ -731,7 +732,7 @@ private fun ShortcutNavItemV2(label: String, icon: ImageVector, selected: Boolea
         shape = RoundedCornerShape(10.dp),
         color = if (selected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
         contentColor = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-        border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant)
+        border = MaterialTheme.colorScheme.selectionTileBorder(selected)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),

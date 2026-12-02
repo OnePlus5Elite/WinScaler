@@ -5,6 +5,7 @@ import com.winlator.cmod.ui.components.MotionSheet
 import com.winlator.cmod.ui.L10nDict
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
+import com.winlator.cmod.ui.components.selectionTileBorder
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -75,11 +76,7 @@ private fun ThemeChoiceRow(
         shape = RoundedCornerShape(14.dp),
         color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
         contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(
-            1.dp,
-            if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.70f)
-            else MaterialTheme.colorScheme.outlineVariant
-        ),
+        border = MaterialTheme.colorScheme.selectionTileBorder(selected),
         tonalElevation = 0.dp
     ) {
         Row(

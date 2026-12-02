@@ -1,7 +1,6 @@
 package com.winlator.cmod.ui.shortcut
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +24,6 @@ import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material.icons.outlined.Storage
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +44,8 @@ import androidx.compose.ui.window.DialogProperties
 import com.winlator.cmod.R
 import com.winlator.cmod.container.Container
 import com.winlator.cmod.ui.uiStr
+import com.winlator.cmod.ui.components.SelectionFilterChip
+import com.winlator.cmod.ui.components.selectionTileBorder
 import java.io.File
 import java.util.Locale
 
@@ -86,7 +86,7 @@ fun ExePickerDialog(container: Container, start: File?, onPick: (File) -> Unit, 
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    for (d in drives) FilterChip(selected = d == drive, onClick = { drive = d; dir = d.second },
+                    for (d in drives) SelectionFilterChip(selected = d == drive, onClick = { drive = d; dir = d.second },
                         label = { Text(d.first) }, leadingIcon = { Icon(Icons.Outlined.Storage, null, Modifier.size(18.dp)) })
                 }
                 val entries = remember(dir) {
@@ -123,7 +123,7 @@ private fun Entry(icon: androidx.compose.ui.graphics.vector.ImageVector, name: S
     val scheme = MaterialTheme.colorScheme
     Surface(
         onClick = onClick, shape = RoundedCornerShape(12.dp), color = scheme.surface,
-        border = BorderStroke(1.dp, if (current) scheme.primary else scheme.outlineVariant),
+        border = scheme.selectionTileBorder(current),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {

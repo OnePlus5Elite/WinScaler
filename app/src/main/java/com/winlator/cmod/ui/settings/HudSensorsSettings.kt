@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -27,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.winlator.cmod.bench.RootMode
 import com.winlator.cmod.core.HudSensorAccess
 import com.winlator.cmod.core.HudSensorFeed
+import com.winlator.cmod.ui.components.SelectionFilterChip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -97,7 +97,7 @@ fun HudSensorsCard() {
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(HudSensorAccess.OFF to uiStr(R.string.l_qm_off), HudSensorAccess.ROOT to "Root", HudSensorAccess.ADB to "ADB (Shizuku)").forEach { (key, label) ->
-                    FilterChip(selected = mode == key, onClick = { choose(key) }, label = { Text(label) }, enabled = !busy)
+                    SelectionFilterChip(selected = mode == key, onClick = { choose(key) }, label = { Text(label) }, enabled = !busy)
                 }
             }
             if (mode != HudSensorAccess.OFF) {

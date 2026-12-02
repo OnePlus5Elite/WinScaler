@@ -30,7 +30,6 @@ import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -59,6 +58,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.preference.PreferenceManager
 import com.winlator.cmod.contents.RemoteDriverCatalog
 import com.winlator.cmod.ui.components.KeepDialogFullscreen
+import com.winlator.cmod.ui.components.SelectionFilterChip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -185,8 +185,8 @@ internal fun DriverSaverDialog(onDismiss: () -> Unit) {
                 }
                 val authors = remember(list) { list.map { it.repository }.distinct() }
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item { FilterChip(selected = author == null, onClick = { author = null }, label = { Text(uiStr(R.string.l_dev_all_1_s, list.size)) }) }
-                    items(authors) { a -> FilterChip(selected = author == a, onClick = { author = a }, label = { Text(a) }) }
+                    item { SelectionFilterChip(selected = author == null, onClick = { author = null }, label = { Text(uiStr(R.string.l_dev_all_1_s, list.size)) }) }
+                    items(authors) { a -> SelectionFilterChip(selected = author == a, onClick = { author = a }, label = { Text(a) }) }
                 }
                 OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), singleLine = true,
                     leadingIcon = { Icon(Icons.Outlined.Search, null) }, placeholder = { Text("Turnip 26, v805, Mesa…") })

@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.ComposeView
 import com.winlator.cmod.MainActivity
 import com.winlator.cmod.R
 import com.winlator.cmod.ui.theme.WinZTheme
+import com.winlator.cmod.ui.theme.accentOutlineColor
 
 /**
  * Landscape: the bottom bar's tabs as a vertical bar on the right edge of the screen (same icons,
@@ -67,8 +68,8 @@ object LandscapeNavRail {
             if (bench.value) add(Tab(R.id.main_menu_bench, R.drawable.ui_nav_speed, R.string.l_nav_benchmark))
         }
         val colors = MaterialTheme.colorScheme
-        val outline = Color(navigationOutlineColor(colors.outlineVariant.toArgb(), colors.primary.toArgb()))
-        val shape = RoundedCornerShape(NavigationOutlineRadius)
+        val outline = Color(accentOutlineColor(colors.outlineVariant.toArgb(), colors.primary.toArgb()))
+        val shape = MaterialTheme.shapes.medium
         Box(
             Modifier.fillMaxHeight().width(88.dp).background(MaterialTheme.colorScheme.background)
                 .padding(horizontal = 6.dp, vertical = 10.dp),

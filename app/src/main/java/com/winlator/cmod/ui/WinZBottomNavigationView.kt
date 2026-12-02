@@ -8,7 +8,6 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
-import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.compose.ui.unit.dp
 import androidx.preference.PreferenceManager
@@ -21,12 +20,10 @@ import com.winlator.cmod.R
 import com.winlator.cmod.SettingsFragment
 import com.winlator.cmod.ShortcutsFragment
 import com.winlator.cmod.ui.theme.WinlatorLegacyTheme
+import com.winlator.cmod.ui.theme.accentOutlineColor
 
 internal val NavigationOutlineWidth = 1.dp
-internal val NavigationOutlineRadius = 25.dp
-
-internal fun navigationOutlineColor(outline: Int, accent: Int): Int =
-    ColorUtils.blendARGB(outline, accent, 0.25f)
+private val NavigationOutlineRadius = 25.dp
 
 class WinZBottomNavigationView @JvmOverloads constructor(
     context: Context,
@@ -90,7 +87,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
         val density = resources.displayMetrics.density
-        outlinePaint.color = navigationOutlineColor(
+        outlinePaint.color = accentOutlineColor(
             WinlatorLegacyTheme.outlineVariant(context), WinlatorLegacyTheme.primary(context)
         )
         outlinePaint.strokeWidth = NavigationOutlineWidth.value * density

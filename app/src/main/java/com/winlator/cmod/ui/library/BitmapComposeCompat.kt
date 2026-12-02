@@ -90,6 +90,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.winlator.cmod.MainActivity
 import com.winlator.cmod.R
+import com.winlator.cmod.ui.components.selectionTileBorder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -370,12 +371,7 @@ private fun LibraryFilterChip(label: String, selected: Boolean, onArtwork: Boole
             selected -> MaterialTheme.colorScheme.onSurface
             else -> MaterialTheme.colorScheme.onSurfaceVariant
         },
-        border = BorderStroke(1.dp, when {
-            onArtwork && selected -> Color.White
-            onArtwork -> Color.White.copy(alpha = .45f)
-            selected -> MaterialTheme.colorScheme.primary
-            else -> MaterialTheme.colorScheme.outlineVariant
-        })
+        border = MaterialTheme.colorScheme.selectionTileBorder(selected, onArtwork = onArtwork)
     ) {
         Text(
             label,

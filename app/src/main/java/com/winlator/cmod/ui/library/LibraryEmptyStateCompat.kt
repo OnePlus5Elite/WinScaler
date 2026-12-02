@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.winlator.cmod.MainActivity
 import com.winlator.cmod.R
+import com.winlator.cmod.ui.components.selectionTileBorder
 
 @Composable
 internal fun LibraryRootWithoutEmptyDescription(
@@ -97,7 +98,7 @@ private fun EmptyFilterChip(label: String, selected: Boolean) {
     Surface(
         shape = RoundedCornerShape(10.dp),
         color = if (selected) MaterialTheme.colorScheme.surfaceVariant else androidx.compose.ui.graphics.Color.Transparent,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = MaterialTheme.colorScheme.selectionTileBorder(selected)
     ) {
         Text(
             label,

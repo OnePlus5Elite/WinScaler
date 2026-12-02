@@ -37,6 +37,7 @@ internal fun ToggleTiles(
                         onClick = { onToggle(idx, !on) },
                         shape = RoundedCornerShape(14.dp),
                         color = if (on) scheme.primary else scheme.surfaceVariant.copy(alpha = 0.45f),
+                        border = scheme.selectionTileBorder(on),
                         modifier = Modifier.weight(1f).height(46.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 6.dp)) {

@@ -24,7 +24,6 @@ import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -47,6 +46,7 @@ import com.winlator.cmod.core.AppUpdater
 import com.winlator.cmod.ui.components.DownloadProgress
 import com.winlator.cmod.ui.components.KeepDialogFullscreen
 import com.winlator.cmod.ui.uiStr
+import com.winlator.cmod.ui.components.SelectionFilterChip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -137,9 +137,9 @@ internal fun AppUpdateSheet(start: AppUpdater.Update? = null, onDismiss: () -> U
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(selected = !dev, onClick = { if (dev) { dev = false; AppUpdater.setDevChannel(context, false) } },
+                SelectionFilterChip(selected = !dev, onClick = { if (dev) { dev = false; AppUpdater.setDevChannel(context, false) } },
                     label = { Text(uiStr(R.string.l_upd_stable)) })
-                FilterChip(selected = dev, onClick = { if (!dev) { dev = true; AppUpdater.setDevChannel(context, true) } },
+                SelectionFilterChip(selected = dev, onClick = { if (!dev) { dev = true; AppUpdater.setDevChannel(context, true) } },
                     label = { Text(uiStr(R.string.l_upd_dev)) })
             }
             Text(uiStr(if (dev) R.string.l_upd_dev_hint else R.string.l_upd_stable_hint),

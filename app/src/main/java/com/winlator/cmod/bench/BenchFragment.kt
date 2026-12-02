@@ -32,7 +32,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -61,6 +60,8 @@ import com.winlator.cmod.container.Container
 import com.winlator.cmod.container.ContainerManager
 import com.winlator.cmod.ui.settings.loadSettingsCatalog
 import com.winlator.cmod.ui.theme.WinZTheme
+import com.winlator.cmod.ui.components.SelectionFilterChip
+import com.winlator.cmod.ui.components.selectionTileBorder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -309,7 +310,7 @@ private fun BenchScreen(
             Section(uiStr(R.string.l_bench_container_its_proton_stays_for_the)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     containers.forEach { c ->
-                        FilterChip(selected = container?.id == c.id, onClick = { container = c },
+                        SelectionFilterChip(selected = container?.id == c.id, onClick = { container = c },
                             label = { Text(c.name + " · " + c.getWineVersion().orEmpty().substringBefore("-arm64ec").take(24)) })
                     }
                 }
@@ -318,8 +319,8 @@ private fun BenchScreen(
         item {
             Section(uiStr(R.string.l_bench_what_to_run)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = !gameMode, onClick = { gameMode = false }, label = { Text("YurnBench") })
-                    FilterChip(selected = gameMode, onClick = { gameMode = true }, label = { Text(uiStr(R.string.l_bench_a_game)) })
+                    SelectionFilterChip(selected = !gameMode, onClick = { gameMode = false }, label = { Text("YurnBench") })
+                    SelectionFilterChip(selected = gameMode, onClick = { gameMode = true }, label = { Text(uiStr(R.string.l_bench_a_game)) })
                 }
                 if (gameMode) {
                     val games = remember(container?.id) {
@@ -328,7 +329,7 @@ private fun BenchScreen(
                     if (games.isEmpty()) Text(uiStr(R.string.l_bench_no_games_in_this_container), style = MaterialTheme.typography.bodySmall)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         games.forEach { g ->
-                            FilterChip(selected = gamePath == g.file.path, onClick = {
+                            SelectionFilterChip(selected = gamePath == g.file.path, onClick = {
                                 gamePath = g.file.path; gameName = g.name
                                 // The game's own benchmark, found by its .exe (or its name).
                                 val p = BenchGame.presetFor(g.path.orEmpty().replace('/', '\\').substringAfterLast('\\').trim('"'), g.name)
@@ -346,11 +347,11 @@ private fun BenchScreen(
                         }
                         if (showPresets) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             BenchPreset.ALL.forEach { p ->
-                                FilterChip(selected = gamePreset == p, onClick = {
+                                SelectionFilterChip(selected = gamePreset == p, onClick = {
                                     gamePreset = p; gameArgs = p.args; gameUntilEnd = p.untilEnd; showPresets = false
                                 }, label = { Text(p.title) })
                             }
-                            FilterChip(selected = gamePreset == null, onClick = { gamePreset = null; gameArgs = ""; showPresets = false },
+                            SelectionFilterChip(selected = gamePreset == null, onClick = { gamePreset = null; gameArgs = ""; showPresets = false },
                                 label = { Text(uiStr(R.string.l_qm_custom)) })
                         }
                         gamePreset?.note?.takeIf { it.isNotEmpty() }?.let {
@@ -383,10 +384,10 @@ private fun BenchScreen(
             }.orEmpty()
             Section(uiStr(R.string.l_bench_vulkan_wrappers_1_s, wrappers.size.coerceAtLeast(1))) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = wrappers.isEmpty(), onClick = { wrappers.clear() },
+                    SelectionFilterChip(selected = wrappers.isEmpty(), onClick = { wrappers.clear() },
                         label = { Text(uiStr(R.string.l_bench_container_s) + (installed.firstOrNull { it.id == containerWrapper }?.let { " (${it.name})" } ?: "")) })
                     installed.forEach { w ->
-                        FilterChip(selected = w.id in wrappers, onClick = { if (w.id in wrappers) wrappers.remove(w.id) else wrappers.add(w.id) },
+                        SelectionFilterChip(selected = w.id in wrappers, onClick = { if (w.id in wrappers) wrappers.remove(w.id) else wrappers.add(w.id) },
                             label = { Text(w.name + (w.author?.let { " · $it" } ?: "")) })
                     }
                 }
@@ -406,12 +407,12 @@ private fun BenchScreen(
             Section(uiStr(R.string.l_frq_bench_title, freqs.size)) {
                 Text(uiStr(R.string.l_frq_bench_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = freqs.isEmpty(), onClick = { freqs.clear() }, label = { Text(uiStr(R.string.l_frq_bench_off)) })
-                    FilterChip(selected = freqs.size == freqOptions.size, onClick = {
+                    SelectionFilterChip(selected = freqs.isEmpty(), onClick = { freqs.clear() }, label = { Text(uiStr(R.string.l_frq_bench_off)) })
+                    SelectionFilterChip(selected = freqs.size == freqOptions.size, onClick = {
                         freqs.clear(); freqs.addAll(freqOptions.map { it.first })
                     }, label = { Text(uiStr(R.string.l_frq_bench_all)) })
                     freqOptions.forEach { (code, label) ->
-                        FilterChip(selected = code in freqs, onClick = { if (code in freqs) freqs.remove(code) else freqs.add(code) },
+                        SelectionFilterChip(selected = code in freqs, onClick = { if (code in freqs) freqs.remove(code) else freqs.add(code) },
                             label = { Text(label) })
                     }
                 }
@@ -425,7 +426,7 @@ private fun BenchScreen(
                     if (ch.drivers.isEmpty()) Text(uiStr(R.string.l_bench_no_installed_drivers), style = MaterialTheme.typography.bodySmall)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ch.drivers.forEach { (id, label) ->
-                            FilterChip(selected = id in drivers, onClick = { if (id in drivers) drivers.remove(id) else drivers.add(id) }, label = { Text(label) })
+                            SelectionFilterChip(selected = id in drivers, onClick = { if (id in drivers) drivers.remove(id) else drivers.add(id) }, label = { Text(label) })
                         }
                     }
                 }
@@ -433,8 +434,8 @@ private fun BenchScreen(
             item {
                 Section("API") {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(selected = dx11, onClick = { dx11 = !dx11 }, label = { Text("DX11 (DXVK)") })
-                        FilterChip(selected = dx12, onClick = { dx12 = !dx12 }, label = { Text("DX12 (VKD3D)") })
+                        SelectionFilterChip(selected = dx11, onClick = { dx11 = !dx11 }, label = { Text("DX11 (DXVK)") })
+                        SelectionFilterChip(selected = dx12, onClick = { dx12 = !dx12 }, label = { Text("DX12 (VKD3D)") })
                     }
                     if (dx12) Text(uiStr(R.string.l_bench_dx12_runs_use_the_container_s),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -444,14 +445,14 @@ private fun BenchScreen(
                 Section("VKD3D (${vkd3ds.size})") {
                     if (ch.vkd3d.isEmpty()) Text(uiStr(R.string.l_bench_no_installed_vkd3d), style = MaterialTheme.typography.bodySmall)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ch.vkd3d.forEach { v -> FilterChip(selected = v in vkd3ds, onClick = { if (v in vkd3ds) vkd3ds.remove(v) else vkd3ds.add(v) }, label = { Text(v) }) }
+                        ch.vkd3d.forEach { v -> SelectionFilterChip(selected = v in vkd3ds, onClick = { if (v in vkd3ds) vkd3ds.remove(v) else vkd3ds.add(v) }, label = { Text(v) }) }
                     }
                 }
             }
             if (dx11) item {
                 Section("DXVK (${dxvks.size})") {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ch.dxvk.forEach { v -> FilterChip(selected = v in dxvks, onClick = { if (v in dxvks) dxvks.remove(v) else dxvks.add(v) }, label = { Text(v) }) }
+                        ch.dxvk.forEach { v -> SelectionFilterChip(selected = v in dxvks, onClick = { if (v in dxvks) dxvks.remove(v) else dxvks.add(v) }, label = { Text(v) }) }
                     }
                 }
             }
@@ -459,7 +460,7 @@ private fun BenchScreen(
                 Section("FEX / Box64 (${emus.size})") {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         ch.emulators.forEach { e ->
-                            FilterChip(selected = e in emus, onClick = { if (e in emus) emus.remove(e) else emus.add(e) },
+                            SelectionFilterChip(selected = e in emus, onClick = { if (e in emus) emus.remove(e) else emus.add(e) },
                                 label = { Text((if (e.first == "FEXCore") "FEX " else "Box64 ") + e.second) })
                         }
                     }
@@ -546,8 +547,7 @@ private fun Progress(s: BenchState, cooling: String?, stop: () -> Unit, reset: (
 
 @Composable
 private fun ResultCard(r: RunResult, best: Boolean, agg: Bench.Aggregate?, tie: Boolean = false, game: Boolean = false, apply: () -> Unit) {
-    val border = if (best) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(if (best) 2.dp else 1.dp, border)) {
+    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface, border = MaterialTheme.colorScheme.selectionTileBorder(best)) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(r.combo.label, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
@@ -690,13 +690,13 @@ private fun TestLogSection() {
                 Text(name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     values.forEach { v ->
-                        FilterChip(selected = v in sel, onClick = { filters[name] = if (v in sel) sel - v else sel + v },
+                        SelectionFilterChip(selected = v in sel, onClick = { filters[name] = if (v in sel) sel - v else sel + v },
                             label = { Text(v, style = MaterialTheme.typography.bodySmall) })
                     }
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                FilterChip(selected = failed, onClick = { failed = !failed }, label = { Text(uiStr(R.string.l_bench_show_failed)) })
+                SelectionFilterChip(selected = failed, onClick = { failed = !failed }, label = { Text(uiStr(R.string.l_bench_show_failed)) })
                 Spacer(Modifier.width(8.dp))
                 if (filters.values.any { it.isNotEmpty() }) TextButton(onClick = { filters.clear() }) { Text(uiStr(R.string.l_bench_reset_filters)) }
             }

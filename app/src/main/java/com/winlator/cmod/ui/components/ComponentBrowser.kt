@@ -284,7 +284,7 @@ private fun TypeCard(type: ComponentType, items: List<BrowserItem>, loading: Boo
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         color = if (selected) scheme.secondaryContainer else scheme.surface,
-        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) scheme.primary else scheme.outlineVariant)
+        border = scheme.selectionTileBorder(selected)
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -523,7 +523,7 @@ private fun AuthorChip(
         shape = RoundedCornerShape(50),
         color = if (selected) scheme.primary else scheme.surface,
         contentColor = if (selected) scheme.onPrimary else scheme.onSurface,
-        border = if (selected) null else BorderStroke(1.dp, scheme.outlineVariant)
+        border = scheme.selectionTileBorder(selected)
     ) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {

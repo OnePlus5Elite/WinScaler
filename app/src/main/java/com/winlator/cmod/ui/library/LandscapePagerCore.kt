@@ -55,6 +55,7 @@ import androidx.drawerlayout.widget.DrawerLayout
 import com.winlator.cmod.MainActivity
 import com.winlator.cmod.R
 import com.winlator.cmod.ui.KeepLandscapeChromeHidden
+import com.winlator.cmod.ui.components.selectionTileBorder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
@@ -157,7 +158,7 @@ internal fun LandscapePagerCore(
                                     .scale(cardScale),
                                 shape = RoundedCornerShape(16.dp),
                                 color = Color.Black.copy(.30f),
-                                border = BorderStroke(if (selected) 2.dp else 1.dp, Color.White.copy(if (selected) .88f else .20f))
+                                border = MaterialTheme.colorScheme.selectionTileBorder(selected, onArtwork = true)
                             ) {
                                 Box {
                                     PagerImage(candidate.coverPath ?: candidate.bannerPath ?: candidate.iconPath, candidate.fallbackIcon, Modifier.fillMaxSize())

@@ -100,6 +100,7 @@ import com.winlator.cmod.core.MaliCompat
 import com.winlator.cmod.core.DownloadTracker
 import com.winlator.cmod.ui.theme.WinlatorThemeManager
 import com.winlator.cmod.ui.theme.WinlatorThemeType
+import com.winlator.cmod.ui.components.selectionTileBorder
 
 /** Mali profile: hide versions that only work on Adreno (see [MaliCompat]). */
 internal class MaliFilter(val active: Boolean, val showAll: Boolean) {
@@ -927,7 +928,7 @@ internal fun CpuSelectorRow(
                     shape = RoundedCornerShape(9.dp),
                     color = if (selected[index]) activeBackground else Color.Transparent,
                     contentColor = if (selected[index]) activeForeground else MaterialTheme.colorScheme.onSurface,
-                    border = BorderStroke(1.dp, if (selected[index]) activeBackground else MaterialTheme.colorScheme.outlineVariant)
+                    border = MaterialTheme.colorScheme.selectionTileBorder(selected[index])
                 ) {
                     Text(
                         "CPU$index",

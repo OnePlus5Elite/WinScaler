@@ -12,7 +12,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -44,7 +43,6 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -80,6 +78,7 @@ import com.winlator.cmod.R
 import com.winlator.cmod.ui.components.KeepDialogFullscreen
 import com.winlator.cmod.ui.theme.WinZTheme
 import com.winlator.cmod.ui.uiStr
+import com.winlator.cmod.ui.components.SelectionFilterChip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Request
@@ -229,7 +228,7 @@ private fun StoreScreen(store: Store, onBack: () -> Unit) {
             if (cats.isNotEmpty()) item(key = "cats") {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(cats, key = { it.id }) { c ->
-                        FilterChip(selected = catId == c.id, onClick = {
+                        SelectionFilterChip(selected = catId == c.id, onClick = {
                             if (catId == c.id) catId = null else { catId = c.id; catName = c.name; sort = CategorySort.POPULAR }
                         }, label = { Text(c.name) })
                     }
@@ -244,7 +243,7 @@ private fun StoreScreen(store: Store, onBack: () -> Unit) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(CategorySort.POPULAR to uiStr(R.string.l_st_sort_popular), CategorySort.SPECIALS to uiStr(R.string.l_st_specials),
                             CategorySort.NEW to uiStr(R.string.l_st_new_releases)).forEach { (s, label) ->
-                            FilterChip(selected = sort == s, onClick = { sort = s }, label = { Text(label) })
+                            SelectionFilterChip(selected = sort == s, onClick = { sort = s }, label = { Text(label) })
                         }
                     }
                 }
@@ -288,8 +287,8 @@ private fun StoreHeader(store: Store, tab: Int, onTab: (Int) -> Unit, onBack: ()
                 letterSpacing = if (store == Store.STEAM) 3.sp else 0.sp, color = styleOf(store).title)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = tab == 0, onClick = { onTab(0) }, label = { Text(uiStr(R.string.l_st_shop)) })
-            FilterChip(selected = tab == 1, onClick = { onTab(1) }, label = { Text(uiStr(R.string.l_st_library)) })
+            SelectionFilterChip(selected = tab == 0, onClick = { onTab(0) }, label = { Text(uiStr(R.string.l_st_shop)) })
+            SelectionFilterChip(selected = tab == 1, onClick = { onTab(1) }, label = { Text(uiStr(R.string.l_st_library)) })
         }
     }
 }

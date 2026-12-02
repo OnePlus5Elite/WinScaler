@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.winlator.cmod.core.DetectedGpu
 import com.winlator.cmod.core.GpuProfile
 import com.winlator.cmod.core.GpuProfileManager
+import com.winlator.cmod.ui.components.selectionTileBorder
 
 /** Card showing what the device reports: "ARM Mali · Mali-G57 MC2". */
 @Composable
@@ -123,7 +124,7 @@ private fun ProfileOption(profile: GpuProfile, selected: Boolean, recommended: B
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         color = if (selected) scheme.secondaryContainer else scheme.surface,
-        border = BorderStroke(if (selected) 2.dp else 1.dp, if (selected) scheme.primary else scheme.outlineVariant)
+        border = scheme.selectionTileBorder(selected)
     ) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(
