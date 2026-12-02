@@ -367,10 +367,25 @@ private fun LibraryFilterChip(label: String, selected: Boolean, onArtwork: Boole
         contentColor = when {
             onArtwork && selected -> Color(0xFF111215)
             onArtwork -> Color.White
-            else -> MaterialTheme.colorScheme.onSurface
+            selected -> MaterialTheme.colorScheme.onSurface
+            else -> MaterialTheme.colorScheme.onSurfaceVariant
         },
-        border = BorderStroke(1.dp, if (onArtwork) Color.White.copy(alpha = .35f) else MaterialTheme.colorScheme.outlineVariant)
-    ) { Text(label, Modifier.padding(horizontal = 15.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge, maxLines = 1, softWrap = false) }
+        border = BorderStroke(1.dp, when {
+            onArtwork && selected -> Color.White
+            onArtwork -> Color.White.copy(alpha = .45f)
+            selected -> MaterialTheme.colorScheme.primary
+            else -> MaterialTheme.colorScheme.outlineVariant
+        })
+    ) {
+        Text(
+            label,
+            Modifier.padding(horizontal = 15.dp, vertical = 8.dp),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)

@@ -44,5 +44,5 @@ internal object SettingHints {
 @Composable
 internal fun SettingHint(label: String) {
     val hint = SettingHints.of(label) ?: return
-    Text(hint, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+    Text(hint, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
