@@ -404,7 +404,7 @@ private fun NavigationRow(icon: ImageVector, title: String, subtitle: String?, o
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
                 if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
@@ -412,7 +412,7 @@ private fun NavigationRow(icon: ImageVector, title: String, subtitle: String?, o
 @Composable
 private fun SmallIcon(icon: ImageVector) {
     Surface(Modifier.size(38.dp), shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
-        Box(contentAlignment = Alignment.Center) { Icon(icon, null, modifier = Modifier.size(21.dp)) }
+        Box(contentAlignment = Alignment.Center) { Icon(icon, null, modifier = Modifier.size(21.dp), tint = MaterialTheme.colorScheme.onSurface) }
     }
 }
 
@@ -472,7 +472,7 @@ private fun PresetChoiceRow(
                         Text(title, fontWeight = FontWeight.Medium)
                         Text(selected?.name.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Icon(Icons.Outlined.KeyboardArrowDown, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(Icons.Outlined.KeyboardArrowDown, null, tint = MaterialTheme.colorScheme.onSurface)
                 }
             }
             Box {
@@ -580,7 +580,7 @@ private fun WineDebugChannelsRow(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
     }
 
     if (dialogOpen) {

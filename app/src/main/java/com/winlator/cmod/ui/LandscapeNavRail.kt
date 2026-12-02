@@ -93,9 +93,9 @@ object LandscapeNavRail {
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Box(
-                            Modifier.width(56.dp).height(32.dp).background(
-                                if (on) colors.primary.copy(alpha = .14f) else Color.Transparent,
-                                RoundedCornerShape(16.dp)
+                            Modifier.width(NavigationIconHighlightWidth).height(NavigationIconHighlightHeight).background(
+                                if (on) colors.primary.copy(alpha = NavigationIconHighlightAlpha) else Color.Transparent,
+                                RoundedCornerShape(50)
                             ),
                             contentAlignment = Alignment.Center
                         ) { Icon(painterResource(tab.icon), null, Modifier.size(23.dp), tint = color) }

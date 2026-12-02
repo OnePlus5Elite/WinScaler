@@ -37,6 +37,7 @@ import androidx.drawerlayout.widget.DrawerLayout
 import androidx.preference.PreferenceManager
 import com.google.android.material.navigation.NavigationView
 import com.winlator.cmod.R
+import com.winlator.cmod.MainActivity
 
 enum class WinlatorThemeType(
     val id: String,
@@ -340,12 +341,14 @@ private fun HideSystemBars(theme: WinlatorThemeType) {
     DisposableEffect(activity, theme) {
         val window = activity?.window
         if (window != null) {
-            WindowCompat.setDecorFitsSystemWindows(window, false)
             window.statusBarColor = colors.background.toArgb()
             window.navigationBarColor = colors.background.toArgb()
             val controller = WindowInsetsControllerCompat(window, window.decorView)
-            controller.hide(WindowInsetsCompat.Type.systemBars())
-            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (activity !is MainActivity) {
+                WindowCompat.setDecorFitsSystemWindows(window, false)
+                controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                controller.hide(WindowInsetsCompat.Type.systemBars())
+            }
             val light = theme == WinlatorThemeType.WHITE
             controller.isAppearanceLightStatusBars = light
             controller.isAppearanceLightNavigationBars = light

@@ -72,13 +72,13 @@ fun AppLanguagePreferenceCard() {
             Box(
                 Modifier.size(40.dp).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.58f), RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center
-            ) { Icon(Icons.Outlined.Language, contentDescription = null, modifier = Modifier.size(22.dp)) }
+            ) { Icon(Icons.Outlined.Language, contentDescription = null, modifier = Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurface) }
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.app_language), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
                 Text(labels[selected] ?: labels.getValue(""), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
         }
     }
     if (open) {

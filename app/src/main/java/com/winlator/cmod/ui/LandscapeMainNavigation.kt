@@ -46,7 +46,7 @@ import com.winlator.cmod.MainActivity
 import com.winlator.cmod.R
 
 fun applyAppFullscreen(activity: Activity?) {
-    if (activity == null) return
+    if (activity == null || activity is MainActivity) return
 
     val window = activity.window
     WindowCompat.setDecorFitsSystemWindows(window, false)

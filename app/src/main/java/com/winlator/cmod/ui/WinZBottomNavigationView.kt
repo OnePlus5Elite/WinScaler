@@ -6,13 +6,9 @@ import android.content.SharedPreferences
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.drawable.ColorDrawable
+import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.LayerDrawable
-import android.graphics.drawable.RippleDrawable
-import android.graphics.drawable.StateListDrawable
 import android.util.AttributeSet
 import android.view.View
 import androidx.compose.runtime.Composable
@@ -35,9 +31,11 @@ import com.winlator.cmod.ShortcutsFragment
 import com.winlator.cmod.store.StoresFragment
 import com.winlator.cmod.ui.theme.WinlatorLegacyTheme
 import com.winlator.cmod.ui.theme.accentOutlineColor
-import kotlin.math.roundToInt
 
 internal val NavigationOutlineWidth = 1.dp
+internal val NavigationIconHighlightWidth = 56.dp
+internal val NavigationIconHighlightHeight = 32.dp
+internal const val NavigationIconHighlightAlpha = 0.14f
 private val NavigationOutlineRadius = 14.dp
 
 @Composable
@@ -57,12 +55,16 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         post { if (isAttachedToWindow) refreshPalette() }
     }
     private val panelBackground = GradientDrawable()
+    private val iconBounds = Rect()
+    private val iconHighlightPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
 
     init {
         backgroundTintList = null
         background = panelBackground
         clipToOutline = true
+        itemRippleColor = null
+        itemBackground = null
         ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
             view.setPadding(0, 0, 0, 0)
             insets
@@ -113,44 +115,46 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         val primary = WinlatorLegacyTheme.primary(context)
         val density = resources.displayMetrics.density
         val checked = intArrayOf(android.R.attr.state_checked)
-        val tint = ColorStateList(
+        val inactiveColor = WinlatorLegacyTheme.onSurfaceVariant(context)
+        itemIconTintList = ColorStateList(
             arrayOf(checked, intArrayOf()),
-            intArrayOf(primary, WinlatorLegacyTheme.onSurfaceVariant(context))
+            intArrayOf(primary, inactiveColor)
         )
+        itemTextColor = ColorStateList.valueOf(inactiveColor)
         panelBackground.cornerRadius = NavigationOutlineRadius.value * density
         panelBackground.setColor(WinlatorLegacyTheme.background(context))
-        val itemInset = (4f * density).roundToInt()
-        val itemRadius = panelBackground.cornerRadius - itemInset
-        fun itemShape(color: Int) = GradientDrawable().apply {
-            cornerRadius = itemRadius
-            setColor(color)
-        }
-        val itemStates = StateListDrawable().apply {
-            addState(checked, itemShape(WinlatorLegacyTheme.surfaceVariant(context)))
-            addState(intArrayOf(), ColorDrawable(Color.TRANSPARENT))
-        }
-        val itemRipple = RippleDrawable(
-            ColorStateList.valueOf(ColorUtils.setAlphaComponent(primary, 36)),
-            itemStates,
-            itemShape(Color.WHITE)
+        iconHighlightPaint.color = ColorUtils.setAlphaComponent(
+            primary, (255 * NavigationIconHighlightAlpha).toInt()
         )
-        // Inset the visuals while keeping the full tab available for taps.
-        itemBackground = LayerDrawable(arrayOf(itemRipple)).apply {
-            setLayerInset(0, itemInset, itemInset, itemInset, itemInset)
-        }
-        itemIconTintList = tint
-        itemTextColor = tint
         outlinePaint.color = accentOutlineColor(WinlatorLegacyTheme.outlineVariant(context), primary)
         invalidate()
     }
 
     override fun dispatchDraw(canvas: Canvas) {
-        super.dispatchDraw(canvas)
         val density = resources.displayMetrics.density
+        drawSelectedIconHighlight(canvas, density)
+        super.dispatchDraw(canvas)
         outlinePaint.strokeWidth = NavigationOutlineWidth.value * density
         val inset = outlinePaint.strokeWidth / 2f
         val radius = NavigationOutlineRadius.value * density - inset
         canvas.drawRoundRect(inset, inset, width - inset, height - inset, radius, radius, outlinePaint)
+    }
+
+    private fun drawSelectedIconHighlight(canvas: Canvas, density: Float) {
+        val item = findViewById<View>(selectedItemId) ?: return
+        val icon = item.findViewById<View>(com.google.android.material.R.id.navigation_bar_item_icon_view) ?: return
+        if (item.visibility != View.VISIBLE || icon.width == 0) return
+        icon.getDrawingRect(iconBounds)
+        offsetDescendantRectToMyCoords(icon, iconBounds)
+        val halfWidth = minOf(NavigationIconHighlightWidth.value * density, item.width - 8f * density) / 2f
+        if (halfWidth <= 0f) return
+        val halfHeight = NavigationIconHighlightHeight.value * density / 2f
+        val x = iconBounds.exactCenterX()
+        val y = iconBounds.exactCenterY()
+        canvas.drawRoundRect(
+            x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight,
+            halfHeight, halfHeight, iconHighlightPaint
+        )
     }
 
     private fun restoreForCurrentOrientation() {

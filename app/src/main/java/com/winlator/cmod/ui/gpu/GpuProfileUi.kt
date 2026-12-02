@@ -130,7 +130,7 @@ private fun ProfileOption(profile: GpuProfile, selected: Boolean, recommended: B
             Icon(
                 if (selected) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
                 contentDescription = null,
-                tint = if (selected) scheme.primary else scheme.onSurfaceVariant
+                tint = if (selected) scheme.primary else scheme.onSurface
             )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
@@ -180,7 +180,7 @@ fun GpuProfilePreferenceCard(modifier: Modifier = Modifier) {
                 Modifier.size(40.dp).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.58f), RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Outlined.DeveloperBoard, null, modifier = Modifier.size(22.dp))
+                Icon(Icons.Outlined.DeveloperBoard, null, modifier = Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurface)
             }
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
@@ -198,7 +198,7 @@ fun GpuProfilePreferenceCard(modifier: Modifier = Modifier) {
                     )
                 }
             }
-            Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurface)
         }
     }
 
