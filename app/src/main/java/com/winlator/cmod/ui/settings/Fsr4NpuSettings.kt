@@ -34,12 +34,12 @@ private val primaryBackendEntries = linkedMapOf(
 
 private const val FSR4_VER_402 = "402"
 private const val FSR4_VER_412_LITE = "412_lite"
-private const val FSR4_VER_412_FULL = "412_full"
+private const val FSR4_VER_FULL = "full"
 
 private val fsr4VersionEntries = linkedMapOf(
     FSR4_VER_402 to "FSR 4.0.2 (INT8)",
     FSR4_VER_412_LITE to "FSR 4.1.2 Lite (Recommended for Mobile)",
-    FSR4_VER_412_FULL to "FSR 4.1.2 Full (28-Pass INT8)"
+    FSR4_VER_FULL to "FSR 4.1.1 Full (28-Pass INT8)"
 )
 
 private const val TARGET_NPU = "npu"
@@ -87,13 +87,13 @@ private fun toPrimaryId(normMode: String, normBackend: String): String {
 private fun toFsr4Version(normBackend: String): String = when (normBackend) {
     Fsr4NpuManager.BACKEND_FSR4_0_NPU -> FSR4_VER_402
     Fsr4NpuManager.BACKEND_FSR4_1_FULL_NPU,
-    Fsr4NpuManager.BACKEND_FSR4_1_FULL_GPU -> FSR4_VER_412_FULL
+    Fsr4NpuManager.BACKEND_FSR4_1_FULL_GPU -> FSR4_VER_FULL
     else -> FSR4_VER_412_LITE
 }
 
 private fun combineFsr4Backend(version: String, target: String): String = when (version) {
     FSR4_VER_402 -> if (target == TARGET_GPU) Fsr4NpuManager.BACKEND_FSR4_1_LITE_GPU else Fsr4NpuManager.BACKEND_FSR4_0_NPU
-    FSR4_VER_412_FULL -> if (target == TARGET_NPU) Fsr4NpuManager.BACKEND_FSR4_1_FULL_NPU else Fsr4NpuManager.BACKEND_FSR4_1_FULL_GPU
+    FSR4_VER_FULL -> if (target == TARGET_NPU) Fsr4NpuManager.BACKEND_FSR4_1_FULL_NPU else Fsr4NpuManager.BACKEND_FSR4_1_FULL_GPU
     else -> if (target == TARGET_NPU) Fsr4NpuManager.BACKEND_FSR4_1_LITE_NPU else Fsr4NpuManager.BACKEND_FSR4_1_LITE_GPU
 }
 
@@ -134,11 +134,11 @@ fun Fsr4NpuSettingsCard(
         normBackend == Fsr4NpuManager.BACKEND_FSR4_1_LITE_GPU ->
             "AMD FSR 4.1.2 Lite INT8 pure Vulkan DP4a compute on Adreno GPU \u2014 zero NPU handoff, classic descriptors."
         normBackend == Fsr4NpuManager.BACKEND_FSR4_1_FULL_GPU ->
-            "AMD FSR 4.1.2 Full INT8 28-pass Vulkan DP4a on Adreno GPU (falls back to Lite GPU / FSR 3.1 if unsupported)."
+            "AMD FSR 4.1.1 Full INT8 28-pass Vulkan DP4a on Adreno GPU (falls back to Lite GPU / FSR 3.1 if unsupported)."
         normBackend == Fsr4NpuManager.BACKEND_FSR4_1_LITE_NPU ->
             "AMD FSR 4.1.2 Lite INT8 on Hexagon HTP v81 NPU (on-device QNN compile, Sync or Async)."
         normBackend == Fsr4NpuManager.BACKEND_FSR4_1_FULL_NPU ->
-            "AMD FSR 4.1.2 Full INT8 on Hexagon HTP v81 NPU (uses optional BananaNative v81 pack; falls back to Lite NPU)."
+            "AMD FSR 4.1.1 Full INT8 on Hexagon HTP v81 NPU (uses optional BananaNative v81 pack; falls back to Lite NPU)."
         else ->
             "AMD FSR 4.0.2 INT8 on Hexagon HTP v81 NPU with audited UV/MV/AA fixes (Sync or Async)."
     }
@@ -192,16 +192,18 @@ fun Fsr4NpuSettingsCard(
                 SettingMappedChoice(
                     label = "FSR 4 Model Version",
                     selectedId = curVer,
-                    entries = fsr4VersionEntries,
+                    entries = if (isNpu) fsr4VersionEntries else fsr4VersionEntries.filterKeys { it != FSR4_VER_402 },
                     onSelectedId = { v -> onEngineChanged(combineFsr4Backend(v, curTarget)) }
                 )
-                SettingsDivider()
-                SettingMappedChoice(
-                    label = "FSR 4 Execution Target",
-                    selectedId = curTarget,
-                    entries = fsr4TargetEntries,
-                    onSelectedId = { t -> onEngineChanged(combineFsr4Backend(curVer, t)) }
-                )
+                if (curVer != FSR4_VER_402) {
+                    SettingsDivider()
+                    SettingMappedChoice(
+                        label = "FSR 4 Execution Target",
+                        selectedId = curTarget,
+                        entries = fsr4TargetEntries,
+                        onSelectedId = { t -> onEngineChanged(combineFsr4Backend(curVer, t)) }
+                    )
+                }
             }
             if (isNpu) {
                 SettingsDivider()

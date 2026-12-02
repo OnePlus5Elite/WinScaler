@@ -80,6 +80,9 @@ interface QuickMenuBridge {
     fun adrenoUpscalerEnabled(): Boolean = false
     fun adrenoUpscalerUsesDlss(): Boolean = false
     fun adrenoUpscalerBackend(): String = "fsr4_1_lite_gpu"
+    fun adrenoUpscalerStatus(): com.winlator.cmod.core.Fsr4NpuManager.LiveStatus? = null
+    fun setAdrenoUpscalerEnabled(enabled: Boolean) {}
+    fun setAdrenoUpscalerNpuSync(sync: String) {}
     fun adrenoUpscalerSharpness(): Int = 55
     fun setAdrenoUpscalerBackend(backend: String) {}
     fun setAdrenoUpscalerSharpness(sharpness: Int) {}

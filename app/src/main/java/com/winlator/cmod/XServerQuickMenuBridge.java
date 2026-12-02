@@ -293,7 +293,7 @@ final class XServerQuickMenuBridge implements QuickMenuBridge, OnGetProcessInfoL
     // ---- Screen ----
     @Override public boolean isVulkanRenderer() { return vk() != null; }
     @Override public boolean adrenoUpscalerEnabled() {
-        return vk() != null && a.container != null
+        return a.container != null
                 && com.winlator.cmod.core.GPUInformation.isAdrenoGPU(a)
                 && !com.winlator.cmod.core.Fsr4NpuManager.MODE_OFF.equals(
                         com.winlator.cmod.core.Fsr4NpuManager.resolveMode(a.container, a.shortcut));
@@ -305,6 +305,15 @@ final class XServerQuickMenuBridge implements QuickMenuBridge, OnGetProcessInfoL
     @Override public String adrenoUpscalerBackend() {
         return com.winlator.cmod.core.Fsr4NpuManager.readLiveEngine(a.imageFs,
                 com.winlator.cmod.core.Fsr4NpuManager.resolveEngine(a.container, a.shortcut));
+    }
+    @Override public com.winlator.cmod.core.Fsr4NpuManager.LiveStatus adrenoUpscalerStatus() {
+        return com.winlator.cmod.core.Fsr4NpuManager.readLiveStatus(a, a.imageFs, a.container, a.shortcut);
+    }
+    @Override public void setAdrenoUpscalerEnabled(boolean enabled) {
+        com.winlator.cmod.core.Fsr4NpuManager.setLiveEnabled(a.imageFs, enabled);
+    }
+    @Override public void setAdrenoUpscalerNpuSync(String sync) {
+        com.winlator.cmod.core.Fsr4NpuManager.setLiveNpuSync(a.imageFs, sync);
     }
     @Override public int adrenoUpscalerSharpness() {
         return com.winlator.cmod.core.Fsr4NpuManager.readLiveSharpnessPct(a.imageFs,

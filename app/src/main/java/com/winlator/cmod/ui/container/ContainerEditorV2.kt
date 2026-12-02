@@ -9,6 +9,7 @@ import com.winlator.cmod.ui.components.ToggleTiles
 import com.winlator.cmod.session.MediaDecoder
 import com.winlator.cmod.ui.settings.CodecsCard
 import com.winlator.cmod.ui.settings.AdrenoUpscalerCard
+import com.winlator.cmod.core.Fsr4NpuManager
 import com.winlator.cmod.ui.shortcut.ShortcutDriveLettersEditorV2
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
@@ -204,6 +205,8 @@ private class ContainerEditorStateV2(
     var displayBackend by mutableStateOf(editing?.getExtra("displayBackend", "x11")?.ifBlank { "x11" } ?: "x11")
     var rendererDriver by mutableStateOf(editing?.rendererDriverId ?: "system")
     var filterMode by mutableIntStateOf(editing?.rendererFilterMode ?: 0)
+    var upscalerPower by mutableStateOf(Fsr4NpuManager.resolvePower(editing, null))
+    var upscalerNpuSync by mutableStateOf(Fsr4NpuManager.resolveNpuSync(editing, null))
     var upscalerMode by mutableStateOf(editing?.getExtra("fsr4NpuMode", com.winlator.cmod.core.Fsr4NpuManager.MODE_OFF) ?: com.winlator.cmod.core.Fsr4NpuManager.MODE_OFF)
     var upscalerBackend by mutableStateOf(editing?.getExtra("fsr4NpuEngine", com.winlator.cmod.core.Fsr4NpuManager.BACKEND_FSR4_1_LITE_GPU) ?: com.winlator.cmod.core.Fsr4NpuManager.BACKEND_FSR4_1_LITE_GPU)
     var upscalerSharpness by mutableIntStateOf(editing?.getExtra("fsr4Sharpness", "55")?.toIntOrNull() ?: 55)
@@ -546,6 +549,8 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
         container.setRendererDriverId(state.rendererDriver)
         container.putExtra("rendererDriverFollowsVulkan", if (state.rendererDriverFollowsVulkan) "1" else "0")
         container.setRendererFilterMode(state.filterMode)
+        container.putExtra("fsr4NpuPower", state.upscalerPower)
+        container.putExtra("fsr4NpuSync", state.upscalerNpuSync)
         container.putExtra("fsr4NpuMode", state.upscalerMode)
         container.putExtra("fsr4NpuEngine", state.upscalerBackend)
         container.putExtra("fsr4Sharpness", state.upscalerSharpness.toString())
@@ -675,6 +680,8 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
                     .put("hud_show_lows", state.showLows.toString())
                     .put("forceSsbs", if (state.forceSsbs) "1" else "0")
                     .put("mangohudPreload", if (state.mangoPreload) "1" else "0")
+                    .put("fsr4NpuPower", state.upscalerPower)
+                    .put("fsr4NpuSync", state.upscalerNpuSync)
                     .put("fsr4NpuMode", state.upscalerMode)
                     .put("fsr4NpuEngine", state.upscalerBackend)
                     .put("fsr4Sharpness", state.upscalerSharpness.toString())
@@ -1089,7 +1096,11 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                 context = context,
                 mode = s.upscalerMode,
                 backend = s.upscalerBackend,
+                power = s.upscalerPower,
+                npuSync = s.upscalerNpuSync,
                 sharpness = s.upscalerSharpness,
+                onPower = { s.upscalerPower = it },
+                onNpuSync = { s.upscalerNpuSync = it },
                 onMode = { s.upscalerMode = it },
                 onBackend = { s.upscalerBackend = it },
                 onSharpness = { s.upscalerSharpness = it }

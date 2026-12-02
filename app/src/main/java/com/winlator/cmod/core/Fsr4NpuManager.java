@@ -91,9 +91,7 @@ public final class Fsr4NpuManager {
         "nvapi64.dll",
     };
 
-    private static final String[] XESS_OFFICIAL_DLLS = {
-        "wl_xess_official.dll",
-    };
+    private static final String XESS_OFFICIAL_DLL = "wl_xess_official.dll";
 
     private static final String[] ALL_BRIDGE_DLLS = {
         "libxess.dll",
@@ -219,6 +217,9 @@ public final class Fsr4NpuManager {
         files.add("adsp/libqnnhtpv81.cat");
         files.add("adsp/libqairthtpv81.cat");
         files.add("jni/arm64-v8a/libQnnHtp.so");
+        files.add("jni/arm64-v8a/libQnnHtpPrepare.so");
+        files.add("jni/arm64-v8a/libQnnHtpNetRunExtensions.so");
+        files.add("jni/arm64-v8a/libQnnHtpV79Stub.so");
         files.add("jni/arm64-v8a/libQnnHtpV81Stub.so");
         files.add("jni/arm64-v8a/libQairtHtpV81Stub.so");
         files.add("jni/arm64-v8a/libQnnSystem.so");
@@ -1061,11 +1062,14 @@ public final class Fsr4NpuManager {
             copyAssetIfPresent(am, "fsr4_bridge/" + dll, dst, buf);
         }
 
-        // Stage official Intel XeSS 3.0 SDK runtime once (skip rewrite if already intact to keep launch instant)
-        for (String dll : XESS_OFFICIAL_DLLS) {
-            File dst = new File(sys32, dll);
-            if (!dst.isFile() || dst.length() != XESS_OFFICIAL_DLL_SIZE) {
-                copyAssetIfPresent(am, "fsr4_bridge/" + dll, dst, buf);
+        File xessRuntime = new File(sys32, XESS_OFFICIAL_DLL);
+        if (!xessRuntime.isFile() || xessRuntime.length() != XESS_OFFICIAL_DLL_SIZE) {
+            if (!copyAssetIfPresent(am, "fsr4_bridge/" + XESS_OFFICIAL_DLL, xessRuntime, buf)) {
+                for (File root : getExternalRuntimeFolders(context)) {
+                    File candidate = new File(root, XESS_OFFICIAL_DLL);
+                    if (candidate.isFile() && candidate.length() == XESS_OFFICIAL_DLL_SIZE
+                            && copyFileAtomic(candidate, xessRuntime, buf)) break;
+                }
             }
         }
 
@@ -1180,13 +1184,8 @@ public final class Fsr4NpuManager {
         }
 
         // 2. Check user runtime folders on device storage (overrides/supplements APK assets)
-        File[] extCandidates = new File[] {
-            new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "fsr4_npu"),
-            new File(Environment.getExternalStorageDirectory(), "Winlator/fsr4_npu"),
-            new File(context.getExternalFilesDir(null), "fsr4_npu"),
-        };
-        for (File srcRoot : extCandidates) {
-            if (srcRoot == null || !srcRoot.isDirectory()) continue;
+        for (File srcRoot : getExternalRuntimeFolders(context)) {
+            if (!srcRoot.isDirectory()) continue;
             for (String rel : QNN_NPU_FILES) {
                 File src = new File(srcRoot, rel);
                 if (!src.isFile()) continue;
@@ -1200,6 +1199,14 @@ public final class Fsr4NpuManager {
             }
         }
         return count;
+    }
+
+    private static File[] getExternalRuntimeFolders(Context context) {
+        File appStorage = context.getExternalFilesDir(null);
+        File downloads = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "fsr4_npu");
+        File winlator = new File(Environment.getExternalStorageDirectory(), "Winlator/fsr4_npu");
+        return appStorage == null ? new File[] { downloads, winlator }
+                : new File[] { downloads, winlator, new File(appStorage, "fsr4_npu") };
     }
 
     private static boolean copyAssetIfPresent(AssetManager am, String assetPath, File dst, byte[] buf) {

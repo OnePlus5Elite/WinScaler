@@ -1,5 +1,7 @@
 package com.winlator.cmod.ui.quickmenu
 
+import com.winlator.cmod.core.Fsr4NpuManager
+
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
 import com.winlator.cmod.ui.components.ToggleTiles
@@ -749,7 +751,16 @@ private fun ScreenSection(bridge: QuickMenuBridge, opened: Int) {
                     onCommit = { bridge.setSharpness(sharp, true) })
             }
         }
-        if (vulkan && adrenoUpscalerEnabled) {
+        if (adrenoUpscalerEnabled) {
+            var status by remember(opened) { mutableStateOf(bridge.adrenoUpscalerStatus()) }
+            var enabled by remember(opened) { mutableStateOf(status?.enabled ?: true) }
+            var sync by remember(opened) { mutableStateOf(status?.npuSync ?: Fsr4NpuManager.SYNC_ASYNC) }
+            LaunchedEffect(bridge, opened) {
+                while (true) {
+                    status = bridge.adrenoUpscalerStatus()
+                    kotlinx.coroutines.delay(1000)
+                }
+            }
             Card {
                 Text(
                     if (adrenoUpscalerUsesDlss) "DLSS → FSR (RTX 2060 profile)" else "Game FSR upscaler",
@@ -761,16 +772,49 @@ private fun ScreenSection(bridge: QuickMenuBridge, opened: Int) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Chips(
-                    listOf(
-                        "fsr3_gpu" to "FSR 3.1",
-                        "fsr4_1_lite_gpu" to "FSR 4 Lite",
-                        "fsr4_1_full_gpu" to "FSR 4 Full"
-                    ),
-                    adrenoBackend
-                ) {
+                SwitchRow("Game upscaling", checked = enabled) {
+                    enabled = it
+                    bridge.setAdrenoUpscalerEnabled(it)
+                }
+                val gpuBackends = listOf(
+                    Fsr4NpuManager.BACKEND_FSR3_GPU to "FSR 3.1 GPU",
+                    Fsr4NpuManager.BACKEND_FSR4_1_LITE_GPU to "FSR 4 Lite GPU",
+                    Fsr4NpuManager.BACKEND_FSR4_1_FULL_GPU to "FSR 4 Full GPU",
+                    Fsr4NpuManager.BACKEND_XESS3_GPU to "XeSS 3 GPU"
+                )
+                val npuBackends = listOf(
+                    Fsr4NpuManager.BACKEND_FSR4_0_NPU to "FSR 4.0 NPU",
+                    Fsr4NpuManager.BACKEND_FSR4_1_LITE_NPU to "FSR 4 Lite NPU",
+                    Fsr4NpuManager.BACKEND_FSR4_1_FULL_NPU to "FSR 4 Full NPU"
+                )
+                val selectBackend: (String) -> Unit = {
                     adrenoBackend = it
                     bridge.setAdrenoUpscalerBackend(it)
+                }
+                Chips(gpuBackends, adrenoBackend, selectBackend)
+                Chips(npuBackends, adrenoBackend, selectBackend)
+                if (Fsr4NpuManager.isNpuBackend(adrenoBackend)) {
+                    Chips(
+                        listOf(Fsr4NpuManager.SYNC_SYNC to "NPU Sync", Fsr4NpuManager.SYNC_ASYNC to "NPU Async"),
+                        sync
+                    ) {
+                        sync = it
+                        bridge.setAdrenoUpscalerNpuSync(it)
+                    }
+                }
+                status?.let { current ->
+                    val details = listOfNotNull(
+                        current.backendTag.takeIf { it.isNotBlank() },
+                        "${current.renderRes} → ${current.outputRes}".takeIf {
+                            current.renderRes.isNotBlank() && current.outputRes.isNotBlank()
+                        },
+                        "GPU ${current.gpuUs / 1000f} ms".takeIf { current.gpuUs > 0 },
+                        "NPU ${current.htpUs / 1000f} ms".takeIf { current.htpUs > 0 },
+                        current.reason.takeIf { it.isNotBlank() }
+                    )
+                    if (details.isNotEmpty()) {
+                        Text(details.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                    }
                 }
                 StepSlider(
                     "Game upscaler sharpness",

@@ -78,3 +78,27 @@ On Windows (with MSYS2 MinGW-w64 `x86_64-w64-mingw32-gcc`):
 ```powershell
 powershell -ExecutionPolicy Bypass -File app\src\main\cpp\fsr4npu_win\build_win_dlls.ps1
 ```
+
+## Optional runtimes in YurNLator
+
+The APK includes the Vulkan layer, Windows API bridges and FSR GPU assets.
+The Intel XeSS and Qualcomm QAIRT runtime binaries are supplied separately.
+Use the runtime files corresponding to Winlator NeuralScale commit
+`a0ab6b0f770e1a6786b4e68def46b4edb8baafd0` and follow the vendor terms.
+
+Use the `fsr4_npu` directory under the variant's Android external files
+directory (`Android/data/<applicationId>/files/fsr4_npu`). The launcher also
+checks `Download/fsr4_npu` and `Winlator/fsr4_npu` when Android grants access.
+
+| Relative path | Runtime |
+| --- | --- |
+| `wl_xess_official.dll` | Intel XeSS 3, 77,795,704 bytes in the reference build |
+| `jni/arm64-v8a/libQnnHtp.so`, `libQnnHtpPrepare.so`, `libQnnSystem.so`, `libQnnHtpNetRunExtensions.so` | Qualcomm QAIRT v2.48.40 for Android ARM64, all in the same directory |
+| `jni/arm64-v8a/libQnnHtpV79Stub.so` or `libQnnHtpV81Stub.so` | Android stub for the device's Hexagon version |
+| `adsp/libQnnHtpV79Skel.so` or `libQnnHtpV81Skel.so` | Matching Hexagon skel |
+
+Enable the game upscaler under **Video** in the container or shortcut
+editor, then restart the game to load the bridges. The in-game **Screen**
+menu displays the active backend and fallback reason reported by the layer.
+Full FSR on the NPU uses the optional BananaNative v81 pack and falls back
+to Lite when that pack is unavailable.
