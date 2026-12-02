@@ -674,6 +674,21 @@ private val SHADERS get() = listOf(
     15 to uiStr(R.string.l_qm_filmic), 16 to uiStr(R.string.l_qm_arcade), 17 to uiStr(R.string.l_qm_retro_crt), 18 to uiStr(R.string.l_qm_upscale_sharp), 19 to uiStr(R.string.l_qm_pixel_clean), 20 to uiStr(R.string.l_qm_anime_edge)
 )
 
+private fun gameUpscalerStatusText(status: Fsr4NpuManager.LiveStatus): String? {
+    return when (status.reason) {
+        "waiting_for_game" -> uiStr(R.string.l_upscale_live_waiting)
+        "missing_npu_pack" -> uiStr(
+            if (Fsr4NpuManager.isNpuBackend(status.engine)) R.string.l_upscale_live_npu_missing
+            else R.string.l_upscale_live_waiting
+        )
+        "idle" -> uiStr(R.string.l_upscale_live_idle)
+        "disabled_in_container", "disabled_by_user", "bypass_off" -> uiStr(R.string.l_upscale_live_disabled)
+        "compiling_npu_graph" -> uiStr(R.string.l_upscale_live_compiling)
+        "warmup" -> uiStr(R.string.l_upscale_live_warmup)
+        else -> status.reason.takeIf { it.isNotBlank() && it != "ok" && !it.startsWith("ok_") }
+    }
+}
+
 @Composable
 private fun ScreenSection(bridge: QuickMenuBridge, opened: Int) {
     val vulkan = remember(opened) { bridge.isVulkanRenderer() }
@@ -763,16 +778,19 @@ private fun ScreenSection(bridge: QuickMenuBridge, opened: Int) {
             }
             Card {
                 Text(
-                    if (adrenoUpscalerUsesDlss) "DLSS → FSR (RTX 2060 profile)" else "Game FSR upscaler",
+                    uiStr(
+                        if (adrenoUpscalerUsesDlss) R.string.l_upscale_live_dlss
+                        else R.string.l_upscale_live_title
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Medium
                 )
                 Text(
-                    "Change the backend live. Enable DLSS / FSR interception in the container or shortcut settings.",
+                    uiStr(R.string.l_upscale_live_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                SwitchRow("Game upscaling", checked = enabled) {
+                SwitchRow(uiStr(R.string.l_upscale_live_toggle), checked = enabled) {
                     enabled = it
                     bridge.setAdrenoUpscalerEnabled(it)
                 }
@@ -795,7 +813,10 @@ private fun ScreenSection(bridge: QuickMenuBridge, opened: Int) {
                 Chips(npuBackends, adrenoBackend, selectBackend)
                 if (Fsr4NpuManager.isNpuBackend(adrenoBackend)) {
                     Chips(
-                        listOf(Fsr4NpuManager.SYNC_SYNC to "NPU Sync", Fsr4NpuManager.SYNC_ASYNC to "NPU Async"),
+                        listOf(
+                            Fsr4NpuManager.SYNC_SYNC to uiStr(R.string.l_upscale_live_sync),
+                            Fsr4NpuManager.SYNC_ASYNC to uiStr(R.string.l_upscale_live_async)
+                        ),
                         sync
                     ) {
                         sync = it
@@ -804,20 +825,20 @@ private fun ScreenSection(bridge: QuickMenuBridge, opened: Int) {
                 }
                 status?.let { current ->
                     val details = listOfNotNull(
-                        current.backendTag.takeIf { it.isNotBlank() },
+                        current.backendTag.takeIf { current.enabled && it.isNotBlank() },
                         "${current.renderRes} → ${current.outputRes}".takeIf {
                             current.renderRes.isNotBlank() && current.outputRes.isNotBlank()
                         },
-                        "GPU ${current.gpuUs / 1000f} ms".takeIf { current.gpuUs > 0 },
-                        "NPU ${current.htpUs / 1000f} ms".takeIf { current.htpUs > 0 },
-                        current.reason.takeIf { it.isNotBlank() }
+                        if (current.gpuUs > 0) uiStr(R.string.l_upscale_live_gpu_time, current.gpuUs / 1000f) else null,
+                        if (current.htpUs > 0) uiStr(R.string.l_upscale_live_npu_time, current.htpUs / 1000f) else null,
+                        gameUpscalerStatusText(current)
                     )
                     if (details.isNotEmpty()) {
                         Text(details.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 StepSlider(
-                    "Game upscaler sharpness",
+                    uiStr(R.string.l_upscale_live_sharpness),
                     adrenoSharpness / 100f,
                     "$adrenoSharpness%",
                     onChange = { value ->

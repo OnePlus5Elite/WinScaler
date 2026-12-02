@@ -13,7 +13,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.winlator.cmod.R
 import com.winlator.cmod.core.Fsr4NpuManager
+import com.winlator.cmod.ui.L10nDict
+import com.winlator.cmod.ui.uiStr
 import kotlin.math.roundToInt
 
 private const val PRIMARY_OFF = "off"
@@ -24,12 +27,12 @@ private const val PRIMARY_FSR4_1_NPU = "fsr4_1_npu"
 private const val PRIMARY_FSR4_1_GPU = "fsr4_1_gpu"
 
 private val primaryBackendEntries = linkedMapOf(
-    PRIMARY_OFF to "Off (Normal Device \u2014 No Spoof)",
-    PRIMARY_FSR3_GPU to "FSR 3.1 (GPU \u2022 Safe Default)",
-    PRIMARY_XESS3_GPU to "XeSS 3.0 DP4a (GPU \u2022 Official Intel SDK)",
-    PRIMARY_FSR4_0_NPU to "FSR 4.0.2 INT8 (Hexagon NPU)",
-    PRIMARY_FSR4_1_NPU to "FSR 4.1.2 INT8 (Hexagon NPU)",
-    PRIMARY_FSR4_1_GPU to "FSR 4.1.2 INT8 (Adreno GPU DP4a)"
+    PRIMARY_OFF to R.string.l_upscale_option_off,
+    PRIMARY_FSR3_GPU to R.string.l_upscale_option_fsr3,
+    PRIMARY_XESS3_GPU to R.string.l_upscale_option_xess,
+    PRIMARY_FSR4_0_NPU to R.string.l_upscale_option_fsr402_npu,
+    PRIMARY_FSR4_1_NPU to R.string.l_upscale_option_fsr41_npu,
+    PRIMARY_FSR4_1_GPU to R.string.l_upscale_option_fsr41_gpu
 )
 
 private const val FSR4_VER_402 = "402"
@@ -37,37 +40,37 @@ private const val FSR4_VER_412_LITE = "412_lite"
 private const val FSR4_VER_FULL = "full"
 
 private val fsr4VersionEntries = linkedMapOf(
-    FSR4_VER_402 to "FSR 4.0.2 (INT8)",
-    FSR4_VER_412_LITE to "FSR 4.1.2 Lite (Recommended for Mobile)",
-    FSR4_VER_FULL to "FSR 4.1.1 Full (28-Pass INT8)"
+    FSR4_VER_402 to R.string.l_upscale_option_model_402,
+    FSR4_VER_412_LITE to R.string.l_upscale_option_model_lite,
+    FSR4_VER_FULL to R.string.l_upscale_option_model_full
 )
 
 private const val TARGET_NPU = "npu"
 private const val TARGET_GPU = "gpu"
 
 private val fsr4TargetEntries = linkedMapOf(
-    TARGET_GPU to "Adreno GPU (Zero NPU Handoff / Low Latency)",
-    TARGET_NPU to "Hexagon HTP NPU (Offload GPU Power)"
+    TARGET_GPU to R.string.l_upscale_option_target_gpu,
+    TARGET_NPU to R.string.l_upscale_option_target_npu
 )
 
 private val npuSyncEntries = linkedMapOf(
-    Fsr4NpuManager.SYNC_SYNC to "Sync (Low Latency \u2022 Same Frame)",
-    Fsr4NpuManager.SYNC_ASYNC to "Async (Pipelined \u2022 Higher Throughput)"
+    Fsr4NpuManager.SYNC_SYNC to R.string.l_upscale_option_sync,
+    Fsr4NpuManager.SYNC_ASYNC to R.string.l_upscale_option_async
 )
 
 private val fsr4HookModeEntries = linkedMapOf(
-    Fsr4NpuManager.MODE_DLSS to "DLSS + XeSS + FSR (NVIDIA RTX 2060 Spoof)",
-    Fsr4NpuManager.MODE_XESS_FSR to "XeSS / FSR 2 / FSR 3 (No GPU Spoof)",
-    Fsr4NpuManager.MODE_AUTO to "Auto (DLSS + XeSS + FSR, RTX 2060 Spoof)",
-    Fsr4NpuManager.MODE_NATIVE to "Native FSR 4 + XeSS/FSR (AMD RDNA 4 Spoof)",
-    Fsr4NpuManager.MODE_ULTRAPERF to "Ultra Performance (3\u00d7, RTX 2060 Spoof)"
+    Fsr4NpuManager.MODE_DLSS to R.string.l_upscale_option_hook_dlss,
+    Fsr4NpuManager.MODE_XESS_FSR to R.string.l_upscale_option_hook_fsr,
+    Fsr4NpuManager.MODE_AUTO to R.string.l_upscale_option_hook_auto,
+    Fsr4NpuManager.MODE_NATIVE to R.string.l_upscale_option_hook_native,
+    Fsr4NpuManager.MODE_ULTRAPERF to R.string.l_upscale_option_hook_ultra
 )
 
 private val fsr4PowerEntries = linkedMapOf(
-    Fsr4NpuManager.POWER_TURBO to "Turbo (Recommended)",
-    Fsr4NpuManager.POWER_BURST to "Burst (Max Clock)",
-    Fsr4NpuManager.POWER_BALANCED to "Balanced",
-    Fsr4NpuManager.POWER_LOW to "Low Power"
+    Fsr4NpuManager.POWER_TURBO to R.string.l_upscale_option_power_turbo,
+    Fsr4NpuManager.POWER_BURST to R.string.l_upscale_option_power_burst,
+    Fsr4NpuManager.POWER_BALANCED to R.string.l_upscale_option_power_balanced,
+    Fsr4NpuManager.POWER_LOW to R.string.l_upscale_option_power_low
 )
 
 private fun toPrimaryId(normMode: String, normBackend: String): String {
@@ -126,32 +129,32 @@ fun Fsr4NpuSettingsCard(
 
     val description = when {
         !enabled ->
-            "Normal device mode \u2014 upscaler bridge disabled, no GPU spoofing, and original Wine prefix restored."
+            R.string.l_upscale_desc_off
         isXess3 ->
-            "Official Intel XeSS 3.0 SDK DP4a on Adreno GPU (Vulkan & DX12). Falls back safely to FSR 3.1 GPU if unsupported."
+            R.string.l_upscale_desc_xess
         normBackend == Fsr4NpuManager.BACKEND_FSR3_GPU ->
-            "AMD FSR 3.1 temporal upscaling directly on Adreno GPU (0 NPU W, zero handoff latency)."
+            R.string.l_upscale_desc_fsr3
         normBackend == Fsr4NpuManager.BACKEND_FSR4_1_LITE_GPU ->
-            "AMD FSR 4.1.2 Lite INT8 pure Vulkan DP4a compute on Adreno GPU \u2014 zero NPU handoff, classic descriptors."
+            R.string.l_upscale_desc_lite_gpu
         normBackend == Fsr4NpuManager.BACKEND_FSR4_1_FULL_GPU ->
-            "AMD FSR 4.1.1 Full INT8 28-pass Vulkan DP4a on Adreno GPU (falls back to Lite GPU / FSR 3.1 if unsupported)."
+            R.string.l_upscale_desc_full_gpu
         normBackend == Fsr4NpuManager.BACKEND_FSR4_1_LITE_NPU ->
-            "AMD FSR 4.1.2 Lite INT8 on Hexagon HTP v81 NPU (on-device QNN compile, Sync or Async)."
+            R.string.l_upscale_desc_lite_npu
         normBackend == Fsr4NpuManager.BACKEND_FSR4_1_FULL_NPU ->
-            "AMD FSR 4.1.1 Full INT8 on Hexagon HTP v81 NPU (uses optional BananaNative v81 pack; falls back to Lite NPU)."
+            R.string.l_upscale_desc_full_npu
         else ->
-            "AMD FSR 4.0.2 INT8 on Hexagon HTP v81 NPU with audited UV/MV/AA fixes (Sync or Async)."
+            R.string.l_upscale_desc_fsr402
     }
 
     SettingsCard {
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
             Text(
-                "Multi-Backend Upscaler (DLSS / XeSS / FSR)",
+                uiStr(R.string.l_upscale_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                description,
+                uiStr(description),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -160,7 +163,7 @@ fun Fsr4NpuSettingsCard(
         SettingMappedChoice(
             label = "Upscaler Backend",
             selectedId = primaryId,
-            entries = primaryBackendEntries,
+            entries = primaryBackendEntries.mapValues { uiStr(it.value) },
             onSelectedId = { chosen ->
                 if (chosen == PRIMARY_OFF) {
                     onModeChanged(Fsr4NpuManager.MODE_OFF)
@@ -192,7 +195,8 @@ fun Fsr4NpuSettingsCard(
                 SettingMappedChoice(
                     label = "FSR 4 Model Version",
                     selectedId = curVer,
-                    entries = if (isNpu) fsr4VersionEntries else fsr4VersionEntries.filterKeys { it != FSR4_VER_402 },
+                    entries = fsr4VersionEntries.filterKeys { isNpu || it != FSR4_VER_402 }
+                        .mapValues { uiStr(it.value) },
                     onSelectedId = { v -> onEngineChanged(combineFsr4Backend(v, curTarget)) }
                 )
                 if (curVer != FSR4_VER_402) {
@@ -200,7 +204,7 @@ fun Fsr4NpuSettingsCard(
                     SettingMappedChoice(
                         label = "FSR 4 Execution Target",
                         selectedId = curTarget,
-                        entries = fsr4TargetEntries,
+                        entries = fsr4TargetEntries.mapValues { uiStr(it.value) },
                         onSelectedId = { t -> onEngineChanged(combineFsr4Backend(curVer, t)) }
                     )
                 }
@@ -210,14 +214,14 @@ fun Fsr4NpuSettingsCard(
                 SettingMappedChoice(
                     label = "NPU Sync Mode",
                     selectedId = normSync,
-                    entries = npuSyncEntries,
+                    entries = npuSyncEntries.mapValues { uiStr(it.value) },
                     onSelectedId = { onNpuSyncChanged(Fsr4NpuManager.normalizeNpuSync(it)) }
                 )
                 SettingsDivider()
                 SettingMappedChoice(
                     label = "Hexagon NPU Power Profile",
                     selectedId = normPower,
-                    entries = fsr4PowerEntries,
+                    entries = fsr4PowerEntries.mapValues { uiStr(it.value) },
                     onSelectedId = { onPowerChanged(Fsr4NpuManager.normalizePower(it)) }
                 )
             }
@@ -230,16 +234,17 @@ fun Fsr4NpuSettingsCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            "RCAS Sharpness",
+                            L10nDict.t("RCAS Sharpness"),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium
                         )
                         Text(
-                            if (normSharp == 0) "Off" else "$normSharp%",
+                            if (normSharp == 0) uiStr(R.string.l_qm_off) else "$normSharp%",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
+                    SettingHint("RCAS Sharpness")
                     Slider(
                         value = normSharp.toFloat(),
                         onValueChange = { onSharpnessChanged(it.roundToInt().coerceIn(0, 100)) },
@@ -251,7 +256,7 @@ fun Fsr4NpuSettingsCard(
             SettingMappedChoice(
                 label = "Game Hook / GPU Spoof",
                 selectedId = normMode,
-                entries = fsr4HookModeEntries,
+                entries = fsr4HookModeEntries.mapValues { uiStr(it.value) },
                 onSelectedId = { onModeChanged(Fsr4NpuManager.normalizeMode(it)) }
             )
             SettingsDivider()

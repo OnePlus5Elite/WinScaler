@@ -898,19 +898,6 @@ private fun ShortcutCategoryV2(
         }
 
         "Video" -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            AdrenoUpscalerCard(
-                context = context,
-                mode = s.upscalerMode,
-                backend = s.upscalerBackend,
-                power = s.upscalerPower,
-                npuSync = s.upscalerNpuSync,
-                sharpness = s.upscalerSharpness,
-                onPower = { s.upscalerPower = it; s.extra("fsr4NpuPower", it) },
-                onNpuSync = { s.upscalerNpuSync = it; s.extra("fsr4NpuSync", it) },
-                onMode = { s.upscalerMode = it; s.extra("fsr4NpuMode", it) },
-                onBackend = { s.upscalerBackend = it; s.extra("fsr4NpuEngine", it) },
-                onSharpness = { s.upscalerSharpness = it; s.extra("fsr4Sharpness", it.toString()) }
-            )
             SettingsCard {
                 var customScreenSelected by remember {
                     mutableStateOf(screenEntries.none { normalizeResolution(it).equals(s.screen, true) })
@@ -994,6 +981,19 @@ private fun ShortcutCategoryV2(
                     }
                 }
             }
+            AdrenoUpscalerCard(
+                context = context,
+                mode = s.upscalerMode,
+                backend = s.upscalerBackend,
+                power = s.upscalerPower,
+                npuSync = s.upscalerNpuSync,
+                sharpness = s.upscalerSharpness,
+                onPower = { s.upscalerPower = it; s.extra("fsr4NpuPower", it) },
+                onNpuSync = { s.upscalerNpuSync = it; s.extra("fsr4NpuSync", it) },
+                onMode = { s.upscalerMode = it; s.extra("fsr4NpuMode", it) },
+                onBackend = { s.upscalerBackend = it; s.extra("fsr4NpuEngine", it) },
+                onSharpness = { s.upscalerSharpness = it; s.extra("fsr4Sharpness", it.toString()) }
+            )
             SettingsCard {
                 SettingChoice("Graphics Driver", graphicsEntries.firstOrNull { StringUtils.parseIdentifier(it).equals(s.graphicsDriver, true) } ?: s.graphicsDriver, graphicsEntries) {
                     s.selectGraphicsDriver(StringUtils.parseIdentifier(it))

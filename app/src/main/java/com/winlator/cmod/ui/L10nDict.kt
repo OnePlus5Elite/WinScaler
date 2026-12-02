@@ -215,6 +215,14 @@ object L10nDict {
         "gseries" to R.string.l_lbl_gseries,
         "Game language" to R.string.l_lbl_game_language,
         "Don't change" to R.string.l_lbl_don_t_change,
+        "Upscaler Backend" to R.string.l_upscale_backend,
+        "FSR 4 Model Version" to R.string.l_upscale_model,
+        "FSR 4 Execution Target" to R.string.l_upscale_target,
+        "NPU Sync Mode" to R.string.l_upscale_sync,
+        "Hexagon NPU Power Profile" to R.string.l_upscale_power,
+        "RCAS Sharpness" to R.string.l_upscale_sharpness,
+        "Game Hook / GPU Spoof" to R.string.l_upscale_hook,
+        "NVIDIA RTX 2060 / DLSS Spoofing" to R.string.l_upscale_rtx,
         "Run programs as administrator" to R.string.l_lbl_run_programs_as_administrator,
     )
 

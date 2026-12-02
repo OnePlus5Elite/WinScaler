@@ -27,6 +27,14 @@ internal object SettingHints {
         "Driver Version" to R.string.l_hint_vk_driver,
         "Gamepad API" to R.string.l_hint_pad_api,
         "Game language" to R.string.l_hint_game_lang,
+        "Upscaler Backend" to R.string.l_upscale_hint_backend,
+        "FSR 4 Model Version" to R.string.l_upscale_hint_model,
+        "FSR 4 Execution Target" to R.string.l_upscale_hint_target,
+        "NPU Sync Mode" to R.string.l_upscale_hint_sync,
+        "Hexagon NPU Power Profile" to R.string.l_upscale_hint_power,
+        "RCAS Sharpness" to R.string.l_upscale_hint_sharpness,
+        "Game Hook / GPU Spoof" to R.string.l_upscale_hint_hook,
+        "NVIDIA RTX 2060 / DLSS Spoofing" to R.string.l_upscale_hint_rtx,
         "Run programs as administrator" to R.string.l_hint_run_admin,
     )
 

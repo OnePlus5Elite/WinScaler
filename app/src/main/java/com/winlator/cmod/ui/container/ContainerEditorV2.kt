@@ -1092,19 +1092,6 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
         }
 
         "Video" -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            AdrenoUpscalerCard(
-                context = context,
-                mode = s.upscalerMode,
-                backend = s.upscalerBackend,
-                power = s.upscalerPower,
-                npuSync = s.upscalerNpuSync,
-                sharpness = s.upscalerSharpness,
-                onPower = { s.upscalerPower = it },
-                onNpuSync = { s.upscalerNpuSync = it },
-                onMode = { s.upscalerMode = it },
-                onBackend = { s.upscalerBackend = it },
-                onSharpness = { s.upscalerSharpness = it }
-            )
             SettingsCard {
                 var customScreenSelected by remember {
                     mutableStateOf(screenEntries.none { normalizeResolution(it).equals(s.screen, true) })
@@ -1142,6 +1129,19 @@ SettingToggle("Keep MangoHud ready", s.mangoPreload) { s.mangoPreload = it }
                     s.maxMemory = it; s.graphics("maxDeviceMemory", it)
                 }
             }
+            AdrenoUpscalerCard(
+                context = context,
+                mode = s.upscalerMode,
+                backend = s.upscalerBackend,
+                power = s.upscalerPower,
+                npuSync = s.upscalerNpuSync,
+                sharpness = s.upscalerSharpness,
+                onPower = { s.upscalerPower = it },
+                onNpuSync = { s.upscalerNpuSync = it },
+                onMode = { s.upscalerMode = it },
+                onBackend = { s.upscalerBackend = it },
+                onSharpness = { s.upscalerSharpness = it }
+            )
             SettingsCard {
                 var advancedExpanded by remember { mutableStateOf(false) }
                 Row(
