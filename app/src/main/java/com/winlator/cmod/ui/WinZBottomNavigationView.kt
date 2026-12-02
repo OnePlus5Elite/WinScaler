@@ -10,6 +10,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.RippleDrawable
 import android.graphics.drawable.StateListDrawable
 import android.util.AttributeSet
@@ -34,6 +35,7 @@ import com.winlator.cmod.ShortcutsFragment
 import com.winlator.cmod.store.StoresFragment
 import com.winlator.cmod.ui.theme.WinlatorLegacyTheme
 import com.winlator.cmod.ui.theme.accentOutlineColor
+import kotlin.math.roundToInt
 
 internal val NavigationOutlineWidth = 1.dp
 private val NavigationOutlineRadius = 14.dp
@@ -109,25 +111,33 @@ class WinZBottomNavigationView @JvmOverloads constructor(
 
     private fun refreshPalette() {
         val primary = WinlatorLegacyTheme.primary(context)
+        val density = resources.displayMetrics.density
         val checked = intArrayOf(android.R.attr.state_checked)
         val tint = ColorStateList(
             arrayOf(checked, intArrayOf()),
             intArrayOf(primary, WinlatorLegacyTheme.onSurfaceVariant(context))
         )
-        panelBackground.cornerRadius = NavigationOutlineRadius.value * resources.displayMetrics.density
+        panelBackground.cornerRadius = NavigationOutlineRadius.value * density
         panelBackground.setColor(WinlatorLegacyTheme.background(context))
+        val itemInset = (4f * density).roundToInt()
+        val itemRadius = panelBackground.cornerRadius - itemInset
+        fun itemShape(color: Int) = GradientDrawable().apply {
+            cornerRadius = itemRadius
+            setColor(color)
+        }
         val itemStates = StateListDrawable().apply {
-            addState(checked, GradientDrawable().apply {
-                cornerRadius = panelBackground.cornerRadius
-                setColor(WinlatorLegacyTheme.surfaceVariant(context))
-            })
+            addState(checked, itemShape(WinlatorLegacyTheme.surfaceVariant(context)))
             addState(intArrayOf(), ColorDrawable(Color.TRANSPARENT))
         }
-        itemBackground = RippleDrawable(
+        val itemRipple = RippleDrawable(
             ColorStateList.valueOf(ColorUtils.setAlphaComponent(primary, 36)),
             itemStates,
-            ColorDrawable(Color.WHITE)
+            itemShape(Color.WHITE)
         )
+        // Inset the visuals while keeping the full tab available for taps.
+        itemBackground = LayerDrawable(arrayOf(itemRipple)).apply {
+            setLayerInset(0, itemInset, itemInset, itemInset, itemInset)
+        }
         itemIconTintList = tint
         itemTextColor = tint
         outlinePaint.color = accentOutlineColor(WinlatorLegacyTheme.outlineVariant(context), primary)
