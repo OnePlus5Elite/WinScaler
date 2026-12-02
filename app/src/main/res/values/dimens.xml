@@ -5,4 +5,5 @@
     <dimen name="bottom_navigation_height">64dp</dimen>
     <dimen name="bottom_navigation_bottom_margin">12dp</dimen>
     <dimen name="bottom_navigation_content_gap">8dp</dimen>
+    <dimen name="landscape_navigation_width">88dp</dimen>
 </resources>

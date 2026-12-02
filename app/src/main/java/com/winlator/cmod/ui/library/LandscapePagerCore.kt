@@ -51,6 +51,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import androidx.drawerlayout.widget.DrawerLayout
 import com.winlator.cmod.MainActivity
 import com.winlator.cmod.R
@@ -68,6 +69,7 @@ internal fun LandscapePagerCore(
     items: List<LibraryItem>,
     selectedShortcutPath: MutableState<String?>,
     callbacks: LibraryCallbacks,
+    railInset: Dp,
     header: @Composable () -> Unit,
     footerActions: @Composable (LibraryItem) -> Unit
 ) {
@@ -116,7 +118,7 @@ internal fun LandscapePagerCore(
         PagerImage(item.bannerPath ?: item.coverPath, item.fallbackIcon, Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color.Black.copy(.84f), Color.Black.copy(.48f), Color.Black.copy(.20f)))))
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(.18f), Color.Transparent, Color.Black.copy(.72f)))))
-        Column(Modifier.fillMaxSize().padding(horizontal = 26.dp, vertical = 12.dp)) {
+        Column(Modifier.fillMaxSize().padding(start = 26.dp, end = 26.dp + railInset, top = 12.dp, bottom = 12.dp)) {
             header()
             Spacer(Modifier.size(9.dp))
             Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {

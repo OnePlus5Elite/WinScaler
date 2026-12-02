@@ -36,7 +36,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
 import androidx.core.view.GravityCompat;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -161,6 +163,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         }
 
         setContentView(R.layout.main_activity);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.MainWindowContent), this::applyMainWindowInsets);
 
         drawerLayout = findViewById(R.id.DrawerLayout);
         navigationView = findViewById(R.id.NavigationView);
@@ -170,6 +173,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
         bottomNavigation = findViewById(R.id.BottomNavigation);
         com.winlator.cmod.ui.LandscapeNavRail.setBenchVisible(com.winlator.cmod.ui.settings.DeveloperOptions.bundleFinder(this));
+        getSupportFragmentManager().addOnBackStackChangedListener(this::updateNavRail);
         updateNavRail();
         bottomNavigation.setOnItemSelectedListener(item -> {
             bottomNavigation.postInvalidateOnAnimation();
@@ -500,12 +504,24 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     }
 
     private boolean navRailInstalled;
+    private boolean libraryArtworkBehindRail;
+
+    public void setLibraryArtworkBehindRail(boolean enabled) {
+        if (libraryArtworkBehindRail == enabled) return;
+        libraryArtworkBehindRail = enabled;
+        updateNavRail();
+    }
 
     /** Landscape: the tabs as a bar on the right (the bottom bar is hidden there). */
     private void updateNavRail() {
         View rail = findViewById(R.id.LandscapeNavRail);
         if (rail == null) return;
         boolean landscape = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        FragmentManager fragments = getSupportFragmentManager();
+        boolean onArtwork = landscape && libraryArtworkBehindRail
+                && fragments.findFragmentById(R.id.FLFragmentContainer) instanceof ShortcutsFragment
+                && fragments.findFragmentById(R.id.FLOverlayContainer) == null;
+        com.winlator.cmod.ui.LandscapeNavRail.setOnArtwork(onArtwork);
         if (landscape) setBottomNavigationVisible(false);
         // Composed the first time it's needed: nothing of it runs in portrait.
         if (landscape && !navRailInstalled && rail instanceof androidx.compose.ui.platform.ComposeView) {
@@ -516,7 +532,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         View mainArea = findViewById(R.id.FLMainArea);
         if (mainArea != null && mainArea.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams) {
             android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) mainArea.getLayoutParams();
-            int end = landscape ? Math.round(88 * getResources().getDisplayMetrics().density) : 0;
+            int end = landscape && !onArtwork
+                    ? getResources().getDimensionPixelSize(R.dimen.landscape_navigation_width) : 0;
             if (lp.getMarginEnd() != end) { lp.setMarginEnd(end); mainArea.setLayoutParams(lp); }
         }
     }
@@ -556,18 +573,45 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     }
 
     private void applyImmersiveMode() {
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         WindowInsetsControllerCompat controller =
                 new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
-        // Revealed system bars take up space, so the bottom tabs stay above them.
         controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_DEFAULT);
         controller.hide(WindowInsetsCompat.Type.systemBars());
+    }
+
+    private WindowInsetsCompat applyMainWindowInsets(View view, WindowInsetsCompat insets) {
+        // The notification shade takes focus. Keep the existing layout while it is open.
+        if (view.hasWindowFocus()) {
+            Insets navigation = insets.getInsets(WindowInsetsCompat.Type.navigationBars());
+            Insets buttons = navigation;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                Insets tappable = insets.getInsets(WindowInsetsCompat.Type.tappableElement());
+                buttons = Insets.of(Math.min(navigation.left, tappable.left), 0,
+                        Math.min(navigation.right, tappable.right),
+                        Math.min(navigation.bottom, tappable.bottom));
+            }
+            Insets other = insets.getInsets(WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
+            Insets padding = Insets.max(buttons, other);
+            if (view.getPaddingLeft() != padding.left || view.getPaddingTop() != padding.top
+                    || view.getPaddingRight() != padding.right || view.getPaddingBottom() != padding.bottom) {
+                view.setPadding(padding.left, padding.top, padding.right, padding.bottom);
+            }
+        }
+        return new WindowInsetsCompat.Builder(insets)
+                .setInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+                        | WindowInsetsCompat.Type.ime(), Insets.NONE)
+                .build();
     }
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) applyImmersiveMode();
+        if (hasFocus) {
+            applyImmersiveMode();
+            View content = findViewById(R.id.MainWindowContent);
+            if (content != null) ViewCompat.requestApplyInsets(content);
+        }
     }
 
     public void setDetailMode(boolean detail) {
@@ -597,6 +641,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                     .setReorderingAllowed(true)
                     .replace(R.id.FLFragmentContainer, fragment)
                     .commitNow();
+            updateNavRail();
         };
         // First screen of the app, or no main area: no transition.
         if (mainArea == null || fragmentManager.findFragmentById(R.id.FLFragmentContainer) == null) {

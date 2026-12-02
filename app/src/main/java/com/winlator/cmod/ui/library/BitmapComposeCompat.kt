@@ -86,6 +86,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -142,32 +143,40 @@ internal fun LibraryRoot(
         }
     }
 
-    if (landscape && visible.isNotEmpty() && !grid) {
+    val showArtwork = landscape && visible.isNotEmpty() && !grid
+    DisposableEffect(activity, showArtwork) {
+        if (showArtwork) activity?.setLibraryArtworkBehindRail(true)
+        onDispose { if (showArtwork) activity?.setLibraryArtworkBehindRail(false) }
+    }
+
+    if (showArtwork) {
+        val railInset = if (activity != null) dimensionResource(R.dimen.landscape_navigation_width) else 0.dp
         var menu by remember { mutableStateOf<LibraryItem?>(null) }
         Box(Modifier.fillMaxSize()) {
-        LandscapePagerCore(
-            items = visible,
-            selectedShortcutPath = selectedShortcutPath,
-            callbacks = cb,
-            header = {
-                LibraryLandscapeHeader(
-                    activity = activity,
-                    grid = grid,
-                    onArtwork = true,
-                    onGridViewChanged = cb::onGridViewChanged
-                )
-                Spacer(Modifier.height(7.dp))
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    libraryFilters(items).forEach { option ->
-                        LibraryFilterChip(filterLabel(option), option == filter, onArtwork = true) { filterName = option.name }
+            LandscapePagerCore(
+                items = visible,
+                selectedShortcutPath = selectedShortcutPath,
+                callbacks = cb,
+                railInset = railInset,
+                header = {
+                    LibraryLandscapeHeader(
+                        activity = activity,
+                        grid = grid,
+                        onArtwork = true,
+                        onGridViewChanged = cb::onGridViewChanged
+                    )
+                    Spacer(Modifier.height(7.dp))
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        libraryFilters(items).forEach { option ->
+                            LibraryFilterChip(filterLabel(option), option == filter, onArtwork = true) { filterName = option.name }
+                        }
                     }
+                },
+                footerActions = { item ->
+                    IconButton(onClick = { menu = item }) { Icon(Icons.Outlined.MoreVert, uiStr(R.string.l_lib_more_options), tint = Color.White) }
                 }
-            },
-            footerActions = { item ->
-                IconButton(onClick = { menu = item }) { Icon(Icons.Outlined.MoreVert, uiStr(R.string.l_lib_more_options), tint = Color.White) }
-            }
-        )
-        AddGamesFab(activity, Modifier.align(Alignment.BottomEnd))
+            )
+            AddGamesFab(activity, Modifier.align(Alignment.BottomEnd).padding(end = railInset))
         }
         menu?.let { LibraryItemMenuCompat(it, cb) { menu = null } }
         return

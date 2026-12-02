@@ -9,6 +9,7 @@
 
     <!-- The screens fill the window. Portrait navigation floats above their content. -->
     <FrameLayout
+        android:id="@+id/MainWindowContent"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@drawable/ui_glass_background">
@@ -50,7 +51,7 @@
 
         <androidx.compose.ui.platform.ComposeView
             android:id="@+id/LandscapeNavRail"
-            android:layout_width="88dp"
+            android:layout_width="@dimen/landscape_navigation_width"
             android:layout_height="match_parent"
             android:layout_gravity="end"
             android:visibility="gone" />

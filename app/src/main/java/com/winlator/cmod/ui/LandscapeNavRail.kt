@@ -29,13 +29,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.ComposeView
 import com.winlator.cmod.MainActivity
 import com.winlator.cmod.R
-import com.winlator.cmod.ui.theme.WinZTheme
+import com.winlator.cmod.ui.theme.WinZOverlayTheme
 import com.winlator.cmod.ui.theme.accentOutlineColor
 
 /**
@@ -46,14 +47,16 @@ object LandscapeNavRail {
     /** The selected tab (a main_menu_* id), set by MainActivity with the bottom bar's. */
     private val selected = mutableIntStateOf(0)
     private val bench = mutableStateOf(false)
+    private val artworkBehindRail = mutableStateOf(false)
 
     @JvmStatic fun select(menuItemId: Int) { selected.intValue = menuItemId }
     @JvmStatic fun setBenchVisible(visible: Boolean) { bench.value = visible }
+    @JvmStatic fun setOnArtwork(onArtwork: Boolean) { artworkBehindRail.value = onArtwork }
 
     @JvmStatic
     fun install(activity: MainActivity, view: ComposeView?) {
         view ?: return
-        view.setContent { WinZTheme { Rail(activity) } }
+        view.setContent { WinZOverlayTheme { Rail(activity) } }
     }
 
     private class Tab(val id: Int, @DrawableRes val icon: Int, val label: Int)
@@ -68,33 +71,40 @@ object LandscapeNavRail {
             if (bench.value) add(Tab(R.id.main_menu_bench, R.drawable.ui_nav_speed, R.string.l_nav_benchmark))
         }
         val colors = MaterialTheme.colorScheme
-        val outline = Color(accentOutlineColor(colors.outlineVariant.toArgb(), colors.primary.toArgb()))
+        val onArtwork = artworkBehindRail.value
+        val outline = if (onArtwork) Color.White.copy(alpha = .30f)
+            else Color(accentOutlineColor(colors.outlineVariant.toArgb(), colors.primary.toArgb()))
         val shape = MaterialTheme.shapes.medium
         Box(
-            Modifier.fillMaxHeight().width(88.dp).background(MaterialTheme.colorScheme.background)
+            Modifier.fillMaxHeight().width(dimensionResource(R.dimen.landscape_navigation_width))
+                .background(if (onArtwork) Color.Transparent else colors.background)
                 .padding(horizontal = 6.dp, vertical = 10.dp),
             contentAlignment = Alignment.Center
         ) {
             Column(
                 Modifier.fillMaxWidth().border(NavigationOutlineWidth, outline, shape).clip(shape)
+                    .background(if (onArtwork) Color.Black.copy(alpha = .50f) else Color.Transparent)
                     .verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 for (tab in tabs) {
                     val on = selected.intValue == tab.id
-                    val color = if (on) colors.primary else colors.onSurfaceVariant
+                    val accent = if (onArtwork) Color.White else colors.primary
+                    val color = if (on) accent else if (onArtwork) Color.White.copy(alpha = .78f) else colors.onSurfaceVariant
                     Column(
                         Modifier
                             .clip(RoundedCornerShape(14.dp))
-                            .clickable { if (!on) activity.navigateToMainDestination(tab.id) }
+                            .clickable(interactionSource = null, indication = null) {
+                                if (!on) activity.navigateToMainDestination(tab.id)
+                            }
                             .padding(horizontal = 2.dp)
                             .padding(vertical = 4.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Box(
                             Modifier.width(NavigationIconHighlightWidth).height(NavigationIconHighlightHeight).background(
-                                if (on) colors.primary.copy(alpha = NavigationIconHighlightAlpha) else Color.Transparent,
+                                if (on) accent.copy(alpha = NavigationIconHighlightAlpha) else Color.Transparent,
                                 RoundedCornerShape(50)
                             ),
                             contentAlignment = Alignment.Center
