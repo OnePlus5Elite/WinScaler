@@ -10,6 +10,7 @@ import android.util.AttributeSet
 import android.view.View
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
+import androidx.compose.ui.unit.dp
 import androidx.preference.PreferenceManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.winlator.cmod.ContainersFragment
@@ -20,6 +21,12 @@ import com.winlator.cmod.R
 import com.winlator.cmod.SettingsFragment
 import com.winlator.cmod.ShortcutsFragment
 import com.winlator.cmod.ui.theme.WinlatorLegacyTheme
+
+internal val NavigationOutlineWidth = 1.dp
+internal val NavigationOutlineRadius = 25.dp
+
+internal fun navigationOutlineColor(outline: Int, accent: Int): Int =
+    ColorUtils.blendARGB(outline, accent, 0.25f)
 
 class WinZBottomNavigationView @JvmOverloads constructor(
     context: Context,
@@ -83,12 +90,12 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     override fun dispatchDraw(canvas: Canvas) {
         super.dispatchDraw(canvas)
         val density = resources.displayMetrics.density
-        outlinePaint.color = ColorUtils.blendARGB(
-            WinlatorLegacyTheme.outlineVariant(context), WinlatorLegacyTheme.primary(context), 0.25f
+        outlinePaint.color = navigationOutlineColor(
+            WinlatorLegacyTheme.outlineVariant(context), WinlatorLegacyTheme.primary(context)
         )
-        outlinePaint.strokeWidth = density
+        outlinePaint.strokeWidth = NavigationOutlineWidth.value * density
         val inset = outlinePaint.strokeWidth / 2f
-        val radius = 25f * density - inset
+        val radius = NavigationOutlineRadius.value * density - inset
         canvas.drawRoundRect(inset, inset, width - inset, height - inset, radius, radius, outlinePaint)
     }
 

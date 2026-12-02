@@ -10,10 +10,11 @@ import com.winlator.cmod.core.WineInfo;
 import com.winlator.cmod.xenvironment.components.GuestProgramLauncherComponent;
 import com.winlator.cmod.xserver.ScreenInfo;
 
-import java.util.ArrayList;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.Locale;
 import java.util.function.Consumer;
 
@@ -32,10 +33,11 @@ public final class GuestLaunch {
                                                        ScreenInfo screen, EnvVars overrides, boolean wayland,
                                                        Consumer<String> log) {
         String exePath = shortcut != null ? shortcut.path : overrides.get("EXTRA_EXEC_ARGS");
-        Long fixedGtaEpoch = fixedGtaEpoch(exePath);
-        if (fixedGtaEpoch != null) {
-            overrides.put("YURN_GTA_FIXED_TIME_EPOCH", fixedGtaEpoch);
-            log.accept("[YurNLator] GTA V wall clock fixed to 2026-11-18");
+        Long startEpoch = gtaStartEpoch(exePath);
+        if (startEpoch != null) {
+            long offsetSeconds = startEpoch - Instant.now().getEpochSecond();
+            overrides.put(GuestProgramLauncherComponent.GTA_CLOCK_OFFSET_ENV, offsetSeconds);
+            log.accept("[YurNLator] GTA V wall clock starts on 2026-11-18 and advances normally");
         }
         GuestProgramLauncherComponent launcher = new GuestProgramLauncherComponent(
                 contents, contents.getProfileByEntryName(container.getWineVersion()), shortcut);
@@ -104,7 +106,7 @@ public final class GuestLaunch {
         LaunchEnv.defaults(envVars, container, shortcut, cpuTopology);
     }
 
-    private static Long fixedGtaEpoch(String shortcutPath) {
+    private static Long gtaStartEpoch(String shortcutPath) {
         if (!isGtaVLauncher(shortcutPath)) return null;
         return LocalDate.of(2026, 11, 18).atTime(LocalTime.NOON)
                 .atZone(ZoneId.systemDefault()).toEpochSecond();

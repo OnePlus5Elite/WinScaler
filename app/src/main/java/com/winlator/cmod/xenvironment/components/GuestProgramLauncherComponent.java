@@ -45,6 +45,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 
 public class GuestProgramLauncherComponent extends EnvironmentComponent {
+    public static final String GTA_CLOCK_OFFSET_ENV = "YURN_GTA_TIME_OFFSET_SECONDS";
     private String guestExecutable;
     private static int pid = -1;
 
@@ -606,18 +607,21 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
             Log.d("GuestLauncher", "Force SSBS: " + (forceSsbs ? "on" : "off"));
         }
 
-        if (this.envVars != null && this.envVars.has("YURN_GTA_FIXED_TIME_EPOCH")) {
+        if (this.envVars != null && this.envVars.has(GTA_CLOCK_OFFSET_ENV)) {
             File fakeClockSrc = new File(nativeLibDir, "libfakeclock.so");
             File fakeClockDest = new File(imageFs.getLibDir(), "libfakeclock.so");
             try {
-                if (fakeClockSrc.isFile()) FileUtils.copy(fakeClockSrc, fakeClockDest);
-                else Log.e("GuestLauncher", "libfakeclock.so missing from APK: " + fakeClockSrc);
+                if (fakeClockSrc.isFile()) {
+                    FileUtils.copy(fakeClockSrc, fakeClockDest);
+                    if (fakeClockDest.isFile()) {
+                        if (!ld_preload.isEmpty()) ld_preload += ":";
+                        ld_preload += fakeClockDest.getAbsolutePath();
+                    }
+                } else {
+                    Log.e("GuestLauncher", "libfakeclock.so missing from APK: " + fakeClockSrc);
+                }
             } catch (Exception e) {
                 Log.e("GuestLauncher", "libfakeclock.so copy failed: " + e.getMessage());
-            }
-            if (fakeClockDest.isFile()) {
-                if (!ld_preload.isEmpty()) ld_preload += ":";
-                ld_preload += fakeClockDest.getAbsolutePath();
             }
         }
 

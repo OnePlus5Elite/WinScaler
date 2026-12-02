@@ -27,7 +27,7 @@ add_library(ssbs SHARED
 )
 target_link_libraries(ssbs dl)
 
-# Freeze wall-clock time for the GTA V Social Club launch chain; monotonic clocks stay real.
+# Shift the wall clock for the GTA V Social Club launch chain; monotonic clocks stay real.
 add_library(fakeclock SHARED
         winlator/fakeclock.c
 )
