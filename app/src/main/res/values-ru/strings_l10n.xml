@@ -391,6 +391,7 @@
     <string name="l_lbl_value">Значение</string>
     <string name="l_lbl_software_decoding">Программное декодирование</string>
     <string name="l_lbl_builtin_decoder">Встроенный декодер</string>
+    <string name="l_lbl_cutscenes_decoder_help">Видеоролики: GStreamer используется по умолчанию. FFmpeg (winedmo) требует более новой arm64ec-сборки Proton; иначе используется GStreamer. При программном декодировании видеокадры не обрабатываются GPU. Попробуйте его, если видео чёрное, а звук есть.</string>
     <string name="l_lbl_automatic">Автоматически</string>
     <string name="l_lbl_low_latency">Низкая задержка</string>
     <string name="l_lbl_stable">Стабильно</string>

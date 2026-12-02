@@ -41,11 +41,11 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -147,13 +147,14 @@ fun EnvironmentVariablesEditor(
             }
             SettingsDivider()
             Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
-                OutlinedButton(
+                TextButton(
                     onClick = { addOpen = true },
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
                 ) {
-                    Icon(Icons.Outlined.Add, null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.Outlined.Add, null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface)
                     Spacer(Modifier.size(7.dp))
-                    Text(uiStr(R.string.l_lbl_add_variable))
+                    Text(uiStr(R.string.l_lbl_add_variable), style = MaterialTheme.typography.titleMedium)
                 }
             }
         }

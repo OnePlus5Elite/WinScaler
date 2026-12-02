@@ -6,7 +6,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.winlator.cmod.R
 import com.winlator.cmod.session.MediaDecoder
+import com.winlator.cmod.ui.uiStr
 
 private const val GST = "GStreamer"
 private const val FFMPEG = "FFmpeg (winedmo)"
@@ -27,8 +29,7 @@ internal fun CodecsCard(
 internal fun CodecsRows(decoder: String, software: String, perGame: Boolean, onDecoder: (String) -> Unit, onSoftware: (String) -> Unit) {
     SettingsCard {
         Text(
-            "Cutscenes: GStreamer is the default. FFmpeg (winedmo) needs a newer arm64ec Proton build, otherwise " +
-                "GStreamer is used. Software decoding keeps video frames off the GPU: try it for black video with sound.",
+            uiStr(R.string.l_lbl_cutscenes_decoder_help),
             Modifier.padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 4.dp),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
         )

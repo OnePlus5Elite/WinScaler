@@ -391,6 +391,7 @@
     <string name="l_lbl_value">Value</string>
     <string name="l_lbl_software_decoding">Software decoding</string>
     <string name="l_lbl_builtin_decoder">Builtin decoder</string>
+    <string name="l_lbl_cutscenes_decoder_help">Cutscenes: GStreamer is the default. FFmpeg (winedmo) needs a newer arm64ec Proton build; otherwise, GStreamer is used. Software decoding keeps video frames off the GPU. Try it if video is black but sound plays.</string>
     <string name="l_lbl_automatic">Automatic</string>
     <string name="l_lbl_low_latency">Low Latency</string>
     <string name="l_lbl_stable">Stable</string>
