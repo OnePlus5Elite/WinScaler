@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.children
 import com.winlator.cmod.R
 import com.winlator.cmod.ui.Motion
 import com.winlator.cmod.ui.MotionKind
@@ -148,7 +149,10 @@ fun InWindowOverlay(root: ViewGroup, content: @Composable () -> Unit) {
     val parent = rememberCompositionContext()
     val latest = rememberUpdatedState(content)
     DisposableEffect(root) {
+        val topZ = root.children.maxOfOrNull { it.z } ?: 0f
         val overlay = ComposeView(root.context).apply {
+            // Material navigation can have elevation, so insertion order alone is insufficient.
+            translationZ = topZ + resources.displayMetrics.density
             setParentCompositionContext(parent)
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             setContent { latest.value() }

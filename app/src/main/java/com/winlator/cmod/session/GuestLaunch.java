@@ -17,6 +17,8 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Locale;
 import java.util.function.Consumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * YurNLator base, part 12: the game's own process: the launcher component (what Wine starts, the
@@ -25,6 +27,9 @@ import java.util.function.Consumer;
  * the game screen's setupXEnvironment.
  */
 public final class GuestLaunch {
+    private static final Pattern WINDOWS_PROGRAM_EXTENSION = Pattern.compile(
+            "\\.(exe|bat|cmd|lnk|msi)(?=[\"\\s]|$)", Pattern.CASE_INSENSITIVE);
+
     private GuestLaunch() {}
 
     /** The launcher component; [log] gets what was launched (the session log's first lines). */
@@ -32,12 +37,15 @@ public final class GuestLaunch {
                                                        Shortcut shortcut, WineInfo wineInfo, LaunchConfig lc,
                                                        ScreenInfo screen, EnvVars overrides, boolean wayland,
                                                        String componentCommand, Consumer<String> log) {
-        String exePath = shortcut != null ? shortcut.path : overrides.get("EXTRA_EXEC_ARGS");
-        Long startEpoch = gtaStartEpoch(exePath);
-        if (startEpoch != null) {
-            long offsetSeconds = startEpoch - Instant.now().getEpochSecond();
-            overrides.put(GuestProgramLauncherComponent.GTA_CLOCK_OFFSET_ENV, offsetSeconds);
-            log.accept("[YurNLator] GTA V wall clock starts on 2026-11-18 and advances normally");
+        if (componentCommand == null) {
+            String program = programName(shortcut != null ? shortcut.path : overrides.get("EXTRA_EXEC_ARGS"));
+            if (isGtaVLauncher(program)) {
+                long offsetSeconds = gtaStartEpoch() - Instant.now().getEpochSecond();
+                overrides.put(GuestProgramLauncherComponent.GTA_CLOCK_OFFSET_ENV, offsetSeconds);
+                log.accept("[YurNLator] GTA V wall clock starts on 2026-11-18 and advances normally");
+            } else if (shortcut == null || program.endsWith(".bat") || program.endsWith(".cmd") || program.endsWith(".lnk")) {
+                overrides.put(GuestProgramLauncherComponent.GTA_CLOCK_START_ENV, gtaStartEpoch());
+            }
         }
         GuestProgramLauncherComponent launcher = new GuestProgramLauncherComponent(
                 contents, contents.getProfileByEntryName(container.getWineVersion()), shortcut);
@@ -107,19 +115,27 @@ public final class GuestLaunch {
         LaunchEnv.defaults(envVars, container, shortcut, cpuTopology);
     }
 
-    private static Long gtaStartEpoch(String shortcutPath) {
-        if (!isGtaVLauncher(shortcutPath)) return null;
+    private static long gtaStartEpoch() {
         return LocalDate.of(2026, 11, 18).atTime(LocalTime.NOON)
                 .atZone(ZoneId.systemDefault()).toEpochSecond();
     }
 
-    private static boolean isGtaVLauncher(String shortcutPath) {
-        if (shortcutPath == null) return false;
-        String path = shortcutPath.trim().replace('"', ' ');
-        int exeEnd = path.toLowerCase(Locale.ROOT).indexOf(".exe");
-        if (exeEnd >= 0) path = path.substring(0, exeEnd + 4);
-        int slash = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'));
-        String name = path.substring(slash + 1).trim().toLowerCase(Locale.ROOT);
+    private static String programName(String command) {
+        if (command == null) return "";
+        String path = command.trim();
+        int closingQuote = path.startsWith("\"") ? path.indexOf('"', 1) : -1;
+        if (closingQuote > 0) {
+            path = path.substring(1, closingQuote);
+        } else {
+            Matcher extension = WINDOWS_PROGRAM_EXTENSION.matcher(path);
+            if (!extension.find()) return "";
+            path = path.substring(0, extension.end());
+        }
+        int separator = Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\'));
+        return path.substring(separator + 1).trim().toLowerCase(Locale.ROOT);
+    }
+
+    private static boolean isGtaVLauncher(String name) {
         return name.equals("playgtav.exe") || name.equals("gtavlauncher.exe") || name.equals("gta5.exe") ||
                 name.equals("gtav.exe") || name.equals("playgtav_be.exe") || name.equals("gtav_be.exe") ||
                 name.equals("gta5_be.exe");

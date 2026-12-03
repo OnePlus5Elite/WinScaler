@@ -36,6 +36,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.RandomAccessFile;
 import java.net.InetAddress;
 import java.net.URL;
 import java.nio.file.Files;
@@ -46,6 +47,7 @@ import java.util.ArrayList;
 
 public class GuestProgramLauncherComponent extends EnvironmentComponent {
     public static final String GTA_CLOCK_OFFSET_ENV = "YURN_GTA_TIME_OFFSET_SECONDS";
+    public static final String GTA_CLOCK_START_ENV = "YURN_GTA_TIME_START_EPOCH";
     private String guestExecutable;
     private static int pid = -1;
 
@@ -336,6 +338,28 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
         return ldPreload;
    }
 
+    private static void prepareGtaClock(EnvVars vars, String nativeLibDir, ImageFs imageFs) {
+        boolean hasOffset = vars.has(GTA_CLOCK_OFFSET_ENV);
+        if (!hasOffset && !vars.has(GTA_CLOCK_START_ENV)) return;
+
+        File source = new File(nativeLibDir, "libfakeclock.so");
+        File library = new File(imageFs.getLibDir(), source.getName());
+        try {
+            Files.copy(source.toPath(), library.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            if (!hasOffset) {
+                // Wine clients and their existing wineserver must switch to the same wall clock.
+                File state = File.createTempFile("gta-clock-", ".state", imageFs.getTmpDir());
+                try (RandomAccessFile clock = new RandomAccessFile(state, "rw")) {
+                    clock.setLength(Long.BYTES);
+                }
+                vars.put("YURN_GTA_TIME_STATE", state.getAbsolutePath());
+            }
+            vars.put("LD_PRELOAD", mergePreloadValue(vars.get("LD_PRELOAD"), library.getAbsolutePath()));
+        } catch (IOException e) {
+            Log.e("GuestLauncher", "Unable to prepare the GTA V clock hook", e);
+        }
+    }
+
     public Callback<Integer> getTerminationCallback() {
         return terminationCallback;
     }
@@ -613,25 +637,6 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
             Log.d("GuestLauncher", "Force SSBS: " + (forceSsbs ? "on" : "off"));
         }
 
-        if (this.envVars != null && this.envVars.has(GTA_CLOCK_OFFSET_ENV)) {
-            File fakeClockSrc = new File(nativeLibDir, "libfakeclock.so");
-            File fakeClockDest = new File(imageFs.getLibDir(), "libfakeclock.so");
-            try {
-                if (fakeClockSrc.isFile()) {
-                    FileUtils.copy(fakeClockSrc, fakeClockDest);
-                    if (fakeClockDest.isFile()) {
-                        if (!ld_preload.isEmpty()) ld_preload += ":";
-                        ld_preload += fakeClockDest.getAbsolutePath();
-                    }
-                } else {
-                    Log.e("GuestLauncher", "libfakeclock.so missing from APK: " + fakeClockSrc);
-                }
-            } catch (Exception e) {
-                Log.e("GuestLauncher", "libfakeclock.so copy failed: " + e.getMessage());
-            }
-        }
-
-        Log.d("GuestLauncher", "Final LD_PRELOAD: " + ld_preload);
         execEnvVars.put("LD_PRELOAD", ld_preload);
 
         if (this.envVars.has("MANGOHUD")) {
@@ -645,6 +650,8 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
         if (this.envVars != null) {
             execEnvVars.putAll(this.envVars);
         }
+        prepareGtaClock(execEnvVars, nativeLibDir, imageFs);
+        Log.d("GuestLauncher", "Final LD_PRELOAD: " + execEnvVars.get("LD_PRELOAD"));
         com.winlator.cmod.core.Fsr4NpuManager.prepareAndApply(
                 context, imageFs, container, shortcut, execEnvVars);
         // MangoHud chosen as the HUD (session/MangoHud): its Vulkan layer with our config file.
