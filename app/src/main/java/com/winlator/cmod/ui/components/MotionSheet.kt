@@ -97,7 +97,6 @@ fun MotionSheet(
     dragHandle: (@Composable () -> Unit)? = { BottomSheetDefaults.DragHandle() },
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
-    val look = SheetLook(containerColor, dragHandle)
     // Drawn inside the current window, over its content, instead of in a window of its own: a new
     // window takes the focus and makes the system show and hide its bars again, which cost a frame
     // in the middle of the slide (it paused and went on). The theme and the rest come along
@@ -115,15 +114,29 @@ fun MotionSheet(
                 LaunchedEffect(w) { w.setDimAmount(0f); w.setWindowAnimations(0) }
             }
             KeepDialogFullscreen()
-            SheetBody(onDismissRequest, { closer.value = it }, look, content)
+            SheetBody(onDismissRequest, { closer.value = it }, SheetLook(containerColor, dragHandle), content = content)
         }
         return
     }
     InWindowOverlay(root) {
-        var close by remember { mutableStateOf<(() -> Unit)?>(null) }
-        BackHandler { close?.invoke() ?: latestDismiss.value() }
-        SheetBody({ latestDismiss.value() }, { close = it }, look) { sheet -> latestContent.value(this, sheet) }
+        MotionSheetContent({ latestDismiss.value() }, containerColor, dragHandle) { sheet ->
+            latestContent.value(this, sheet)
+        }
     }
+}
+
+/** Renders the sheet directly in a window that already hosts its own Compose content. */
+@Composable
+internal fun MotionSheetContent(
+    onDismissRequest: () -> Unit,
+    containerColor: Color = BottomSheetDefaults.ContainerColor,
+    dragHandle: (@Composable () -> Unit)? = { BottomSheetDefaults.DragHandle() },
+    dismissEnabled: Boolean = true,
+    content: @Composable ColumnScope.(MotionSheetScope) -> Unit
+) {
+    var close by remember { mutableStateOf<(() -> Unit)?>(null) }
+    BackHandler { if (dismissEnabled) close?.invoke() ?: onDismissRequest() }
+    SheetBody(onDismissRequest, { close = it }, SheetLook(containerColor, dragHandle), dismissEnabled, content)
 }
 
 /**
@@ -169,9 +182,11 @@ fun InWindowOverlay(root: ViewGroup, content: @Composable () -> Unit) {
 
 @Composable
 private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) -> Unit, look: SheetLook,
-                      content: @Composable ColumnScope.(MotionSheetScope) -> Unit) {
+                      dismissEnabled: Boolean = true, content: @Composable ColumnScope.(MotionSheetScope) -> Unit) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
+    val canDismiss by rememberUpdatedState(dismissEnabled)
+    val onDismiss by rememberUpdatedState(onDismissRequest)
     val maxHeight = LocalConfiguration.current.screenHeightDp.dp * 0.92f
     var heightPx by remember { mutableIntStateOf(0) }
     // Distance below its resting place; starts far below until the sheet is measured.
@@ -204,15 +219,20 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
     val sheetScope = remember {
         object : MotionSheetScope {
             override fun close() {
-                if (closing) return
+                if (closing || !canDismiss) return
                 closing = true
                 // Back the way it came: as far as it rose (further if it was dragged further).
-                runTo(maxOf(offset, travel())) { onDismissRequest() }
+                runTo(maxOf(offset, travel())) {
+                    if (canDismiss) onDismiss() else {
+                        closing = false
+                        runTo(0f)
+                    }
+                }
             }
         }
     }
     fun settle(velocity: Float) {
-        if (velocity > flickPx || offset > travel() * 0.4f) sheetScope.close() else runTo(0f)
+        if (canDismiss && (velocity > flickPx || offset > travel() * 0.4f)) sheetScope.close() else runTo(0f)
     }
 
     // Open once measured, two frames later: the window hides the system bars as it appears, and
@@ -230,7 +250,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
     val nested = remember {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (available.y < 0 && offset > 0f) {
+                if (canDismiss && available.y < 0 && offset > 0f) {
                     job?.cancel()
                     val used = maxOf(available.y, -offset)
                     offset += used
@@ -239,7 +259,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                 return Offset.Zero
             }
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (source == NestedScrollSource.UserInput && available.y > 0f) {
+                if (canDismiss && source == NestedScrollSource.UserInput && available.y > 0f) {
                     job?.cancel()
                     offset += available.y
                     return Offset(0f, available.y)
@@ -285,7 +305,8 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
             Column(Modifier.fillMaxWidth()) {
                 // The handle: drag the sheet from here at any time.
                 Box(
-                    Modifier.fillMaxWidth().pointerInput(Unit) {
+                    Modifier.fillMaxWidth().pointerInput(dismissEnabled) {
+                        if (!dismissEnabled) return@pointerInput
                         val tracker = VelocityTracker()
                         var total = 0f
                         detectVerticalDragGestures(

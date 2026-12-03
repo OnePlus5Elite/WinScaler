@@ -8,9 +8,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.widget.Toast
 import androidx.activity.ComponentDialog
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,7 +16,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,7 +24,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -150,7 +147,12 @@ object WindowsComponentsDialog {
         val dialog = ComponentDialog(context)
         val host = generateSequence(context) { (it as? ContextWrapper)?.baseContext }
             .filterIsInstance<LifecycleOwner>().firstOrNull() ?: dialog
-        dialog.showEdgeToEdge { ComponentsScreen(container, exe, recs, host.lifecycle, dialog::dismiss) }
+        dialog.showEdgeToEdge(transparentBackground = true) {
+            val current by activeInstall.collectAsState()
+            MotionSheetContent(onDismissRequest = dialog::dismiss, dismissEnabled = current?.containerId != container.id) { sheet ->
+                ComponentsScreen(container, exe, recs, host.lifecycle, current, sheet::close)
+            }
+        }
     }
 }
 
@@ -166,7 +168,7 @@ private val activeInstall = MutableStateFlow<InstallJob?>(null)
 
 @Composable
 private fun ComponentsScreen(container: Container, exe: File?, recs: List<DependencyDetector.Recommendation>,
-                             lifecycle: Lifecycle, close: () -> Unit) {
+                             lifecycle: Lifecycle, current: InstallJob?, close: () -> Unit) {
     val context = LocalContext.current
     val app = context.applicationContext
     val scope = rememberCoroutineScope()
@@ -175,7 +177,6 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
     var failed by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var onlyInstalled by remember { mutableStateOf(false) }
-    val current by activeInstall.collectAsState()
     val job = current?.takeIf { it.containerId == container.id }
     val busy = current != null
     val selected = remember(recs) {
@@ -300,17 +301,15 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
         }
     }
 
-    BackHandler { if (job == null) close() }
-
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(enabled = job == null, onClick = close) { Icon(Icons.Outlined.ArrowBack, uiStr(R.string.l_lib_back)) }
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(if (exe != null) uiStr(R.string.l_wc_components_this_game_needs) else uiStr(R.string.l_lib_windows_components),
-                    style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(container.name + (exe?.let { " · " + it.name } ?: ""), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            IconButton(enabled = job == null, onClick = close) { Icon(Icons.Outlined.Close, uiStr(R.string.l_qm_close)) }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(.5f))
         job?.let { j ->
@@ -330,7 +329,7 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
 
         val list = catalog
         if (list == null) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             return@Column
         }
         if (failed) {
@@ -338,7 +337,11 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
             return@Column
         }
 
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(
+            Modifier.weight(1f, fill = false).fillMaxWidth(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             if (recs.isNotEmpty()) {
                 item {
                     Text(uiStr(R.string.l_wc_found_in_the_game_s_exe),

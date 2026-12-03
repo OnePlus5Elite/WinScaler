@@ -5,7 +5,7 @@ import com.winlator.cmod.core.Fsr4NpuManager
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
 import com.winlator.cmod.ui.components.ToggleTiles
-import com.winlator.cmod.ui.settings.CpuAffinityDialog
+import com.winlator.cmod.ui.settings.CpuAffinitySheet
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -1137,15 +1137,14 @@ private fun CoresDialog(p: QmProcess, bridge: QuickMenuBridge, onDone: () -> Uni
     val n = remember { bridge.cpuCount().coerceIn(1, 31) }
     val all = (1 shl n) - 1
     var mask by remember(p.pid) { mutableIntStateOf((bridge.processCores(p.pid) and all).takeIf { it != 0 } ?: all) }
-    CpuAffinityDialog(
+    CpuAffinitySheet(
         title = p.name,
         selected = List(n) { i -> mask and (1 shl i) != 0 },
         onChange = { values ->
             mask = values.indices.filter { values[it] }.fold(0) { bits, i -> bits or (1 shl i) }
         },
         onDismiss = onDone,
-        onApply = { bridge.setProcessCores(p.pid, mask); onDone() },
-        containerColor = QM_DIALOG_BG
+        onApply = { bridge.setProcessCores(p.pid, mask) }
     )
 }
 

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -13,10 +14,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -44,7 +44,7 @@ import com.winlator.cmod.perf.CpuTopology
 import com.winlator.cmod.perf.CpuTopology.CoreClass
 import com.winlator.cmod.ui.L10nDict
 import com.winlator.cmod.ui.components.GlossaryHelpIcon
-import com.winlator.cmod.ui.components.KeepDialogFullscreen
+import com.winlator.cmod.ui.components.MotionSheet
 import com.winlator.cmod.ui.uiStr
 
 @Composable
@@ -54,7 +54,7 @@ internal fun CpuSelectorRow(title: String, selected: List<Boolean>, onChange: (L
     Surface(onClick = { open = true }, modifier = Modifier.fillMaxWidth(), color = Color.Transparent) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(label, style = MaterialTheme.typography.titleMedium)
+                Text(label, style = MaterialTheme.typography.titleSmall)
                 Text(uiStr(R.string.affinity_count, selected.count { it }, selected.size),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -62,18 +62,16 @@ internal fun CpuSelectorRow(title: String, selected: List<Boolean>, onChange: (L
             Icon(Icons.Outlined.KeyboardArrowDown, null, modifier = Modifier.padding(start = 16.dp))
         }
     }
-    if (open) CpuAffinityDialog(label, selected, onChange, onDismiss = { open = false })
+    if (open) CpuAffinitySheet(label, selected, onChange, onDismiss = { open = false })
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun CpuAffinityDialog(
+internal fun CpuAffinitySheet(
     title: String,
     selected: List<Boolean>,
     onChange: (List<Boolean>) -> Unit,
     onDismiss: () -> Unit,
-    onApply: (() -> Unit)? = null,
-    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh
+    onApply: (() -> Unit)? = null
 ) {
     val classes = remember(selected.size) {
         val detected = CpuTopology.readCoreClasses()
@@ -82,74 +80,77 @@ internal fun CpuAffinityDialog(
     val groups = remember(classes) { classes.indices.groupBy { classes[it] }.toSortedMap() }
     var groupMenu by remember { mutableStateOf(false) }
     val enabledCount = selected.count { it }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = containerColor,
-        title = {
-            KeepDialogFullscreen()
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Box {
-                    IconButton(onClick = { groupMenu = true }) {
-                        Icon(Icons.Outlined.MoreVert, uiStr(R.string.affinity_group_selection))
-                    }
-                    DropdownMenu(expanded = groupMenu, onDismissRequest = { groupMenu = false }) {
-                        groups.forEach { (type, cores) ->
-                            val enabled = cores.count { selected[it] }
-                            val checked = enabled == cores.size
-                            val state = when (enabled) {
-                                0 -> ToggleableState.Off
-                                cores.size -> ToggleableState.On
-                                else -> ToggleableState.Indeterminate
+    MotionSheet(onDismissRequest = onDismiss) { sheet ->
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                title, Modifier.weight(1f),
+                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                maxLines = 3, overflow = TextOverflow.Ellipsis
+            )
+            Box {
+                IconButton(onClick = { groupMenu = true }) {
+                    Icon(Icons.Outlined.MoreVert, uiStr(R.string.affinity_group_selection))
+                }
+                DropdownMenu(expanded = groupMenu, onDismissRequest = { groupMenu = false }) {
+                    groups.forEach { (type, cores) ->
+                        val enabled = cores.count { selected[it] }
+                        val checked = enabled == cores.size
+                        val state = when (enabled) {
+                            0 -> ToggleableState.Off
+                            cores.size -> ToggleableState.On
+                            else -> ToggleableState.Indeterminate
+                        }
+                        DropdownMenuItem(
+                            text = { Text(uiStr(type.label())) },
+                            leadingIcon = { TriStateCheckbox(state, onClick = null) },
+                            enabled = !checked || enabledCount > enabled,
+                            onClick = {
+                                onChange(selected.mapIndexed { i, value -> if (i in cores) !checked else value })
+                                groupMenu = false
                             }
-                            DropdownMenuItem(
-                                text = { Text(uiStr(type.label())) },
-                                leadingIcon = { TriStateCheckbox(state, onClick = null) },
-                                enabled = !checked || enabledCount > enabled,
-                                onClick = {
-                                    onChange(selected.mapIndexed { i, value -> if (i in cores) !checked else value })
-                                    groupMenu = false
-                                }
-                            )
-                        }
+                        )
                     }
                 }
             }
-        },
-        text = {
-            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-                selected.forEachIndexed { index, checked ->
-                    val enabled = !checked || enabledCount > 1
-                    Row(
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)
-                            .toggleable(checked, enabled = enabled, role = Role.Switch) { next ->
-                                onChange(selected.toMutableList().apply { this[index] = next })
-                            },
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(uiStr(R.string.l_qm_cpu_1_d, index), Modifier.width(54.dp),
-                            style = MaterialTheme.typography.labelLarge)
-                        Text(uiStr(classes[index].label()), Modifier.weight(1f).padding(horizontal = 4.dp),
-                            textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium,
-                            color = if (classes[index] == CoreClass.PRIME) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.onSurfaceVariant)
-                        Box(Modifier.width(54.dp), contentAlignment = Alignment.CenterEnd) {
-                            Switch(checked = checked, onCheckedChange = null, enabled = enabled)
-                        }
+        }
+        Column(
+            Modifier.weight(1f, fill = false).fillMaxWidth().padding(horizontal = 16.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
+            selected.forEachIndexed { index, checked ->
+                val enabled = !checked || enabledCount > 1
+                Row(
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)
+                        .toggleable(checked, enabled = enabled, role = Role.Switch) { next ->
+                            onChange(selected.toMutableList().apply { this[index] = next })
+                        },
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(uiStr(R.string.l_qm_cpu_1_d, index), Modifier.width(54.dp),
+                        style = MaterialTheme.typography.labelLarge)
+                    Text(uiStr(classes[index].label()), Modifier.weight(1f).padding(horizontal = 4.dp),
+                        textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface)
+                    Box(Modifier.width(54.dp), contentAlignment = Alignment.CenterEnd) {
+                        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
                     }
-                    if (index != selected.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .55f))
                 }
+                if (index != selected.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .55f))
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onApply ?: onDismiss) {
+        }
+        Row(
+            Modifier.align(Alignment.End).navigationBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (onApply != null) TextButton(onClick = sheet::close) { Text(uiStr(R.string.l_qm_cancel)) }
+            TextButton(onClick = { onApply?.invoke(); sheet.close() }) {
                 Text(uiStr(if (onApply == null) R.string.l_ed_done else R.string.l_qm_apply))
             }
-        },
-        dismissButton = if (onApply != null) ({
-            TextButton(onClick = onDismiss) { Text(uiStr(R.string.l_qm_cancel)) }
-        }) else null
-    )
+        }
+    }
 }
 
 private fun CoreClass.label(): Int = when (this) {

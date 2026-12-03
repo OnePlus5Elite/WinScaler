@@ -1,5 +1,6 @@
 package com.winlator.cmod.ui.components
 
+import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.view.View
@@ -16,15 +17,18 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import com.winlator.cmod.ui.AppWindowMode
+import com.winlator.cmod.ui.theme.WinZOverlayTheme
 import com.winlator.cmod.ui.theme.WinZTheme
 import com.winlator.cmod.ui.theme.WinlatorThemeManager
 import com.winlator.cmod.ui.theme.WinlatorThemeType
 import com.winlator.cmod.ui.theme.winlatorColorScheme
 
-internal fun ComponentDialog.showEdgeToEdge(content: @Composable () -> Unit) {
+internal fun ComponentDialog.showEdgeToEdge(transparentBackground: Boolean = false, content: @Composable () -> Unit) {
     val dialogWindow = checkNotNull(window)
     val theme = WinlatorThemeManager.currentTheme(context)
-    dialogWindow.setBackgroundDrawable(ColorDrawable(winlatorColorScheme(theme).background.toArgb()))
+    val background = if (transparentBackground) Color.TRANSPARENT else winlatorColorScheme(theme).background.toArgb()
+    dialogWindow.setBackgroundDrawable(ColorDrawable(background))
+    if (transparentBackground) dialogWindow.setWindowAnimations(0)
     dialogWindow.decorView.setPadding(0, 0, 0, 0)
     dialogWindow.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
     dialogWindow.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
@@ -40,7 +44,9 @@ internal fun ComponentDialog.showEdgeToEdge(content: @Composable () -> Unit) {
 
     val root = FrameLayout(context)
     root.addView(
-        ComposeView(context).apply { setContent { WinZTheme(content) } },
+        ComposeView(context).apply {
+            setContent { if (transparentBackground) WinZOverlayTheme(content) else WinZTheme(content) }
+        },
         FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     )
     AppWindowMode.installContentInsets(root)
