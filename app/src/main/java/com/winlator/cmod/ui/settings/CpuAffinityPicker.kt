@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,13 +52,15 @@ internal fun CpuSelectorRow(title: String, selected: List<Boolean>, onChange: (L
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             GlossaryHelpIcon(title)
         }
-        LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            items(groups.entries.toList(), key = { it.key.name }) { (type, indices) ->
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(uiStr(type.label()), style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        indices.forEach { index -> CpuTile(index, selected, onChange) }
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            groups.forEach { (type, indices) ->
+                key(type) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(uiStr(type.label()), style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                            items(indices, key = { it }) { index -> CpuTile(index, selected, onChange) }
+                        }
                     }
                 }
             }

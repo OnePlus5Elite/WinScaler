@@ -33,9 +33,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -352,8 +350,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                 .then(if (side) Modifier else Modifier.nestedScroll(nested)),
             shape = if (side) RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp)
                     else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-            color = if (side) Color.Transparent else look.containerColor,
-            contentColor = if (side) MaterialTheme.colorScheme.onSurface else contentColorFor(look.containerColor),
+            color = look.containerColor,
             tonalElevation = if (side) 0.dp else 1.dp
         ) {
             Column(Modifier.fillMaxWidth()) {
