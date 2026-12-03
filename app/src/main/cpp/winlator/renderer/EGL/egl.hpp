@@ -94,7 +94,7 @@ class EGLRenderer {
         void destroyEGLSurface();
         void destroyEGLContext();
         void renderCursor();
-        void renderDrawable(int textureId, int length, float xform[], bool isFromWindow);
+        void renderDrawable(int textureId, int length, float xform[], bool isFromWindow, bool swapChannels);
         void updateTextureDrawable(int textureId, int width, int height, void *data);
         int allocateTexture(int width, int height);
         int allocateTextureDirect(AHardwareBuffer* hardwareBuffer);
@@ -109,8 +109,8 @@ class EGLRenderer {
         bool magnifierEnabled = true;
         float magnifierZoom = 1.0f;
         bool cursorVisible = true;
-        /** "Swap red/blue channels" for window content. */
-        bool swapRB = false;
+        std::atomic<bool> swapRB{false};
+        std::atomic<bool> swapDirectFrames{false};
         int filterMode = 0;
         WindowManager *windowManager;
         CursorManager *cursorManager;

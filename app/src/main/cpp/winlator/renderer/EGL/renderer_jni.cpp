@@ -493,7 +493,8 @@ Java_com_winlator_cmod_widget_EGLXServerView_nativeSetFilterMode(JNIEnv *env, jo
     renderer.filterMode = mode;
 }
 extern "C" JNIEXPORT void JNICALL
-Java_com_winlator_cmod_widget_EGLXServerView_nativeSetSwapRB(JNIEnv *env, jobject thiz, jboolean enabled) {
-    renderer.swapRB = enabled;
+Java_com_winlator_cmod_widget_EGLXServerView_nativeSetSwapRB(JNIEnv *env, jobject thiz, jboolean enabled, jboolean directFrames) {
+    renderer.swapRB = enabled == JNI_TRUE;
+    renderer.swapDirectFrames = directFrames == JNI_TRUE;
     renderer.requestRenderer();
 }

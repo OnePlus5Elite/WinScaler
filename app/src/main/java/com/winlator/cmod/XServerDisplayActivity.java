@@ -41,7 +41,6 @@ import com.winlator.cmod.core.AppUtils;
 import com.winlator.cmod.core.EnvVars;
 import com.winlator.cmod.core.FileUtils;
 import com.winlator.cmod.core.KeyValueSet;
-import com.winlator.cmod.session.DxWrapperFiles;
 import com.winlator.cmod.core.OnExtractFileListener;
 import com.winlator.cmod.core.PreloaderDialog;
 import com.winlator.cmod.core.WineInfo;
@@ -50,6 +49,8 @@ import com.winlator.cmod.inputcontrols.ControlsProfile;
 import com.winlator.cmod.inputcontrols.InputControlsManager;
 import com.winlator.cmod.math.XForm;
 import com.winlator.cmod.midi.MidiHandler;
+import com.winlator.cmod.session.DxWrapperFiles;
+import com.winlator.cmod.session.RendererSetup;
 import com.winlator.cmod.widget.FrameRating;
 import com.winlator.cmod.widget.WinlatorHUD;
 import com.winlator.cmod.widget.InputControlsView;
@@ -125,6 +126,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
     volatile String dxvkBuild;
     private String graphicsDriver = Container.DEFAULT_GRAPHICS_DRIVER;
     HashMap<String, String> graphicsDriverConfig;
+    private String surfaceFormat;
     private String audioDriver = Container.DEFAULT_AUDIO_DRIVER;
     String dxwrapper = Container.DEFAULT_DXWRAPPER;
     private KeyValueSet dxwrapperConfig;
@@ -492,6 +494,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
             if (atm.isFromResources(resolved)) atm.extractDriverFromResources(resolved);
             this.graphicsDriverConfig.put("version", resolved);
         }
+        surfaceFormat = RendererSetup.surfaceFormat(container, shortcut, this.graphicsDriverConfig.get("version"), waylandMode);
         this.dxwrapperConfig = DXVKConfigDialog.parseConfig(dxwrapperConfig);
 
         if (!wineInfo.isWin64()) {
@@ -506,7 +509,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
 
     /** Stage 9: the X server and what its windows tell the screen (first picture, HUD, cores). */
     private void createXServer(String screenSize) {
-        xServer = new XServer(new ScreenInfo(screenSize), com.winlator.cmod.session.RendererSetup.xServerFormat(container, shortcut));
+        xServer = new XServer(new ScreenInfo(screenSize), RendererSetup.xServerFormat(container, shortcut, surfaceFormat));
         xServer.setWinHandler(winHandler);
         xServer.setRelativeMouseMovement(isRelativeMouseMovement);
         com.winlator.cmod.session.RefreshRate.advertise(this, xServer, wineInfo);
@@ -647,6 +650,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         java.util.function.Consumer<String> log = line -> { if (debugDialog != null) debugDialog.call(line); };
         guestProgramLauncherComponent = com.winlator.cmod.session.GuestLaunch.create(this, contentsManager, container,
                 shortcut, wineInfo, launchConfig, xServer.screenInfo, getOverrideEnvVars(), waylandMode, log);
+        guestProgramLauncherComponent.setSurfaceFormat(surfaceFormat);
         com.winlator.cmod.session.GuestLaunch.environment(this, container, shortcut, envVars, graphicsDriver,
                 cpuAffinity.wineCpuTopology(), log);
         // Precise sensors (root / ADB, Settings): CPU / GPU load, clocks and temperatures for both HUDs.
@@ -695,8 +699,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         FrameLayout rootView = findViewById(R.id.FLXServerDisplay);
 
         // The view that shows the X server's picture (session/RendererSetup).
-        xServerView = com.winlator.cmod.session.RendererSetup.create(this, xServer, container, shortcut,
-                graphicsDriverConfig != null ? graphicsDriverConfig.get("version") : null);
+        xServerView = RendererSetup.create(this, xServer, container, shortcut, graphicsDriverConfig.get("version"), surfaceFormat);
         final XServerRendererView renderer = xServerView;
 
         rootView.addView(xServerView);

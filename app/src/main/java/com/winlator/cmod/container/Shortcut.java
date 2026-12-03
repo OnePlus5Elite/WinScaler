@@ -325,10 +325,10 @@ public class Shortcut {
     public String getSurfaceFormat() {
         String v = getExtra("surfaceFormat", null);
         if (v == null || v.isEmpty()) return container.getSurfaceFormat();
-        return "bgra8".equalsIgnoreCase(v) ? "bgra8" : "rgba8";
+        return Container.normalizeSurfaceFormat(v);
     }
     public void setSurfaceFormat(String value) {
-        putExtra("surfaceFormat", "bgra8".equalsIgnoreCase(value) ? "bgra8" : "rgba8");
+        putExtra("surfaceFormat", Container.normalizeSurfaceFormat(value));
     }
 
     public boolean getDisplayXPerformanceMode() {

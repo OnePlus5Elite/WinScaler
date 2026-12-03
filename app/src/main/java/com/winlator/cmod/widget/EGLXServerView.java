@@ -272,11 +272,11 @@ public class EGLXServerView extends XServerRendererView implements SurfaceHolder
     @FastNative
     public native void nativeSetCursorVisible(boolean visible);
 
-    private native void nativeSetSwapRB(boolean enabled);
+    private native void nativeSetSwapRB(boolean enabled, boolean directFrames);
 
     /** "Swap red/blue channels". */
-    public void setSwapRB(boolean enabled) {
-        nativeSetSwapRB(enabled);
+    public void setSwapRB(boolean enabled, boolean directFrames) {
+        nativeSetSwapRB(enabled, directFrames);
     }
     @FastNative
     public native void nativeSetScreenOffsetYRelativeToCursor(boolean cond);

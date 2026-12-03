@@ -574,15 +574,30 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
     private void applyImmersiveMode() {
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        View decor = getWindow().getDecorView();
         WindowInsetsControllerCompat controller =
-                new WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView());
-        controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_DEFAULT);
+                new WindowInsetsControllerCompat(getWindow(), decor);
+        controller.setSystemBarsBehavior(systemBarsBehavior(ViewCompat.getRootWindowInsets(decor)));
         controller.hide(WindowInsetsCompat.Type.systemBars());
+    }
+
+    private static int systemBarsBehavior(WindowInsetsCompat insets) {
+        if (insets != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Insets tappable = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.tappableElement());
+            if (tappable.left > 0 || tappable.right > 0 || tappable.bottom > 0) {
+                // Revealed navigation buttons must still have room beside the app controls.
+                return WindowInsetsControllerCompat.BEHAVIOR_DEFAULT;
+            }
+        }
+        return WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE;
     }
 
     private WindowInsetsCompat applyMainWindowInsets(View view, WindowInsetsCompat insets) {
         // The notification shade takes focus. Keep the existing layout while it is open.
         if (view.hasWindowFocus()) {
+            WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), view);
+            int behavior = systemBarsBehavior(insets);
+            if (controller.getSystemBarsBehavior() != behavior) controller.setSystemBarsBehavior(behavior);
             Insets navigation = insets.getInsets(WindowInsetsCompat.Type.navigationBars());
             Insets buttons = navigation;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

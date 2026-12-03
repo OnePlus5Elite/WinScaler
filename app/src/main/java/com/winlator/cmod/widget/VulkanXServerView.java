@@ -70,6 +70,7 @@ public class VulkanXServerView extends XServerRendererView implements SurfaceHol
     private int     pendingFgEngine = 0;
     private String  pendingLsfgCache = null;
     private boolean pendingSwapRB         = false;
+    private boolean pendingSwapDirectFrames = false;
 
     private WinlatorHUD hudRef = null;
     private FrameRating classicHudRef = null;
@@ -127,7 +128,7 @@ public class VulkanXServerView extends XServerRendererView implements SurfaceHol
     @FastNative private native void nativeUpdateWindowContent(long handle, long id,
         ByteBuffer pixels, short width, short height, short stride, int x, int y);
     @FastNative private native void nativeUpdateWindowContentAHB(long handle, long id,
-        long ahbPtr, short width, short height, int x, int y);
+        long ahbPtr, short width, short height, int x, int y, boolean directFrame);
     @FastNative private native void nativeSetTransformAndScissor(long handle,
         float ox, float oy, float sx, float sy,
         boolean hasScissor, int scX, int scY, int scW, int scH);
@@ -163,7 +164,7 @@ public class VulkanXServerView extends XServerRendererView implements SurfaceHol
     private native void nativeSetFilterMode(long handle, int mode);
     private native void nativeSetStretchMode(long handle, int mode);
     private native void nativeSetPostFXMode(long handle, int mode);
-    private native void nativeSetSwapRB(long handle, boolean enabled);
+    private native void nativeSetSwapRB(long handle, boolean enabled, boolean directFrames);
     private native void nativeSetPresentMode(long handle, int mode);
     private native int[] nativeGetSupportedPresentModes(long handle);
 
@@ -220,7 +221,7 @@ public class VulkanXServerView extends XServerRendererView implements SurfaceHol
 
                         nativeSetPresentMode(nativeHandle, pendingPresentMode);
                         nativeSetFilterMode(nativeHandle, pendingFilterMode);
-                        nativeSetSwapRB(nativeHandle, pendingSwapRB);
+                        nativeSetSwapRB(nativeHandle, pendingSwapRB, pendingSwapDirectFrames);
                         nativeSetStretchMode(nativeHandle, pendingStretchMode);
                         nativeSetPostFXMode(nativeHandle, pendingPostFXMode);
                         nativeSetSharpness(nativeHandle, pendingSharpness);
@@ -244,7 +245,7 @@ public class VulkanXServerView extends XServerRendererView implements SurfaceHol
                 if (nativeHandle != 0) {
                     nativeSetPresentMode(nativeHandle, pendingPresentMode);
                     nativeSetFilterMode(nativeHandle, pendingFilterMode);
-                    nativeSetSwapRB(nativeHandle, pendingSwapRB);
+                    nativeSetSwapRB(nativeHandle, pendingSwapRB, pendingSwapDirectFrames);
                     nativeSetPostFXMode(nativeHandle, pendingPostFXMode);
                     nativeSetSharpness(nativeHandle, pendingSharpness);
                     nativeSetColorAdjust(nativeHandle, pendingBrightness, pendingContrast, pendingGamma);
@@ -526,7 +527,7 @@ public class VulkanXServerView extends XServerRendererView implements SurfaceHol
             synchronized (pixmap.renderLock) {
                 if (pixmap.backingAHB != 0) {
                     nativeUpdateWindowContentAHB(nativeHandle, did(window.getContent()),
-                        pixmap.backingAHB, pixmap.width, pixmap.height, rx, ry);
+                        pixmap.backingAHB, pixmap.width, pixmap.height, rx, ry, true);
                 }
             }
         }
@@ -558,7 +559,7 @@ public class VulkanXServerView extends XServerRendererView implements SurfaceHol
             synchronized (drawable.renderLock) {
                 if (drawable.backingAHB != 0) {
                     nativeUpdateWindowContentAHB(nativeHandle, did(drawable),
-                        drawable.backingAHB, drawable.width, drawable.height, rx, ry);
+                        drawable.backingAHB, drawable.width, drawable.height, rx, ry, false);
                 }
             }
         }
@@ -661,9 +662,12 @@ public class VulkanXServerView extends XServerRendererView implements SurfaceHol
         synchronized (lock) { if (nativeHandle != 0) nativeSetFilterMode(nativeHandle, mode); }
     }
 
-    public void setSwapRB(boolean enabled) {
-        pendingSwapRB = enabled;
-        synchronized (lock) { if (nativeHandle != 0) nativeSetSwapRB(nativeHandle, enabled); }
+    public void setSwapRB(boolean enabled, boolean directFrames) {
+        synchronized (lock) {
+            pendingSwapRB = enabled;
+            pendingSwapDirectFrames = directFrames;
+            if (nativeHandle != 0) nativeSetSwapRB(nativeHandle, enabled, directFrames);
+        }
     }
 
     public void setVkPresentMode(int mode) {

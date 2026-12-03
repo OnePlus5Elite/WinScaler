@@ -1286,6 +1286,7 @@ void VulkanRendererContext::renderFrame() {
             if (wt.ds==VK_NULL_HANDLE) continue;
             DrawEntry de{wt.img,wt.ds,VK_NULL_HANDLE,re.x,re.y,wt.w,wt.h};
             de.isAHB=wt.isAHB;
+            de.directFrame=wt.directFrame;
             if (wt.isAHB) {
                 auto cit=ahbImportCache.find(wt.ahb);
                 if (cit!=ahbImportCache.end() && cit->second.img==wt.img &&
@@ -1499,7 +1500,7 @@ void VulkanRendererContext::updateWindowContent(int64_t id, void* px, short w, s
     needsRender.store(true); dirtyCV.notify_one();
 }
 
-void VulkanRendererContext::updateWindowContentAHB(int64_t id, AHardwareBuffer* ahb, short, short, int, int) {
+void VulkanRendererContext::updateWindowContentAHB(int64_t id, AHardwareBuffer* ahb, short, short, int, int, bool directFrame) {
     noteContentFrame();
     if (!ahb) return;
     std::lock_guard<std::mutex> lk(renderMutex);
@@ -1523,6 +1524,7 @@ void VulkanRendererContext::updateWindowContentAHB(int64_t id, AHardwareBuffer* 
     if (!wt.isAHB && wt.img!=VK_NULL_HANDLE) destroyWinTex(wt);
     wt.img  = src.img; wt.mem  = src.mem; wt.view = src.view; wt.ds   = src.ds;
     wt.isAHB = true; wt.ahb  = ahb; wt.w = src.w; wt.h = src.h;
+    wt.directFrame = directFrame;
     wt.needsTransition = false; // The first-use layout belongs to the cached VkImage (renderFrame).
     needsRender.store(true); dirtyCV.notify_one();
 }
@@ -1776,10 +1778,11 @@ void VulkanRendererContext::setStretchMode(int mode) {
     needsRender.store(true); dirtyCV.notify_one();
 }
 
-void VulkanRendererContext::setSwapRB(bool enabled) {
-    if (swapRB == enabled) return;
+void VulkanRendererContext::setSwapRB(bool enabled, bool directFrames) {
+    if (swapRB == enabled && swapDirectFrames == directFrames) return;
     swapRB = enabled;
-    RLOG("setSwapRB: %d", (int)swapRB);
+    swapDirectFrames = directFrames;
+    RLOG("setSwapRB: all=%d direct=%d", (int)enabled, (int)directFrames);
     needsRender.store(true); dirtyCV.notify_one();
 }
 

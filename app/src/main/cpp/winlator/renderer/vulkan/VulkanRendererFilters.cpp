@@ -238,8 +238,11 @@ void VulkanRendererContext::recordCmdBuf(VkCommandBuffer cb, uint32_t imgIdx,
                               : VulkanRendererGetOpaquePipeline(this);
     vk_.CmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, activePipeline);
 
+    const bool swapAll = swapRB.load();
+    const bool swapDirect = swapDirectFrames.load();
     for (auto& d : draws) {
         if (d.ds == VK_NULL_HANDLE) continue;
+        const float swap = swapAll || (swapDirect && d.directFrame) ? 1.f : 0.f;
         vk_.CmdBindDescriptorSets(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeLayout,
                                   0, 1, &d.ds, 0, nullptr);
 
@@ -266,7 +269,7 @@ void VulkanRendererContext::recordCmdBuf(VkCommandBuffer cb, uint32_t imgIdx,
             pc.sinR = rotSinR;
             pc.brightness = colorBrightness;
             pc.contrast = colorContrast;
-            pc.gamma = colorGamma; pc.colorPad = swapRB ? 1.f : 0.f;
+            pc.gamma = colorGamma; pc.colorPad = swap;
             vk_.CmdPushConstants(cb, pipeLayout,
                 VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
                 0, sizeof(pc), &pc);
@@ -292,7 +295,7 @@ void VulkanRendererContext::recordCmdBuf(VkCommandBuffer cb, uint32_t imgIdx,
             pc.sinR = rotSinR;
             pc.brightness = colorBrightness;
             pc.contrast = colorContrast;
-            pc.gamma = colorGamma; pc.colorPad = swapRB ? 1.f : 0.f;
+            pc.gamma = colorGamma; pc.colorPad = swap;
             vk_.CmdPushConstants(cb, pipeLayout,
                 VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
                 0, sizeof(pc), &pc);
@@ -310,7 +313,7 @@ void VulkanRendererContext::recordCmdBuf(VkCommandBuffer cb, uint32_t imgIdx,
             pc.sinR = rotSinR;
             pc.brightness = colorBrightness;
             pc.contrast = colorContrast;
-            pc.gamma = colorGamma; pc.colorPad = swapRB ? 1.f : 0.f;
+            pc.gamma = colorGamma; pc.colorPad = swap;
             vk_.CmdPushConstants(cb, pipeLayout,
                 VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
                 0, sizeof(pc), &pc);
@@ -327,7 +330,7 @@ void VulkanRendererContext::recordCmdBuf(VkCommandBuffer cb, uint32_t imgIdx,
             pc.sinR = rotSinR;
             pc.brightness = colorBrightness;
             pc.contrast = colorContrast;
-            pc.gamma = colorGamma; pc.colorPad = swapRB ? 1.f : 0.f;
+            pc.gamma = colorGamma; pc.colorPad = swap;
             vk_.CmdPushConstants(cb, pipeLayout,
                 VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
                 0, sizeof(pc), &pc);
@@ -342,7 +345,7 @@ void VulkanRendererContext::recordCmdBuf(VkCommandBuffer cb, uint32_t imgIdx,
             pc.sinR = rotSinR;
             pc.brightness = colorBrightness;
             pc.contrast = colorContrast;
-            pc.gamma = colorGamma; pc.colorPad = swapRB ? 1.f : 0.f;
+            pc.gamma = colorGamma; pc.colorPad = swap;
             vk_.CmdPushConstants(cb, pipeLayout,
                 VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
                 0, sizeof(pc), &pc);

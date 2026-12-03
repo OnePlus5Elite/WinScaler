@@ -34,6 +34,16 @@ import com.winlator.cmod.ui.uiStr
 internal val editorCategories = listOf("General", "Video", "Compatibility", "Input", "Advanced")
 
 @Composable
+internal fun ColorOrderSetting(format: String, onChange: (String) -> Unit) {
+    SettingMappedChoice(
+        "Color order (BGRA = swap red / blue)",
+        format,
+        linkedMapOf("auto" to "Auto", "rgba8" to "RGBA", "bgra8" to "BGRA"),
+        onChange
+    )
+}
+
+@Composable
 internal fun EditorCategoryTile(label: String, selected: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(

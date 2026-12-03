@@ -184,7 +184,7 @@ public:
     void setTransform(float ox, float oy, float sx, float sy);
     void updatePointerPosition(short x, short y);
     void updateWindowContent(int64_t id, void* pixels, short w, short h, short stride, int x, int y);
-    void updateWindowContentAHB(int64_t id, AHardwareBuffer* ahb, short w, short h, int x, int y);
+    void updateWindowContentAHB(int64_t id, AHardwareBuffer* ahb, short w, short h, int x, int y, bool directFrame);
     void updateCursorImage(void* pixels, short w, short h, short stride, short hotX, short hotY);
     void setCursorVisible(bool visible);
     void setRenderList(const int64_t* ids, const int* xs, const int* ys, int count);
@@ -216,7 +216,7 @@ public:
     void setPostFXMode(int mode);
     void setSharpness(float s);
     void setColorAdjust(float brightness, float contrast, float gamma);
-    void setSwapRB(bool enabled);
+    void setSwapRB(bool enabled, bool directFrames);
     void setPresentMode(VkPresentModeKHR mode);
     std::vector<int> getSupportedPresentModes() const;
     VkExtent2D getSwapchainExtent() const { return swapchainExt; }
@@ -245,6 +245,7 @@ private:
         int                  h              = 0;
         bool                 dirty          = false;
         bool                 isAHB          = false;
+        bool                 directFrame    = false;
         bool                 needsTransition = false;
         AHardwareBuffer*     ahb            = nullptr;
     };
@@ -263,6 +264,7 @@ private:
         int             x=0, y=0, w=0, h=0;
         bool            needsTransition = false;
         bool            isAHB          = false;
+        bool            directFrame    = false;
     };
 
     struct WinNode {
@@ -309,7 +311,8 @@ public:
     float stretchProfile  = 0.60f;
     float sharpness = 0.5f;
     float colorBrightness = 0.f, colorContrast = 1.f, colorGamma = 1.f;
-    bool swapRB = false;
+    std::atomic<bool> swapRB{false};
+    std::atomic<bool> swapDirectFrames{false};
     float maxAnisotropy           = 1.0f;
     VkPhysicalDeviceMemoryProperties memProperties{};
     VkPresentModeKHR requestedPresentMode = VK_PRESENT_MODE_FIFO_KHR;

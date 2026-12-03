@@ -7,6 +7,7 @@ import com.winlator.cmod.ui.components.GlossaryButton
 import com.winlator.cmod.ui.components.CollapsibleHudMetricTiles
 import com.winlator.cmod.session.MediaDecoder
 import com.winlator.cmod.ui.settings.BcnAdvancedSettings
+import com.winlator.cmod.ui.settings.ColorOrderSetting
 import com.winlator.cmod.ui.settings.EditorAdvancedCard
 import com.winlator.cmod.ui.settings.EditorCategoryTile
 import com.winlator.cmod.ui.settings.WineD3dAdvancedSettings
@@ -455,10 +456,15 @@ private class ShortcutEditorStateV2(val shortcut: Shortcut) {
         shortcut.setRendererDriverId(rendererDriver)
         shortcut.putExtra("rendererDriverFollowsVulkan", if (rendererDriverFollowsVulkan) "1" else "0")
         shortcut.setRendererFilterMode(filterMode)
-        shortcut.setSurfaceFormat(surfaceFormat)
         shortcut.setTrueDisplayX(trueDisplayX)
         shortcut.setDisplayXPerformanceMode(displayXPerformanceMode)
         shortcut.setDisplayXPresentAtRefreshRate(displayXPresentAtRefreshRate)
+        save()
+    }
+
+    fun chooseColorOrder(format: String) {
+        surfaceFormat = format
+        shortcut.setSurfaceFormat(format)
         save()
     }
 
@@ -884,14 +890,7 @@ private fun ShortcutCategoryV2(
                 onSharpness = { s.upscalerSharpness = it; s.extra("fsr4Sharpness", it.toString()) }
             )
             EditorAdvancedCard {
-                SettingChoice(
-                    "Color order (BGRA = swap red / blue)",
-                    if (s.surfaceFormat == "bgra8") "BGRA" else "RGBA",
-                    listOf("RGBA", "BGRA")
-                ) {
-                    s.surfaceFormat = if (it == "BGRA") "bgra8" else "rgba8"
-                    s.saveRenderer()
-                }
+                ColorOrderSetting(s.surfaceFormat, s::chooseColorOrder)
                 SettingsDivider()
                 if (s.renderer == "DisplayX") {
                     SettingToggle("Bypass X11", s.trueDisplayX) {
@@ -1079,8 +1078,13 @@ private fun ShortcutCategoryV2(
             }
             SettingsCard {
                 SettingToggle("Sync CPU Topology", s.syncCpu) { s.syncCpu = it; s.saveCpu() }
-                SettingsDivider()
-                SettingToggle("Force SSBS (CPU speed fix, arm64ec)", s.forceSsbs) { s.forceSsbs = it; s.extra("forceSsbs", if (it) "1" else "0") }
+                if (GPUInformation.isAdrenoGPU(context)) {
+                    SettingsDivider()
+                    SettingToggle("Force SSBS (CPU speed fix, arm64ec)", s.forceSsbs) {
+                        s.forceSsbs = it
+                        s.extra("forceSsbs", if (it) "1" else "0")
+                    }
+                }
                 SettingsDivider()
                 CpuSelectorRow("Processor Affinity", s.cpu) { index, checked -> s.cpu[index] = checked; s.saveCpu() }
             }

@@ -54,6 +54,7 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
     private String[] bindingPaths;
     private EnvVars envVars;
     private WineInfo wineInfo;
+    private String surfaceFormat = "rgba8";
     private String box64Preset = Box64Preset.COMPATIBILITY;
     private String fexcorePreset = FEXCorePreset.INTERMEDIATE;
     private Callback<Integer> terminationCallback;
@@ -68,6 +69,10 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
     }
     public WineInfo getWineInfo() {
         return this.wineInfo;
+    }
+
+    public void setSurfaceFormat(String surfaceFormat) {
+        this.surfaceFormat = surfaceFormat;
     }
 
     public Container getContainer() { return this.container; }
@@ -589,6 +594,7 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
                 String own = shortcut.getExtra("forceSsbs");
                 if ("1".equals(own) || "0".equals(own)) forceSsbs = "1".equals(own);
             }
+            forceSsbs = forceSsbs && GPUInformation.isAdrenoGPU(context);
             if (forceSsbs) {
                 File ssbsSrc = new File(nativeLibDir, "libssbs.so");
                 File ssbsDest = new File(imageFs.getLibDir(), "libssbs.so");
@@ -655,10 +661,6 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
         boolean trueDisplayX = shortcut != null
                 ? shortcut.getTrueDisplayX()
                 : container != null && container.getTrueDisplayX();
-        String surfaceFormat = shortcut != null
-                ? shortcut.getSurfaceFormat()
-                : container != null ? container.getSurfaceFormat() : "rgba8";
-
         execEnvVars.put("WRAPPER_SURFACE_FORMAT", surfaceFormat);
         if (useDisplayX) execEnvVars.put("DISPLAYX_SURFACE_FORMAT", surfaceFormat);
         else execEnvVars.remove("DISPLAYX_SURFACE_FORMAT");

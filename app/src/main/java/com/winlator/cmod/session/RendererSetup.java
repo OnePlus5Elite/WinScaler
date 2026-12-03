@@ -27,15 +27,17 @@ public final class RendererSetup {
         return container != null && container.getUseDisplayX();
     }
 
-    /** "rgba8" / "bgra8". */
-    public static String surfaceFormat(Container container, Shortcut shortcut) {
-        if (shortcut != null) return shortcut.getSurfaceFormat();
-        return container != null ? container.getSurfaceFormat() : "rgba8";
+    /** Resolve the saved color order to a format understood by the guest and renderer. */
+    public static String surfaceFormat(Container container, Shortcut shortcut, String driverVersion, boolean wayland) {
+        String format = shortcut != null ? shortcut.getSurfaceFormat() : container.getSurfaceFormat();
+        if (!"auto".equals(format)) return format;
+        boolean systemDriver = driverVersion == null || driverVersion.isEmpty() || "system".equalsIgnoreCase(driverVersion);
+        return systemDriver && !wayland && !displayX(container, shortcut) ? "bgra8" : "rgba8";
     }
 
     /** The X server's pixel format: RGBA only for DisplayX with an RGBA surface. */
-    public static int xServerFormat(Container container, Shortcut shortcut) {
-        return displayX(container, shortcut) && "rgba8".equals(surfaceFormat(container, shortcut))
+    public static int xServerFormat(Container container, Shortcut shortcut, String surfaceFormat) {
+        return displayX(container, shortcut) && "rgba8".equals(surfaceFormat)
                 ? Drawable.HAL_PIXEL_FORMAT_RGBA_8888
                 : Drawable.HAL_PIXEL_FORMAT_BGRA_8888;
     }
@@ -45,7 +47,7 @@ public final class RendererSetup {
      * [driverVersion] is the graphics driver the container / game picked (the Vulkan renderer loads it too).
      */
     public static XServerRendererView create(Activity activity, XServer xServer, Container container,
-                                             Shortcut shortcut, String driverVersion) {
+                                             Shortcut shortcut, String driverVersion, String surfaceFormat) {
         boolean useDisplayX = displayX(container, shortcut);
         boolean useEGL = !useDisplayX && (shortcut != null ? shortcut.getRendererNative()
                 : (container != null && container.getRendererNative()));
@@ -80,12 +82,12 @@ public final class RendererSetup {
         // A game's own shortcut: the desktop (explorer) is never the picture.
         if (shortcut != null) renderer.setUnviewableWMClasses("explorer.exe");
 
-        // "Swap red/blue channels" or "Color order: BGRA" (surface format): both swap the channels on
-        // Vulkan / Native; DisplayX takes the surface format itself.
-        boolean swapRB = container != null && ((shortcut != null ? shortcut.getRendererSwapRB() : container.getRendererSwapRB())
-                || (!useDisplayX && "bgra8".equals(surfaceFormat(container, shortcut))));
-        if (renderer instanceof VulkanXServerView) ((VulkanXServerView) renderer).setSwapRB(swapRB);
-        else if (renderer instanceof EGLXServerView) ((EGLXServerView) renderer).setSwapRB(swapRB);
+        // Desktop drawables already have the correct channel order. BGRA compensates for
+        // direct GPU frames only. The older explicit channel-swap switch still applies globally.
+        boolean swapRB = shortcut != null ? shortcut.getRendererSwapRB() : container.getRendererSwapRB();
+        boolean swapDirectFrames = "bgra8".equals(surfaceFormat);
+        if (renderer instanceof VulkanXServerView) ((VulkanXServerView) renderer).setSwapRB(swapRB, swapDirectFrames);
+        else if (renderer instanceof EGLXServerView) ((EGLXServerView) renderer).setSwapRB(swapRB, swapDirectFrames);
         return renderer;
     }
 }

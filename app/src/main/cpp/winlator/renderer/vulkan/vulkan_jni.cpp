@@ -112,11 +112,11 @@ Java_com_winlator_cmod_widget_VulkanXServerView_nativeUpdateWindowContent(
 extern "C" JNIEXPORT void JNICALL
 Java_com_winlator_cmod_widget_VulkanXServerView_nativeUpdateWindowContentAHB(
     JNIEnv*, jobject, jlong handle, jlong id, jlong ahbPtr,
-    jshort w, jshort h, jint x, jint y)
+    jshort w, jshort h, jint x, jint y, jboolean directFrame)
 {
     auto* r = reinterpret_cast<VulkanRendererContext*>(handle);
     if (r && ahbPtr)
-        r->updateWindowContentAHB(id, reinterpret_cast<AHardwareBuffer*>(ahbPtr), w, h, x, y);
+        r->updateWindowContentAHB(id, reinterpret_cast<AHardwareBuffer*>(ahbPtr), w, h, x, y, directFrame == JNI_TRUE);
 }
 
 extern "C" JNIEXPORT void JNICALL
@@ -310,10 +310,10 @@ Java_com_winlator_cmod_widget_VulkanXServerView_nativeSetSharpness(
 
 extern "C" JNIEXPORT void JNICALL
 Java_com_winlator_cmod_widget_VulkanXServerView_nativeSetSwapRB(
-    JNIEnv*, jobject, jlong handle, jboolean enabled)
+    JNIEnv*, jobject, jlong handle, jboolean enabled, jboolean directFrames)
 {
     auto* r = reinterpret_cast<VulkanRendererContext*>(handle);
-    if (r) r->setSwapRB(enabled == JNI_TRUE);
+    if (r) r->setSwapRB(enabled == JNI_TRUE, directFrames == JNI_TRUE);
 }
 
 extern "C" JNIEXPORT void JNICALL

@@ -7,6 +7,7 @@ import com.winlator.cmod.ui.components.GlossaryButton
 import com.winlator.cmod.ui.components.CollapsibleHudMetricTiles
 import com.winlator.cmod.session.MediaDecoder
 import com.winlator.cmod.ui.settings.BcnAdvancedSettings
+import com.winlator.cmod.ui.settings.ColorOrderSetting
 import com.winlator.cmod.ui.settings.EditorAdvancedCard
 import com.winlator.cmod.ui.settings.EditorCategoryTile
 import com.winlator.cmod.ui.settings.WineD3dAdvancedSettings
@@ -215,7 +216,7 @@ private class ContainerEditorStateV2(
     var upscalerMode by mutableStateOf(editing?.getExtra("fsr4NpuMode", com.winlator.cmod.core.Fsr4NpuManager.MODE_OFF) ?: com.winlator.cmod.core.Fsr4NpuManager.MODE_OFF)
     var upscalerBackend by mutableStateOf(editing?.getExtra("fsr4NpuEngine", com.winlator.cmod.core.Fsr4NpuManager.BACKEND_FSR4_1_LITE_GPU) ?: com.winlator.cmod.core.Fsr4NpuManager.BACKEND_FSR4_1_LITE_GPU)
     var upscalerSharpness by mutableIntStateOf(editing?.getExtra("fsr4Sharpness", "55")?.toIntOrNull() ?: 55)
-    var surfaceFormat by mutableStateOf(editing?.getSurfaceFormat() ?: "rgba8")
+    var surfaceFormat by mutableStateOf(editing?.getSurfaceFormat() ?: "auto")
     var trueDisplayX by mutableStateOf(editing?.getTrueDisplayX() ?: false)
     var displayXPerformanceMode by mutableStateOf(editing?.getDisplayXPerformanceMode() ?: true)
     var displayXPresentAtRefreshRate by mutableStateOf(editing?.getDisplayXPresentAtRefreshRate() ?: true)
@@ -1093,11 +1094,7 @@ private fun ContainerCategoryV2(
                 onSharpness = { s.upscalerSharpness = it }
             )
             EditorAdvancedCard {
-                SettingChoice(
-                    "Color order (BGRA = swap red / blue)",
-                    if (s.surfaceFormat == "bgra8") "BGRA" else "RGBA",
-                    listOf("RGBA", "BGRA")
-                ) { s.surfaceFormat = if (it == "BGRA") "bgra8" else "rgba8" }
+                ColorOrderSetting(s.surfaceFormat) { s.surfaceFormat = it }
                 SettingsDivider()
                 if (s.renderer == "DisplayX") {
                     SettingToggle("Bypass X11", s.trueDisplayX) { s.trueDisplayX = it }
@@ -1284,8 +1281,10 @@ private fun ContainerCategoryV2(
             }
             SettingsCard {
                 SettingToggle("Sync CPU Topology", s.syncCpu) { s.syncCpu = it }
-                SettingsDivider()
-                SettingToggle("Force SSBS (CPU speed fix, arm64ec)", s.forceSsbs) { s.forceSsbs = it }
+                if (GPUInformation.isAdrenoGPU(context)) {
+                    SettingsDivider()
+                    SettingToggle("Force SSBS (CPU speed fix, arm64ec)", s.forceSsbs) { s.forceSsbs = it }
+                }
                 SettingsDivider()
                 CpuSelectorRow("Processor Affinity", s.cpu64) { index, checked -> s.cpu64[index] = checked }
                 SettingsDivider()

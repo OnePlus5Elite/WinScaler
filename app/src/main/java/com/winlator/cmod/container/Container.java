@@ -165,10 +165,15 @@ public class Container {
     }
 
     public String getSurfaceFormat() {
-        return "bgra8".equalsIgnoreCase(getExtra("surfaceFormat", "rgba8")) ? "bgra8" : "rgba8";
+        return normalizeSurfaceFormat(getExtra("surfaceFormat"));
     }
     public void setSurfaceFormat(String value) {
-        putExtra("surfaceFormat", "bgra8".equalsIgnoreCase(value) ? "bgra8" : "rgba8");
+        putExtra("surfaceFormat", normalizeSurfaceFormat(value));
+    }
+    static String normalizeSurfaceFormat(String value) {
+        if ("bgra8".equalsIgnoreCase(value)) return "bgra8";
+        if ("rgba8".equalsIgnoreCase(value)) return "rgba8";
+        return "auto";
     }
 
     public boolean getDisplayXPerformanceMode() {
