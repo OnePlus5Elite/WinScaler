@@ -2,6 +2,11 @@
 
 package com.winlator.cmod.ui.shortcut
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import com.winlator.cmod.ui.components.LocalSettingsPaneBounds
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.ui.components.GlossaryButton
 import com.winlator.cmod.ui.components.CollapsibleHudMetricTiles
@@ -662,12 +667,13 @@ internal fun ShortcutEditorV2(fragment: Fragment, shortcut: Shortcut, close: () 
         }
     ) { padding ->
         if (landscape) {
+            var settingsPaneBounds by remember { mutableStateOf<Rect?>(null) }
             Row(
-                Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp, vertical = 10.dp),
+                Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Surface(
-                    Modifier.width(220.dp).fillMaxHeight(),
+                    Modifier.width(220.dp).fillMaxHeight().padding(vertical = 10.dp),
                     shape = RoundedCornerShape(15.dp),
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
@@ -691,17 +697,20 @@ internal fun ShortcutEditorV2(fragment: Fragment, shortcut: Shortcut, close: () 
                     }
                 }
                 LazyColumn(
-                    Modifier.weight(1f).fillMaxHeight(),
-                    contentPadding = PaddingValues(bottom = 14.dp),
+                    Modifier.weight(1f).fillMaxHeight()
+                        .onGloballyPositioned { settingsPaneBounds = it.boundsInWindow() },
+                    contentPadding = PaddingValues(top = 10.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item(category) {
-                        ShortcutCategoryV2(
-                            category, state, catalog, screenEntries, graphicsEntries, audioEntries,
-                            wrapperEntries, localeEntries, soundFonts, gpuNames, fexPresets, boxPresets,
-                            profiles, containers, ::environmentLabel, ::changeContainer, ::createContainer, ::enterContainer,
-                            runtimeOptions, ::installWine, ::selectWineRuntime, ::installRuntime, ::installDriver, context
-                        )
+                        CompositionLocalProvider(LocalSettingsPaneBounds provides settingsPaneBounds) {
+                            ShortcutCategoryV2(
+                                category, state, catalog, screenEntries, graphicsEntries, audioEntries,
+                                wrapperEntries, localeEntries, soundFonts, gpuNames, fexPresets, boxPresets,
+                                profiles, containers, ::environmentLabel, ::changeContainer, ::createContainer, ::enterContainer,
+                                runtimeOptions, ::installWine, ::selectWineRuntime, ::installRuntime, ::installDriver, context
+                            )
+                        }
                     }
                 }
             }

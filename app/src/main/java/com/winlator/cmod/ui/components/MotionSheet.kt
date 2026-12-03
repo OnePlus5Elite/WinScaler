@@ -18,12 +18,14 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
@@ -33,6 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -50,6 +53,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -65,6 +69,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -77,6 +82,7 @@ import com.winlator.cmod.ui.MotionKind
 import com.winlator.cmod.ui.uiStr
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /**
  * Height of the video-memory limit picker (handle 48 + title 34 + 8 rows of 46 + gaps 48 + bottom
@@ -84,8 +90,8 @@ import kotlinx.coroutines.launch
  */
 private const val REFERENCE_SHEET_DP = 516f
 
-/** Width of the settings pane when it sits beside a category column. */
-internal val LocalSettingsPaneWidth = staticCompositionLocalOf { 0 }
+/** Window coordinates of the settings pane when it sits beside a category column. */
+internal val LocalSettingsPaneBounds = staticCompositionLocalOf<Rect?> { null }
 
 private class SheetLook(val containerColor: Color, val dragHandle: (@Composable () -> Unit)?)
 
@@ -109,6 +115,7 @@ fun MotionSheet(
     onDismissRequest: () -> Unit,
     containerColor: Color = BottomSheetDefaults.ContainerColor,
     dragHandle: (@Composable () -> Unit)? = { BottomSheetDefaults.DragHandle() },
+    header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     // Drawn inside the current window, over its content, instead of in a window of its own: a new
@@ -116,9 +123,11 @@ fun MotionSheet(
     // in the middle of the slide (it paused and went on). The theme and the rest come along
     // through the parent composition. A window too small for it (a small dialog) gets a Dialog.
     val root = rememberOverlayRoot()
-    val paneWidth = LocalSettingsPaneWidth.current
+    val paneBounds = LocalSettingsPaneBounds.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val latestContent = rememberUpdatedState(content)
     val latestDismiss = rememberUpdatedState(onDismissRequest)
+    val latestHeader = rememberUpdatedState(header)
     if (root == null) {
         val closer = remember { mutableStateOf<(() -> Unit)?>(null) }
         Dialog(
@@ -129,12 +138,27 @@ fun MotionSheet(
                 LaunchedEffect(w) { w.setDimAmount(0f); w.setWindowAnimations(0) }
             }
             KeepDialogFullscreen()
-            SheetBody(onDismissRequest, { closer.value = it }, SheetLook(containerColor, dragHandle), content = content)
+            SheetBody(onDismissRequest, { closer.value = it }, SheetLook(containerColor, dragHandle), header = header, content = content)
         }
         return
     }
-    InWindowOverlay(root, widthPx = paneWidth) {
-        MotionSheetContent({ latestDismiss.value() }, containerColor, dragHandle, side = paneWidth > 0) { sheet ->
+    val sideBounds = paneBounds?.let { bounds ->
+        val location = IntArray(2)
+        root.getLocationInWindow(location)
+        val left = if (rtl) 0 else (bounds.left.roundToInt() - location[0]).coerceIn(0, root.width)
+        val right = if (rtl) (bounds.right.roundToInt() - location[0]).coerceIn(0, root.width) else root.width
+        val top = (bounds.top.roundToInt() - location[1]).coerceIn(0, root.height)
+        val bottom = (bounds.bottom.roundToInt() - location[1]).coerceIn(top, root.height)
+        IntRect(left, top, right, bottom).takeIf { it.width > 0 && it.height > 0 }
+    }
+    InWindowOverlay(root, bounds = sideBounds) {
+        MotionSheetContent(
+            onDismissRequest = { latestDismiss.value() },
+            containerColor = containerColor,
+            dragHandle = dragHandle,
+            side = sideBounds != null,
+            header = if (header != null) ({ latestHeader.value?.invoke() }) else null
+        ) { sheet ->
             latestContent.value(this, sheet)
         }
     }
@@ -148,11 +172,12 @@ internal fun MotionSheetContent(
     dragHandle: (@Composable () -> Unit)? = { BottomSheetDefaults.DragHandle() },
     dismissEnabled: Boolean = true,
     side: Boolean = false,
+    header: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     var close by remember { mutableStateOf<(() -> Unit)?>(null) }
     BackHandler { if (dismissEnabled) close?.invoke() ?: onDismissRequest() }
-    SheetBody(onDismissRequest, { close = it }, SheetLook(containerColor, dragHandle), dismissEnabled, side, content)
+    SheetBody(onDismissRequest, { close = it }, SheetLook(containerColor, dragHandle), dismissEnabled, side, header, content)
 }
 
 /**
@@ -179,10 +204,10 @@ fun rememberOverlayRoot(): ViewGroup? {
  * makes the system re-hide its bars, and resizing one as its content animates lags behind.
  */
 @Composable
-fun InWindowOverlay(root: ViewGroup, widthPx: Int = 0, content: @Composable () -> Unit) {
+fun InWindowOverlay(root: ViewGroup, bounds: IntRect? = null, content: @Composable () -> Unit) {
     val parent = rememberCompositionContext()
     val latest = rememberUpdatedState(content)
-    DisposableEffect(root, widthPx) {
+    DisposableEffect(root, bounds) {
         val topZ = root.children.maxOfOrNull { it.z } ?: 0f
         val overlay = ComposeView(root.context).apply {
             // Material navigation can have elevation, so insertion order alone is insufficient.
@@ -190,9 +215,12 @@ fun InWindowOverlay(root: ViewGroup, widthPx: Int = 0, content: @Composable () -
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             setContent { latest.value() }
         }
-        // The frame itself has no touch target. Only its right-hand Compose child intercepts taps.
-        val host = if (widthPx > 0) FrameLayout(root.context).apply {
-            addView(overlay, FrameLayout.LayoutParams(widthPx, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END))
+        // The frame has no touch target outside the settings pane.
+        val host = if (bounds != null) FrameLayout(root.context).apply {
+            addView(overlay, FrameLayout.LayoutParams(bounds.width, bounds.height, Gravity.TOP or Gravity.LEFT).apply {
+                leftMargin = bounds.left
+                topMargin = bounds.top
+            })
         } else overlay
         host.translationZ = topZ + host.resources.displayMetrics.density
         root.addView(host, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -203,6 +231,7 @@ fun InWindowOverlay(root: ViewGroup, widthPx: Int = 0, content: @Composable () -
 @Composable
 private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) -> Unit, look: SheetLook,
                       dismissEnabled: Boolean = true, side: Boolean = false,
+                      header: (@Composable () -> Unit)? = null,
                       content: @Composable ColumnScope.(MotionSheetScope) -> Unit) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -298,7 +327,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
     val fraction = if (extentPx > 0) 1f - (offset / travel()).coerceIn(0f, 1f) else 0f
     Box(Modifier.fillMaxSize()) {
         // Dim, as Material's (32 % black), following the sheet.
-        Box(
+        if (!side) Box(
             Modifier.fillMaxSize()
                 .graphicsLayer { alpha = fraction }
                 .background(Color.Black.copy(alpha = 0.32f))
@@ -307,7 +336,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
         Surface(
             modifier = Modifier
                 .align(if (side) Alignment.CenterEnd else Alignment.BottomCenter)
-                .widthIn(max = 640.dp)
+                .then(if (side) Modifier else Modifier.widthIn(max = 640.dp))
                 .fillMaxWidth()
                 .then(if (side) Modifier.fillMaxHeight() else Modifier.heightIn(max = maxHeight))
                 // The sheet's own size never depends on the system bars: they are hidden just after
@@ -323,14 +352,18 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                 .then(if (side) Modifier else Modifier.nestedScroll(nested)),
             shape = if (side) RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp)
                     else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-            color = look.containerColor,
-            tonalElevation = 1.dp
+            color = if (side) Color.Transparent else look.containerColor,
+            contentColor = if (side) MaterialTheme.colorScheme.onSurface else contentColorFor(look.containerColor),
+            tonalElevation = if (side) 0.dp else 1.dp
         ) {
             Column(Modifier.fillMaxWidth()) {
                 // The handle: drag the sheet from here at any time.
                 if (side) {
-                    IconButton(onClick = sheetScope::close, enabled = dismissEnabled, modifier = Modifier.align(Alignment.End)) {
-                        Icon(Icons.Outlined.Close, uiStr(R.string.l_qm_close))
+                    Row(Modifier.fillMaxWidth().padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { header?.invoke() }
+                        IconButton(onClick = sheetScope::close, enabled = dismissEnabled) {
+                            Icon(Icons.Outlined.Close, uiStr(R.string.l_qm_close))
+                        }
                     }
                 } else Box(
                     Modifier.fillMaxWidth().pointerInput(dismissEnabled) {
@@ -350,6 +383,10 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                     },
                     contentAlignment = Alignment.Center
                 ) { look.dragHandle?.invoke() ?: Spacer(Modifier.height(16.dp)) }
+                if (!side && header != null) {
+                    header()
+                    Spacer(Modifier.height(8.dp))
+                }
                 content(sheetScope)
             }
         }

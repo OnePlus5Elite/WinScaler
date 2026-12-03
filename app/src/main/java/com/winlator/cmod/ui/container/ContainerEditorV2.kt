@@ -3,8 +3,10 @@
 package com.winlator.cmod.ui.container
 
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.layout.onSizeChanged
-import com.winlator.cmod.ui.components.LocalSettingsPaneWidth
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import com.winlator.cmod.ui.components.LocalSettingsPaneBounds
 
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.ui.components.GlossaryButton
@@ -796,13 +798,13 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
         }
     ) { padding ->
         if (landscape) {
-            var settingsPaneWidth by remember { mutableIntStateOf(0) }
+            var settingsPaneBounds by remember { mutableStateOf<Rect?>(null) }
             Row(
-                Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp, vertical = 10.dp),
+                Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Surface(
-                    Modifier.width(220.dp).fillMaxHeight(),
+                    Modifier.width(220.dp).fillMaxHeight().padding(vertical = 10.dp),
                     shape = RoundedCornerShape(15.dp),
                     color = MaterialTheme.colorScheme.surface,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
@@ -824,15 +826,16 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
                     }
                 }
                 LazyColumn(
-                    Modifier.weight(1f).fillMaxHeight().onSizeChanged { settingsPaneWidth = it.width },
-                    contentPadding = PaddingValues(bottom = 14.dp),
+                    Modifier.weight(1f).fillMaxHeight()
+                        .onGloballyPositioned { settingsPaneBounds = it.boundsInWindow() },
+                    contentPadding = PaddingValues(top = 10.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     if (editing == null && category == "General") item("template") {
                         ContainerTemplateCard(template, onNormal = { template = "normal" }, onSetup = ::applySetupTemplate)
                     }
                     item(category) {
-                        CompositionLocalProvider(LocalSettingsPaneWidth provides settingsPaneWidth) {
+                        CompositionLocalProvider(LocalSettingsPaneBounds provides settingsPaneBounds) {
                             ContainerCategoryV2(
                                 category, state, runtimeChoices, arm64, screenEntries, graphicsEntries,
                                 wrapperEntries, audioEntries, localeEntries, soundFonts, gpuNames, fexPresets,

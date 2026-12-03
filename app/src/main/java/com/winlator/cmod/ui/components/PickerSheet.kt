@@ -74,8 +74,8 @@ fun PickerSheet(
     onSelect: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    MotionSheet(onDismissRequest = onDismiss) { _ ->
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+    MotionSheet(onDismissRequest = onDismiss, header = {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 16.dp)) {
             IconBox(icon, highlighted = true)
             Spacer(Modifier.width(12.dp))
             Column {
@@ -83,6 +83,7 @@ fun PickerSheet(
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+    }) { _ ->
         LazyColumn(
             modifier = Modifier.weight(1f, fill = false).fillMaxWidth().navigationBarsPadding(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
@@ -209,7 +210,14 @@ fun ChoiceSheet(
                 .mapNotNull { it.first().group }.toSet()
         )
     }
-    MotionSheet(onDismissRequest = onDismiss) { sheet ->
+    MotionSheet(onDismissRequest = onDismiss, header = {
+        Text(
+            title,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold
+        )
+    }) { sheet ->
         // Picking an installed option closes the sheet the animated way (it used to vanish).
         val pick: (ChoiceOption) -> Unit = { option ->
             if (!option.busy) {
@@ -217,12 +225,6 @@ fun ChoiceSheet(
                 if (option.installed) sheet.close()
             }
         }
-        Text(
-            title,
-            modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 8.dp),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
         LazyColumn(
             modifier = Modifier.weight(1f, fill = false).fillMaxWidth().navigationBarsPadding(),
             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 18.dp),

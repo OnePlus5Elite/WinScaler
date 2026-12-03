@@ -252,10 +252,11 @@ private fun PresetSheet(
         onChanged()
     }
 
-    MotionSheet(onDismissRequest = onDismiss) { _ ->
-        KeepDialogFullscreen()
+    MotionSheet(onDismissRequest = onDismiss, header = {
         Text(L10nDict.t(title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(start = 18.dp, end = 18.dp, bottom = 8.dp))
+            modifier = Modifier.padding(horizontal = 18.dp))
+    }) { _ ->
+        KeepDialogFullscreen()
         LazyColumn(
             modifier = Modifier.weight(1f, fill = false).fillMaxWidth().navigationBarsPadding(),
             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 18.dp),
