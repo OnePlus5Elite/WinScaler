@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- UI texts moved out of the Kotlin code (YurNLator localization). -->
 <resources>
+    <string name="l_wc_no_prefix">Откройте контейнер один раз, чтобы создать префикс Wine.</string>
+    <string name="l_wc_setup_busy">Закройте активный сеанс Wine перед запуском установщика.</string>
+    <string name="l_wc_setup_bad_file">Файл не совпадает с оригинальным установщиком.</string>
+    <string name="l_wc_setup_download_failed">Не удалось скачать установщик.</string>
+    <string name="l_wc_setup_failed">Установка %1$s не завершилась (код выхода %2$s).</string>
+    <string name="l_wc_setup_access_file">Выберите оригинальный установщик Access Runtime 2007 (AccessRuntime.exe).</string>
+    <string name="l_wc_setup_opens_wine">Установщик запустится в этом контейнере.</string>
+    <string name="l_wc_setup_choose_file">Выбрать установщик</string>
     <string name="l_hud_settings">Настройки HUD</string>
     <string name="l_hud_show_metrics">Показывать метрики</string>
     <string name="l_hud_fps">FPS</string>

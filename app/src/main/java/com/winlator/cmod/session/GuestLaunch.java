@@ -31,7 +31,7 @@ public final class GuestLaunch {
     public static GuestProgramLauncherComponent create(android.app.Activity context, ContentsManager contents, Container container,
                                                        Shortcut shortcut, WineInfo wineInfo, LaunchConfig lc,
                                                        ScreenInfo screen, EnvVars overrides, boolean wayland,
-                                                       Consumer<String> log) {
+                                                       String componentCommand, Consumer<String> log) {
         String exePath = shortcut != null ? shortcut.path : overrides.get("EXTRA_EXEC_ARGS");
         Long startEpoch = gtaStartEpoch(exePath);
         if (startEpoch != null) {
@@ -44,7 +44,8 @@ public final class GuestLaunch {
         launcher.setContainer(container);
         launcher.setWineInfo(wineInfo);
 
-        String guestExecutable = LaunchEnv.guestExecutable(screen, LaunchEnv.startCommand(shortcut, overrides));
+        String startCommand = componentCommand != null ? componentCommand : LaunchEnv.startCommand(shortcut, overrides);
+        String guestExecutable = LaunchEnv.guestExecutable(screen, startCommand);
         launcher.setGuestExecutable(guestExecutable);
         // First line of the log: what was launched (and the shortcut's path), so a game that never
         // starts shows why (wrong folder, mangled path...).

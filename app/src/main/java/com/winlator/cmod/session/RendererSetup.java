@@ -1,10 +1,13 @@
 package com.winlator.cmod.session;
 
 import android.app.Activity;
+import android.content.Context;
 
 import com.winlator.cmod.container.Container;
 import com.winlator.cmod.container.Shortcut;
 import com.winlator.cmod.contentdialog.RendererOptionsDialog;
+import com.winlator.cmod.core.GpuProfileManager;
+import com.winlator.cmod.core.GpuVendor;
 import com.winlator.cmod.widget.DisplayXServerView;
 import com.winlator.cmod.widget.EGLXServerView;
 import com.winlator.cmod.widget.VulkanXServerView;
@@ -28,11 +31,12 @@ public final class RendererSetup {
     }
 
     /** Resolve the saved color order to a format understood by the guest and renderer. */
-    public static String surfaceFormat(Container container, Shortcut shortcut, String driverVersion, boolean wayland) {
+    public static String surfaceFormat(Context context, Container container, Shortcut shortcut, String driverVersion, boolean wayland) {
         String format = shortcut != null ? shortcut.getSurfaceFormat() : container.getSurfaceFormat();
         if (!"auto".equals(format)) return format;
         boolean systemDriver = driverVersion == null || driverVersion.isEmpty() || "system".equalsIgnoreCase(driverVersion);
-        return systemDriver && !wayland && !displayX(container, shortcut) ? "bgra8" : "rgba8";
+        if (wayland || displayX(container, shortcut)) return "rgba8";
+        return systemDriver || GpuProfileManager.detect(context).getVendor() == GpuVendor.ARM ? "bgra8" : "rgba8";
     }
 
     /** The X server's pixel format: RGBA only for DisplayX with an RGBA surface. */

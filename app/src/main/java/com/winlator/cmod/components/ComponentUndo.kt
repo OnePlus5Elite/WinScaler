@@ -56,6 +56,24 @@ object ComponentUndo {
     fun tracks(root: File, name: String): Boolean =
         ComponentCatalog.byName.containsKey(name) || File(dirOf(root, name), JOURNAL).isFile || hasSession(root, name)
 
+    /** Programs keys from an earlier install whose journal still points to a file in the prefix. */
+    internal fun installedProgramKeys(root: File, name: String): Set<Pair<String, String>>? {
+        val journal = read(dirOf(root, name)) ?: return null
+        val files = journal.optJSONObject("files") ?: return null
+        val wine = File(root, ".wine")
+        val present = files.keys().asSequence().any { path ->
+            if (path.startsWith("drive_c/YurNLator/Components/", true)) return@any false
+            val stamped = files.optJSONObject(path) ?: return@any false
+            val file = File(wine, path)
+            file.isFile && !Files.isSymbolicLink(file.toPath()) && file.length() == stamped.optLong("size", -1L) &&
+                file.lastModified() / 1000 == stamped.optLong("mtime", -1L)
+        }
+        if (!present) return null
+        val registry = journal.optJSONObject("registry") ?: return emptySet()
+        return registry.keys().asSequence().mapNotNull { registry.optJSONObject(it) }
+            .map { it.getString("hive") to it.getString("key") }.toSet()
+    }
+
     /** Starts (or picks back up) [name]'s journal in the container at [root]. [Journal.close] saves it. */
     fun open(root: File, name: String): Journal = Journal(root, name, snapshot = true)
 

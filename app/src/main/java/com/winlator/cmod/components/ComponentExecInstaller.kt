@@ -1,17 +1,158 @@
 package com.winlator.cmod.components
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.util.Log
+import android.widget.Toast
+import androidx.compose.runtime.mutableIntStateOf
+import com.winlator.cmod.R
+import com.winlator.cmod.XServerDisplayActivity
 import com.winlator.cmod.container.Container
 import com.winlator.cmod.core.WineRegistryEditor
+import com.winlator.cmod.ui.UiStrings
+import com.winlator.cmod.xenvironment.components.GuestProgramLauncherComponent
 import java.io.File
+import java.io.RandomAccessFile
+import java.security.MessageDigest
+import java.util.UUID
 
-/**
- * The part of Bannerlator's ComponentExecInstaller the offline installer needs (setting the Windows
- * version). Running a component's own setup program inside a container session isn't ported yet:
- * such components are listed as not installable here.
- */
+/** Starts installers that need Wine in the selected container and records their actual exit status. */
 object ComponentExecInstaller {
-    fun pendingComponentName(context: Context): String? = null
+    private const val EXTRA_TOKEN = "component_setup_token"
+    private const val SETUP_DIRECTORY = "YurNLator-Setup-"
+    private const val ACCESS_RUNTIME = "art2k7min"
+    private const val MIRROR = "https://github.com/The412Banner/winlator-contents/releases/download/system-libraries-v1/"
+
+    private val arguments = mapOf(
+        "ie8_kb2936068" to "/passive /norestart",
+        "oalinst" to "/s",
+        "webview2" to "/silent /install",
+        ACCESS_RUNTIME to "/q"
+    )
+    private val checksums = mapOf(
+        "ie8_kb2936068" to "8bda23c78cdcd9d01c364a01c6d639dfb2d11550a5521b8a81c808c1a2b1824e",
+        "oalinst" to "b8f39714d41e009f75efb183c37100f2cbabb71784bbd243be881ac5b42d86fd",
+        "webview2" to "f2cc49863e221402d4664d9fa944a47f22543da2dcb363438c3e598789b9fd5b",
+        ACCESS_RUNTIME to "a00a92fdc4ddc0dcf5d1964214a8d7e4c61bb036908a4b43b3700063eda9f4fb"
+    )
+
+    internal data class Setup(val container: Container, val name: String, val token: String, val directory: File) {
+        val windowsDirectory get() = "C:\\$SETUP_DIRECTORY$token"
+        val resultFile get() = File(directory, "result.txt")
+    }
+
+    @Volatile private var active: Setup? = null
+    internal val revision = mutableIntStateOf(0)
+
+    fun supports(component: Component): Boolean = component.name in arguments
+    fun needsInstallerFile(component: Component): Boolean = component.name == ACCESS_RUNTIME
+    fun pendingComponentName(context: Context): String? = active?.name
+
+    /** Prepares one setup without starting Wine. The catalog cannot supply shell arguments. */
+    internal fun prepare(context: Context, container: Container, component: Component, file: Uri?): Setup {
+        val args = arguments.getValue(component.name)
+        val drive = File(container.rootDir, ".wine/drive_c")
+        check(drive.isDirectory) { UiStrings.get(R.string.l_wc_no_prefix) }
+        val token = UUID.randomUUID().toString()
+        val setup = Setup(container, component.name, token, File(drive, "$SETUP_DIRECTORY$token"))
+        synchronized(this) {
+            check(active == null && GuestProgramLauncherComponent.getPid() <= 0) { UiStrings.get(R.string.l_wc_setup_busy) }
+            active = setup
+        }
+        try {
+            check(setup.directory.mkdir())
+            val installer = File(setup.directory, "setup.exe")
+            if (needsInstallerFile(component)) {
+                checkNotNull(file)
+                val input = checkNotNull(context.contentResolver.openInputStream(file))
+                input.use { from -> installer.outputStream().use { to -> from.copyTo(to) } }
+            } else {
+                check(ComponentDownload.file("$MIRROR${component.name}.exe", installer) {}) {
+                    UiStrings.get(R.string.l_wc_setup_download_failed)
+                }
+            }
+            RandomAccessFile(installer, "r").use {
+                check(it.length() > 64 && it.readUnsignedShort() == 0x4d5a) { UiStrings.get(R.string.l_wc_setup_bad_file) }
+            }
+            val digest = MessageDigest.getInstance("SHA-256")
+            installer.inputStream().use { from ->
+                val buffer = ByteArray(64 * 1024)
+                var count = from.read(buffer)
+                while (count >= 0) {
+                    digest.update(buffer, 0, count)
+                    count = from.read(buffer)
+                }
+            }
+            check(digest.digest().joinToString("") { "%02x".format(it) } == checksums.getValue(component.name)) {
+                UiStrings.get(R.string.l_wc_setup_bad_file)
+            }
+            val path = setup.windowsDirectory
+            File(setup.directory, "install.cmd").writeText(listOf(
+                "@echo off",
+                "cd /d $path",
+                "start \"\" /wait $path\\setup.exe $args",
+                "echo %errorlevel% > result.tmp",
+                "move /y result.tmp result.txt > nul",
+                "exit /b"
+            ).joinToString("\r\n", postfix = "\r\n"), Charsets.US_ASCII)
+            return setup
+        } catch (e: Exception) {
+            discard(setup)
+            throw e
+        }
+    }
+
+    internal fun launch(context: Context, setup: Setup) {
+        try {
+            context.startActivity(Intent(context, XServerDisplayActivity::class.java)
+                .putExtra("container_id", setup.container.id).putExtra(EXTRA_TOKEN, setup.token))
+        } catch (e: Exception) {
+            discard(setup)
+            throw e
+        }
+    }
+
+    private fun find(container: Container, intent: Intent): Setup? = active?.takeIf {
+        it.token == intent.getStringExtra(EXTRA_TOKEN) && it.container.rootDir == container.rootDir
+    }
+
+    @JvmStatic fun command(container: Container, intent: Intent): String? = find(container, intent)?.let {
+        ComponentUndo.beginSession(container.rootDir, it.name)
+        "cmd.exe /d /c ${it.windowsDirectory}\\install.cmd"
+    }
+
+    @JvmStatic fun hasResult(container: Container, intent: Intent): Boolean = find(container, intent)?.resultFile?.isFile == true
+
+    @JvmStatic fun finish(context: Context, container: Container, intent: Intent) {
+        val setup = find(container, intent) ?: return
+        val status = runCatching { setup.resultFile.readText().trim().toIntOrNull() }.getOrNull()
+        val success = status == 0 || status == 3010 || status == 1641
+        try {
+            setup.resultFile.delete()
+            if (success) {
+                ComponentUndo.finishSession(container.rootDir, setup.name)
+                ComponentInstallRecords.add(context, container.id, setup.name)
+            }
+        } catch (e: Exception) {
+            Log.e("ComponentExecInstaller", "Recording ${setup.name}", e)
+        } finally {
+            discard(setup)
+        }
+        val label = DependencyDetector.labelOf(setup.name)
+        val message = if (success) UiStrings.get(R.string.l_wc_1_s_installed, label)
+            else UiStrings.get(R.string.l_wc_setup_failed, label, status?.toString() ?: "—")
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            revision.intValue++
+            Toast.makeText(context.applicationContext, message, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun discard(setup: Setup) {
+        ComponentUndo.dropSession(setup.container.rootDir, setup.name)
+        setup.directory.deleteRecursively()
+        synchronized(this) { if (active == setup) active = null }
+    }
 
     fun launchUninstaller(context: Context, container: Container, name: String, products: List<String>) {
         throw UnsupportedOperationException("$name was installed by its own setup: remove it from Windows' Programs (Control Panel) in the container")

@@ -33,6 +33,7 @@ import androidx.preference.PreferenceManager;
 import com.winlator.cmod.container.Container;
 import com.winlator.cmod.container.ContainerManager;
 import com.winlator.cmod.container.Shortcut;
+import com.winlator.cmod.components.ComponentExecInstaller;
 import com.winlator.cmod.contentdialog.DXVKConfigDialog;
 import com.winlator.cmod.contentdialog.DebugDialog;
 import com.winlator.cmod.contentdialog.GraphicsDriverConfigDialog;
@@ -494,7 +495,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
             if (atm.isFromResources(resolved)) atm.extractDriverFromResources(resolved);
             this.graphicsDriverConfig.put("version", resolved);
         }
-        surfaceFormat = RendererSetup.surfaceFormat(container, shortcut, this.graphicsDriverConfig.get("version"), waylandMode);
+        surfaceFormat = RendererSetup.surfaceFormat(this, container, shortcut, this.graphicsDriverConfig.get("version"), waylandMode);
         this.dxwrapperConfig = DXVKConfigDialog.parseConfig(dxwrapperConfig);
 
         if (!wineInfo.isWin64()) {
@@ -646,10 +647,12 @@ public class XServerDisplayActivity extends AppCompatActivity {
 
         FileUtils.clear(imageFs.getTmpDir());
 
+        String componentCommand = ComponentExecInstaller.command(container, getIntent());
+
         // The game's process and what the launch adds to its environment: session/GuestLaunch.
         java.util.function.Consumer<String> log = line -> { if (debugDialog != null) debugDialog.call(line); };
         guestProgramLauncherComponent = com.winlator.cmod.session.GuestLaunch.create(this, contentsManager, container,
-                shortcut, wineInfo, launchConfig, xServer.screenInfo, getOverrideEnvVars(), waylandMode, log);
+                shortcut, wineInfo, launchConfig, xServer.screenInfo, getOverrideEnvVars(), waylandMode, componentCommand, log);
         guestProgramLauncherComponent.setSurfaceFormat(surfaceFormat);
         com.winlator.cmod.session.GuestLaunch.environment(this, container, shortcut, envVars, graphicsDriver,
                 cpuAffinity.wineCpuTopology(), log);
@@ -687,6 +690,18 @@ public class XServerDisplayActivity extends AppCompatActivity {
         }
 
         winHandler.start();
+
+        if (componentCommand != null) {
+            preloaderDialog.closeOnUiThread();
+            View sessionView = findViewById(R.id.FLXServerDisplay);
+            sessionView.post(new Runnable() {
+                @Override public void run() {
+                    if (isFinishing() || isDestroyed()) return;
+                    if (ComponentExecInstaller.hasResult(container, getIntent())) exit();
+                    else sessionView.postDelayed(this, 500);
+                }
+            });
+        }
 
         if (wineRequestHandler != null)
             wineRequestHandler.start();

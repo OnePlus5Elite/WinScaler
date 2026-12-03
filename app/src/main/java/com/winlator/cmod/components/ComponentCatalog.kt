@@ -29,6 +29,18 @@ data class Component(
  */
 object ComponentCatalog {
     const val URL = "https://raw.githubusercontent.com/The412Banner/winlator-contents/main/components.json"
+    private const val VB6_RUNTIME = "https://raw.githubusercontent.com/KieuManh366377/Microsoft-Visual-Basic-6.0-Service-Pack-6/refs/heads/main/VB6.0-KB290887-X86.exe"
+
+    private fun vb6Steps(): List<ComponentStep> = listOf(
+        JSONObject().put("action", "archive_extract").put("url", VB6_RUNTIME)
+            .put("file_name", "VB6.0-KB290887-X86.exe")
+            .put("sha256", "467b5a10c369865f2021d379fc0933cb382146b702bbca4bcb703fc86f4322bb"),
+        JSONObject().put("action", "get_from_cab").put("source", "VB6.0-KB290887-X86.exe")
+            .put("file_name", "vbrun60sp6.exe").put("dest", "temp/vb6/"),
+        JSONObject().put("action", "get_from_cab").put("source", "vb6/vbrun60sp6.exe")
+            .put("file_name", "msvbvm60.dll").put("dest", "win32"),
+        JSONObject().put("action", "override_dll").put("dll", "msvbvm60").put("type", "native,builtin")
+    ).map { ComponentStep(it.getString("action"), it) }
 
     /** The last catalog [load] read, by name: what an install looks dependencies up in. */
     @Volatile
@@ -49,14 +61,16 @@ object ComponentCatalog {
             }
             val deps = ArrayList<String>()
             c.optJSONArray("dependencies")?.let { d -> for (k in 0 until d.length()) deps.add(d.optString(k)) }
+            val name = c.optString("name")
+            val useVb6Source = name == "vbrun6" && c.optString("status") == "pending-manual"
             out.add(
                 Component(
-                    name = c.optString("name"),
+                    name = name,
                     description = c.optString("description"),
                     provider = c.optString("provider"),
-                    status = c.optString("status", "ready"),
+                    status = if (useVb6Source) "ready" else c.optString("status", "ready"),
                     dependencies = deps,
-                    steps = steps,
+                    steps = if (useVb6Source) vb6Steps() else steps,
                     snapshot = c.optString("snapshot", ""),
                 )
             )

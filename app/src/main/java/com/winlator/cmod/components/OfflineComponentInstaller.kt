@@ -49,7 +49,9 @@ object OfflineComponentInstaller {
     private val FILE_STEPS = setOf("download_archive", "archive_extract", "copy_dll", "copy_file", "override_dll", "register_dll")
     private val INSTALLER_STEPS = setOf("install_exe", "install_msi")
     /** Done here without any installer running: a Windows version, a registry value, files out of a cabinet, "uninstall Wine Mono". */
-    private val OFFLINE_STEPS = setOf("set_windows", "set_register_key", "get_from_cab", "uninstall")
+    private val OFFLINE_STEPS = setOf(
+        "set_windows", "set_register_key", "get_from_cab", "uninstall", "install_fonts", "register_font", "replace_font"
+    )
     /** Installers that are their own setup program (NSIS, InnoSetup, IExpress): nothing inside is a package to lay out. */
     private val RUNS_OWN_SETUP = setOf(
         "K-Lite", "ffdshow", "lavfilters702", "lavfilters741", "quicktime72", "dirac", "webview2", "aairruntime",
@@ -304,6 +306,9 @@ object OfflineComponentInstaller {
                             val file = File(work, "a${archives.size}-$name")
                             onStage("downloading $name")
                             if (!ComponentDownload.file(url, file) { f -> if (f >= 0) part(f * 0.7f) }) return "download failed: $name"
+                            val sha256 = step.str("sha256")
+                            if (sha256.isNotEmpty() && !digest(file, "SHA-256").equals(sha256, ignoreCase = true))
+                                return "checksum mismatch: $name"
                             checksumNote(step, file, stage)
                             onStage("unpacking $name")
                             val dir = File(work, "a${archives.size}-x").apply { mkdirs() }
@@ -345,6 +350,22 @@ object OfflineComponentInstaller {
                     val from = source ?: return "a copy step before any archive"
                     copyToSystem(stage, from, step.str("file_name"), step.str("dest"))
                 }
+                "install_fonts" -> {
+                    val fontName = step.str("url").substringAfterLast('/')
+                    val font = source?.walkTopDown()?.firstOrNull { it.isFile && it.name.equals(fontName, true) }
+                        ?: return "font missing: $fontName"
+                    font.copyTo(File(stage.drive, "windows/fonts/${font.name}"), overwrite = true)
+                }
+                "register_font" -> {
+                    val font = File(stage.drive, "windows/fonts/${step.str("file")}")
+                    if (!font.isFile) return "font missing: ${font.name}"
+                    stage.registry += RegValue("HKLM", "Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts",
+                        "${step.str("name")} (TrueType)", "sz", font.name)
+                }
+                "replace_font" -> step.obj.optJSONArray("replace")?.let { aliases ->
+                    for (i in 0 until aliases.length()) stage.registry += RegValue("HKLM", "Software\\Microsoft\\Windows NT\\CurrentVersion\\FontSubstitutes",
+                        aliases.getString(i), "sz", step.str("font"))
+                }
                 "override_dll" -> {
                     fun add(dll: String, type: String) {
                         if (dll.isNotEmpty()) stage.overrides[dll] = type.ifEmpty { "native,builtin" }
@@ -363,6 +384,21 @@ object OfflineComponentInstaller {
             }
             done++
         }
+
+        if (c.name == "vbrun6") {
+            val dll = File(stage.drive, "windows/syswow64/msvbvm60.dll")
+            if (!dll.isFile) return "msvbvm60.dll was not found in the installer"
+            if (!File(wine, "drive_c/windows/syswow64").isDirectory) {
+                dll.copyTo(File(stage.drive, "windows/system32/${dll.name}"), overwrite = true)
+                dll.delete()
+            }
+        }
+        val hasFiles = stage.drive.walkTopDown().any { it.isFile }
+        if (!hasFiles && steps.any { it.action in setOf("copy_dll", "copy_file", "get_from_cab", "install_fonts") })
+            return "the requested files were not in the downloaded package"
+        if (c.steps.isNotEmpty() && !hasFiles && stage.registry.isEmpty() && stage.overrides.isEmpty())
+            return "the installer did not provide any files or registry values"
+        ComponentPrograms.stage(c, stage.drive, stage.registry)
 
         // Into the prefix: the files, then the registry values, then the Windows version. Each noted as
         // it goes in (the files it adds, the originals it replaces, the registry before and after), so

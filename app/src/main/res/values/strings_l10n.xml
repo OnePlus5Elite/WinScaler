@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- UI texts moved out of the Kotlin code (YurNLator localization). -->
 <resources>
+    <string name="l_wc_no_prefix">Launch this container once to create its Wine prefix.</string>
+    <string name="l_wc_setup_busy">Close the active Wine session before starting the installer.</string>
+    <string name="l_wc_setup_bad_file">This file does not match the expected installer.</string>
+    <string name="l_wc_setup_download_failed">The installer could not be downloaded.</string>
+    <string name="l_wc_setup_failed">%1$s installation did not complete (exit code %2$s).</string>
+    <string name="l_wc_setup_access_file">Select an original Access Runtime 2007 installer (AccessRuntime.exe).</string>
+    <string name="l_wc_setup_opens_wine">Runs its installer in this container.</string>
+    <string name="l_wc_setup_choose_file">Choose installer</string>
     <string name="l_hud_settings">HUD Settings</string>
     <string name="l_hud_show_metrics">Show metrics</string>
     <string name="l_hud_fps">FPS</string>

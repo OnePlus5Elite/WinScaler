@@ -136,6 +136,8 @@ final class GameLifecycle {
                 android.util.Log.w("GameLifecycle", "stopping the session", e);
             }
             com.winlator.cmod.session.WineShutdown.terminateAll(() -> {
+                if (a.container != null)
+                    com.winlator.cmod.components.ComponentExecInstaller.finish(a, a.container, a.getIntent());
                 // Wine is stopped, its files are written: copy the saves to Download/YurNLator/Saves.
                 if (a.container != null)
                     com.winlator.cmod.core.SaveBackup.backupAsync(a.container, com.winlator.cmod.core.SaveBackup.Reason.SESSION);

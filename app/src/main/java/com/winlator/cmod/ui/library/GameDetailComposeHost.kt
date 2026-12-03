@@ -1,5 +1,7 @@
 package com.winlator.cmod.ui.library
 
+import com.winlator.cmod.ui.bottomNavigationContentInset
+
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
 import android.content.Context
@@ -236,7 +238,7 @@ private fun PortraitDetail(title: String, subtitle: String, artwork: Bitmap?, fa
             DetailAction(Icons.Outlined.Extension, uiStr(R.string.l_lib_windows_components), callbacks::onComponents)
             DetailAction(Icons.Outlined.Folder, uiStr(R.string.l_lib_game_folder), callbacks::onGameFolder)
             DetailAction(Icons.Outlined.DeleteOutline, uiStr(R.string.l_ctr_remove), callbacks::onRemove, true)
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(bottomNavigationContentInset()))
         }
     }
 }
