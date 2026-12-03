@@ -18,6 +18,7 @@ import com.winlator.cmod.ui.settings.EditorAdvancedCard
 import com.winlator.cmod.ui.settings.EditorCategoryTile
 import com.winlator.cmod.ui.settings.WineD3dAdvancedSettings
 import com.winlator.cmod.ui.settings.editorCategories
+import com.winlator.cmod.ui.settings.rememberEditorLandscape
 import com.winlator.cmod.ui.settings.turnipRenderingMode
 import com.winlator.cmod.ui.settings.turnipRenderingModes
 import com.winlator.cmod.ui.settings.withTurnipRenderingMode
@@ -83,7 +84,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -405,7 +405,7 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
 
     var category by remember { mutableStateOf("General") }
     val categories = editorCategories
-    val landscape = LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
+    val landscape = rememberEditorLandscape()
     var revision by remember { mutableIntStateOf(0) }
     var installing by remember { mutableStateOf<Set<String>>(emptySet()) }
     var creating by remember { mutableStateOf(false) }

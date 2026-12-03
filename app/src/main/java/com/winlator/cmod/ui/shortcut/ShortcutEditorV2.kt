@@ -17,6 +17,7 @@ import com.winlator.cmod.ui.settings.EditorAdvancedCard
 import com.winlator.cmod.ui.settings.EditorCategoryTile
 import com.winlator.cmod.ui.settings.WineD3dAdvancedSettings
 import com.winlator.cmod.ui.settings.editorCategories
+import com.winlator.cmod.ui.settings.rememberEditorLandscape
 import com.winlator.cmod.ui.settings.turnipRenderingMode
 import com.winlator.cmod.ui.settings.turnipRenderingModes
 import com.winlator.cmod.ui.settings.withTurnipRenderingMode
@@ -86,7 +87,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.platform.LocalContext
@@ -654,7 +654,7 @@ internal fun ShortcutEditorV2(fragment: Fragment, shortcut: Shortcut, close: () 
 
     var category by remember { mutableStateOf("General") }
     val categories = editorCategories
-    val landscape = LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
+    val landscape = rememberEditorLandscape()
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
