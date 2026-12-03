@@ -481,6 +481,12 @@
     <string name="l_rt_not_a_driver_archive_zip_with">Это не архив драйвера (.zip с meta.json)</string>
     <string name="l_rt_gpu_driver">Драйвер GPU</string>
     <string name="l_rt_installed_drivers_or_get_a_new">Установленные драйверы или скачать новый</string>
+    <string name="l_rt_audio_driver_subtitle">Вывод звука в приложениях Windows</string>
+    <string name="l_rt_renderer_driver_subtitle">Драйвер вывода изображения на экран</string>
+    <string name="l_rt_dx_wrapper_subtitle">Совместимость графики в играх на DirectX</string>
+    <string name="l_rt_ddraw_wrapper_subtitle">Совместимость со старыми играми на DirectDraw</string>
+    <string name="l_rt_dxvk_subtitle">Графика Direct3D через Vulkan</string>
+    <string name="l_rt_vkd3d_subtitle">Графика Direct3D 12 через Vulkan</string>
     <string name="l_rt_driver_zip_from_your_storage_works">Драйвер .zip из памяти телефона, без интернета</string>
     <string name="l_rt_download_drivers">Скачать драйверы</string>
     <string name="l_rt_pick_an_author_then_a_driver">Выберите автора, затем драйвер</string>

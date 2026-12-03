@@ -73,19 +73,8 @@ fun PickerSheet(
     onSelect: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    val headerVerticalPadding = if (LocalSettingsPaneBounds.current != null) 16.dp else 0.dp
     MotionSheet(onDismissRequest = onDismiss, header = {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = headerVerticalPadding),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconBox(icon, highlighted = true)
-            Spacer(Modifier.width(12.dp))
-            Column {
-                Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
+        PickerSheetHeader(title, subtitle, icon)
     }) { _ ->
         LazyColumn(
             modifier = Modifier.weight(1f, fill = false).fillMaxWidth().navigationBarsPadding(),
@@ -134,6 +123,22 @@ fun PickerSheet(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+internal fun PickerSheetHeader(title: String, subtitle: String, icon: ImageVector) {
+    val verticalPadding = if (LocalSettingsPaneBounds.current != null) 16.dp else 0.dp
+    Row(
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = verticalPadding),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        IconBox(icon, highlighted = true)
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -193,7 +198,8 @@ fun ChoiceSheet(
     selected: String,
     onPick: (ChoiceOption) -> Unit,
     onDismiss: () -> Unit,
-    actions: List<PickerAction> = emptyList()
+    actions: List<PickerAction> = emptyList(),
+    header: (@Composable () -> Unit)? = null
 ) {
     val scheme = MaterialTheme.colorScheme
     // Consecutive options of one group -> one block; ungrouped options are blocks of one.
@@ -214,12 +220,14 @@ fun ChoiceSheet(
         )
     }
     MotionSheet(onDismissRequest = onDismiss, header = {
-        Text(
-            title,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
-        )
+        if (header != null) header() else {
+            Text(
+                title,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
+        }
     }) { sheet ->
         // Picking an installed option closes the sheet the animated way (it used to vanish).
         val pick: (ChoiceOption) -> Unit = { option ->

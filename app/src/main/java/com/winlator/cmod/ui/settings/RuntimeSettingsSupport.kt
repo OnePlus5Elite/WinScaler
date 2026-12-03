@@ -12,7 +12,10 @@ import com.winlator.cmod.ui.components.ChoiceOption
 import com.winlator.cmod.ui.components.ChoiceSheet
 import com.winlator.cmod.contents.DriverOrigins
 import androidx.compose.material.icons.outlined.DeveloperBoard
+import androidx.compose.material.icons.outlined.Hub
+import androidx.compose.material.icons.outlined.VolumeUp
 import com.winlator.cmod.ui.components.PickerSheet
+import com.winlator.cmod.ui.components.PickerSheetHeader
 import com.winlator.cmod.ui.components.PickerOption
 import com.winlator.cmod.ui.components.PickerAction
 import com.winlator.cmod.core.DriverNames
@@ -480,6 +483,21 @@ internal fun settingFieldLabel(label: String): String = L10nDict.t(when (label) 
     else -> label
 })
 
+internal fun driverPickerHeader(label: String): (@Composable () -> Unit)? {
+    val (icon, subtitle) = when (label) {
+        "Graphics Driver", "OpenGL Driver" -> Icons.Outlined.DeveloperBoard to R.string.l_hint_freedreno
+        "Driver Version", "Vulkan Driver" -> Icons.Outlined.DeveloperBoard to R.string.l_rt_installed_drivers_or_get_a_new
+        "Audio Driver" -> Icons.Outlined.VolumeUp to R.string.l_rt_audio_driver_subtitle
+        "Renderer Driver" -> Icons.Outlined.DeveloperBoard to R.string.l_rt_renderer_driver_subtitle
+        "DX Wrapper" -> Icons.Outlined.Hub to R.string.l_rt_dx_wrapper_subtitle
+        "DDraw Wrapper" -> Icons.Outlined.Hub to R.string.l_rt_ddraw_wrapper_subtitle
+        "DXVK Version" -> Icons.Outlined.Hub to R.string.l_rt_dxvk_subtitle
+        "VKD3D Version" -> Icons.Outlined.Hub to R.string.l_rt_vkd3d_subtitle
+        else -> return null
+    }
+    return { PickerSheetHeader(settingFieldLabel(label), uiStr(subtitle), icon) }
+}
+
 private fun settingChoiceEntries(label: String, entries: List<String>): List<String> =
     if (label == "Graphics Driver") listOf("Zink", "Freedreno") else entries
 private fun settingChoiceSelected(label: String, selected: String): String =
@@ -592,7 +610,8 @@ internal fun SettingChoice(
                 options = displayEntries.distinct().map { ChoiceOption(it, settingDisplayLabel(it)) },
                 selected = displaySelected,
                 onPick = { onSelected(it.value) },
-                onDismiss = { expanded = false }
+                onDismiss = { expanded = false },
+                header = driverPickerHeader(label)
             )
         }
         if (label == "Desktop Background" && selected.equals("Image", ignoreCase = true)) {
@@ -763,6 +782,7 @@ internal fun SettingInstallChoice(
             selected = selected,
             onPick = { if (it.installed) onSelected(it.value) else onInstall(it.value) },
             onDismiss = { expanded = false },
+            header = driverPickerHeader(label),
             actions = listOfNotNull(
                 PickerAction(Icons.Outlined.FileOpen, uiStr(R.string.l_wrp_install_from_file), uiStr(R.string.l_rt_1_s_package_wcp_from_your, prefix), busy = importing) {
                     importLauncher.launch(arrayOf("*/*"))

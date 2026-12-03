@@ -1,5 +1,6 @@
 package com.winlator.cmod.ui.container
 
+import com.winlator.cmod.ui.settings.driverPickerHeader
 import com.winlator.cmod.ui.components.MotionSheet
 
 import com.winlator.cmod.ui.L10nDict
@@ -692,22 +693,29 @@ private fun ChoiceSetting(
         }
     }
     if (expanded) {
-        MotionSheet(onDismissRequest = { expanded = false }, containerColor = MaterialTheme.colorScheme.surface) { _ ->
+        val header = driverPickerHeader(label)
+        MotionSheet(
+            onDismissRequest = { expanded = false },
+            containerColor = MaterialTheme.colorScheme.surface,
+            header = header
+        ) { _ ->
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(bottom = 20.dp)
             ) {
-                Text(
-                    L10nDict.t(label),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
-                )
-                Text(
-                    L10nDict.t("Choose an option"),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 8.dp).padding(bottom = 10.dp)
-                )
+                if (header == null) {
+                    Text(
+                        L10nDict.t(label),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
+                    )
+                    Text(
+                        L10nDict.t("Choose an option"),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 8.dp).padding(bottom = 10.dp)
+                    )
+                }
                 LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp)) {
                     items(entries.toList(), key = { it }) { value ->
                         val installed = installedEntries.any { it.equals(value, ignoreCase = true) }
