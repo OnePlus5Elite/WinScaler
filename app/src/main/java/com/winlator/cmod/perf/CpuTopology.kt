@@ -1,12 +1,14 @@
 package com.winlator.cmod.perf
 
+import android.os.Build
 import com.winlator.cmod.core.CPUStatus
 import com.winlator.cmod.core.FileUtils
 
 /**
  * CPU-cluster detection for the "Prefer big cores" preset.
  *
- * The performance tier is every core whose max frequency is at least [PERFORMANCE_TIER_PERCENT] % of
+ * For generic topology detection, the performance tier is every core whose max frequency is at
+ * least [PERFORMANCE_TIER_PERCENT] % of
  * the fastest core's (the rule WinNative ships, `runtime/system/ProcessHelper.java` @7414b8af1). The
  * old rule kept only the cores sharing the single highest frequency, which on an 8 Gen 3 (1 prime +
  * 5 performance + 2 efficiency cores) is ONE core: the whole game crammed onto cpu7. With 70 % it is
@@ -22,8 +24,21 @@ import com.winlator.cmod.core.FileUtils
 object CpuTopology {
     enum class CoreClass { EFFICIENCY, PERFORMANCE, PRIME, UNKNOWN }
 
+    private val eliteModel = Regex("""\bSM(?:8750|8850)(?!\d)""", RegexOption.IGNORE_CASE)
+
     /** Groups comparable ratings. The split between the ordinary tiers ignores a distinct Prime core. */
-    fun coreClasses(ratings: IntArray): List<CoreClass> {
+    fun coreClasses(ratings: IntArray, socModel: String = ""): List<CoreClass> {
+        if (eliteModel.containsMatchIn(socModel)) {
+            if (ratings.size !in 7..8) return List(ratings.size) { CoreClass.PERFORMANCE }
+            val ranked = ratings.indices.sortedByDescending { ratings[it] }
+            // Both platforms have two Prime cores. The reference topology puts them at the end.
+            val prime = if (ratings.all { it > 0 } && ratings[ranked[1]] > ratings[ranked[2]]) {
+                ranked.take(2)
+            } else {
+                (ratings.size - 2 until ratings.size).toList()
+            }
+            return ratings.indices.map { if (it in prime) CoreClass.PRIME else CoreClass.PERFORMANCE }
+        }
         val tiers = ratings.filter { it > 0 }.distinct().sorted()
         val peak = tiers.lastOrNull() ?: return List(ratings.size) { CoreClass.UNKNOWN }
         if (tiers.size == 1) return List(ratings.size) { CoreClass.UNKNOWN }
@@ -61,10 +76,18 @@ object CpuTopology {
     /**
      * The performance tier as a comma-separated cpuList string (e.g. "2,3,4,5,6,7"), matching the format
      * [com.winlator.cmod.core.ProcessHelper.getAffinityMask] and the `.container` cpuList consume.
-     * Empty string when detection fails (caller keeps the existing cpuList).
+     * Known all-performance SoCs keep every core. Other devices return an empty string when
+     * ratings are unavailable, so the caller keeps the existing cpuList.
      */
-    fun bigCoreCpuList(ratings: IntArray): String =
-        bigCoreIndices(ratings).joinToString(",")
+    fun bigCoreCpuList(ratings: IntArray, socModel: String = ""): String {
+        val indices = if (eliteModel.containsMatchIn(socModel)) ratings.indices.toList() else bigCoreIndices(ratings)
+        return indices.joinToString(",")
+    }
+
+    private fun deviceSocModel(): String =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) Build.SOC_MODEL.orEmpty() else ""
+
+    fun readCoreClasses(): List<CoreClass> = coreClasses(readCoreRatings(), deviceSocModel())
 
     /**
      * Each core's rating: max frequency in MHz, or — when any core's frequency is unreadable — every
@@ -85,7 +108,7 @@ object CpuTopology {
     }
 
     /** Read the ratings from sysfs and return the performance-tier cpuList, or "" on failure. */
-    fun detectBigCoreCpuList(): String = bigCoreCpuList(readCoreRatings())
+    fun detectBigCoreCpuList(): String = bigCoreCpuList(readCoreRatings(), deviceSocModel())
 
     /**
      * One line for the logs: which cores were picked and from what, e.g.
@@ -94,9 +117,11 @@ object CpuTopology {
      */
     fun describeBigCores(): String {
         val (ratings, unit) = readRatings()
-        val list = bigCoreCpuList(ratings)
+        val model = deviceSocModel()
+        val list = bigCoreCpuList(ratings, model)
         val peak = ratings.filter { it > 0 }.maxOrNull() ?: 0
+        val tier = if (eliteModel.containsMatchIn(model)) "all Oryon cores" else "$PERFORMANCE_TIER_PERCENT% of the $peak peak or more"
         return (if (list.isEmpty()) "no core ratings readable, affinity left as configured" else "cores $list of ${ratings.size}") +
-            " ($unit per core: ${ratings.joinToString(" ")}; tier = $PERFORMANCE_TIER_PERCENT% of the $peak peak or more)"
+            " ($unit per core: ${ratings.joinToString(" ")}; tier = $tier)"
     }
 }

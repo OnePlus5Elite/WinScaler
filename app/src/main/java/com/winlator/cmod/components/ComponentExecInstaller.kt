@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import android.widget.Toast
-import androidx.compose.runtime.mutableIntStateOf
 import com.winlator.cmod.R
 import com.winlator.cmod.XServerDisplayActivity
 import com.winlator.cmod.components.offline.PrefixPlacer
@@ -12,6 +11,7 @@ import com.winlator.cmod.container.Container
 import com.winlator.cmod.core.WineRegistryEditor
 import com.winlator.cmod.ui.UiStrings
 import com.winlator.cmod.xenvironment.components.GuestProgramLauncherComponent
+import kotlinx.coroutines.flow.MutableStateFlow
 import java.io.File
 import java.io.RandomAccessFile
 import java.security.MessageDigest
@@ -45,7 +45,7 @@ object ComponentExecInstaller {
     }
 
     @Volatile private var active: Setup? = null
-    internal val revision = mutableIntStateOf(0)
+    internal val revision = MutableStateFlow(0)
 
     fun supports(component: Component): Boolean = component.name in arguments
     fun pendingComponentName(context: Context): String? = active?.name
@@ -144,7 +144,7 @@ object ComponentExecInstaller {
             else -> UiStrings.get(R.string.l_wc_setup_failed, label, status?.toString() ?: "—")
         }
         android.os.Handler(android.os.Looper.getMainLooper()).post {
-            revision.intValue++
+            revision.value++
             Toast.makeText(context.applicationContext, message, Toast.LENGTH_LONG).show()
         }
     }

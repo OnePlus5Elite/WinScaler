@@ -5,7 +5,7 @@ import com.winlator.cmod.core.Fsr4NpuManager
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
 import com.winlator.cmod.ui.components.ToggleTiles
-import com.winlator.cmod.ui.settings.CpuCoreGroups
+import com.winlator.cmod.ui.settings.CpuAffinityDialog
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -1132,26 +1132,20 @@ private fun FrameGenCard(bridge: QuickMenuBridge, opened: Int) {
 
 
 /** The cores a process may run on. */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun CoresDialog(p: QmProcess, bridge: QuickMenuBridge, onDone: () -> Unit) {
     val n = remember { bridge.cpuCount().coerceIn(1, 31) }
     val all = (1 shl n) - 1
     var mask by remember(p.pid) { mutableIntStateOf((bridge.processCores(p.pid) and all).takeIf { it != 0 } ?: all) }
-    AlertDialog(
-        shape = RoundedCornerShape(28.dp), containerColor = QM_DIALOG_BG, tonalElevation = 0.dp,
-        onDismissRequest = onDone,
-        title = { Text(p.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(uiStr(R.string.l_qm_cores_this_process_may_run_on), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                CpuCoreGroups(List(n) { i -> mask and (1 shl i) != 0 }) { values ->
-                    mask = values.indices.filter { values[it] }.fold(0) { bits, i -> bits or (1 shl i) }
-                }
-            }
+    CpuAffinityDialog(
+        title = p.name,
+        selected = List(n) { i -> mask and (1 shl i) != 0 },
+        onChange = { values ->
+            mask = values.indices.filter { values[it] }.fold(0) { bits, i -> bits or (1 shl i) }
         },
-        confirmButton = { TextButton(onClick = { bridge.setProcessCores(p.pid, mask); onDone() }) { Text(uiStr(R.string.l_qm_apply)) } },
-        dismissButton = { TextButton(onClick = onDone) { Text(uiStr(R.string.l_qm_cancel)) } }
+        onDismiss = onDone,
+        onApply = { bridge.setProcessCores(p.pid, mask); onDone() },
+        containerColor = QM_DIALOG_BG
     )
 }
 

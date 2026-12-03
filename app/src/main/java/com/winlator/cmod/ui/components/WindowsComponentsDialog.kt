@@ -44,14 +44,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -76,6 +75,7 @@ import com.winlator.cmod.container.Container
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -155,14 +155,14 @@ object WindowsComponentsDialog {
 }
 
 private class InstallJob(val containerId: Int, val name: String) {
-    var progress by mutableFloatStateOf(0f)
-    var stage by mutableStateOf("")
-    var setup by mutableStateOf<ComponentExecInstaller.Setup?>(null)
+    val progress = MutableStateFlow(0f)
+    val stage = MutableStateFlow("")
+    val setup = MutableStateFlow<ComponentExecInstaller.Setup?>(null)
 }
 
 // A batch keeps using the same download slot even if the dialog is disposed.
 private val installScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-private var activeInstall by Snapshot.global { mutableStateOf<InstallJob?>(null) }
+private val activeInstall = MutableStateFlow<InstallJob?>(null)
 
 @Composable
 private fun ComponentsScreen(container: Container, exe: File?, recs: List<DependencyDetector.Recommendation>,
@@ -175,8 +175,9 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
     var failed by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var onlyInstalled by remember { mutableStateOf(false) }
-    val job = activeInstall?.takeIf { it.containerId == container.id }
-    val busy = activeInstall != null
+    val current by activeInstall.collectAsState()
+    val job = current?.takeIf { it.containerId == container.id }
+    val busy = current != null
     val selected = remember(recs) {
         mutableStateListOf<String>().apply {
             addAll(recs.filter { it.kind == DependencyDetector.Kind.IMPORT }.map { it.componentName })
@@ -200,32 +201,33 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
         catalog = list
     }
 
-    LaunchedEffect(ComponentExecInstaller.revision.intValue, job == null) {
+    val revision by ComponentExecInstaller.revision.collectAsState()
+    LaunchedEffect(revision, job == null) {
         if (job == null) refreshInstalled()
     }
 
-    val setup = job?.setup
+    val setup = job?.setup?.collectAsState()?.value
     LaunchedEffect(setup, lifecycle) {
         if (setup == null) return@LaunchedEffect
         // Android may suppress an Activity started from the background. Launch Wine on return.
         lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
-        if (activeInstall?.setup !== setup) return@LaunchedEffect
-        activeInstall = null
+        if (activeInstall.value?.setup?.value !== setup) return@LaunchedEffect
+        activeInstall.value = null
         runCatching { ComponentExecInstaller.launch(context, setup) }
             .onFailure { Toast.makeText(app, it.message ?: setup.name, Toast.LENGTH_LONG).show() }
     }
 
     fun launchSetup(component: Component) {
-        if (activeInstall != null) return
+        if (activeInstall.value != null) return
         val install = InstallJob(container.id, component.name)
-        activeInstall = install
+        activeInstall.value = install
         installScope.launch {
             val key = "wincomp:${component.name}"
             val label = DependencyDetector.labelOf(component.name)
             DownloadTracker.beginComponent(app, key, label)
             ComponentDownload.trackKey = key
             try {
-                install.setup = withContext(Dispatchers.IO) { ComponentExecInstaller.prepare(container, component) }
+                install.setup.value = withContext(Dispatchers.IO) { ComponentExecInstaller.prepare(container, component) }
             } catch (e: Exception) {
                 val message = if (DownloadTracker.isCancelled(key)) uiStr(R.string.l_wc_1_s_cancelled, label)
                               else e.message ?: label
@@ -233,7 +235,7 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
             } finally {
                 ComponentDownload.trackKey = null
                 DownloadTracker.finish(key)
-                if (install.setup == null) activeInstall = null
+                if (install.setup.value == null) activeInstall.value = null
             }
         }
     }
@@ -243,14 +245,14 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
         for (c in components) {
             val name = c.name
             val label = DependencyDetector.labelOf(name)
-            val j = InstallJob(container.id, name).also { activeInstall = it }
+            val j = InstallJob(container.id, name).also { activeInstall.value = it }
             val key = "wincomp:$name"
             DownloadTracker.beginComponent(app, key, label)
             ComponentDownload.trackKey = key
             try {
                 val error = withContext(Dispatchers.IO) {
                     runCatching {
-                        ComponentInstaller.install(app, container, c, { f -> j.progress = f }, archives) { s -> j.stage = s }
+                        ComponentInstaller.install(app, container, c, { f -> j.progress.value = f }, archives) { s -> j.stage.value = s }
                     }.getOrElse { it.message ?: it.javaClass.simpleName }
                 }
                 if (DownloadTracker.isCancelled(key)) {
@@ -271,11 +273,11 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
 
     /** Installs [names] in order and releases any archives shared by them. */
     fun install(names: List<String>) {
-        if (activeInstall != null) return
+        if (activeInstall.value != null) return
         val byName = catalog.orEmpty().associateBy { it.name }
         val components = names.mapNotNull(byName::get)
         val first = components.firstOrNull() ?: return
-        activeInstall = InstallJob(container.id, first.name)
+        activeInstall.value = InstallJob(container.id, first.name)
         installScope.launch {
             var archives: OfflineComponentInstaller.Archives? = null
             try {
@@ -292,7 +294,7 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
                 try {
                     withContext(Dispatchers.IO) { archives?.close() }
                 } finally {
-                    activeInstall = null
+                    activeInstall.value = null
                 }
             }
         }
@@ -312,15 +314,17 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(.5f))
         job?.let { j ->
+            val stage by j.stage.collectAsState()
+            val progress by j.progress.collectAsState()
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
                 Text(uiStr(R.string.l_wc_installing_1_s, DependencyDetector.labelOf(j.name)), fontWeight = FontWeight.SemiBold)
-                if (j.stage.isNotBlank()) Text(j.stage, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (stage.isNotBlank()) Text(stage, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.size(6.dp))
                 val key = "wincomp:${j.name}"
                 val dl = DownloadTracker.states[key]
                 // Downloading: bar with pause / resume / cancel; then the install steps' progress.
                 if (dl != null && !dl.installing) DownloadProgress(key)
-                else LinearProgressIndicator(progress = { j.progress.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
+                else LinearProgressIndicator(progress = { progress.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
             }
         }
 
