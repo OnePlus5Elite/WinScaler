@@ -45,6 +45,7 @@ import com.winlator.cmod.ui.MotionKind
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /** An action card at the top of the sheet ("Install from file", "Download …"). */
 data class PickerAction(
@@ -137,8 +138,10 @@ internal fun PickerSheetHeader(title: String, subtitle: String, icon: ImageVecto
         IconBox(icon, highlighted = true)
         Spacer(Modifier.width(12.dp))
         Column {
-            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+                fontSize = 20.sp, lineHeight = 26.sp)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 11.sp, lineHeight = 15.sp)
         }
     }
 }

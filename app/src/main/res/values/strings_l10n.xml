@@ -487,6 +487,7 @@
     <string name="l_rt_ddraw_wrapper_subtitle">Graphics compatibility for older DirectDraw games</string>
     <string name="l_rt_dxvk_subtitle">Direct3D graphics through Vulkan</string>
     <string name="l_rt_vkd3d_subtitle">Direct3D 12 graphics through Vulkan</string>
+    <string name="l_rt_emulator_versions_subtitle">Installed versions and available downloads</string>
     <string name="l_rt_driver_zip_from_your_storage_works">Driver .zip from your storage, works offline</string>
     <string name="l_rt_download_drivers">Download drivers</string>
     <string name="l_rt_pick_an_author_then_a_driver">Pick an author, then a driver</string>

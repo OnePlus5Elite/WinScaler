@@ -11,9 +11,10 @@ import com.winlator.cmod.contents.ContentFileImport
 import com.winlator.cmod.ui.components.ChoiceOption
 import com.winlator.cmod.ui.components.ChoiceSheet
 import com.winlator.cmod.contents.DriverOrigins
-import androidx.compose.material.icons.outlined.DeveloperBoard
-import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.VolumeUp
+import com.winlator.cmod.ui.components.GPU_DRIVER
+import com.winlator.cmod.ui.components.WRAPPER
+import com.winlator.cmod.ui.components.componentTypeIcon
 import com.winlator.cmod.ui.components.PickerSheet
 import com.winlator.cmod.ui.components.PickerSheetHeader
 import com.winlator.cmod.ui.components.PickerOption
@@ -483,16 +484,19 @@ internal fun settingFieldLabel(label: String): String = L10nDict.t(when (label) 
     else -> label
 })
 
-internal fun driverPickerHeader(label: String): (@Composable () -> Unit)? {
+internal fun settingPickerHeader(label: String): (@Composable () -> Unit)? {
     val (icon, subtitle) = when (label) {
-        "Graphics Driver", "OpenGL Driver" -> Icons.Outlined.DeveloperBoard to R.string.l_hint_freedreno
-        "Driver Version", "Vulkan Driver" -> Icons.Outlined.DeveloperBoard to R.string.l_rt_installed_drivers_or_get_a_new
+        "Graphics Driver", "OpenGL Driver" -> componentTypeIcon(GPU_DRIVER) to R.string.l_hint_freedreno
+        "Driver Version", "Vulkan Driver" -> componentTypeIcon(GPU_DRIVER) to R.string.l_rt_installed_drivers_or_get_a_new
         "Audio Driver" -> Icons.Outlined.VolumeUp to R.string.l_rt_audio_driver_subtitle
-        "Renderer Driver" -> Icons.Outlined.DeveloperBoard to R.string.l_rt_renderer_driver_subtitle
-        "DX Wrapper" -> Icons.Outlined.Hub to R.string.l_rt_dx_wrapper_subtitle
-        "DDraw Wrapper" -> Icons.Outlined.Hub to R.string.l_rt_ddraw_wrapper_subtitle
-        "DXVK Version" -> Icons.Outlined.Hub to R.string.l_rt_dxvk_subtitle
-        "VKD3D Version" -> Icons.Outlined.Hub to R.string.l_rt_vkd3d_subtitle
+        "Renderer Driver" -> componentTypeIcon(GPU_DRIVER) to R.string.l_rt_renderer_driver_subtitle
+        "DX Wrapper" -> componentTypeIcon(WRAPPER) to R.string.l_rt_dx_wrapper_subtitle
+        "DDraw Wrapper" -> componentTypeIcon(WRAPPER) to R.string.l_rt_ddraw_wrapper_subtitle
+        "DXVK Version" -> componentTypeIcon("DXVK") to R.string.l_rt_dxvk_subtitle
+        "VKD3D Version" -> componentTypeIcon("VKD3D") to R.string.l_rt_vkd3d_subtitle
+        "FEXCore Version" -> componentTypeIcon("FEXCore") to R.string.l_rt_emulator_versions_subtitle
+        "Box64 Version" -> componentTypeIcon("Box64") to R.string.l_rt_emulator_versions_subtitle
+        "WOWBox64 Version" -> componentTypeIcon("WOWBox64") to R.string.l_rt_emulator_versions_subtitle
         else -> return null
     }
     return { PickerSheetHeader(settingFieldLabel(label), uiStr(subtitle), icon) }
@@ -611,7 +615,7 @@ internal fun SettingChoice(
                 selected = displaySelected,
                 onPick = { onSelected(it.value) },
                 onDismiss = { expanded = false },
-                header = driverPickerHeader(label)
+                header = settingPickerHeader(label)
             )
         }
         if (label == "Desktop Background" && selected.equals("Image", ignoreCase = true)) {
@@ -782,7 +786,7 @@ internal fun SettingInstallChoice(
             selected = selected,
             onPick = { if (it.installed) onSelected(it.value) else onInstall(it.value) },
             onDismiss = { expanded = false },
-            header = driverPickerHeader(label),
+            header = settingPickerHeader(label),
             actions = listOfNotNull(
                 PickerAction(Icons.Outlined.FileOpen, uiStr(R.string.l_wrp_install_from_file), uiStr(R.string.l_rt_1_s_package_wcp_from_your, prefix), busy = importing) {
                     importLauncher.launch(arrayOf("*/*"))
@@ -859,7 +863,7 @@ internal fun SettingDriverChoice(
         PickerSheet(
             title = uiStr(R.string.l_rt_gpu_driver),
             subtitle = uiStr(R.string.l_rt_installed_drivers_or_get_a_new),
-            icon = Icons.Outlined.DeveloperBoard,
+            icon = componentTypeIcon(GPU_DRIVER),
             actions = listOf(
                 PickerAction(Icons.Outlined.FileOpen, uiStr(R.string.l_wrp_install_from_file), uiStr(R.string.l_rt_driver_zip_from_your_storage_works), busy = importing) {
                     expanded = false

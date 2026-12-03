@@ -1,6 +1,6 @@
 package com.winlator.cmod.ui.container
 
-import com.winlator.cmod.ui.settings.driverPickerHeader
+import com.winlator.cmod.ui.settings.settingPickerHeader
 import com.winlator.cmod.ui.components.MotionSheet
 
 import com.winlator.cmod.ui.L10nDict
@@ -693,7 +693,7 @@ private fun ChoiceSetting(
         }
     }
     if (expanded) {
-        val header = driverPickerHeader(label)
+        val header = settingPickerHeader(label)
         MotionSheet(
             onDismissRequest = { expanded = false },
             containerColor = MaterialTheme.colorScheme.surface,

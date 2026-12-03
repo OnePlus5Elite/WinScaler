@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.FileOpen
-import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +44,7 @@ import com.winlator.cmod.ui.components.PickerOption
 import com.winlator.cmod.ui.components.PickerSheet
 import com.winlator.cmod.ui.components.WRAPPER
 import com.winlator.cmod.ui.components.WrapperItems
+import com.winlator.cmod.ui.components.componentTypeIcon
 import com.winlator.cmod.ui.components.rememberWrapperItems
 
 /**
@@ -92,7 +92,7 @@ internal fun SettingWrapperChoice(selected: String, onSelected: (String) -> Unit
         PickerSheet(
             title = uiStr(R.string.l_wrp_vulkan_wrapper),
             subtitle = uiStr(R.string.l_wrp_installed_wrappers_or_get_a_new),
-            icon = Icons.Outlined.Hub,
+            icon = componentTypeIcon(WRAPPER),
             actions = listOf(
                 PickerAction(Icons.Outlined.FileOpen, uiStr(R.string.l_wrp_install_from_file), uiStr(R.string.l_wrp_wrapper_tzst_from_your_storage_works)) {
                     expanded = false

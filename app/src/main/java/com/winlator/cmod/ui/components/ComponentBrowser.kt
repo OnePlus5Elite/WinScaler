@@ -119,6 +119,8 @@ val ALL_COMPONENT_TYPES = listOf(
     ComponentType("WOWBox64", "WOWBox64", Icons.Outlined.Memory, setOf("WOWBox64")),
 )
 
+internal fun componentTypeIcon(key: String): ImageVector = ALL_COMPONENT_TYPES.first { it.key == key }.icon
+
 /** User-facing name of an internal type ("AdrenoTools" -> "GPU driver"). */
 fun componentTypeTitle(type: String): String = L10nDict.t(
     ALL_COMPONENT_TYPES.firstOrNull { type in it.types && it.types.size == 1 }?.title
