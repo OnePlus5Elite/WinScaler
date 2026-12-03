@@ -1230,6 +1230,6 @@
     <string name="affinity_prime">Прайм</string>
     <string name="affinity_unknown">Неизвестно</string>
     <string name="affinity_count">Выбрано %1$d из %2$d</string>
-    <string name="affinity_group_selection">Выбор по типу ядра</string>
     <string name="component_downloads">Загрузка компонентов</string>
+    <string name="l_sc_runtime_prepare_failed">Не удалось подготовить контейнер для %1$s.</string>
 </resources>

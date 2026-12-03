@@ -110,6 +110,7 @@ import com.winlator.cmod.ui.settings.DriverOption
 import com.winlator.cmod.ui.settings.DxvkAsyncMode
 import com.winlator.cmod.ui.settings.EnvironmentVariablesEditor
 import com.winlator.cmod.ui.settings.SettingChoice
+import com.winlator.cmod.ui.settings.SettingWineRuntimeChoice
 import com.winlator.cmod.ui.settings.SettingDriverChoice
 import com.winlator.cmod.ui.settings.SettingWrapperChoice
 import com.winlator.cmod.ui.settings.SettingInstallChoice
@@ -126,6 +127,7 @@ import com.winlator.cmod.ui.settings.envValue
 import com.winlator.cmod.ui.settings.filterDxvkForVkd3d
 import com.winlator.cmod.ui.settings.installAdrenoDriver
 import com.winlator.cmod.ui.settings.installRuntimeComponent
+import com.winlator.cmod.ui.settings.installWineRuntimeComponent
 import com.winlator.cmod.ui.settings.isDxvkCompatibleWithVkd3d
 import com.winlator.cmod.ui.settings.isTurnipDriver
 import com.winlator.cmod.ui.settings.isVkd3dEnabled
@@ -167,9 +169,10 @@ private val execArgumentPresetsV2 = listOf(
 )
 
 
-private class ShortcutEditorStateV2(val shortcut: Shortcut, val initialTitle: String) {
+private class ShortcutEditorStateV2(val shortcut: Shortcut, val initialTitle: String, runtimeArm64: Boolean) {
     val container: Container = shortcut.container
-    val arm64 = container.getWineVersion().contains("arm64ec", true)
+    var wineVersion by mutableStateOf(shortcut.wineVersion)
+    var arm64 by mutableStateOf(runtimeArm64)
 
     var name by mutableStateOf(initialTitle)
     var screen by mutableStateOf(normalizeResolution(shortcut.getExtra("screenSize", container.getScreenSize())))
@@ -492,9 +495,13 @@ private class ShortcutEditorStateV2(val shortcut: Shortcut, val initialTitle: St
 @Composable
 internal fun ShortcutEditorV2(fragment: Fragment, shortcut: Shortcut, close: () -> Unit) {
     val context = fragment.requireContext()
+    val wineContents = remember(context) { com.winlator.cmod.contents.ContentsManager(context).apply { syncContents() } }
     val state = remember(shortcut.file.path) {
         OpenGLDriverDefaults.initialize(context, shortcut.container)
-        ShortcutEditorStateV2(shortcut, com.winlator.cmod.store.GameMetadata.displayName(context, shortcut))
+        shortcut.pinWineVersion()
+        val arm64 = com.winlator.cmod.core.WineInfo.installedRuntime(context, wineContents, shortcut.wineVersion)?.isArm64EC
+            ?: shortcut.wineVersion.contains("arm64ec", true)
+        ShortcutEditorStateV2(shortcut, com.winlator.cmod.store.GameMetadata.displayName(context, shortcut), arm64)
     }
     val scope = rememberCoroutineScope()
     LaunchedEffect(shortcut.file.path) {
@@ -503,10 +510,47 @@ internal fun ShortcutEditorV2(fragment: Fragment, shortcut: Shortcut, close: () 
     val manager = remember { ContainerManager(context) }
     val containers = remember { manager.containers.toList() }
 
-    val runtimeOptions by produceState<List<WineRuntimeOption>>(emptyList()) {
+    var wineRevision by remember { mutableIntStateOf(0) }
+    val runtimeOptions by produceState<List<WineRuntimeOption>>(emptyList(), wineRevision) {
         // Saved data first (instant, offline), then refresh from the network in the background.
         value = loadWineRuntimeOptions(context, allowNetwork = false)
         value = loadWineRuntimeOptions(context)
+    }
+    fun selectWineRuntime(id: String) {
+        val wine = com.winlator.cmod.core.WineInfo.installedRuntime(context, wineContents, id)
+        if (wine == null) {
+            Toast.makeText(context, uiStr(R.string.l_ed_selected_wine_proton_is_not_installed), Toast.LENGTH_LONG).show()
+            return
+        }
+        if (wine.isArm64EC != state.arm64) {
+            state.emulator = if (wine.isArm64EC) "FEXCore" else "Box64"
+            state.boxVersion = if (wine.isArm64EC) DefaultVersion.WOWBOX64 else DefaultVersion.BOX64
+            shortcut.putExtra("emulator", state.emulator)
+            shortcut.putExtra("box64Version", state.boxVersion)
+        }
+        state.arm64 = wine.isArm64EC
+        state.wineVersion = id
+        state.extra(Shortcut.WINE_VERSION, id)
+    }
+
+    fun installWine(option: WineRuntimeOption) {
+        val key = "wine:${option.id}"
+        if (key in state.installing) return
+        state.installing = state.installing + key
+        scope.launch {
+            try {
+                val installed = installWineRuntimeComponent(context, option)
+                if (installed == null) {
+                    Toast.makeText(context, uiStr(R.string.l_ed_unable_to_install_1_s, option.label), Toast.LENGTH_LONG).show()
+                } else {
+                    wineContents.syncContents()
+                    selectWineRuntime(installed)
+                    wineRevision++
+                }
+            } finally {
+                state.installing = state.installing - key
+            }
+        }
     }
     fun environmentLabel(container: Container): String {
         val runtime = runtimeOptions.firstOrNull { it.id == container.wineVersion }?.label
@@ -656,7 +700,7 @@ internal fun ShortcutEditorV2(fragment: Fragment, shortcut: Shortcut, close: () 
                             category, state, catalog, screenEntries, graphicsEntries, audioEntries,
                             wrapperEntries, localeEntries, soundFonts, gpuNames, fexPresets, boxPresets,
                             profiles, containers, ::environmentLabel, ::changeContainer, ::createContainer, ::enterContainer,
-                            ::installRuntime, ::installDriver, context
+                            runtimeOptions, ::installWine, ::selectWineRuntime, ::installRuntime, ::installDriver, context
                         )
                     }
                 }
@@ -682,7 +726,7 @@ internal fun ShortcutEditorV2(fragment: Fragment, shortcut: Shortcut, close: () 
                             category, state, catalog, screenEntries, graphicsEntries, audioEntries,
                             wrapperEntries, localeEntries, soundFonts, gpuNames, fexPresets, boxPresets,
                             profiles, containers, ::environmentLabel, ::changeContainer, ::createContainer, ::enterContainer,
-                            ::installRuntime, ::installDriver, context
+                            runtimeOptions, ::installWine, ::selectWineRuntime, ::installRuntime, ::installDriver, context
                         )
                     }
                 }
@@ -711,6 +755,9 @@ private fun ShortcutCategoryV2(
     changeContainer: (Int) -> Unit,
     createContainer: () -> Unit,
     enterContainer: () -> Unit,
+    wineRuntimes: List<WineRuntimeOption>,
+    installWine: (WineRuntimeOption) -> Unit,
+    selectWine: (String) -> Unit,
     installRuntime: (String, String, (String) -> Unit) -> Unit,
     installDriver: (DriverOption) -> Unit,
     context: Context
@@ -719,6 +766,9 @@ private fun ShortcutCategoryV2(
         "General" -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SettingsCard { SettingText("Name", s.name) { s.name = it } }
             ExecutableCard(s)
+            SettingsCard {
+                SettingWineRuntimeChoice("Wine / Proton", s.wineVersion, wineRuntimes, s.installing, installWine, selectWine)
+            }
             SettingsCard {
                 val currentLabel = environmentLabel(s.container)
                 if (containers.size > 1) {

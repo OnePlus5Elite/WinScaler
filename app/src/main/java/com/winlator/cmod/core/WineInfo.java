@@ -183,4 +183,15 @@ public class WineInfo implements Parcelable {
     public static boolean isMainWineVersion(String wineVersion) {
         return wineVersion == null ||wineVersion.equals(MAIN_WINE_VERSION.identifier());
     }
+
+    /** Resolves an installed runtime without falling back to the bundled version. */
+    public static WineInfo installedRuntime(Context context, ContentsManager contents, String identifier) {
+        if (identifier == null || identifier.isEmpty()) return null;
+        ContentProfile profile = contents.getProfileByEntryName(identifier);
+        if (profile == null && !pattern.matcher(identifier).matches()) return null;
+        if (profile != null && (profile.remoteUrl != null || (profile.type != ContentProfile.ContentType.CONTENT_TYPE_WINE
+                && profile.type != ContentProfile.ContentType.CONTENT_TYPE_PROTON))) return null;
+        WineInfo info = fromIdentifier(context, contents, identifier);
+        return info.path != null && !info.path.isEmpty() && new File(info.path, "bin/wine").isFile() ? info : null;
+    }
 }

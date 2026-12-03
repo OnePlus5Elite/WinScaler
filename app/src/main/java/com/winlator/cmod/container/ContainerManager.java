@@ -16,7 +16,6 @@ import com.winlator.cmod.core.WineInfo;
 import com.winlator.cmod.core.WineThemeManager;
 import com.winlator.cmod.xenvironment.ImageFs;
 
-import java.util.Arrays;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -232,28 +231,25 @@ public class ContainerManager {
     public ArrayList<Shortcut> loadShortcuts() {
         ArrayList<Shortcut> shortcuts = new ArrayList<>();
         for (Container container : containers) {
-            File desktopDir = container.getDesktopDir();
-            ArrayList<File> files = new ArrayList<>();
-            if (desktopDir.exists())
-                files.addAll(Arrays.asList(desktopDir.listFiles()));
-            if (files != null) {
-                for (File file : files) {
-                    String fileName = file.getName();
-                    if (fileName.endsWith(".lnk")) {
-                        String filePath = file.getPath();
-                        File desktopFile = new File(filePath.substring(0, filePath.lastIndexOf(".")) + ".desktop");
-                        if (!desktopFile.exists()) {
-                            MSLink.createDesktopFile(file, context);
-                            shortcuts.add(new Shortcut(container, desktopFile));
-                        }
-                    }
-                    else if (fileName.endsWith(".desktop")) shortcuts.add(new Shortcut(container, file));
-                }
-            }
+            loadContainerShortcuts(container, shortcuts);
         }
 
         shortcuts.sort(Comparator.comparing(a -> a.name));
         return shortcuts;
+    }
+
+    private void loadContainerShortcuts(Container container, ArrayList<Shortcut> shortcuts) {
+        File[] links = container.getDesktopDir().listFiles((dir, name) -> name.endsWith(".lnk"));
+        if (links != null) for (File link : links) {
+            File desktop = new File(link.getParentFile(), FileUtils.getBasename(link.getName()) + ".desktop");
+            if (!desktop.isFile()) MSLink.createDesktopFile(link, context);
+        }
+        File[] files = container.getDesktopDir().listFiles((dir, name) -> name.endsWith(".desktop"));
+        if (files != null) for (File file : files) {
+            Shortcut shortcut = new Shortcut(container, file);
+            shortcut.pinWineVersion();
+            shortcuts.add(shortcut);
+        }
     }
 
     public int getNextContainerId() {
@@ -332,6 +328,8 @@ public class ContainerManager {
     public boolean switchWineVersion(Container container, String newWineVersion, ContentsManager contentsManager) {
         WineInfo wineInfo = WineInfo.fromIdentifier(context, contentsManager, newWineVersion);
         if (wineInfo.path == null || wineInfo.path.isEmpty()) return false;
+        // Legacy shortcuts keep the previous default even if the library has not been opened yet.
+        loadContainerShortcuts(container, new ArrayList<>());
         // The saves first, outside the container (Download/YurNLator/Saves).
         com.winlator.cmod.core.SaveBackup.backup(container, com.winlator.cmod.core.SaveBackup.Reason.PROTON);
         File containerDir = container.getRootDir();
@@ -352,7 +350,69 @@ public class ContainerManager {
         File stamp = new File(wineDir, ".update-timestamp");
         if (stamp.exists() && !stamp.delete()) Log.w("ContainerManager", "Could not remove .update-timestamp");
         container.setWineVersion(newWineVersion);
+        container.putExtra("prefixWineVersion", newWineVersion);
         container.saveData();
+        return true;
+    }
+
+    public boolean prepareWineRuntime(Container container, String identifier, WineInfo wine, ContentsManager contents) {
+        String previousId = container.getExtra("prefixWineVersion", container.getWineVersion());
+        if (identifier.equals(previousId)) return true;
+        WineInfo previous = WineInfo.installedRuntime(context, contents, previousId);
+        File prefix = new File(container.getRootDir(), ".wine");
+        try {
+            updateWineDlls(prefix, wine, previous, "system32", wine.isArm64EC() ? "aarch64-windows" : "x86_64-windows",
+                    previous != null && previous.isArm64EC() ? "aarch64-windows" : "x86_64-windows");
+            updateWineDlls(prefix, wine, previous, "syswow64", "i386-windows", "i386-windows");
+            java.nio.file.Files.deleteIfExists(new File(prefix, ".update-timestamp").toPath());
+        } catch (java.io.IOException e) {
+            Log.e("ContainerManager", "Could not prepare Wine prefix for " + identifier, e);
+            return false;
+        }
+        container.putExtra("prefixWineVersion", identifier);
+        container.saveData();
+        return true;
+    }
+
+    private void updateWineDlls(File prefix, WineInfo wine, WineInfo previous, String dest, String arch, String oldArch)
+            throws java.io.IOException {
+        File[] files = new File(wine.path, "lib/wine/" + arch).listFiles(File::isFile);
+        if (files == null) throw new java.io.IOException("Missing Wine files for " + arch);
+        File previousDir = previous != null ? new File(previous.path, "lib/wine/" + oldArch) : null;
+        File dir = new File(prefix, "drive_c/windows/" + dest);
+        java.nio.file.Files.createDirectories(dir.toPath());
+        for (File file : files) {
+            String name = file.getName();
+            if (name.equals("tabtip.exe") || name.equals("icu.dll")) continue;
+            File target = new File(dir, name);
+            // Keep user-installed DLLs and graphics wrappers in the shared prefix.
+            if (target.exists() && (previousDir == null || !sameWineFile(target, new File(previousDir, name)))) continue;
+            File source = wine.isArm64EC() && arch.equals("aarch64-windows") && name.equals("iexplore.exe")
+                    ? new File(wine.path, "lib/wine/i386-windows/iexplore.exe") : file;
+            if (!source.isFile()) continue;
+            java.nio.file.Path tmp = java.nio.file.Files.createTempFile(dir.toPath(), ".wine-runtime-", ".tmp");
+            try {
+                java.nio.file.Files.copy(source.toPath(), tmp, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                java.nio.file.Files.move(tmp, target.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } finally {
+                java.nio.file.Files.deleteIfExists(tmp);
+            }
+        }
+    }
+
+    private boolean sameWineFile(File file, File builtin) throws java.io.IOException {
+        if (!builtin.isFile() || !file.isFile() || file.length() != builtin.length()) return false;
+        try (java.io.DataInputStream a = new java.io.DataInputStream(new java.io.FileInputStream(file));
+             java.io.DataInputStream b = new java.io.DataInputStream(new java.io.FileInputStream(builtin))) {
+            byte[] left = new byte[16384], right = new byte[left.length];
+            for (long remaining = file.length(); remaining > 0; ) {
+                int count = (int)Math.min(remaining, left.length);
+                a.readFully(left, 0, count);
+                b.readFully(right, 0, count);
+                for (int i = 0; i < count; i++) if (left[i] != right[i]) return false;
+                remaining -= count;
+            }
+        }
         return true;
     }
 

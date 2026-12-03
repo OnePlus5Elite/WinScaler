@@ -18,6 +18,12 @@ public final class WineRuntimeGuard {
         ContainerManager manager = new ContainerManager(context);
         for (Container container : manager.getContainers()) {
             if (runtimeIdentifier.equals(container.getWineVersion())) return container.getName();
+            File[] files = container.getDesktopDir().listFiles((dir, name) -> name.endsWith(".desktop"));
+            if (files == null) continue;
+            String setting = com.winlator.cmod.container.Shortcut.WINE_VERSION + "=" + runtimeIdentifier;
+            for (File file : files) {
+                if (FileUtils.readLines(file).contains(setting)) return container.getName();
+            }
         }
         return null;
     }

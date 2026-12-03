@@ -76,6 +76,7 @@ object StoreShortcuts {
             append("Icon=").append(name).append('\n')
             append("container_id:").append(container.id).append('\n')
             append("\n[Extra Data]\n")
+            append(Shortcut.WINE_VERSION).append('=').append(container.wineVersion).append('\n')
             append("gameDir=").append(root.absolutePath).append('\n')
             extras.forEach { (k, v) -> append(k).append('=').append(v).append('\n') }
             if (args.isNotBlank()) append("execArgs=").append(args).append('\n')

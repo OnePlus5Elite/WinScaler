@@ -13,18 +13,13 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,47 +71,16 @@ internal fun CpuAffinitySheet(
         val detected = CpuTopology.readCoreClasses()
         List(selected.size) { detected.getOrElse(it) { CoreClass.UNKNOWN } }
     }
-    val groups = remember(classes) { classes.indices.groupBy { classes[it] }.toSortedMap() }
-    var groupMenu by remember { mutableStateOf(false) }
     val enabledCount = selected.count { it }
     MotionSheet(onDismissRequest = onDismiss) { sheet ->
-        Row(
-            Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                title, Modifier.weight(1f),
-                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
-                maxLines = 3, overflow = TextOverflow.Ellipsis
-            )
-            Box {
-                IconButton(onClick = { groupMenu = true }) {
-                    Icon(Icons.Outlined.MoreVert, uiStr(R.string.affinity_group_selection))
-                }
-                DropdownMenu(expanded = groupMenu, onDismissRequest = { groupMenu = false }) {
-                    groups.forEach { (type, cores) ->
-                        val enabled = cores.count { selected[it] }
-                        val checked = enabled == cores.size
-                        val state = when (enabled) {
-                            0 -> ToggleableState.Off
-                            cores.size -> ToggleableState.On
-                            else -> ToggleableState.Indeterminate
-                        }
-                        DropdownMenuItem(
-                            text = { Text(uiStr(type.label())) },
-                            leadingIcon = { TriStateCheckbox(state, onClick = null) },
-                            enabled = !checked || enabledCount > enabled,
-                            onClick = {
-                                onChange(selected.mapIndexed { i, value -> if (i in cores) !checked else value })
-                                groupMenu = false
-                            }
-                        )
-                    }
-                }
-            }
-        }
+        Text(
+            title, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+            style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+            maxLines = 3, overflow = TextOverflow.Ellipsis
+        )
         Column(
             Modifier.weight(1f, fill = false).fillMaxWidth().padding(horizontal = 16.dp)
+                .then(if (onApply == null) Modifier.navigationBarsPadding() else Modifier)
                 .verticalScroll(rememberScrollState())
         ) {
             selected.forEachIndexed { index, checked ->
@@ -141,13 +104,13 @@ internal fun CpuAffinitySheet(
                 if (index != selected.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .55f))
             }
         }
-        Row(
-            Modifier.align(Alignment.End).navigationBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (onApply != null) TextButton(onClick = sheet::close) { Text(uiStr(R.string.l_qm_cancel)) }
-            TextButton(onClick = { onApply?.invoke(); sheet.close() }) {
-                Text(uiStr(if (onApply == null) R.string.l_ed_done else R.string.l_qm_apply))
+        if (onApply != null) {
+            Row(
+                Modifier.align(Alignment.End).navigationBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                TextButton(onClick = sheet::close) { Text(uiStr(R.string.l_qm_cancel)) }
+                TextButton(onClick = { onApply(); sheet.close() }) { Text(uiStr(R.string.l_qm_apply)) }
             }
         }
     }

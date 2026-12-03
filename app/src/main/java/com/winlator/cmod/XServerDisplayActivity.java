@@ -130,6 +130,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
     String dxwrapper = Container.DEFAULT_DXWRAPPER;
     private KeyValueSet dxwrapperConfig;
     WineInfo wineInfo;
+    private String wineVersion;
     private final EnvVars envVars = new EnvVars();
     private boolean firstTimeBoot = false;
     SharedPreferences preferences;
@@ -212,6 +213,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         // Settings of this launch: the game's own where set, else the container's (session/LaunchConfig).
         launchConfig = com.winlator.cmod.session.LaunchConfig.resolve(container, shortcut);
         final com.winlator.cmod.session.LaunchConfig lc = launchConfig;
+        if (!resolveWine(lc)) return;
 
         cpuAffinity = com.winlator.cmod.session.CpuAffinity.of(lc, container);
         // Performance controls (quick menu › Performance): big cores go into the affinity now,
@@ -219,7 +221,6 @@ public class XServerDisplayActivity extends AppCompatActivity {
         perf = new com.winlator.cmod.session.PerfSession(this, container, shortcut, () -> cpuAffinity, () -> winHandler);
         perf.prepareLaunch();
 
-        resolveWine(lc);
         setupLogCallbacks(enableLogs, lc);
         applyLaunchConfig(lc);
         boolean removeLoadingBarWhenBootingGames = PreferenceManager.getDefaultSharedPreferences(this)
@@ -244,6 +245,13 @@ public class XServerDisplayActivity extends AppCompatActivity {
             // buttons step aside (once the controls above are in place).
             timeoutHandler.postDelayed(() -> { if (winHandler != null) winHandler.announceConnectedPads(); }, 600);
             Executors.newSingleThreadExecutor().execute(() -> {
+                if (!containerManager.prepareWineRuntime(container, wineVersion, wineInfo, contentsManager)) {
+                    runOnUiThread(() -> {
+                        Toast.makeText(this, UiStrings.get(R.string.l_sc_runtime_prepare_failed, wineVersion), Toast.LENGTH_LONG).show();
+                        finish();
+                    });
+                    return;
+                }
                 setupWineSystemFiles();
                 extractGraphicsDriverFiles();
                 changeWineAudioDriver();
@@ -419,14 +427,21 @@ public class XServerDisplayActivity extends AppCompatActivity {
     }
 
     /** Stage 6: the Wine / Proton build and whether this launch runs on Wayland. */
-    private void resolveWine(com.winlator.cmod.session.LaunchConfig lc) {
+    private boolean resolveWine(com.winlator.cmod.session.LaunchConfig lc) {
         String wmClass = lc.getWmClass();
         Log.d("XServerDisplayActivity", "Startup wmClass: " + wmClass);
 
         firstTimeBoot = container.getExtra("imgVersion").isEmpty();
 
-        String wineVersion = container.getWineVersion();
-        wineInfo = WineInfo.fromIdentifier(this, contentsManager, wineVersion);
+        boolean useShortcut = shortcut != null && !getIntent().getBooleanExtra(com.winlator.cmod.bench.Bench.EXTRA_BENCH, false);
+        wineVersion = useShortcut ? shortcut.getWineVersion() : container.getWineVersion();
+        wineInfo = useShortcut ? WineInfo.installedRuntime(this, contentsManager, wineVersion)
+                : WineInfo.fromIdentifier(this, contentsManager, wineVersion);
+        if (wineInfo == null || wineInfo.path == null || wineInfo.path.isEmpty()) {
+            Toast.makeText(this, UiStrings.get(R.string.l_ed_selected_wine_proton_is_not_installed), Toast.LENGTH_LONG).show();
+            finish();
+            return false;
+        }
 
         imageFs.setWinePath(wineInfo.path);
 
@@ -436,6 +451,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
             Log.w("XServerDisplayActivity", "wayland: layer " + wineInfo.path + " has no winewayland.so, launching on X11");
             runOnUiThread(() -> Toast.makeText(this, UiStrings.get(R.string.l_xs_this_proton_has_no_wayland_driver), Toast.LENGTH_LONG).show());
         }
+        return true;
     }
 
     /** Stage 7: what the session log and the HUD learn from Wine's output (session/SessionLog). */
@@ -649,7 +665,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         // The game's process and what the launch adds to its environment: session/GuestLaunch.
         java.util.function.Consumer<String> log = line -> { if (debugDialog != null) debugDialog.call(line); };
         guestProgramLauncherComponent = com.winlator.cmod.session.GuestLaunch.create(this, contentsManager, container,
-                shortcut, wineInfo, launchConfig, xServer.screenInfo, getOverrideEnvVars(), waylandMode, componentCommand, log);
+                shortcut, wineVersion, wineInfo, launchConfig, xServer.screenInfo, getOverrideEnvVars(), waylandMode, componentCommand, log);
         guestProgramLauncherComponent.setSurfaceFormat(surfaceFormat);
         com.winlator.cmod.session.GuestLaunch.environment(this, container, shortcut, envVars, graphicsDriver,
                 cpuAffinity.wineCpuTopology(), log);

@@ -34,7 +34,7 @@ public final class GuestLaunch {
 
     /** The launcher component; [log] gets what was launched (the session log's first lines). */
     public static GuestProgramLauncherComponent create(android.app.Activity context, ContentsManager contents, Container container,
-                                                       Shortcut shortcut, WineInfo wineInfo, LaunchConfig lc,
+                                                       Shortcut shortcut, String runtime, WineInfo wineInfo, LaunchConfig lc,
                                                        ScreenInfo screen, EnvVars overrides, boolean wayland,
                                                        String componentCommand, Consumer<String> log) {
         if (componentCommand == null) {
@@ -48,7 +48,7 @@ public final class GuestLaunch {
             }
         }
         GuestProgramLauncherComponent launcher = new GuestProgramLauncherComponent(
-                contents, contents.getProfileByEntryName(container.getWineVersion()), shortcut);
+                contents, contents.getProfileByEntryName(runtime), shortcut);
         launcher.setContainer(container);
         launcher.setWineInfo(wineInfo);
 
@@ -61,6 +61,7 @@ public final class GuestLaunch {
         try { ver = " " + context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName; } catch (Exception ignored) {}
         log.accept("[YurNLator" + ver + "] launch: " + guestExecutable);
         if (shortcut != null) log.accept("[YurNLator] shortcut path: " + shortcut.path);
+        log.accept("[YurNLator] Wine / Proton: " + runtime);
         log.accept("[YurNLator] gamepad: " + lc.getPadApi() + (lc.isUnityGame() ? ", Unity game" : "")
                 + (GamepadApi.PC.equals(lc.getPadApi()) ? " -> PC (keyboard + mouse)" : " -> XInput" + (GamepadApi.dinputShown(lc) ? " + DirectInput" : " only")));
         // What actually runs the x86 code and with which settings: launched from the file manager

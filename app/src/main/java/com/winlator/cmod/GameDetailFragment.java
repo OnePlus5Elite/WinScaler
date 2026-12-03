@@ -140,14 +140,16 @@ public class GameDetailFragment extends Fragment {
     }
 
     private String buildEnvironmentSubtitle() {
-        String runtime = shortcut.container.getWineVersion();
+        String runtime = shortcut.getWineVersion();
         try {
             ContentsManager contents = new ContentsManager(requireContext());
             contents.syncContents();
-            WineInfo info = WineInfo.fromIdentifier(requireContext(), contents, runtime);
-            String version = info.fullVersion();
-            if (version.endsWith(".0")) version = version.substring(0, version.length() - 2);
-            runtime = ("proton".equalsIgnoreCase(info.type) ? "Proton " : "Wine ") + version + " " + info.getArch();
+            WineInfo info = WineInfo.installedRuntime(requireContext(), contents, runtime);
+            if (info != null) {
+                String version = info.fullVersion();
+                if (version.endsWith(".0")) version = version.substring(0, version.length() - 2);
+                runtime = ("proton".equalsIgnoreCase(info.type) ? "Proton " : "Wine ") + version + " " + info.getArch();
+            }
         } catch (Exception ignored) {}
         String renderer = shortcut.getUseDisplayX() ? "DisplayX" : shortcut.getRendererNative() ? "EGL" : "Vulkan";
         return runtime + "  •  " + renderer;

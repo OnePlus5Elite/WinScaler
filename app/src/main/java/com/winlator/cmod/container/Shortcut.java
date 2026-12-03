@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.UUID;
 
 public class Shortcut {
+    public static final String WINE_VERSION = "wineVersion";
     public final Container container;
     public final String name;
     public final String desktopName;
@@ -146,6 +147,18 @@ public class Shortcut {
 
     public String getExtra(String name) { return getExtra(name, ""); }
 
+    public String getWineVersion() {
+        String version = getExtra(WINE_VERSION);
+        return version.isEmpty() ? container.getWineVersion() : version;
+    }
+
+    public void pinWineVersion() {
+        if (getExtra(WINE_VERSION).isEmpty()) {
+            putExtra(WINE_VERSION, container.getWineVersion());
+            saveData();
+        }
+    }
+
     public String getExtra(String name, String fallback) {
         try { return extraData.has(name) ? extraData.getString(name) : fallback; }
         catch (JSONException e) { return fallback; }
@@ -254,6 +267,7 @@ public class Shortcut {
 
     public boolean cloneToContainer(Container newContainer) {
         try {
+            pinWineVersion();
             File newShortcutFile = new File(newContainer.getDesktopDir(), this.file.getName());
             ArrayList<String> lines = FileUtils.readLines(this.file);
             StringBuilder updatedContent = new StringBuilder();

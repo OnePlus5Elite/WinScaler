@@ -960,6 +960,8 @@ public class FileManagerFragment extends Fragment {
                 writer.println("Type=Application");
                 writer.println("Icon=" + displayName);
                 writer.println("container_id:" + container.id);
+                writer.println("\n[Extra Data]");
+                writer.println(com.winlator.cmod.container.Shortcut.WINE_VERSION + "=" + container.getWineVersion());
             }
             Toast.makeText(getContext(), UiStrings.get(R.string.l_fm_game_added_to_library), Toast.LENGTH_SHORT).show();
             // Offer the Windows components the game needs (Visual C++, .NET, PhysX…) that the container lacks.

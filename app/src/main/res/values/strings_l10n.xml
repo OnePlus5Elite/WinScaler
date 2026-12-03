@@ -1230,6 +1230,6 @@
     <string name="affinity_prime">Prime</string>
     <string name="affinity_unknown">Unknown</string>
     <string name="affinity_count">%1$d of %2$d selected</string>
-    <string name="affinity_group_selection">Select by core class</string>
     <string name="component_downloads">Component downloads</string>
+    <string name="l_sc_runtime_prepare_failed">Could not prepare the container for %1$s.</string>
 </resources>
