@@ -8,6 +8,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -33,6 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -351,7 +353,8 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
             shape = if (side) RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp)
                     else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
             color = look.containerColor,
-            tonalElevation = if (side) 0.dp else 1.dp
+            tonalElevation = if (side) 0.dp else 1.dp,
+            border = if (side) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null
         ) {
             Column(Modifier.fillMaxWidth()) {
                 // The handle: drag the sheet from here at any time.
