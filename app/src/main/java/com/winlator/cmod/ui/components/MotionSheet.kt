@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import com.winlator.cmod.R
 import com.winlator.cmod.ui.Motion
 import com.winlator.cmod.ui.MotionKind
 import kotlinx.coroutines.Job
@@ -131,7 +132,8 @@ fun MotionSheet(
 fun rememberOverlayRoot(): ViewGroup? {
     val host = LocalView.current
     return remember(host) {
-        (host.rootView.findViewById<ViewGroup>(android.R.id.content) ?: host.rootView as? ViewGroup)
+        (host.rootView.findViewById<ViewGroup>(R.id.MainWindowContent)
+            ?: host.rootView.findViewById<ViewGroup>(android.R.id.content) ?: host.rootView as? ViewGroup)
             ?.takeIf { it.width >= host.resources.displayMetrics.widthPixels * 0.9f }
     }
 }

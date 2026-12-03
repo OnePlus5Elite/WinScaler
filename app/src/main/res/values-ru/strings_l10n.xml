@@ -6,9 +6,8 @@
     <string name="l_wc_setup_bad_file">Файл не совпадает с оригинальным установщиком.</string>
     <string name="l_wc_setup_download_failed">Не удалось скачать установщик.</string>
     <string name="l_wc_setup_failed">Установка %1$s не завершилась (код выхода %2$s).</string>
-    <string name="l_wc_setup_access_file">Выберите оригинальный установщик Access Runtime 2007 (AccessRuntime.exe).</string>
+    <string name="l_wc_setup_access_missing">Установщик завершился, но Access Runtime 2007 не найден в контейнере.</string>
     <string name="l_wc_setup_opens_wine">Установщик запустится в этом контейнере.</string>
-    <string name="l_wc_setup_choose_file">Выбрать установщик</string>
     <string name="l_hud_settings">Настройки HUD</string>
     <string name="l_hud_show_metrics">Показывать метрики</string>
     <string name="l_hud_fps">FPS</string>
@@ -758,7 +757,7 @@
     <string name="l_wc_1_s_removed">%1$s удалён</string>
     <string name="l_wc_components_this_game_needs">Компоненты, нужные игре</string>
     <string name="l_wc_couldn_t_load_the_component_list">Не удалось загрузить список компонентов. Проверьте подключение.</string>
-    <string name="l_wc_found_in_the_game_s_exe">Найдены в exe и папке игры. Обычно они чинят игры, которые закрываются на старте или остаются без звука / видео.</string>
+    <string name="l_wc_found_in_the_game_s_exe">Отмечены компоненты, которые загружает игра. Пакеты из папки игры можно выбрать вручную.</string>
     <string name="l_wc_installed">Установлен</string>
     <string name="l_wc_not_now">Не сейчас</string>
     <string name="l_wc_all_components">Все компоненты</string>

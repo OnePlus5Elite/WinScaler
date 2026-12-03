@@ -68,6 +68,7 @@ object DependencyDetector {
         "vcredist2010" to "Visual C++ 2010", "vcredist2012" to "Visual C++ 2012",
         "vcredist2013" to "Visual C++ 2013", "vcredist2015" to "Visual C++ 2015-2017",
         "vcredist2019" to "Visual C++ 2019", "vcredist2022" to "Visual C++ 2015-2022",
+        "vcredist2022_dll" to "Visual C++ 2015-2022",
         "physx" to "NVIDIA PhysX", "oalinst" to "OpenAL", "xact" to "DirectX XACT audio",
         "xact_x64" to "DirectX XACT audio (x64)", "xna40" to "XNA Framework 4.0",
         "xna31" to "XNA Framework 3.1", "d3dx9" to "DirectX 9 (d3dx9)", "d3dx11" to "DirectX 11 (d3dx11)",
@@ -98,6 +99,33 @@ object DependencyDetector {
 
     /** Where [name] sits in the install-friendly order (unknown ones last). */
     fun orderOf(name: String): Int = INSTALL_ORDER.indexOf(name).let { if (it < 0) 999 else it }
+
+    private val vc14 = setOf("vcredist2015", "vcredist2019", "vcredist2022")
+    private val framework4 = setOf("dotnet40", "dotnet45", "dotnet452", "dotnet46", "dotnet461", "dotnet462", "dotnet472", "dotnet48")
+
+    /** Imports come first. Collapse only runtimes that share a compatible library family. */
+    fun selectForGame(imports: List<Recommendation>, folder: List<Recommendation>, available: Set<String>): List<Recommendation> {
+        val selected = LinkedHashMap<String, Recommendation>()
+        for (rec in imports + folder) {
+            val name = rec.componentName
+            val candidates = when (name.removeSuffix("_dll")) {
+                in vc14 -> listOf("vcredist2022_dll", "vcredist2022", name)
+                in framework4 -> listOf("dotnet48", name)
+                else -> listOf(name)
+            }
+            val component = candidates.firstOrNull { it in available } ?: continue
+            selected.putIfAbsent(component, rec.copy(componentName = component, label = labelOf(component)))
+        }
+        return selected.values.sortedWith(compareBy<Recommendation> { it.kind != Kind.IMPORT }
+            .thenBy { orderOf(it.componentName.removeSuffix("_dll")) })
+    }
+
+    fun isSatisfied(name: String, installed: Set<String>): Boolean = name in installed || when (name) {
+        "vcredist2022_dll" -> "vcredist2022" in installed
+        "vcredist2022" -> "vcredist2022_dll" in installed
+        "vcredist2005", "vcredist2008" -> "${name}_dll" in installed // the catalog uses identical recordings
+        else -> false
+    }
 
     /**
      * The catalog components an installer at [path] (a file path or a store's command line) installs,
@@ -253,10 +281,11 @@ object DependencyDetector {
         }
         // DirectX 11 helper DLLs the game ships (d3dx11_43.dll).
         if (D3DX11_RE.matches(name)) return listOf("d3dx11")
-        // DirectX 9 helper DLLs / d3dcompiler / June-2010 DX redist (DXVK provides core d3d9 but NOT
-        // these helper DLLs).
+        // D3DX9, D3DX11 and the compiler DLLs have distinct exports and filenames.
+        if (name == "d3dcompiler_42.dll") return listOf("d3dcompiler_42")
+        if (name == "d3dcompiler_43.dll") return listOf("d3dcompiler_43")
         if (name.startsWith("dxsetup") || name.startsWith("dxwebsetup") ||
-            D3DX9_RE.matches(name) || D3DCOMPILER_RE.matches(name) ||
+            D3DX9_RE.matches(name) ||
             (path.contains("directx") && name.endsWith(".exe"))
         ) return listOf("d3dx9")
         return emptyList()
@@ -273,7 +302,6 @@ object DependencyDetector {
     )
     private val D3DX9_RE = Regex("""d3dx9_\d+\.dll""")
     private val D3DX11_RE = Regex("""d3dx11_\d+\.dll""")
-    private val D3DCOMPILER_RE = Regex("""d3dcompiler_\d+\.dll""")
 
     /** Resolve a .NET component from installer/path text, or null when no version is discernible. */
     private fun dotnetComponent(s: String): String? = when {

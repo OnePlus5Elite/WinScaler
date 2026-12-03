@@ -187,6 +187,12 @@ object OfflineComponentInstaller {
         val notes = ArrayList<String>()
     }
 
+    /** Reuses an unpacked download when selected components use different DLLs from the same package. */
+    internal class Archives(val directory: File) : AutoCloseable {
+        val unpacked = HashMap<Pair<String, String>, File>()
+        override fun close() = OfflineTools.deleteTree(directory)
+    }
+
     /** One install at a time per container: every install starts by clearing the container's shared
      *  work folder, so a second one running beside it would delete the first one's downloads. */
     private val containerLocks = java.util.concurrent.ConcurrentHashMap<String, Any>()
@@ -196,17 +202,17 @@ object OfflineComponentInstaller {
      * [container]'s prefix. [onProgress] gets 0..1, [onStage] a line for what is happening.
      * Returns null on success, else why it failed.
      */
-    fun install(
+    internal fun install(
         context: Context, container: Container, c: Component,
         all: Map<String, Component> = ComponentCatalog.byName,
-        onProgress: (Float) -> Unit = {}, onStage: (String) -> Unit = {},
+        onProgress: (Float) -> Unit = {}, onStage: (String) -> Unit = {}, sharedArchives: Archives? = null,
     ): String? = synchronized(containerLocks.getOrPut(container.rootDir.absolutePath) { Any() }) {
-        installLocked(context, container, c, all, onProgress, onStage)
+        installLocked(context, container, c, all, onProgress, onStage, sharedArchives)
     }
 
     private fun installLocked(
         context: Context, container: Container, c: Component, all: Map<String, Component>,
-        onProgress: (Float) -> Unit, onStage: (String) -> Unit,
+        onProgress: (Float) -> Unit, onStage: (String) -> Unit, sharedArchives: Archives?,
     ): String? {
         val wine = File(container.rootDir, ".wine")
         if (!wine.isDirectory) return "Container has no Wine prefix yet — launch it once first."
@@ -224,7 +230,7 @@ object OfflineComponentInstaller {
         visit(c, 0)
         // Same filesystem as the prefix, so placing a file is a rename, not a second copy.
         val work = File(container.rootDir, ".yurnlator-components").apply { OfflineTools.deleteTree(this); mkdirs() }
-        val archives = HashMap<String, File>()
+        val archives = sharedArchives ?: Archives(work)
         return try {
             order.forEachIndexed { i, x ->
                 val lo = i.toFloat() / order.size
@@ -248,7 +254,7 @@ object OfflineComponentInstaller {
     }
 
     private fun installOne(
-        context: Context, wine: File, c: Component, work: File, archives: HashMap<String, File>,
+        context: Context, wine: File, c: Component, work: File, archives: Archives,
         onProgress: (Float) -> Unit, onStage: (String) -> Unit,
     ): String? {
         val stage = Stage(File(work, "stage-${c.name}").apply { OfflineTools.deleteTree(this); mkdirs() })
@@ -301,20 +307,22 @@ object OfflineComponentInstaller {
                 "download_archive", "archive_extract" -> {
                     val url = step.str("url")
                     if (url.startsWith("http")) {
-                        source = archives[url] ?: run {
+                        val sha256 = step.str("sha256")
+                        val key = url to sha256
+                        source = archives.unpacked[key] ?: run {
                             val name = url.substringBefore('?').substringAfterLast('/')
-                            val file = File(work, "a${archives.size}-$name")
+                            val slot = "a${archives.unpacked.size}"
+                            val file = File(archives.directory, "$slot-$name")
                             onStage("downloading $name")
                             if (!ComponentDownload.file(url, file) { f -> if (f >= 0) part(f * 0.7f) }) return "download failed: $name"
-                            val sha256 = step.str("sha256")
                             if (sha256.isNotEmpty() && !digest(file, "SHA-256").equals(sha256, ignoreCase = true))
                                 return "checksum mismatch: $name"
                             checksumNote(step, file, stage)
                             onStage("unpacking $name")
-                            val dir = File(work, "a${archives.size}-x").apply { mkdirs() }
+                            val dir = File(archives.directory, "$slot-x").apply { OfflineTools.deleteTree(this); mkdirs() }
                             if (!openArchive(engine, file, dir)) return "could not unpack $name"
                             file.delete()
-                            archives[url] = dir
+                            archives.unpacked[key] = dir
                             dir
                         }
                         named[step.str("file_name").ifEmpty { url.substringBefore('?').substringAfterLast('/') }] = source!!

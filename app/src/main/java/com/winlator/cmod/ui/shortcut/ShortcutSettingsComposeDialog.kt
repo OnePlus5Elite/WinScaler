@@ -18,10 +18,9 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.fragment.app.Fragment
 import com.winlator.cmod.container.Shortcut
+import com.winlator.cmod.ui.AppWindowMode
 import com.winlator.cmod.ui.theme.WinZTheme
 
 object ShortcutSettingsComposeDialog {
@@ -61,10 +60,7 @@ object ShortcutSettingsComposeDialog {
         dialog.show()
         dialog.window?.apply {
             setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-            WindowCompat.getInsetsController(this, decorView).apply {
-                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                hide(WindowInsetsCompat.Type.systemBars())
-            }
+            AppWindowMode.apply(fragment.requireContext(), this)
         }
     }
 }

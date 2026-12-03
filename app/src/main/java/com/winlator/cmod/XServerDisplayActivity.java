@@ -78,8 +78,6 @@ import java.util.concurrent.Executors;
 
 public class XServerDisplayActivity extends AppCompatActivity {
 
-    public static String NOTIFICATION_CHANNEL_ID = "Winlator";
-    public static int NOTIFICATION_ID = -1;
     XServerRendererView xServerView;
     InputControlsView inputControlsView;
     TouchpadView touchpadView;
@@ -230,9 +228,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
 
         inputControlsManager = new InputControlsManager(this);
         createXServer(lc.getScreenSize());
-        // MIDI sound font and the "running" notification: session/SessionServices.
+        // The container's MIDI sound font is loaded in the background.
         com.winlator.cmod.session.SessionServices.loadMidi(this, midiSoundFont, h -> midiHandler = h);
-        com.winlator.cmod.session.SessionServices.postRunningNotification(this, NOTIFICATION_CHANNEL_ID, NOTIFICATION_ID);
 
         String controlsProfile = shortcut != null ? shortcut.getExtra("controlsProfile", "") : "";
 

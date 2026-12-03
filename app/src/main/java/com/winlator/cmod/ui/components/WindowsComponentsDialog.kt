@@ -5,14 +5,11 @@ import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
 import android.content.Context
 import android.graphics.drawable.ColorDrawable
-import android.net.Uri
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentDialog
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -73,13 +70,17 @@ import com.winlator.cmod.components.ComponentPrograms
 import com.winlator.cmod.components.ComponentUninstaller
 import com.winlator.cmod.components.DependencyDetector
 import com.winlator.cmod.components.GameImports
+import com.winlator.cmod.components.OfflineComponentInstaller
 import com.winlator.cmod.components.PrefixInstalledDetector
 import com.winlator.cmod.container.Container
+import com.winlator.cmod.ui.AppWindowMode
 import com.winlator.cmod.ui.theme.WinZTheme
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.nio.file.Files
 
 /**
  * Windows components to download into a container (Visual C++, .NET, DirectX parts, PhysX, XNA,
@@ -143,15 +144,12 @@ object WindowsComponentsDialog {
         val catalog = ComponentCatalog.load().associateBy { it.name }
         if (catalog.isEmpty()) return null
         val have = installedNames(context, container)
-        val found = LinkedHashMap<String, DependencyDetector.Recommendation>()
-        val folder = runCatching { DependencyDetector.detectForExe(exe) }.getOrDefault(emptyList())
-        (runCatching { GameImports.detect(exe) }.getOrDefault(emptyList()) + folder)
-            .forEach { r -> if (r.componentName !in found) found[r.componentName] = r }
-        android.util.Log.i("WindowsComponents", "${exe.name}: found ${found.keys}, container has $have")
-        return found.values.filter { r ->
-            val c = catalog[r.componentName] ?: return@filter false
-            (withInstalled || r.componentName !in have) && ComponentInstaller.isInstallable(c)
-        }.sortedBy { DependencyDetector.orderOf(it.componentName) }
+        val imports = runCatching { GameImports.detect(exe) }.getOrDefault(emptyList())
+        val folder = if (withInstalled) runCatching { DependencyDetector.detectForExe(exe) }.getOrDefault(emptyList()) else emptyList()
+        val available = catalog.filterValues { ComponentInstaller.isInstallable(it) }.keys
+        return DependencyDetector.selectForGame(imports, folder, available).filter { r ->
+            withInstalled || !DependencyDetector.isSatisfied(r.componentName, have)
+        }
     }
 
     private fun installedNames(context: Context, container: Container): Set<String> =
@@ -166,7 +164,8 @@ object WindowsComponentsDialog {
             decorView.setPadding(0, 0, 0, 0)
             clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
             setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-            WindowCompat.setDecorFitsSystemWindows(this, false)
+            WindowCompat.setDecorFitsSystemWindows(this, !AppWindowMode.isFullscreen(context))
+            AppWindowMode.apply(context, this)
         }
         dialog.setContentView(ComposeView(context).apply {
             setContent { WinZTheme { ComponentsScreen(container, exe, recs, dialog::dismiss) } }
@@ -191,8 +190,11 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
     var query by remember { mutableStateOf("") }
     var onlyInstalled by remember { mutableStateOf(false) }
     var job by remember { mutableStateOf<Job?>(null) }
-    var fileComponent by remember { mutableStateOf<Component?>(null) }
-    val selected = remember { mutableStateListOf<String>().apply { addAll(recs.map { it.componentName }) } }
+    val selected = remember(recs) {
+        mutableStateListOf<String>().apply {
+            addAll(recs.filter { it.kind == DependencyDetector.Kind.IMPORT }.map { it.componentName })
+        }
+    }
 
     suspend fun refreshInstalled() {
         installed = withContext(Dispatchers.IO) {
@@ -213,7 +215,7 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
 
     LaunchedEffect(ComponentExecInstaller.revision.intValue) { refreshInstalled() }
 
-    fun launchSetup(component: Component, file: Uri? = null) {
+    fun launchSetup(component: Component) {
         scope.launch {
             job = Job(component.name)
             val key = "wincomp:${component.name}"
@@ -221,7 +223,7 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
             com.winlator.cmod.components.ComponentDownload.cancelled = false
             com.winlator.cmod.components.ComponentDownload.trackKey = key
             try {
-                val setup = withContext(Dispatchers.IO) { ComponentExecInstaller.prepare(context, container, component, file) }
+                val setup = withContext(Dispatchers.IO) { ComponentExecInstaller.prepare(container, component) }
                 ComponentExecInstaller.launch(context, setup)
             } catch (e: Exception) {
                 Toast.makeText(context, e.message ?: component.name, Toast.LENGTH_LONG).show()
@@ -233,14 +235,7 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
         }
     }
 
-    val installerPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        val component = fileComponent
-        fileComponent = null
-        if (uri != null && component != null) launchSetup(component, uri)
-    }
-
-    /** Installs [names] one after another; returns the lines to show. */
-    suspend fun install(names: List<String>): List<String> {
+    suspend fun installComponents(names: List<String>, archives: OfflineComponentInstaller.Archives?): List<String> {
         val byName = catalog.orEmpty().associateBy { it.name }
         val out = ArrayList<String>()
         for (name in names) {
@@ -253,7 +248,7 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
             val error = try {
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        ComponentInstaller.install(context, container, c, { f -> j.progress = f }) { s -> j.stage = s }
+                        ComponentInstaller.install(context, container, c, { f -> j.progress = f }, archives) { s -> j.stage = s }
                     }.getOrElse { it.message ?: it.javaClass.simpleName }
                 }
             } finally {
@@ -269,9 +264,25 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
                 out += uiStr(R.string.l_wc_1_s_installed, DependencyDetector.labelOf(name))
             } else out += "${DependencyDetector.labelOf(name)}: $error"
         }
-        job = null
         refreshInstalled()
         return out
+    }
+
+    /** Installs [names] in order and releases any archives shared by them. */
+    suspend fun install(names: List<String>): List<String> {
+        job = names.firstOrNull()?.let(::Job)
+        var archives: OfflineComponentInstaller.Archives? = null
+        return try {
+            if (names.size > 1) withContext(Dispatchers.IO) {
+                archives = runCatching {
+                    OfflineComponentInstaller.Archives(Files.createTempDirectory(context.cacheDir.toPath(), "wincomp-archives-").toFile())
+                }.getOrNull()
+            }
+            installComponents(names, archives)
+        } finally {
+            withContext(NonCancellable + Dispatchers.IO) { archives?.close() }
+            job = null
+        }
     }
 
     fun report(lines: List<String>) {
@@ -321,7 +332,7 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 items(recs, key = { "rec-" + it.componentName }) { r ->
-                    val done = r.componentName in installed
+                    val done = DependencyDetector.isSatisfied(r.componentName, installed)
                     Row(Modifier.fillMaxWidth().clickable(enabled = !done && job == null) {
                         if (r.componentName in selected) selected.remove(r.componentName) else selected.add(r.componentName)
                     }, verticalAlignment = Alignment.CenterVertically) {
@@ -336,7 +347,7 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
                 }
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val todo = selected.filter { it !in installed }
+                        val todo = selected.filterNot { DependencyDetector.isSatisfied(it, installed) }
                         Button(enabled = job == null && todo.isNotEmpty(), onClick = { scope.launch { report(install(todo)) } }) {
                             Text(uiStr(R.string.l_wc_install_selected_1_s, todo.size))
                         }
@@ -367,11 +378,8 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
                 val nativeSetup = ComponentExecInstaller.supports(c) && !ComponentInstaller.isInstallable(c)
                 ComponentRow(c, c.name in installed, job == null, nativeSetup,
                     install = {
-                        if (!nativeSetup) scope.launch { report(install(listOf(c.name))) }
-                        else if (ComponentExecInstaller.needsInstallerFile(c)) {
-                            fileComponent = c
-                            installerPicker.launch(arrayOf("*/*"))
-                        } else launchSetup(c)
+                        if (nativeSetup) launchSetup(c)
+                        else scope.launch { report(install(listOf(c.name))) }
                     },
                     remove = {
                         scope.launch {
@@ -397,7 +405,6 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
 @Composable
 private fun ComponentRow(c: Component, installed: Boolean, idle: Boolean, nativeSetup: Boolean, install: () -> Unit, remove: () -> Unit) {
     val blocked = if (nativeSetup) null else remember(c) { ComponentInstaller.blockedReason(c) }
-    val useFile = nativeSetup && ComponentExecInstaller.needsInstallerFile(c)
     Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, if (installed) MaterialTheme.colorScheme.primary.copy(.45f) else MaterialTheme.colorScheme.outlineVariant)) {
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -408,15 +415,13 @@ private fun ComponentRow(c: Component, installed: Boolean, idle: Boolean, native
                     color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (!installed && blocked != null) Text(if (blocked.contains("installer step")) uiStr(R.string.l_wc_needs_its_own_setup_not_yet) else blocked,
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
-                if (!installed && nativeSetup) Text(uiStr(if (useFile) R.string.l_wc_setup_access_file else R.string.l_wc_setup_opens_wine),
+                if (!installed && nativeSetup) Text(uiStr(R.string.l_wc_setup_opens_wine),
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.width(8.dp))
             when {
                 installed -> TextButton(enabled = idle, onClick = remove) { Text(uiStr(R.string.l_ctr_remove)) }
-                blocked == null -> OutlinedButton(enabled = idle, onClick = install) {
-                    Text(uiStr(if (useFile) R.string.l_wc_setup_choose_file else R.string.l_ob_install))
-                }
+                blocked == null -> OutlinedButton(enabled = idle, onClick = install) { Text(uiStr(R.string.l_ob_install)) }
             }
         }
     }

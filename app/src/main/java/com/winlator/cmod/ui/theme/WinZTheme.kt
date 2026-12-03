@@ -30,7 +30,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.graphics.ColorUtils
 import androidx.drawerlayout.widget.DrawerLayout
@@ -38,6 +37,8 @@ import androidx.preference.PreferenceManager
 import com.google.android.material.navigation.NavigationView
 import com.winlator.cmod.R
 import com.winlator.cmod.MainActivity
+import com.winlator.cmod.XServerDisplayActivity
+import com.winlator.cmod.ui.AppWindowMode
 
 enum class WinlatorThemeType(
     val id: String,
@@ -306,7 +307,7 @@ private val WinlatorShapes = Shapes(
 fun WinlatorTheme(content: @Composable () -> Unit) {
     val theme = WinlatorThemeManager.currentTheme()
     val colors = winlatorColorScheme(theme)
-    HideSystemBars(theme)
+    ApplySystemBarAppearance(theme)
     ApplyLegacyChrome(colors)
     MaterialTheme(colorScheme = colors, typography = WinlatorTypography, shapes = WinlatorShapes) {
         Surface(
@@ -335,24 +336,21 @@ fun WinZOverlayTheme(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun HideSystemBars(theme: WinlatorThemeType) {
-    val activity = LocalContext.current.findActivity()
+private fun ApplySystemBarAppearance(theme: WinlatorThemeType) {
+    val activity = LocalContext.current.findActivity() ?: return
     val colors = winlatorColorScheme(theme)
     DisposableEffect(activity, theme) {
-        val window = activity?.window
-        if (window != null) {
-            window.statusBarColor = colors.background.toArgb()
-            window.navigationBarColor = colors.background.toArgb()
-            val controller = WindowInsetsControllerCompat(window, window.decorView)
-            if (activity !is MainActivity) {
-                WindowCompat.setDecorFitsSystemWindows(window, false)
-                controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                controller.hide(WindowInsetsCompat.Type.systemBars())
-            }
-            val light = theme == WinlatorThemeType.WHITE
-            controller.isAppearanceLightStatusBars = light
-            controller.isAppearanceLightNavigationBars = light
+        val window = activity.window
+        window.statusBarColor = colors.background.toArgb()
+        window.navigationBarColor = colors.background.toArgb()
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        if (activity !is MainActivity && activity !is XServerDisplayActivity) {
+            WindowCompat.setDecorFitsSystemWindows(window, !AppWindowMode.isFullscreen(activity))
+            AppWindowMode.apply(activity, window)
         }
+        val light = theme == WinlatorThemeType.WHITE
+        controller.isAppearanceLightStatusBars = light
+        controller.isAppearanceLightNavigationBars = light
         onDispose { }
     }
 }

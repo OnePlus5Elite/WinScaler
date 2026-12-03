@@ -6,7 +6,6 @@ import android.os.Build;
 import android.util.Rational;
 import android.view.View;
 
-import androidx.core.app.NotificationManagerCompat;
 import androidx.core.view.GravityCompat;
 import androidx.preference.PreferenceManager;
 
@@ -113,7 +112,6 @@ final class GameLifecycle {
         if (exiting) return;
         exiting = true;
         com.winlator.cmod.core.RendererDriverGuard.disarm(a);
-        NotificationManagerCompat.from(a).cancel(XServerDisplayActivity.NOTIFICATION_ID);
         boolean removeLoadingBar = PreferenceManager.getDefaultSharedPreferences(a)
                 .getBoolean("remove_loading_bar_when_booting_games", false);
         if (!removeLoadingBar) a.preloaderDialog.showOnUiThread(R.string.shutdown);

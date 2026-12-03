@@ -47,9 +47,10 @@ object ComponentInstaller {
     fun install(context: Context, container: Container, c: Component, onProgress: (Float) -> Unit): String? =
         install(context, container, c, onProgress) {}
 
-    fun install(context: Context, container: Container, c: Component, onProgress: (Float) -> Unit, onStage: (String) -> Unit): String? {
+    internal fun install(context: Context, container: Container, c: Component, onProgress: (Float) -> Unit,
+                         sharedArchives: OfflineComponentInstaller.Archives? = null, onStage: (String) -> Unit): String? {
         val error = if (OfflineComponentInstaller.canInstall(c)) {
-            OfflineComponentInstaller.install(context, container, c, onProgress = onProgress, onStage = onStage)
+            OfflineComponentInstaller.install(context, container, c, onProgress = onProgress, onStage = onStage, sharedArchives = sharedArchives)
         } else {
             installSteps(context, container, c, onProgress)
         }

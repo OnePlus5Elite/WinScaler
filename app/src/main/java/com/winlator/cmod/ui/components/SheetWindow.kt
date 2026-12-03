@@ -6,8 +6,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
+import com.winlator.cmod.ui.AppWindowMode
 
 /**
  * Sheets and full-screen dialogs open in their own window, which by default shows the
@@ -25,6 +24,11 @@ fun KeepDialogFullscreen() {
             v = (v as? View)?.parent
         }
         window?.let { w ->
+            if (!AppWindowMode.isFullscreen(view.context)) {
+                WindowCompat.setDecorFitsSystemWindows(w, true)
+                AppWindowMode.apply(view.context, w)
+                return@let
+            }
             WindowCompat.setDecorFitsSystemWindows(w, false)
             // A dialog window stops below the status bar by default. Once the bars come back (the
             // keyboard opens, a swipe) the screen beneath showed through that strip (the
@@ -36,10 +40,7 @@ fun KeepDialogFullscreen() {
                     a.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             }
             w.addFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
-            WindowInsetsControllerCompat(w, w.decorView).apply {
-                hide(WindowInsetsCompat.Type.systemBars())
-                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            }
+            AppWindowMode.apply(view.context, w)
         }
         onDispose { }
     }

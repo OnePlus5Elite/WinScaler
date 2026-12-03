@@ -25,7 +25,6 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.ProgressBar;
-import android.app.NotificationChannel;
 import android.app.NotificationManager;
 
 import androidx.annotation.IntRange;
@@ -41,12 +40,12 @@ import androidx.core.view.GravityCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import com.winlator.cmod.ui.Motion;
 import com.winlator.cmod.ui.MotionKind;
+import com.winlator.cmod.ui.AppWindowMode;
 import androidx.preference.PreferenceManager;
 
 import com.google.android.material.navigation.NavigationView;
@@ -60,7 +59,6 @@ import com.winlator.cmod.container.ContainerManager;
 import com.winlator.cmod.container.Shortcut;
 import com.winlator.cmod.core.WineThemeManager;
 import com.winlator.cmod.xenvironment.ImageFsInstaller;
-import com.winlator.cmod.services.NotificationService;
 
 import java.io.File;
 import java.util.List;
@@ -68,13 +66,10 @@ import java.util.List;
 public class MainActivity extends AppCompatActivity implements NavigationView.OnNavigationItemSelectedListener {
     public static final @IntRange(from = 1, to = 19) byte CONTAINER_PATTERN_COMPRESSION_LEVEL = 9;
     public static final int PERMISSION_WRITE_EXTERNAL_STORAGE_REQUEST_CODE = 500;
-    public static final int PERMISSION_POST_NOTIFICATIONS_REQUEST_CODE = 501;
     public static final byte OPEN_FILE_REQUEST_CODE = 2;
     public static final byte EDIT_INPUT_CONTROLS_REQUEST_CODE = 3;
     public static final byte OPEN_DIRECTORY_REQUEST_CODE = 4;
     public static final byte OPEN_IMAGE_REQUEST_CODE = 5;
-    public static final String NOTIFICATION_CHANNEL_ID = "Winlator";
-    public static final int NOTIFICATION_ID = 100;
     private static final String ORIENTATION_MODE_AUTO = "auto";
     private static final String ORIENTATION_MODE_VERTICAL = "vertical";
     private static final String ORIENTATION_MODE_HORIZONTAL = "horizontal";
@@ -85,7 +80,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     public final PreloaderDialog preloaderDialog = new PreloaderDialog(this);
     private boolean editInputControls = false;
     private int selectedProfileId;
-    private Intent notificationService;
     private SharedPreferences sharedPreferences;
     private ContainerManager containerManager;
     private boolean isDarkMode;
@@ -96,16 +90,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private int currentTop;
     /** Input Controls and File Manager open from a tab (Settings, the Library's "Add"): that tab, else 0. */
     private int subScreenParent;
-
-    private void createNotificationChannel() {
-        String name = "YurNLator";
-        String description = "YurNLator X server messages";
-        int importance = NotificationManager.IMPORTANCE_LOW;
-        NotificationChannel channel = new NotificationChannel(NOTIFICATION_CHANNEL_ID, name, importance);
-        channel.setDescription(description);
-        NotificationManager notificationManager = getSystemService(NotificationManager.class);
-        notificationManager.createNotificationChannel(channel);
-    }
 
     @Override
     protected void onResume() {
@@ -143,7 +127,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         super.onCreate(savedInstanceState);
         // Last crash (also from the game screen), once, with Share / Copy for testers.
         getWindow().getDecorView().post(() -> com.winlator.cmod.core.CrashReports.checkOnLaunch(this));
-        applyImmersiveMode();
+        updateSystemBars();
 
         if (!sharedPreferences.getBoolean(OnboardingActivity.PREF_ONBOARDING_COMPLETE, false)) {
             startActivity(new Intent(this, OnboardingActivity.class));
@@ -151,9 +135,9 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             return;
         }
 
-        notificationService = new Intent(this, NotificationService.class);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED))
-            createNotificationChannel();
+        NotificationManager notifications = getSystemService(NotificationManager.class);
+        notifications.cancel(100); // Older builds' idle notification.
+        notifications.cancel(-1);  // Older builds' running-container notification.
 
         boolean isBigPictureModeEnabled = sharedPreferences.getBoolean("enable_big_picture_mode", false);
 
@@ -240,10 +224,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             navigationView.setCheckedItem(menuItemId);
             selectBottomDestination(menuItemId);
 
-            if (!ImageFsInstaller.installIfNeeded(this, () -> requestAppPermissions())) {
-                if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
-                    startForegroundService(notificationService);
-            }
+            ImageFsInstaller.installIfNeeded(this, this::requestAppPermissions);
         }
     }
 
@@ -280,10 +261,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
 
-        if (requestCode == PERMISSION_POST_NOTIFICATIONS_REQUEST_CODE) {
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED)
-                startForegroundService(notificationService);
-        } else if (requestCode == PERMISSION_WRITE_EXTERNAL_STORAGE_REQUEST_CODE) {
+        if (requestCode == PERMISSION_WRITE_EXTERNAL_STORAGE_REQUEST_CODE) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED)
                 requestAppPermissions();
             else
@@ -334,18 +312,11 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         boolean hasWritePermission = ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
         boolean hasReadPermission = ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
         boolean hasManageStoragePermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.R || Environment.isExternalStorageManager();
-        boolean hasPostNotificationPermission = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
 
         if (!hasWritePermission || !hasReadPermission) {
             String[] permissions = new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE};
             ActivityCompat.requestPermissions(this, permissions, PERMISSION_WRITE_EXTERNAL_STORAGE_REQUEST_CODE);
             return;
-        }
-
-        if (!hasPostNotificationPermission) {
-            createNotificationChannel();
-            String[] permissions = new String[]{Manifest.permission.POST_NOTIFICATIONS};
-            ActivityCompat.requestPermissions(this, permissions, PERMISSION_POST_NOTIFICATIONS_REQUEST_CODE);
         }
 
         if (!hasManageStoragePermission) {
@@ -572,61 +543,37 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         onNavigationItemSelected(destination);
     }
 
-    private void applyImmersiveMode() {
+    public void updateSystemBars() {
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        View decor = getWindow().getDecorView();
-        WindowInsetsControllerCompat controller =
-                new WindowInsetsControllerCompat(getWindow(), decor);
-        controller.setSystemBarsBehavior(systemBarsBehavior(ViewCompat.getRootWindowInsets(decor)));
-        controller.hide(WindowInsetsCompat.Type.systemBars());
+        AppWindowMode.apply(this, getWindow());
+        View content = findViewById(R.id.MainWindowContent);
+        if (content != null) ViewCompat.requestApplyInsets(content);
     }
 
-    private static int systemBarsBehavior(WindowInsetsCompat insets) {
-        if (insets != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            Insets tappable = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.tappableElement());
-            if (tappable.left > 0 || tappable.right > 0 || tappable.bottom > 0) {
-                // Revealed navigation buttons must still have room beside the app controls.
-                return WindowInsetsControllerCompat.BEHAVIOR_DEFAULT;
-            }
-        }
-        return WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE;
-    }
+    private Insets lastImeInsets = Insets.NONE;
 
     private WindowInsetsCompat applyMainWindowInsets(View view, WindowInsetsCompat insets) {
-        // The notification shade takes focus. Keep the existing layout while it is open.
-        if (view.hasWindowFocus()) {
-            WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), view);
-            int behavior = systemBarsBehavior(insets);
-            if (controller.getSystemBarsBehavior() != behavior) controller.setSystemBarsBehavior(behavior);
-            Insets navigation = insets.getInsets(WindowInsetsCompat.Type.navigationBars());
-            Insets buttons = navigation;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                Insets tappable = insets.getInsets(WindowInsetsCompat.Type.tappableElement());
-                buttons = Insets.of(Math.min(navigation.left, tappable.left), 0,
-                        Math.min(navigation.right, tappable.right),
-                        Math.min(navigation.bottom, tappable.bottom));
-            }
-            Insets other = insets.getInsets(WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
-            Insets padding = Insets.max(buttons, other);
-            if (view.getPaddingLeft() != padding.left || view.getPaddingTop() != padding.top
-                    || view.getPaddingRight() != padding.right || view.getPaddingBottom() != padding.bottom) {
-                view.setPadding(padding.left, padding.top, padding.right, padding.bottom);
-            }
+        // The notification shade is a separate window. Reserve stable system-bar space only
+        // when fullscreen is off, and keep the last keyboard inset while the shade has focus.
+        if (view.hasWindowFocus()) lastImeInsets = insets.getInsets(WindowInsetsCompat.Type.ime());
+        int fixedInsets = WindowInsetsCompat.Type.displayCutout();
+        if (!AppWindowMode.isFullscreen(this)) fixedInsets |= WindowInsetsCompat.Type.systemBars();
+        Insets padding = Insets.max(lastImeInsets, insets.getInsetsIgnoringVisibility(fixedInsets));
+        if (view.getPaddingLeft() != padding.left || view.getPaddingTop() != padding.top
+                || view.getPaddingRight() != padding.right || view.getPaddingBottom() != padding.bottom) {
+            view.setPadding(padding.left, padding.top, padding.right, padding.bottom);
         }
         return new WindowInsetsCompat.Builder(insets)
                 .setInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
                         | WindowInsetsCompat.Type.ime(), Insets.NONE)
+                .setInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout(), Insets.NONE)
                 .build();
     }
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) {
-            applyImmersiveMode();
-            View content = findViewById(R.id.MainWindowContent);
-            if (content != null) ViewCompat.requestApplyInsets(content);
-        }
+        if (hasFocus) updateSystemBars();
     }
 
     public void setDetailMode(boolean detail) {

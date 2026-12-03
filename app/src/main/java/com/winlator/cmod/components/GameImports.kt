@@ -87,7 +87,7 @@ object GameImports {
         if (n == "mfc42.dll" || n == "mfc42u.dll") return listOf("mfc42")
         VC_RUNTIME.find(n)?.let { m -> return listOfNotNull(VC_BY_VERSION[m.groupValues[1]]) }
         return when {
-            n.startsWith("vcruntime140") -> listOf("vcredist2022")
+            n.startsWith("vcruntime140") || n.startsWith("msvcp140_") -> listOf("vcredist2022")
             n == "msvbvm60.dll" -> listOf("vbrun6")
             n.startsWith("d3dx9_") -> listOf("d3dx9")
             n.startsWith("d3dx11_") -> listOf("d3dx11")

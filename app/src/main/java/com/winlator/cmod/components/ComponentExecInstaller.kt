@@ -2,12 +2,12 @@ package com.winlator.cmod.components
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.util.Log
 import android.widget.Toast
 import androidx.compose.runtime.mutableIntStateOf
 import com.winlator.cmod.R
 import com.winlator.cmod.XServerDisplayActivity
+import com.winlator.cmod.components.offline.PrefixPlacer
 import com.winlator.cmod.container.Container
 import com.winlator.cmod.core.WineRegistryEditor
 import com.winlator.cmod.ui.UiStrings
@@ -22,6 +22,8 @@ object ComponentExecInstaller {
     private const val EXTRA_TOKEN = "component_setup_token"
     private const val SETUP_DIRECTORY = "YurNLator-Setup-"
     private const val ACCESS_RUNTIME = "art2k7min"
+    // Archived Microsoft installer, matching the Access 2007 Runtime recipe in Winetricks.
+    private const val ACCESS_SOURCE = "https://web.archive.org/web/20171024190041id_/http://download.microsoft.com/download/D/2/A/D2A2FC8B-0447-491C-A5EF-E8AA3A74FB98/AccessRuntime.exe"
     private const val MIRROR = "https://github.com/The412Banner/winlator-contents/releases/download/system-libraries-v1/"
 
     private val arguments = mapOf(
@@ -46,12 +48,12 @@ object ComponentExecInstaller {
     internal val revision = mutableIntStateOf(0)
 
     fun supports(component: Component): Boolean = component.name in arguments
-    fun needsInstallerFile(component: Component): Boolean = component.name == ACCESS_RUNTIME
     fun pendingComponentName(context: Context): String? = active?.name
 
     /** Prepares one setup without starting Wine. The catalog cannot supply shell arguments. */
-    internal fun prepare(context: Context, container: Container, component: Component, file: Uri?): Setup {
+    internal fun prepare(container: Container, component: Component): Setup {
         val args = arguments.getValue(component.name)
+        val source = if (component.name == ACCESS_RUNTIME) ACCESS_SOURCE else "$MIRROR${component.name}.exe"
         val drive = File(container.rootDir, ".wine/drive_c")
         check(drive.isDirectory) { UiStrings.get(R.string.l_wc_no_prefix) }
         val token = UUID.randomUUID().toString()
@@ -63,14 +65,8 @@ object ComponentExecInstaller {
         try {
             check(setup.directory.mkdir())
             val installer = File(setup.directory, "setup.exe")
-            if (needsInstallerFile(component)) {
-                checkNotNull(file)
-                val input = checkNotNull(context.contentResolver.openInputStream(file))
-                input.use { from -> installer.outputStream().use { to -> from.copyTo(to) } }
-            } else {
-                check(ComponentDownload.file("$MIRROR${component.name}.exe", installer) {}) {
-                    UiStrings.get(R.string.l_wc_setup_download_failed)
-                }
+            check(ComponentDownload.file(source, installer) {}) {
+                UiStrings.get(R.string.l_wc_setup_download_failed)
             }
             RandomAccessFile(installer, "r").use {
                 check(it.length() > 64 && it.readUnsignedShort() == 0x4d5a) { UiStrings.get(R.string.l_wc_setup_bad_file) }
@@ -127,7 +123,9 @@ object ComponentExecInstaller {
     @JvmStatic fun finish(context: Context, container: Container, intent: Intent) {
         val setup = find(container, intent) ?: return
         val status = runCatching { setup.resultFile.readText().trim().toIntOrNull() }.getOrNull()
-        val success = status == 0 || status == 3010 || status == 1641
+        val completed = status == 0 || status == 3010 || status == 1641
+        val missingAccess = completed && setup.name == ACCESS_RUNTIME && !hasAccessRuntime(container)
+        val success = completed && !missingAccess
         try {
             setup.resultFile.delete()
             if (success) {
@@ -140,11 +138,22 @@ object ComponentExecInstaller {
             discard(setup)
         }
         val label = DependencyDetector.labelOf(setup.name)
-        val message = if (success) UiStrings.get(R.string.l_wc_1_s_installed, label)
-            else UiStrings.get(R.string.l_wc_setup_failed, label, status?.toString() ?: "—")
+        val message = when {
+            success -> UiStrings.get(R.string.l_wc_1_s_installed, label)
+            missingAccess -> UiStrings.get(R.string.l_wc_setup_access_missing)
+            else -> UiStrings.get(R.string.l_wc_setup_failed, label, status?.toString() ?: "—")
+        }
         android.os.Handler(android.os.Looper.getMainLooper()).post {
             revision.intValue++
             Toast.makeText(context.applicationContext, message, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun hasAccessRuntime(container: Container): Boolean {
+        val drive = File(container.rootDir, ".wine/drive_c")
+        return listOf("Program Files (x86)", "Program Files").any { base ->
+            runCatching { PrefixPlacer.resolve(drive, "$base/Microsoft Office/Office12/MSACCESS.EXE").isFile }
+                .getOrDefault(false)
         }
     }
 

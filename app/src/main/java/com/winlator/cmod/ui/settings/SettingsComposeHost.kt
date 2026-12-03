@@ -84,6 +84,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.winlator.cmod.MainActivity
 import com.winlator.cmod.R
+import com.winlator.cmod.ui.AppWindowMode
 import com.winlator.cmod.ui.LandscapeMainNavigation
 import com.winlator.cmod.ui.theme.WinZTheme
 import com.winlator.cmod.ui.theme.WinlatorThemePreferenceCard
@@ -101,6 +102,7 @@ data class SettingsModel(
     val soundFonts: List<SettingChoice>,
     val winlatorPath: String,
     val shortcutPath: String,
+    val appFullscreen: Boolean,
     val bigPicture: Boolean,
     val cursorSpeedPercent: Int,
     val cursorLock: Boolean,
@@ -197,6 +199,13 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
             item("appearance-title") { SectionTitle(uiStr(R.string.l_set_appearance)) }
             item("language") { AppLanguagePreferenceCard() }
             item("theme") { WinlatorThemePreferenceCard() }
+            item("fullscreen") {
+                GroupCard {
+                    ToggleRow(uiStr(R.string.pref_fullscreen), model.appFullscreen) {
+                        callbacks.onBooleanChanged(AppWindowMode.FULLSCREEN, it)
+                    }
+                }
+            }
             item("gpu-profile") { GpuProfilePreferenceCard() }
 
             item("environment-title") { SectionTitle(uiStr(R.string.l_set_environments)) }

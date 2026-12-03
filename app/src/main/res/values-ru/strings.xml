@@ -17,6 +17,7 @@
     <string name="unable_to_install_system_files">Не удалось установить системные файлы</string>
     <string name="keyboard">Клавиатура</string>
     <string name="toggle_fullscreen">Полный экран</string>
+    <string name="pref_fullscreen">Полноэкранный режим</string>
     <string name="exit">Выход</string>
     <string name="no_control_element_selected">Элемент управления не выбран</string>
     <string name="scale">Масштаб</string>

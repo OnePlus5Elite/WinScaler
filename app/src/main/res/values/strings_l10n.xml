@@ -6,9 +6,8 @@
     <string name="l_wc_setup_bad_file">This file does not match the expected installer.</string>
     <string name="l_wc_setup_download_failed">The installer could not be downloaded.</string>
     <string name="l_wc_setup_failed">%1$s installation did not complete (exit code %2$s).</string>
-    <string name="l_wc_setup_access_file">Select an original Access Runtime 2007 installer (AccessRuntime.exe).</string>
+    <string name="l_wc_setup_access_missing">Setup completed, but Access Runtime 2007 was not found in the container.</string>
     <string name="l_wc_setup_opens_wine">Runs its installer in this container.</string>
-    <string name="l_wc_setup_choose_file">Choose installer</string>
     <string name="l_hud_settings">HUD Settings</string>
     <string name="l_hud_show_metrics">Show metrics</string>
     <string name="l_hud_fps">FPS</string>
@@ -758,7 +757,7 @@
     <string name="l_wc_1_s_removed">%1$s removed</string>
     <string name="l_wc_components_this_game_needs">Components this game needs</string>
     <string name="l_wc_couldn_t_load_the_component_list">Couldn\'t load the component list. Check the connection.</string>
-    <string name="l_wc_found_in_the_game_s_exe">Found in the game\'s exe and folder. They usually fix games that close at start or miss sound / video.</string>
+    <string name="l_wc_found_in_the_game_s_exe">Components detected in the game executable are selected. You can also select packages found in the game folder.</string>
     <string name="l_wc_installed">Installed</string>
     <string name="l_wc_not_now">Not now</string>
     <string name="l_wc_all_components">All components</string>
