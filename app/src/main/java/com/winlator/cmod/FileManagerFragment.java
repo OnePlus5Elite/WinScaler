@@ -47,6 +47,8 @@ import com.winlator.cmod.core.ExeIconExtractor;
 import com.winlator.cmod.core.FileUtils;
 import com.winlator.cmod.core.StringUtils;
 import com.winlator.cmod.core.WineUtils;
+import com.winlator.cmod.store.GameMetadata;
+import com.winlator.cmod.store.StoreShortcuts;
 import com.winlator.cmod.ui.FileManagerLandscapeNavHost;
 import com.winlator.cmod.ui.WinZBottomNavigationView;
 import com.winlator.cmod.ui.theme.WinlatorLegacyTheme;
@@ -60,7 +62,6 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -942,16 +943,19 @@ public class FileManagerFragment extends Fragment {
                 return;
             }
 
-            String displayName = getSmartDisplayName(file);
+            String title = GameMetadata.titleForFile(requireContext(), container, file);
+            File desktopFile = StoreShortcuts.desktopFor(container, title, file);
+            if (desktopFile.isFile()) {
+                Toast.makeText(getContext(), UiStrings.get(R.string.l_fm_game_added_to_library), Toast.LENGTH_SHORT).show();
+                return;
+            }
+            String displayName = FileUtils.getBasename(desktopFile.getName());
             String unixPath = file.getAbsolutePath();
             String winePrefix = getContainerWineHome(container) + "/.wine";
-            File shortcutsDir = container.getDesktopDir();
-            if (!shortcutsDir.exists()) shortcutsDir.mkdirs();
-            File desktopFile = new File(shortcutsDir, displayName + ".desktop");
 
             try (PrintWriter writer = new PrintWriter(new FileWriter(desktopFile))) {
                 writer.println("[Desktop Entry]");
-                writer.println("Name=" + displayName);
+                writer.println("Name=" + title.replaceAll("[\\r\\n]+", " "));
                 writer.println("Exec=env WINEPREFIX=\"" + winePrefix + "\" wine \"" + unixPath + "\"");
                 writer.println("Type=Application");
                 writer.println("Icon=" + displayName);
@@ -1275,58 +1279,6 @@ public class FileManagerFragment extends Fragment {
             actions.get(position).callback.run();
         });
         popup.show();
-    }
-
-    private String getSmartDisplayName(File file) {
-        // The game's own name from the exe's version info ("hl2.exe" -> "Half-Life 2").
-        if (file.getName().toLowerCase(Locale.ENGLISH).endsWith(".exe")) {
-            String product = com.winlator.cmod.core.ExeVersionInfo.gameName(file);
-            if (product != null) return product;
-        }
-        String filename = cleanGameName(file.getName());
-        String lowerName = filename.toLowerCase(Locale.ENGLISH);
-        List<String> genericNames = Arrays.asList(
-                "game", "launcher", "setup", "installer", "start", "run",
-                "speed", "update", "patch", "loader", "client", "app", "main", "boot", "play",
-                "application", "shipping", "x64", "x86", "win64", "win32", "binaries"
-        );
-        boolean isModOrGeneric = false;
-        if (lowerName.contains("mod") || lowerName.contains("fix") || lowerName.contains("crack") || lowerName.contains("patch")) {
-            isModOrGeneric = true;
-        }
-        if (!isModOrGeneric && filename.length() < 4) isModOrGeneric = true;
-        if (!isModOrGeneric) {
-            for (String gen : genericNames) {
-                if (lowerName.equals(gen) || lowerName.startsWith(gen + " ")) {
-                    isModOrGeneric = true;
-                    break;
-                }
-            }
-        }
-        if (isModOrGeneric) {
-            File parent = file.getParentFile();
-            if (parent != null) {
-                String parentName = cleanGameName(parent.getName());
-                List<String> genericFolders = Arrays.asList("bin", "bin32", "bin64", "system", "release", "retail", "win64");
-                if (genericFolders.contains(parentName.toLowerCase(Locale.ENGLISH))) {
-                    File grandParent = parent.getParentFile();
-                    if (grandParent != null) return cleanGameName(grandParent.getName());
-                }
-                return parentName;
-            }
-        }
-        return filename;
-    }
-
-    private String cleanGameName(String filename) {
-        String name = filename;
-        int pos = name.lastIndexOf('.');
-        if (pos > 0) name = name.substring(0, pos);
-        name = name.replace("_", " ").replace(".", " ").replace("-", " ");
-        name = name.replaceAll("(?i)\\b(v\\d+|repack|setup|installer|portable|goty|edition)\\b", "");
-        name = name.replaceAll("[^a-zA-Z0-9 ]", "");
-        name = name.replaceAll("\\s+", " ").trim();
-        return name;
     }
 
     private File getFileIconCacheFile(File file) {

@@ -361,7 +361,10 @@ object SteamInstaller {
     fun addShortcut(context: Context, container: Container, appId: Int): File? {
         val i = _installed.value[appId] ?: return null
         val exe = i.exeFile.takeIf { it.isFile } ?: return null
-        return com.winlator.cmod.store.StoreShortcuts.add(context, container, i.name, exe, i.args, mapOf("steamAppId" to appId.toString()))
+        val title = com.winlator.cmod.store.GameMetadata.storeTitle(i.name, appId.toString())
+            ?: com.winlator.cmod.store.GameMetadata.titleForFile(context, container, exe)
+        return com.winlator.cmod.store.StoreShortcuts.add(context, container, title, File(i.dir), exe, i.args,
+            mapOf("steamAppId" to appId.toString()))
     }
 
     /** Saves the game's Steam library picture as its cover. */

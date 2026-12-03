@@ -484,7 +484,7 @@ public class ShortcutsFragment extends Fragment {
             items.add(new LibraryItem(
                     shortcut.file.getPath(),
                     shortcut.file.getPath(),
-                    com.winlator.cmod.core.ExeVersionInfo.displayName(shortcut.name, shortcut.path),
+                    com.winlator.cmod.store.GameMetadata.displayName(requireContext(), shortcut),
                     shortcut.container != null ? shortcut.container.getName() : "",
                     cover.exists() && artworkChecked(cover) ? cover.getPath() : null,
                     banner.exists() && artworkChecked(banner) ? banner.getPath() : null,
@@ -584,58 +584,7 @@ public class ShortcutsFragment extends Fragment {
 
     
     private File resolveExeFile(Shortcut item) {
-        if (item.path == null || item.path.isEmpty()) return null;
-
-        String path = item.path.replace("\\", "/").trim();
-
-        if (path.startsWith("\"") && path.endsWith("\""))
-            path = path.substring(1, path.length() - 1);
-
-        if (path.startsWith("/")) {
-            File f = new File(path);
-            if (f.exists()) return f;
-        }
-
-        if (path.length() >= 3 && path.charAt(1) == ':' && path.charAt(2) == '/') {
-            String drive    = path.substring(0, 1).toLowerCase();
-            String relative = path.substring(3);
-
-            if (item.container != null) {
-                for (String[] entry : item.container.drivesIterator()) {
-                    if (entry == null || entry.length < 2 || entry[0] == null || entry[1] == null) continue;
-                    if (entry[0].replace(":", "").trim().equalsIgnoreCase(drive)) {
-                        File f = new File(entry[1], relative);
-                        if (f.exists()) return f;
-                    }
-                }
-            }
-
-            switch (drive) {
-                case "c": {
-                    File root = item.container != null ? item.container.getRootDir() : null;
-                    if (root != null) {
-                        File f = new File(root, ".wine/drive_c/" + relative);
-                        if (f.exists()) return f;
-                    }
-                    break;
-                }
-                case "d": {
-                    File f = new File(Environment.getExternalStoragePublicDirectory(
-                            Environment.DIRECTORY_DOWNLOADS), relative);
-                    if (f.exists()) return f;
-                    f = new File(Environment.getExternalStorageDirectory(), relative);
-                    if (f.exists()) return f;
-                    break;
-                }
-                case "z": {
-                    File f = new File("/" + relative);
-                    if (f.exists()) return f;
-                    break;
-                }
-            }
-        }
-
-        return null;
+        return com.winlator.cmod.core.GameFiles.executable(item);
     }
 
     private void runFromShortcut(Shortcut shortcut) {
@@ -779,7 +728,8 @@ public class ShortcutsFragment extends Fragment {
             Bitmap bmp = imgFile.exists() ? BitmapFactory.decodeFile(imgFile.getPath()) : shortcut.icon;
             if (bmp == null) bmp = BitmapFactory.decodeResource(getResources(), R.drawable.icon_wine);
             
-            shortcutManager.requestPinShortcut(buildScreenShortCut(shortcut.name, shortcut.name, shortcut.container.id,
+            String title = com.winlator.cmod.store.GameMetadata.displayName(requireContext(), shortcut);
+            shortcutManager.requestPinShortcut(buildScreenShortCut(title, title, shortcut.container.id,
                     shortcut.file.getPath(), Icon.createWithBitmap(bmp), shortcut.getExtra("uuid")), null);
         }
     }

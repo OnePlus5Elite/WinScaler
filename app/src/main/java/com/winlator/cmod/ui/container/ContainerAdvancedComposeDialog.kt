@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -71,6 +70,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.winlator.cmod.R
 import com.winlator.cmod.container.ContainerManager
+import com.winlator.cmod.ui.settings.CpuSelectorRow
 import com.winlator.cmod.ui.theme.WinZTheme
 import com.winlator.cmod.winhandler.WinHandler
 
@@ -417,31 +417,10 @@ private fun AdvancedCpuPage(sync: Boolean, onSync: (Boolean) -> Unit, cpu64: Mut
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { AdvancedToggle("Sync with Wine", sync, true, onSync) }
         item {
-            Text(L10nDict.t("Processor Affinity"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            CpuSelector(cpu64)
+            CpuSelectorRow("Processor Affinity", cpu64) { values -> values.forEachIndexed { index, checked -> cpu64[index] = checked } }
         }
         item {
-            Text(L10nDict.t("Processor Affinity (32-bit apps)"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            CpuSelector(cpu32)
-        }
-    }
-}
-
-@Composable
-private fun CpuSelector(values: MutableList<Boolean>) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp), contentPadding = PaddingValues(vertical = 8.dp)) {
-        items(values.indices.toList()) { index ->
-            Surface(
-                onClick = { values[index] = !values[index] },
-                shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-            ) {
-                Column(Modifier.padding(horizontal = 10.dp, vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Checkbox(checked = values[index], onCheckedChange = { values[index] = it })
-                    Text("CPU$index", style = MaterialTheme.typography.labelMedium)
-                }
-            }
+            CpuSelectorRow("Processor Affinity (32-bit apps)", cpu32) { values -> values.forEachIndexed { index, checked -> cpu32[index] = checked } }
         }
     }
 }

@@ -1286,9 +1286,9 @@ private fun ContainerCategoryV2(
                     SettingToggle("Force SSBS (CPU speed fix, arm64ec)", s.forceSsbs) { s.forceSsbs = it }
                 }
                 SettingsDivider()
-                CpuSelectorRow("Processor Affinity", s.cpu64) { index, checked -> s.cpu64[index] = checked }
+                CpuSelectorRow("Processor Affinity", s.cpu64) { values -> values.forEachIndexed { index, checked -> s.cpu64[index] = checked } }
                 SettingsDivider()
-                CpuSelectorRow("Processor Affinity (32-bit apps)", s.cpu32) { index, checked -> s.cpu32[index] = checked }
+                CpuSelectorRow("Processor Affinity (32-bit apps)", s.cpu32) { values -> values.forEachIndexed { index, checked -> s.cpu32[index] = checked } }
             }
         }
 

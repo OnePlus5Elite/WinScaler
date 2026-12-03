@@ -1225,4 +1225,10 @@
     <string name="l_sc_pick_exe">Выбор запускаемого файла</string>
     <string name="l_sc_pick_exe_empty">Здесь нет папок и программ</string>
     <string name="l_sc_exe_changed">Теперь игра запускает %1$s</string>
+    <string name="affinity_efficiency">Энергоэффективные ядра</string>
+    <string name="affinity_performance">Производительные ядра</string>
+    <string name="affinity_prime">Прайм-ядро</string>
+    <string name="affinity_cores">Ядра</string>
+    <string name="affinity_other">Другие ядра</string>
+    <string name="component_downloads">Загрузка компонентов</string>
 </resources>

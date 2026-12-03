@@ -13,7 +13,7 @@ import java.nio.ByteOrder
 object ExeVersionInfo {
     private const val RT_VERSION = 16
 
-    /** A name fit for a shortcut, or null (then the caller falls back to the file / folder name). */
+    /** A display title, or null when the version resource contains no usable game name. */
     @JvmStatic
     fun gameName(exe: File): String? {
         val strings = runCatching { read(exe) }.getOrNull() ?: return null
@@ -24,27 +24,7 @@ object ExeVersionInfo {
         return null
     }
 
-    private val shown = java.util.concurrent.ConcurrentHashMap<String, String>()
-
-    /**
-     * Library name of a shortcut: a shortcut still named after its exe ("hl2", "TombRaider")
-     * shows the game's own name instead; any other (user-chosen) name stays.
-     */
-    @JvmStatic
-    fun displayName(name: String, execPath: String?): String {
-        val path = execPath?.trim()?.removePrefix("\"")?.let { p ->
-            val end = p.lowercase().indexOf(".exe")
-            if (end < 0) null else p.substring(0, end + 4)
-        } ?: return name
-        if (!path.startsWith("/")) return name
-        val exe = File(path)
-        if (!exe.nameWithoutExtension.equals(name, ignoreCase = true)) return name
-        return shown.getOrPut(path) { gameName(exe) ?: name }
-    }
-
     private fun clean(s: String): String = s
-        .replace(Regex("[™®©]"), "")
-        .replace(Regex("[\\\\/:*?\"<>|]"), " ")
         .replace(Regex("\\s+"), " ")
         .trim()
 
@@ -55,7 +35,7 @@ object ExeVersionInfo {
             ".*\\.exe|.*shipping.*|crash ?report.*|easy ?anti.?cheat.*|battleye.*|redist.*)$"
     )
 
-    private fun usable(s: String): Boolean = s.length in 2..60 && !generic.matches(s) && s.any { it.isLetter() }
+    private fun usable(s: String): Boolean = s.length in 2..160 && !generic.matches(s) && s.any { it.isLetter() }
 
     /** StringFileInfo key -> value of the first language block. */
     private fun read(exe: File): Map<String, String>? {

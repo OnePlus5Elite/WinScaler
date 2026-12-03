@@ -1,8 +1,10 @@
 package com.winlator.cmod.core
 
+import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.runtime.mutableStateMapOf
+import com.winlator.cmod.components.ComponentDownloadService
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
@@ -80,6 +82,11 @@ object DownloadTracker {
         post(key, State())
     }
 
+    @JvmStatic fun beginComponent(context: Context, key: String, title: String) {
+        begin(key)
+        ComponentDownloadService.track(context, key, title)
+    }
+
     /** Download done, unpacking / installing now. */
     @JvmStatic fun installing(key: String) {
         post(key, (live[key] ?: State()).copy(installing = true, paused = false))
@@ -89,6 +96,7 @@ object DownloadTracker {
         paused -= key
         cancelled -= key
         post(key, null)
+        ComponentDownloadService.untrack(key)
     }
 
     @JvmStatic fun isCancelled(key: String) = key in cancelled
@@ -108,11 +116,13 @@ object DownloadTracker {
         if (!resumeExisting) file.delete()
         var attempts = 0
         var size = expectedSize
+        var furthest = file.takeIf { it.isFile }?.length() ?: 0L
         while (true) {
             waitIfPaused(key)
             val have = if (file.isFile) file.length() else 0L
             if (size > 0 && have > size) { file.delete(); continue } // broken partial file: start over
             if (size > 0 && have == size) return true
+            post(key, State(base + have, if (overallTotal > 0) overallTotal else size, key in paused))
             val req = Request.Builder().url(url).apply { if (have > 0) header("Range", "bytes=$have-") }.build()
             try {
                 client.newCall(req).execute().use { response ->
@@ -129,7 +139,6 @@ object DownloadTracker {
                     if (size <= 0) size = body.contentLength().let { if (it > 0) it + start else 0 }
                     val total = if (overallTotal > 0) overallTotal else size
                     var done = start
-                    attempts = 0 // the server answered: count failures again from here
                     body.byteStream().use { input ->
                         FileOutputStream(file, append).use { out ->
                             val buf = ByteArray(64 * 1024)
@@ -140,10 +149,15 @@ object DownloadTracker {
                                 if (n < 0) break
                                 out.write(buf, 0, n)
                                 done += n
+                                if (done > furthest) {
+                                    furthest = done
+                                    attempts = 0
+                                }
                                 post(key, State(base + done, total, false), force = false)
                             }
                         }
                     }
+                    if (key in cancelled) throw CancelledException()
                     if (key in paused) return@use
                     if (size > 0 && file.length() < size) throw java.io.IOException("Connection closed early")
                     return true

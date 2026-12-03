@@ -144,7 +144,7 @@ private fun GameDetailScreen(title: String, subtitle: String, artworkPath: Strin
         if (shortcut == null) return@produceState
         val basic = withContext(Dispatchers.IO) { GameStatsLoader.load(context, shortcut) }
         value = basic
-        value = basic.copy(sizeText = withContext(Dispatchers.IO) { runCatching { GameStatsLoader.size(context, shortcut) }.getOrNull() })
+        value = basic.copy(sizeText = withContext(Dispatchers.IO) { GameStatsLoader.size(context, shortcut) })
     }
     var favorite by remember(initialFavorite) { mutableStateOf(initialFavorite) }
     val toggle = { favorite = !favorite; callbacks.onFavorite(favorite) }

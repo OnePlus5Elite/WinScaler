@@ -135,13 +135,13 @@ internal fun ContainerAdvancedPane(containerId: Int) {
                     saveCpu()
                 }
                 SettingsDivider()
-                CpuSelectorRow("Processor Affinity", cpu64) { index, checked ->
-                    cpu64[index] = checked
+                CpuSelectorRow("Processor Affinity", cpu64) { values ->
+                    values.forEachIndexed { index, checked -> cpu64[index] = checked }
                     saveCpu()
                 }
                 SettingsDivider()
-                CpuSelectorRow("Processor Affinity (32-bit apps)", cpu32) { index, checked ->
-                    cpu32[index] = checked
+                CpuSelectorRow("Processor Affinity (32-bit apps)", cpu32) { values ->
+                    values.forEachIndexed { index, checked -> cpu32[index] = checked }
                     saveCpu()
                 }
             }

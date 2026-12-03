@@ -63,7 +63,8 @@ public class GameDetailFragment extends Fragment {
         }
 
         // Portrait: the page covers the top bar, which keeps the library's title for the way back.
-        if (isLandscape()) ((AppCompatActivity) requireActivity()).getSupportActionBar().setTitle(com.winlator.cmod.core.ExeVersionInfo.displayName(shortcut.name, shortcut.path));
+        String title = com.winlator.cmod.store.GameMetadata.displayName(requireContext(), shortcut);
+        if (isLandscape()) ((AppCompatActivity) requireActivity()).getSupportActionBar().setTitle(title);
         String baseName = FileUtils.getBasename(shortcut.file.getPath());
         File banner = new File(Environment.getExternalStorageDirectory(),
                 "YurNLator/banners/" + baseName + ".png");
@@ -74,7 +75,7 @@ public class GameDetailFragment extends Fragment {
 
         View content = GameDetailComposeHost.create(
                 requireContext(),
-                com.winlator.cmod.core.ExeVersionInfo.displayName(shortcut.name, shortcut.path),
+                title,
                 buildEnvironmentSubtitle(),
                 artworkPath,
                 fallback,

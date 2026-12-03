@@ -20,6 +20,27 @@ import com.winlator.cmod.core.FileUtils
  * [detectBigCoreCpuList] and [describeBigCores] touch the device.
  */
 object CpuTopology {
+    enum class CoreClass { EFFICIENCY, PERFORMANCE, PRIME, UNKNOWN }
+
+    /** Groups comparable ratings. The split between the ordinary tiers ignores a distinct Prime core. */
+    fun coreClasses(ratings: IntArray): List<CoreClass> {
+        val tiers = ratings.filter { it > 0 }.distinct().sorted()
+        val peak = tiers.lastOrNull() ?: return List(ratings.size) { CoreClass.UNKNOWN }
+        if (tiers.size == 1) return List(ratings.size) { CoreClass.UNKNOWN }
+        val prime = ratings.count { it == peak } == 1 &&
+            (peak - tiers[tiers.lastIndex - 1]) * 100L >= peak * 3L
+        val ordinary = if (prime && tiers.size > 2) tiers.dropLast(1) else tiers
+        val gap = ordinary.zipWithNext().maxBy { (low, high) -> high - low }
+        val efficiencyMax = gap.first.takeIf { (gap.second - it) * 100L >= peak * 12L } ?: 0
+        return ratings.map { rating ->
+            when {
+                rating <= 0 -> CoreClass.UNKNOWN
+                rating == peak && prime -> CoreClass.PRIME
+                rating <= efficiencyMax -> CoreClass.EFFICIENCY
+                else -> CoreClass.PERFORMANCE
+            }
+        }
+    }
 
     /** A core is in the performance tier at or above this share of the fastest core's rating. */
     const val PERFORMANCE_TIER_PERCENT = 70

@@ -25,6 +25,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
@@ -34,8 +36,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
@@ -50,6 +50,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +64,10 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -79,6 +84,8 @@ import com.winlator.cmod.core.ProtonPackageManager
 import com.winlator.cmod.core.WineInfo
 import com.winlator.cmod.core.WineRuntimeGuard
 import com.winlator.cmod.core.WineThemeManager
+import com.winlator.cmod.perf.CpuTopology
+import com.winlator.cmod.perf.CpuTopology.CoreClass
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -231,7 +238,7 @@ internal suspend fun installWineRuntimeComponent(context: Context, option: WineR
     ProtonPackageManager.getPackage(option.id)?.let { packageInfo ->
         val archive = File(context.cacheDir, "winz-proton-${packageInfo.fileName}")
         val installed = withContext(Dispatchers.IO) {
-            DownloadTracker.begin(key)
+            DownloadTracker.beginComponent(context, key, option.label)
             try {
                 ProtonPackageManager.downloadPackage(packageInfo, archive, key) &&
                     run { DownloadTracker.installing(key); ProtonPackageManager.installPackage(context, packageInfo.identifier, archive) }
@@ -369,7 +376,7 @@ internal suspend fun installRuntimeComponent(
     version: String,
     key: String = "$typeName:$version"
 ): String? {
-    DownloadTracker.begin(key)
+    DownloadTracker.beginComponent(context, key, "$typeName $version")
     try {
         return installRuntimeComponentTracked(context, typeName, version, key)
     } finally {
@@ -441,7 +448,7 @@ private suspend fun installRuntimeComponentTracked(
 internal suspend fun installAdrenoDriver(context: Context, option: DriverOption): String? =
     withContext(Dispatchers.IO) {
         if (option.remoteUrl != null) {
-            RemoteDriverCatalog.install(context, option.remoteUrl, "driver:${option.remoteUrl}").takeIf { it.isNotBlank() }
+            RemoteDriverCatalog.install(context, option.remoteUrl, "driver:${option.remoteUrl}", option.label).takeIf { it.isNotBlank() }
         } else {
             option.id.takeIf { option.installed }
         }
@@ -919,36 +926,71 @@ internal fun SettingText(
 internal fun CpuSelectorRow(
     title: String,
     selected: List<Boolean>,
-    onToggle: (Int, Boolean) -> Unit
+    onChange: (List<Boolean>) -> Unit
 ) {
-    val theme = WinlatorThemeManager.currentTheme()
-    val defaultLightAccent = theme == WinlatorThemeType.WHITE &&
-        WinlatorThemeManager.accent == 0 && WinlatorThemeManager.tint == 0
-    val activeBackground = if (defaultLightAccent) Color.Black else MaterialTheme.colorScheme.primary
-    val activeForeground = if (defaultLightAccent) Color.White else MaterialTheme.colorScheme.onPrimary
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(L10nDict.t(title), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             GlossaryHelpIcon(title)
         }
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(7.dp)
-        ) {
-            items(selected.indices.toList(), key = { it }) { index ->
-                Surface(
-                    onClick = { onToggle(index, !selected[index]) },
-                    shape = RoundedCornerShape(9.dp),
-                    color = if (selected[index]) activeBackground else Color.Transparent,
-                    contentColor = if (selected[index]) activeForeground else MaterialTheme.colorScheme.onSurface,
-                    border = MaterialTheme.colorScheme.selectionTileBorder(selected[index])
-                ) {
-                    Text(
-                        "CPU$index",
-                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 8.dp),
-                        color = if (selected[index]) activeForeground else MaterialTheme.colorScheme.onSurface,
-                        fontWeight = if (selected[index]) FontWeight.SemiBold else FontWeight.Normal
-                    )
+        CpuCoreGroups(selected, onChange)
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun CpuCoreGroups(selected: List<Boolean>, onChange: (List<Boolean>) -> Unit) {
+    val theme = WinlatorThemeManager.currentTheme()
+    val defaultLightAccent = theme == WinlatorThemeType.WHITE &&
+        WinlatorThemeManager.accent == 0 && WinlatorThemeManager.tint == 0
+    val activeBackground = if (defaultLightAccent) Color.Black else MaterialTheme.colorScheme.primary
+    val activeForeground = if (defaultLightAccent) Color.White else MaterialTheme.colorScheme.onPrimary
+    val groups = remember(selected.size) {
+        val classes = CpuTopology.coreClasses(CpuTopology.readCoreRatings())
+        selected.indices.groupBy { classes.getOrElse(it) { CoreClass.UNKNOWN } }.toSortedMap()
+    }
+    Column(Modifier.fillMaxWidth()) {
+        groups.forEach { (type, cores) ->
+            val label = when (type) {
+                CoreClass.EFFICIENCY -> R.string.affinity_efficiency
+                CoreClass.PERFORMANCE -> R.string.affinity_performance
+                CoreClass.PRIME -> R.string.affinity_prime
+                CoreClass.UNKNOWN -> if (groups.size == 1) R.string.affinity_cores else R.string.affinity_other
+            }
+            val groupState = when {
+                cores.all { selected[it] } -> ToggleableState.On
+                cores.any { selected[it] } -> ToggleableState.Indeterminate
+                else -> ToggleableState.Off
+            }
+            val groupLabel = uiStr(label)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(groupLabel, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                TriStateCheckbox(
+                    state = groupState,
+                    onClick = {
+                        val values = selected.mapIndexed { i, checked -> if (i in cores) groupState != ToggleableState.On else checked }
+                        if (values.any { it }) onChange(values)
+                    },
+                    modifier = Modifier.semantics { contentDescription = groupLabel }
+                )
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (index in cores) {
+                    val checked = selected[index]
+                    Surface(
+                        onClick = {
+                            val values = selected.toMutableList().apply { this[index] = !checked }
+                            if (values.any { it }) onChange(values)
+                        },
+                        modifier = Modifier.semantics { this.selected = checked },
+                        shape = RoundedCornerShape(9.dp),
+                        color = if (checked) activeBackground else Color.Transparent,
+                        contentColor = if (checked) activeForeground else MaterialTheme.colorScheme.onSurface,
+                        border = MaterialTheme.colorScheme.selectionTileBorder(checked)
+                    ) {
+                        Text("CPU$index", Modifier.padding(horizontal = 11.dp, vertical = 8.dp),
+                            fontWeight = if (checked) FontWeight.SemiBold else FontWeight.Normal)
+                    }
                 }
             }
         }

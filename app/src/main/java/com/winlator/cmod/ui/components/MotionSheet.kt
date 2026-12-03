@@ -1,5 +1,6 @@
 package com.winlator.cmod.ui.components
 
+import android.view.View
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.CubicBezierEasing
@@ -133,7 +134,11 @@ fun MotionSheet(
 fun rememberOverlayRoot(): ViewGroup? {
     val host = LocalView.current
     return remember(host) {
-        (host.rootView.findViewById<ViewGroup>(R.id.MainWindowContent)
+        // Full-screen fragment editors can sit beside MainWindowContent, above all of its children.
+        // Put the sheet in the containing root so it stays above the editor that opened it.
+        (host.rootView.findViewById<ViewGroup>(R.id.MainWindowContent)?.takeIf { content ->
+            generateSequence(host) { it.parent as? View }.any { it === content }
+        }
             ?: host.rootView.findViewById<ViewGroup>(android.R.id.content) ?: host.rootView as? ViewGroup)
             ?.takeIf { it.width >= host.resources.displayMetrics.widthPixels * 0.9f }
     }

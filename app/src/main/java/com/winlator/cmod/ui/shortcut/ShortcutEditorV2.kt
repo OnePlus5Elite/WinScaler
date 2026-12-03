@@ -167,11 +167,11 @@ private val execArgumentPresetsV2 = listOf(
 )
 
 
-private class ShortcutEditorStateV2(val shortcut: Shortcut) {
+private class ShortcutEditorStateV2(val shortcut: Shortcut, val initialTitle: String) {
     val container: Container = shortcut.container
     val arm64 = container.getWineVersion().contains("arm64ec", true)
 
-    var name by mutableStateOf(shortcut.name)
+    var name by mutableStateOf(initialTitle)
     var screen by mutableStateOf(normalizeResolution(shortcut.getExtra("screenSize", container.getScreenSize())))
     var renderer by mutableStateOf(if (shortcut.getUseDisplayX()) "DisplayX" else if (shortcut.getRendererNative()) "EGL" else "Vulkan")
     var presentMode by mutableStateOf(shortcut.getRendererPresentMode())
@@ -494,7 +494,7 @@ internal fun ShortcutEditorV2(fragment: Fragment, shortcut: Shortcut, close: () 
     val context = fragment.requireContext()
     val state = remember(shortcut.file.path) {
         OpenGLDriverDefaults.initialize(context, shortcut.container)
-        ShortcutEditorStateV2(shortcut)
+        ShortcutEditorStateV2(shortcut, com.winlator.cmod.store.GameMetadata.displayName(context, shortcut))
     }
     val scope = rememberCoroutineScope()
     LaunchedEffect(shortcut.file.path) {
@@ -575,7 +575,7 @@ internal fun ShortcutEditorV2(fragment: Fragment, shortcut: Shortcut, close: () 
     }
 
     fun closeEditor() {
-        renameShortcutV2(shortcut, state.name)
+        if (state.name != state.initialTitle) renameShortcutV2(shortcut, state.name)
         if (fragment is ShortcutsFragment) fragment.loadShortcutsList()
         close()
     }
@@ -1086,7 +1086,10 @@ private fun ShortcutCategoryV2(
                     }
                 }
                 SettingsDivider()
-                CpuSelectorRow("Processor Affinity", s.cpu) { index, checked -> s.cpu[index] = checked; s.saveCpu() }
+                CpuSelectorRow("Processor Affinity", s.cpu) { values ->
+                    values.forEachIndexed { index, checked -> s.cpu[index] = checked }
+                    s.saveCpu()
+                }
             }
         }
 

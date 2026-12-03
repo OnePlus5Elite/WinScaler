@@ -5,6 +5,7 @@ import com.winlator.cmod.core.Fsr4NpuManager
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
 import com.winlator.cmod.ui.components.ToggleTiles
+import com.winlator.cmod.ui.settings.CpuCoreGroups
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -1130,40 +1131,22 @@ private fun FrameGenCard(bridge: QuickMenuBridge, opened: Int) {
 }
 
 
-/** The cores a process may run on, as toggles (the old dialog-style picker, restyled). */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+/** The cores a process may run on. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun CoresDialog(p: QmProcess, bridge: QuickMenuBridge, onDone: () -> Unit) {
     val n = remember { bridge.cpuCount().coerceIn(1, 31) }
     val all = (1 shl n) - 1
-    var mask by remember { mutableIntStateOf(bridge.processCores(p.pid).let { if (it == 0) all else it and all }) }
+    var mask by remember(p.pid) { mutableIntStateOf((bridge.processCores(p.pid) and all).takeIf { it != 0 } ?: all) }
     AlertDialog(
         shape = RoundedCornerShape(28.dp), containerColor = QM_DIALOG_BG, tonalElevation = 0.dp,
         onDismissRequest = onDone,
         title = { Text(p.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(uiStr(R.string.l_qm_cores_this_process_may_run_on), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                // 4 per row (2 rows on an 8-core phone); a selected core is filled with the accent.
-                for (row in 0 until (n + 3) / 4) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (col in 0 until 4) {
-                            val i = row * 4 + col
-                            if (i >= n) { Spacer(Modifier.weight(1f)); continue }
-                            val on = mask and (1 shl i) != 0
-                            Surface(
-                                onClick = { val m = mask xor (1 shl i); if (m != 0) mask = m },
-                                shape = RoundedCornerShape(14.dp),
-                                color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-                                modifier = Modifier.weight(1f).height(48.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Text(uiStr(R.string.l_qm_cpu_1_d, i), fontWeight = FontWeight.SemiBold,
-                                        color = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                            }
-                        }
-                    }
+                CpuCoreGroups(List(n) { i -> mask and (1 shl i) != 0 }) { values ->
+                    mask = values.indices.filter { values[it] }.fold(0) { bits, i -> bits or (1 shl i) }
                 }
             }
         },

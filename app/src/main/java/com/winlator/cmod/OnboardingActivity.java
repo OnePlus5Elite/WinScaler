@@ -205,7 +205,7 @@ public class OnboardingActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        io.shutdownNow();
+        io.shutdown();
         super.onDestroy();
     }
 
@@ -257,7 +257,7 @@ public class OnboardingActivity extends AppCompatActivity {
             ProtonPackageManager.PackageInfo packageInfo = ProtonPackageManager.getPackage(DEFAULT_INITIAL_RUNTIME_IDENTIFIER);
             File archive = new File(getCacheDir(), DEFAULT_INITIAL_RUNTIME_IDENTIFIER + ".pkg");
             String key = "cmp:" + BUNDLED_RUNTIME_ID;
-            DownloadTracker.begin(key);
+            DownloadTracker.beginComponent(this, key, BUNDLED_RUNTIME_NAME);
             try {
                 if (packageInfo != null && ProtonPackageManager.downloadPackage(packageInfo, archive, key)) {
                     DownloadTracker.installing(key);
@@ -532,7 +532,7 @@ public class OnboardingActivity extends AppCompatActivity {
             // Progress bar with pause / resume / cancel in the list (DownloadTracker, resumable).
             String key = "cmp:" + id;
             File archive = new File(getCacheDir(), "winz-component-" + Integer.toHexString(item.url.hashCode()));
-            DownloadTracker.begin(key);
+            DownloadTracker.beginComponent(this, key, item.name);
             try {
                 if (!DownloadTracker.download(key, item.url, archive, true)) throw new Exception("Download failed");
                 DownloadTracker.installing(key);
@@ -563,7 +563,7 @@ public class OnboardingActivity extends AppCompatActivity {
             File archive = new File(getCacheDir(), packageInfo.identifier + ".pkg");
             boolean installed = false;
             boolean cancelled = false;
-            DownloadTracker.begin(key);
+            DownloadTracker.beginComponent(this, key, item.name);
             try {
                 boolean downloaded = ProtonPackageManager.downloadPackage(packageInfo, archive, key);
                 if (downloaded) {
@@ -831,7 +831,7 @@ public class OnboardingActivity extends AppCompatActivity {
         composeController.setInstallBusy(componentId, true);
         composeController.updateInstallProgress("Installing " + driver.name, -1);
         io.execute(() -> {
-            String installed = RemoteDriverCatalog.install(this, driver.url, "cmp:" + componentId);
+            String installed = RemoteDriverCatalog.install(this, driver.url, "cmp:" + componentId, driver.name);
             runOnUiThread(() -> {
                 installBusy = false;
                 composeController.setInstallBusy(null, false);

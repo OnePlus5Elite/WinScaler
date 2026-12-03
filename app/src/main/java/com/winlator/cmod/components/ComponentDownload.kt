@@ -12,7 +12,6 @@ internal object ComponentDownload {
      * download returns false like a failed one, so the installers clean up as usual.
      */
     @Volatile @JvmStatic var trackKey: String? = null
-    @Volatile @JvmStatic var cancelled = false
 
     fun file(url: String, dest: File, progress: (Float) -> Unit): Boolean {
         dest.parentFile?.mkdirs()
@@ -20,7 +19,6 @@ internal object ComponentDownload {
         return try {
             DownloadTracker.download(key, url, dest).also { if (it) { progress(1f); DownloadTracker.installing(key) } }
         } catch (e: DownloadTracker.CancelledException) {
-            cancelled = true
             false
         }
     }

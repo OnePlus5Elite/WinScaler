@@ -2,6 +2,7 @@ package com.winlator.cmod.ui.shortcut
 
 import com.winlator.cmod.container.Container
 import com.winlator.cmod.container.Shortcut
+import com.winlator.cmod.core.GameFiles
 import java.io.File
 import java.util.Locale
 
@@ -21,15 +22,7 @@ object ShortcutExe {
     }
 
     /** The program the entry starts now, as a file on the phone; null when it can't be found. */
-    fun current(shortcut: Shortcut): File? {
-        val p = shortcut.path?.trim()?.trim('"')?.trim() ?: return null
-        if (p.startsWith("/")) return File(p).takeIf { it.exists() }
-        if (p.length < 3 || p[1] != ':') return null
-        val letter = p.substring(0, 1).uppercase(Locale.ROOT)
-        val rest = p.substring(2).replace('\\', '/').trimStart('/')
-        val root = drives(shortcut.container).firstOrNull { it.first == "$letter:" }?.second ?: return null
-        return File(root, rest).takeIf { it.exists() }
-    }
+    fun current(shortcut: Shortcut): File? = GameFiles.executable(shortcut)
 
     /** The Windows path of [file], "D:\Games\x.exe", or its phone path when no drive holds it. */
     fun windowsPath(container: Container, file: File): String {

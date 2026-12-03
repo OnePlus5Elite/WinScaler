@@ -135,8 +135,12 @@ public final class RemoteDriverCatalog {
 
     /** Like {@link #install(Context, String)}, with progress / pause / cancel under [key] (DownloadTracker). */
     public static String install(Context context, String url, String key) {
+        return install(context, url, key, Uri.parse(url).getLastPathSegment());
+    }
+
+    public static String install(Context context, String url, String key, String title) {
         File archive = new File(context.getCacheDir(), "winz-driver-" + Integer.toHexString(url.hashCode()) + ".zip");
-        com.winlator.cmod.core.DownloadTracker.begin(key);
+        com.winlator.cmod.core.DownloadTracker.beginComponent(context, key, title != null ? title : "Adreno");
         try {
             if (!com.winlator.cmod.core.DownloadTracker.download(key, url, archive)) return "";
             com.winlator.cmod.core.DownloadTracker.installing(key);

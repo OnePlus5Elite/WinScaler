@@ -110,7 +110,7 @@ object EpicLibrary {
                     pool.submit(Callable {
                         val (_, body) = get("$CATALOG/${rec.ns}/bulk/items?id=${rec.id}&includeDLCDetails=true&includeMainGameDetails=true&country=US&locale=${Locale.getDefault().toLanguageTag()}", token)
                         val root = body?.let { runCatching { JSONObject(it) }.getOrNull() }
-                        val item = root?.optJSONObject(rec.id) ?: root?.keys()?.takeIf { it.hasNext() }?.let { root.optJSONObject(it.next()) }
+                        val item = root?.optJSONObject(rec.id)
                         if (item != null && item.has("mainGameItem")) return@Callable null // a DLC
                         var wide: String? = null
                         var tall: String? = null

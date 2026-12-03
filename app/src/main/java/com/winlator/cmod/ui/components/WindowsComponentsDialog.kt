@@ -1,9 +1,11 @@
 package com.winlator.cmod.ui.components
 
 import com.winlator.cmod.core.DownloadTracker
+import com.winlator.cmod.core.GameFiles
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
 import android.content.Context
+import android.content.ContextWrapper
 import android.widget.Toast
 import androidx.activity.ComponentDialog
 import androidx.activity.compose.BackHandler
@@ -49,14 +51,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import com.winlator.cmod.components.Component
 import com.winlator.cmod.components.ComponentCatalog
+import com.winlator.cmod.components.ComponentDownload
 import com.winlator.cmod.components.ComponentExecInstaller
 import com.winlator.cmod.components.ComponentInstallRecords
 import com.winlator.cmod.components.ComponentInstaller
@@ -67,8 +73,10 @@ import com.winlator.cmod.components.GameImports
 import com.winlator.cmod.components.OfflineComponentInstaller
 import com.winlator.cmod.components.PrefixInstalledDetector
 import com.winlator.cmod.container.Container
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -95,16 +103,7 @@ object WindowsComponentsDialog {
 
     /** The game's exe on the phone: a Unix path as written by the file manager, or C:\… / D:\… mapped through the container. */
     @JvmStatic
-    fun exeOf(shortcut: com.winlator.cmod.container.Shortcut): File? {
-        val p = shortcut.path.trim().trim('"')
-        if (p.startsWith("/")) return File(p)
-        if (p.length < 3 || p[1] != ':') return null
-        val letter = p[0].uppercaseChar()
-        val rest = p.substring(3).replace('\\', '/')
-        val root = if (letter == 'C') File(shortcut.container.rootDir, ".wine/drive_c")
-        else shortcut.container.drivesIterator().firstOrNull { it[0].equals(letter.toString(), true) }?.let { File(it[1]) } ?: return null
-        return File(root, rest)
-    }
+    fun exeOf(shortcut: com.winlator.cmod.container.Shortcut): File? = GameFiles.executable(shortcut)
 
     /** The game page's button: what this game needs, installed or not. */
     @JvmStatic
@@ -149,25 +148,35 @@ object WindowsComponentsDialog {
 
     private fun open(context: Context, container: Container, exe: File?, recs: List<DependencyDetector.Recommendation>) {
         val dialog = ComponentDialog(context)
-        dialog.showEdgeToEdge { ComponentsScreen(container, exe, recs, dialog::dismiss) }
+        val host = generateSequence(context) { (it as? ContextWrapper)?.baseContext }
+            .filterIsInstance<LifecycleOwner>().firstOrNull() ?: dialog
+        dialog.showEdgeToEdge { ComponentsScreen(container, exe, recs, host.lifecycle, dialog::dismiss) }
     }
 }
 
-private class Job(val name: String) {
+private class InstallJob(val containerId: Int, val name: String) {
     var progress by mutableFloatStateOf(0f)
     var stage by mutableStateOf("")
+    var setup by mutableStateOf<ComponentExecInstaller.Setup?>(null)
 }
 
+// A batch keeps using the same download slot even if the dialog is disposed.
+private val installScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+private var activeInstall by Snapshot.global { mutableStateOf<InstallJob?>(null) }
+
 @Composable
-private fun ComponentsScreen(container: Container, exe: File?, recs: List<DependencyDetector.Recommendation>, close: () -> Unit) {
+private fun ComponentsScreen(container: Container, exe: File?, recs: List<DependencyDetector.Recommendation>,
+                             lifecycle: Lifecycle, close: () -> Unit) {
     val context = LocalContext.current
+    val app = context.applicationContext
     val scope = rememberCoroutineScope()
     var catalog by remember { mutableStateOf<List<Component>?>(null) }
     var installed by remember { mutableStateOf<Set<String>>(emptySet()) }
     var failed by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var onlyInstalled by remember { mutableStateOf(false) }
-    var job by remember { mutableStateOf<Job?>(null) }
+    val job = activeInstall?.takeIf { it.containerId == container.id }
+    val busy = activeInstall != null
     val selected = remember(recs) {
         mutableStateListOf<String>().apply {
             addAll(recs.filter { it.kind == DependencyDetector.Kind.IMPORT }.map { it.componentName })
@@ -191,80 +200,102 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
         catalog = list
     }
 
-    LaunchedEffect(ComponentExecInstaller.revision.intValue) { refreshInstalled() }
+    LaunchedEffect(ComponentExecInstaller.revision.intValue, job == null) {
+        if (job == null) refreshInstalled()
+    }
+
+    val setup = job?.setup
+    LaunchedEffect(setup, lifecycle) {
+        if (setup == null) return@LaunchedEffect
+        // Android may suppress an Activity started from the background. Launch Wine on return.
+        lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.RESUMED) }
+        if (activeInstall?.setup !== setup) return@LaunchedEffect
+        activeInstall = null
+        runCatching { ComponentExecInstaller.launch(context, setup) }
+            .onFailure { Toast.makeText(app, it.message ?: setup.name, Toast.LENGTH_LONG).show() }
+    }
 
     fun launchSetup(component: Component) {
-        scope.launch {
-            job = Job(component.name)
+        if (activeInstall != null) return
+        val install = InstallJob(container.id, component.name)
+        activeInstall = install
+        installScope.launch {
             val key = "wincomp:${component.name}"
-            DownloadTracker.begin(key)
-            com.winlator.cmod.components.ComponentDownload.cancelled = false
-            com.winlator.cmod.components.ComponentDownload.trackKey = key
+            val label = DependencyDetector.labelOf(component.name)
+            DownloadTracker.beginComponent(app, key, label)
+            ComponentDownload.trackKey = key
             try {
-                val setup = withContext(Dispatchers.IO) { ComponentExecInstaller.prepare(container, component) }
-                ComponentExecInstaller.launch(context, setup)
+                install.setup = withContext(Dispatchers.IO) { ComponentExecInstaller.prepare(container, component) }
             } catch (e: Exception) {
-                Toast.makeText(context, e.message ?: component.name, Toast.LENGTH_LONG).show()
+                val message = if (DownloadTracker.isCancelled(key)) uiStr(R.string.l_wc_1_s_cancelled, label)
+                              else e.message ?: label
+                Toast.makeText(app, message, Toast.LENGTH_LONG).show()
             } finally {
-                com.winlator.cmod.components.ComponentDownload.trackKey = null
+                ComponentDownload.trackKey = null
                 DownloadTracker.finish(key)
-                job = null
+                if (install.setup == null) activeInstall = null
             }
         }
     }
 
-    suspend fun installComponents(names: List<String>, archives: OfflineComponentInstaller.Archives?): List<String> {
-        val byName = catalog.orEmpty().associateBy { it.name }
+    suspend fun installComponents(components: List<Component>, archives: OfflineComponentInstaller.Archives?): List<String> {
         val out = ArrayList<String>()
-        for (name in names) {
-            val c = byName[name] ?: continue
-            val j = Job(name).also { job = it }
+        for (c in components) {
+            val name = c.name
+            val label = DependencyDetector.labelOf(name)
+            val j = InstallJob(container.id, name).also { activeInstall = it }
             val key = "wincomp:$name"
-            DownloadTracker.begin(key)
-            com.winlator.cmod.components.ComponentDownload.cancelled = false
-            com.winlator.cmod.components.ComponentDownload.trackKey = key
-            val error = try {
-                withContext(Dispatchers.IO) {
+            DownloadTracker.beginComponent(app, key, label)
+            ComponentDownload.trackKey = key
+            try {
+                val error = withContext(Dispatchers.IO) {
                     runCatching {
-                        ComponentInstaller.install(context, container, c, { f -> j.progress = f }, archives) { s -> j.stage = s }
+                        ComponentInstaller.install(app, container, c, { f -> j.progress = f }, archives) { s -> j.stage = s }
                     }.getOrElse { it.message ?: it.javaClass.simpleName }
                 }
+                if (DownloadTracker.isCancelled(key)) {
+                    out += uiStr(R.string.l_wc_1_s_cancelled, label)
+                    break
+                }
+                if (error == null) {
+                    withContext(Dispatchers.IO) { ComponentInstallRecords.add(app, container.id, name) }
+                    out += uiStr(R.string.l_wc_1_s_installed, label)
+                } else out += "$label: $error"
             } finally {
-                com.winlator.cmod.components.ComponentDownload.trackKey = null
+                ComponentDownload.trackKey = null
                 DownloadTracker.finish(key)
             }
-            if (com.winlator.cmod.components.ComponentDownload.cancelled) {
-                out += uiStr(R.string.l_wc_1_s_cancelled, DependencyDetector.labelOf(name))
-                break
-            }
-            if (error == null) {
-                ComponentInstallRecords.add(context, container.id, name)
-                out += uiStr(R.string.l_wc_1_s_installed, DependencyDetector.labelOf(name))
-            } else out += "${DependencyDetector.labelOf(name)}: $error"
         }
-        refreshInstalled()
         return out
     }
 
     /** Installs [names] in order and releases any archives shared by them. */
-    suspend fun install(names: List<String>): List<String> {
-        job = names.firstOrNull()?.let(::Job)
-        var archives: OfflineComponentInstaller.Archives? = null
-        return try {
-            if (names.size > 1) withContext(Dispatchers.IO) {
-                archives = runCatching {
-                    OfflineComponentInstaller.Archives(Files.createTempDirectory(context.cacheDir.toPath(), "wincomp-archives-").toFile())
-                }.getOrNull()
+    fun install(names: List<String>) {
+        if (activeInstall != null) return
+        val byName = catalog.orEmpty().associateBy { it.name }
+        val components = names.mapNotNull(byName::get)
+        val first = components.firstOrNull() ?: return
+        activeInstall = InstallJob(container.id, first.name)
+        installScope.launch {
+            var archives: OfflineComponentInstaller.Archives? = null
+            try {
+                if (components.size > 1) archives = withContext(Dispatchers.IO) {
+                    runCatching {
+                        OfflineComponentInstaller.Archives(Files.createTempDirectory(app.cacheDir.toPath(), "wincomp-archives-").toFile())
+                    }.getOrNull()
+                }
+                val lines = installComponents(components, archives)
+                if (lines.isNotEmpty()) Toast.makeText(app, lines.joinToString("\n"), Toast.LENGTH_LONG).show()
+            } catch (e: Exception) {
+                Toast.makeText(app, e.message ?: first.name, Toast.LENGTH_LONG).show()
+            } finally {
+                try {
+                    withContext(Dispatchers.IO) { archives?.close() }
+                } finally {
+                    activeInstall = null
+                }
             }
-            installComponents(names, archives)
-        } finally {
-            withContext(NonCancellable + Dispatchers.IO) { archives?.close() }
-            job = null
         }
-    }
-
-    fun report(lines: List<String>) {
-        if (lines.isNotEmpty()) Toast.makeText(context, lines.joinToString("\n"), Toast.LENGTH_LONG).show()
     }
 
     BackHandler { if (job == null) close() }
@@ -311,10 +342,10 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
                 }
                 items(recs, key = { "rec-" + it.componentName }) { r ->
                     val done = DependencyDetector.isSatisfied(r.componentName, installed)
-                    Row(Modifier.fillMaxWidth().clickable(enabled = !done && job == null) {
+                    Row(Modifier.fillMaxWidth().clickable(enabled = !done && !busy) {
                         if (r.componentName in selected) selected.remove(r.componentName) else selected.add(r.componentName)
                     }, verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = done || r.componentName in selected, enabled = !done && job == null,
+                        Checkbox(checked = done || r.componentName in selected, enabled = !done && !busy,
                             onCheckedChange = { if (it) selected.add(r.componentName) else selected.remove(r.componentName) })
                         Column(Modifier.weight(1f)) {
                             Text(r.label, fontWeight = FontWeight.SemiBold)
@@ -326,7 +357,7 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         val todo = selected.filterNot { DependencyDetector.isSatisfied(it, installed) }
-                        Button(enabled = job == null && todo.isNotEmpty(), onClick = { scope.launch { report(install(todo)) } }) {
+                        Button(enabled = !busy && todo.isNotEmpty(), onClick = { install(todo) }) {
                             Text(uiStr(R.string.l_wc_install_selected_1_s, todo.size))
                         }
                         TextButton(enabled = job == null, onClick = close) { Text(uiStr(R.string.l_wc_not_now)) }
@@ -354,10 +385,10 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
             }.sortedWith(compareByDescending<Component> { it.name in installed }.thenBy { DependencyDetector.orderOf(it.name) }.thenBy { it.name.lowercase() })
             items(shown, key = { it.name }) { c ->
                 val nativeSetup = ComponentExecInstaller.supports(c) && !ComponentInstaller.isInstallable(c)
-                ComponentRow(c, c.name in installed, job == null, nativeSetup,
+                ComponentRow(c, c.name in installed, !busy, nativeSetup,
                     install = {
                         if (nativeSetup) launchSetup(c)
-                        else scope.launch { report(install(listOf(c.name))) }
+                        else install(listOf(c.name))
                     },
                     remove = {
                         scope.launch {

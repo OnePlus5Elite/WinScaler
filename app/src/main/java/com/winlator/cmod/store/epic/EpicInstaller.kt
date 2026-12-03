@@ -313,6 +313,8 @@ object EpicInstaller {
     fun addShortcut(context: Context, container: Container, app: String): File? {
         val i = _installed.value[app] ?: return null
         val exe = i.exeFile.takeIf { it.isFile } ?: return null
-        return StoreShortcuts.add(context, container, i.title, exe, i.args, mapOf("epicApp" to app))
+        val title = com.winlator.cmod.store.GameMetadata.storeTitle(i.title, app)
+            ?: com.winlator.cmod.store.GameMetadata.titleForFile(context, container, exe)
+        return StoreShortcuts.add(context, container, title, File(i.dir), exe, i.args, mapOf("epicApp" to app))
     }
 }

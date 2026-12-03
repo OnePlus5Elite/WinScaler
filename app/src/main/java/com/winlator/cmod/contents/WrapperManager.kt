@@ -165,7 +165,7 @@ object WrapperManager {
     fun download(context: Context, entry: CatalogEntry, progress: (Int) -> Unit = {}): String? {
         val tmp = File(context.cacheDir, "wrapper-${entry.id.hashCode().toUInt().toString(16)}.tzst")
         val key = downloadKey(entry.id)
-        DownloadTracker.begin(key)
+        DownloadTracker.beginComponent(context, key, entry.title)
         try {
             if (!DownloadTracker.download(key, entry.url, tmp, expectedSize = entry.size)) return "Download failed"
             DownloadTracker.installing(key)
