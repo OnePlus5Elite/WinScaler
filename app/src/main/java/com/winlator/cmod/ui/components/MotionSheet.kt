@@ -2,6 +2,8 @@ package com.winlator.cmod.ui.components
 
 import android.view.View
 import android.view.ViewGroup
+import android.view.Gravity
+import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animate
@@ -17,13 +19,18 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -38,6 +45,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,10 +60,12 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -64,6 +74,7 @@ import androidx.core.view.children
 import com.winlator.cmod.R
 import com.winlator.cmod.ui.Motion
 import com.winlator.cmod.ui.MotionKind
+import com.winlator.cmod.ui.uiStr
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -72,6 +83,9 @@ import kotlinx.coroutines.launch
  * 18 dp): the sheet whose speed every sheet moves at.
  */
 private const val REFERENCE_SHEET_DP = 516f
+
+/** Width of the settings pane when it sits beside a category column. */
+internal val LocalSettingsPaneWidth = staticCompositionLocalOf { 0 }
 
 private class SheetLook(val containerColor: Color, val dragHandle: (@Composable () -> Unit)?)
 
@@ -102,6 +116,7 @@ fun MotionSheet(
     // in the middle of the slide (it paused and went on). The theme and the rest come along
     // through the parent composition. A window too small for it (a small dialog) gets a Dialog.
     val root = rememberOverlayRoot()
+    val paneWidth = LocalSettingsPaneWidth.current
     val latestContent = rememberUpdatedState(content)
     val latestDismiss = rememberUpdatedState(onDismissRequest)
     if (root == null) {
@@ -118,8 +133,8 @@ fun MotionSheet(
         }
         return
     }
-    InWindowOverlay(root) {
-        MotionSheetContent({ latestDismiss.value() }, containerColor, dragHandle) { sheet ->
+    InWindowOverlay(root, widthPx = paneWidth) {
+        MotionSheetContent({ latestDismiss.value() }, containerColor, dragHandle, side = paneWidth > 0) { sheet ->
             latestContent.value(this, sheet)
         }
     }
@@ -132,11 +147,12 @@ internal fun MotionSheetContent(
     containerColor: Color = BottomSheetDefaults.ContainerColor,
     dragHandle: (@Composable () -> Unit)? = { BottomSheetDefaults.DragHandle() },
     dismissEnabled: Boolean = true,
+    side: Boolean = false,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     var close by remember { mutableStateOf<(() -> Unit)?>(null) }
     BackHandler { if (dismissEnabled) close?.invoke() ?: onDismissRequest() }
-    SheetBody(onDismissRequest, { close = it }, SheetLook(containerColor, dragHandle), dismissEnabled, content)
+    SheetBody(onDismissRequest, { close = it }, SheetLook(containerColor, dragHandle), dismissEnabled, side, content)
 }
 
 /**
@@ -163,32 +179,38 @@ fun rememberOverlayRoot(): ViewGroup? {
  * makes the system re-hide its bars, and resizing one as its content animates lags behind.
  */
 @Composable
-fun InWindowOverlay(root: ViewGroup, content: @Composable () -> Unit) {
+fun InWindowOverlay(root: ViewGroup, widthPx: Int = 0, content: @Composable () -> Unit) {
     val parent = rememberCompositionContext()
     val latest = rememberUpdatedState(content)
-    DisposableEffect(root) {
+    DisposableEffect(root, widthPx) {
         val topZ = root.children.maxOfOrNull { it.z } ?: 0f
         val overlay = ComposeView(root.context).apply {
             // Material navigation can have elevation, so insertion order alone is insufficient.
-            translationZ = topZ + resources.displayMetrics.density
             setParentCompositionContext(parent)
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             setContent { latest.value() }
         }
-        root.addView(overlay, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        onDispose { root.removeView(overlay) }
+        // The frame itself has no touch target. Only its right-hand Compose child intercepts taps.
+        val host = if (widthPx > 0) FrameLayout(root.context).apply {
+            addView(overlay, FrameLayout.LayoutParams(widthPx, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END))
+        } else overlay
+        host.translationZ = topZ + host.resources.displayMetrics.density
+        root.addView(host, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        onDispose { root.removeView(host) }
     }
 }
 
 @Composable
 private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) -> Unit, look: SheetLook,
-                      dismissEnabled: Boolean = true, content: @Composable ColumnScope.(MotionSheetScope) -> Unit) {
+                      dismissEnabled: Boolean = true, side: Boolean = false,
+                      content: @Composable ColumnScope.(MotionSheetScope) -> Unit) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val canDismiss by rememberUpdatedState(dismissEnabled)
     val onDismiss by rememberUpdatedState(onDismissRequest)
     val maxHeight = LocalConfiguration.current.screenHeightDp.dp * 0.92f
-    var heightPx by remember { mutableIntStateOf(0) }
+    val endDirection = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
+    var extentPx by remember { mutableIntStateOf(0) }
     // Distance below its resting place; starts far below until the sheet is measured.
     var offset by remember { mutableFloatStateOf(100_000f) }
     var job by remember { mutableStateOf<Job?>(null) }
@@ -201,12 +223,12 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
     // otherwise appear out of nowhere); a shorter one rises its own height.
     val refPx = with(density) { REFERENCE_SHEET_DP.dp.toPx() }
     // A function, not a value: the remembered close / fling handlers must see the measured height.
-    fun travel() = if (heightPx > 0) minOf(heightPx.toFloat(), refPx) else refPx
-    val tall = heightPx > refPx
+    fun travel() = if (extentPx > 0) minOf(extentPx.toFloat(), refPx) else refPx
+    val large = extentPx > refPx
     fun runTo(target: Float, then: (() -> Unit)? = null) {
         job?.cancel()
         job = scope.launch {
-            val from = offset.coerceAtMost(heightPx.toFloat())
+            val from = offset.coerceAtMost(extentPx.toFloat())
             val c = Motion.curve(MotionKind.SHEET)
             // The full way takes the tuned length; what is left after a drag, its share of it.
             val ms = (c.ms * (kotlin.math.abs(target - from) / travel()).coerceAtMost(1f)).toInt().coerceAtLeast(60)
@@ -237,10 +259,10 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
 
     // Open once measured, two frames later: the window hides the system bars as it appears, and
     // the first frames are spent on that and on composing the list.
-    LaunchedEffect(heightPx > 0) {
-        if (heightPx > 0 && !closing) {
+    LaunchedEffect(extentPx > 0) {
+        if (extentPx > 0 && !closing) {
             withFrameNanos { }; withFrameNanos { }
-            offset = minOf(heightPx.toFloat(), refPx)
+            offset = minOf(extentPx.toFloat(), refPx)
             runTo(0f)
         }
     }
@@ -273,7 +295,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
         }
     }
 
-    val fraction = if (heightPx > 0) 1f - (offset / travel()).coerceIn(0f, 1f) else 0f
+    val fraction = if (extentPx > 0) 1f - (offset / travel()).coerceIn(0f, 1f) else 0f
     Box(Modifier.fillMaxSize()) {
         // Dim, as Material's (32 % black), following the sheet.
         Box(
@@ -284,27 +306,33 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
         )
         Surface(
             modifier = Modifier
-                .align(Alignment.BottomCenter)
+                .align(if (side) Alignment.CenterEnd else Alignment.BottomCenter)
                 .widthIn(max = 640.dp)
                 .fillMaxWidth()
-                .heightIn(max = maxHeight)
+                .then(if (side) Modifier.fillMaxHeight() else Modifier.heightIn(max = maxHeight))
                 // The sheet's own size never depends on the system bars: they are hidden just after
                 // it appears, and a bottom padding that vanished mid-slide made it drop ~48 dp and
                 // look as if it stopped short and then moved on.
                 .consumeWindowInsets(WindowInsets.systemBars)
-                .onSizeChanged { heightPx = it.height }
+                .onSizeChanged { extentPx = if (side) it.width else it.height }
                 .graphicsLayer {
-                    translationY = offset.coerceAtLeast(0f)
-                    alpha = if (tall) 1f - (offset / travel()).coerceIn(0f, 1f) else 1f
+                    if (side) translationX = endDirection * offset.coerceAtLeast(0f)
+                    else translationY = offset.coerceAtLeast(0f)
+                    alpha = if (large) fraction else 1f
                 }
-                .nestedScroll(nested),
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                .then(if (side) Modifier else Modifier.nestedScroll(nested)),
+            shape = if (side) RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp)
+                    else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
             color = look.containerColor,
             tonalElevation = 1.dp
         ) {
             Column(Modifier.fillMaxWidth()) {
                 // The handle: drag the sheet from here at any time.
-                Box(
+                if (side) {
+                    IconButton(onClick = sheetScope::close, enabled = dismissEnabled, modifier = Modifier.align(Alignment.End)) {
+                        Icon(Icons.Outlined.Close, uiStr(R.string.l_qm_close))
+                    }
+                } else Box(
                     Modifier.fillMaxWidth().pointerInput(dismissEnabled) {
                         if (!dismissEnabled) return@pointerInput
                         val tracker = VelocityTracker()

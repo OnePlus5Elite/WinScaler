@@ -254,15 +254,13 @@ private fun PresetSheet(
 
     MotionSheet(onDismissRequest = onDismiss) { _ ->
         KeepDialogFullscreen()
+        Text(L10nDict.t(title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(start = 18.dp, end = 18.dp, bottom = 8.dp))
         LazyColumn(
-            modifier = Modifier.fillMaxWidth().navigationBarsPadding(),
+            modifier = Modifier.weight(1f, fill = false).fillMaxWidth().navigationBarsPadding(),
             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            item(key = "title") {
-                Text(L10nDict.t(title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
-            }
             // Presets in a row: built-in first, then yours, then "+ New".
             item(key = "presets") {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 4.dp)) {

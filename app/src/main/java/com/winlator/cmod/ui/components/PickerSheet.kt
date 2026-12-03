@@ -75,21 +75,19 @@ fun PickerSheet(
     onDismiss: () -> Unit
 ) {
     MotionSheet(onDismissRequest = onDismiss) { _ ->
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
+            IconBox(icon, highlighted = true)
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
         LazyColumn(
-            modifier = Modifier.fillMaxWidth().navigationBarsPadding(),
+            modifier = Modifier.weight(1f, fill = false).fillMaxWidth().navigationBarsPadding(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            item(key = "header") {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 4.dp)) {
-                    IconBox(icon, highlighted = true)
-                    Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                        Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
             items(actions, key = { "action:" + it.title }) { action ->
                 SheetCard(onClick = { if (!action.busy) action.onClick() }) {
                     if (action.busy) {
@@ -219,19 +217,17 @@ fun ChoiceSheet(
                 if (option.installed) sheet.close()
             }
         }
+        Text(
+            title,
+            modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 8.dp),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold
+        )
         LazyColumn(
-            modifier = Modifier.fillMaxWidth().navigationBarsPadding(),
+            modifier = Modifier.weight(1f, fill = false).fillMaxWidth().navigationBarsPadding(),
             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            item(key = "title") {
-                Text(
-                    title,
-                    modifier = Modifier.padding(start = 4.dp, bottom = 6.dp),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-            }
             items(actions, key = { "choice-action:" + it.title }) { action ->
                 Surface(
                     onClick = { if (!action.busy) action.onClick() },

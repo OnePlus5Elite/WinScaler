@@ -2,6 +2,10 @@
 
 package com.winlator.cmod.ui.container
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.layout.onSizeChanged
+import com.winlator.cmod.ui.components.LocalSettingsPaneWidth
+
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.ui.components.GlossaryButton
 import com.winlator.cmod.ui.components.CollapsibleHudMetricTiles
@@ -792,6 +796,7 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
         }
     ) { padding ->
         if (landscape) {
+            var settingsPaneWidth by remember { mutableIntStateOf(0) }
             Row(
                 Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
@@ -819,7 +824,7 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
                     }
                 }
                 LazyColumn(
-                    Modifier.weight(1f).fillMaxHeight(),
+                    Modifier.weight(1f).fillMaxHeight().onSizeChanged { settingsPaneWidth = it.width },
                     contentPadding = PaddingValues(bottom = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -827,11 +832,13 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
                         ContainerTemplateCard(template, onNormal = { template = "normal" }, onSetup = ::applySetupTemplate)
                     }
                     item(category) {
-                        ContainerCategoryV2(
-                            category, state, runtimeChoices, arm64, screenEntries, graphicsEntries,
-                            wrapperEntries, audioEntries, localeEntries, soundFonts, gpuNames, fexPresets,
-                            boxPresets, catalog, installing, ::installWine, ::installDriver, ::installRuntime
-                        )
+                        CompositionLocalProvider(LocalSettingsPaneWidth provides settingsPaneWidth) {
+                            ContainerCategoryV2(
+                                category, state, runtimeChoices, arm64, screenEntries, graphicsEntries,
+                                wrapperEntries, audioEntries, localeEntries, soundFonts, gpuNames, fexPresets,
+                                boxPresets, catalog, installing, ::installWine, ::installDriver, ::installRuntime
+                            )
+                        }
                     }
                 }
             }
