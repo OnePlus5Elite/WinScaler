@@ -95,7 +95,7 @@ class ContainersSettingsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         applyAppFullscreen(this)
         root = FrameLayout(this).apply { id = View.generateViewId() }
-        AppWindowMode.installContentInsets(root)
+        AppWindowMode.installContentInsets(root, true)
         setContentView(root)
 
         supportFragmentManager.addOnBackStackChangedListener {

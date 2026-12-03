@@ -59,9 +59,8 @@ data class PickerAction(
 data class PickerOption(val id: String, val title: String, val subtitle: String?)
 
 /**
- * Full-height bottom sheet for choosing a driver or wrapper, in the same card style
- * as the component type list: title, action cards, then the installed options with
- * the current one checked.
+ * Picker for drivers and wrappers, with action cards above the installed options.
+ * Alongside editor categories, it leaves extra space above and below the panel.
  */
 @Composable
 fun PickerSheet(
@@ -74,7 +73,7 @@ fun PickerSheet(
     onSelect: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    MotionSheet(onDismissRequest = onDismiss, header = {
+    MotionSheet(onDismissRequest = onDismiss, sideVerticalInset = 20.dp, header = {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 16.dp)) {
             IconBox(icon, highlighted = true)
             Spacer(Modifier.width(12.dp))

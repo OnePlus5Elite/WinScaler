@@ -49,7 +49,7 @@ internal fun ComponentDialog.showEdgeToEdge(transparentBackground: Boolean = fal
         },
         FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     )
-    AppWindowMode.installContentInsets(root)
+    AppWindowMode.installContentInsets(root, true)
     setContentView(root)
     dialogWindow.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     dialogWindow.decorView.viewTreeObserver.addOnWindowFocusChangeListener { hasFocus ->

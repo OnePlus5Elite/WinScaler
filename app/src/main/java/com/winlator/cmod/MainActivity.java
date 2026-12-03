@@ -144,7 +144,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         }
 
         setContentView(R.layout.main_activity);
-        AppWindowMode.installContentInsets(findViewById(R.id.MainWindowContent));
+        AppWindowMode.installContentInsets(findViewById(R.id.MainWindowContent), true);
 
         drawerLayout = findViewById(R.id.DrawerLayout);
         navigationView = findViewById(R.id.NavigationView);
@@ -505,6 +505,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     public void onConfigurationChanged(@NonNull android.content.res.Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         updateNavRail();
+        View content = findViewById(R.id.MainWindowContent);
+        if (content != null) ViewCompat.requestApplyInsets(content);
     }
 
     public void setBottomNavigationVisible(boolean visible) {

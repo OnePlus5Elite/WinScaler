@@ -1,6 +1,7 @@
 package com.winlator.cmod.ui;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Build;
 import android.view.View;
@@ -61,6 +62,10 @@ public final class AppWindowMode {
     }
 
     public static void installContentInsets(View content) {
+        installContentInsets(content, false);
+    }
+
+    public static void installContentInsets(View content, boolean extendIntoLandscapeCutout) {
         ViewCompat.setOnApplyWindowInsetsListener(content, new OnApplyWindowInsetsListener() {
             private Insets lastImeInsets = Insets.NONE;
 
@@ -71,6 +76,10 @@ public final class AppWindowMode {
                 Insets navigation = isFullscreen(view.getContext()) ? Insets.NONE
                         : insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.navigationBars());
                 Insets cutout = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.displayCutout());
+                if (extendIntoLandscapeCutout
+                        && view.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                    cutout = Insets.of(0, cutout.top, 0, cutout.bottom);
+                }
                 Insets padding = Insets.max(lastImeInsets, Insets.max(navigation, cutout));
                 if (view.getPaddingLeft() != padding.left || view.getPaddingTop() != 0
                         || view.getPaddingRight() != padding.right || view.getPaddingBottom() != padding.bottom) {
