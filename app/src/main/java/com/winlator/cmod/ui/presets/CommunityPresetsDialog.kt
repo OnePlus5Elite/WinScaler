@@ -4,10 +4,7 @@ import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
 import android.content.Context
 import android.content.Intent
-import android.graphics.drawable.ColorDrawable
 import android.net.Uri
-import android.view.ViewGroup
-import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentDialog
 import androidx.activity.compose.BackHandler
@@ -27,7 +24,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -72,20 +68,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
 import com.winlator.cmod.community.CommunityPreset
 import com.winlator.cmod.community.PresetApply
 import com.winlator.cmod.community.PresetHub
 import com.winlator.cmod.container.Shortcut
-import com.winlator.cmod.ui.components.KeepDialogFullscreen
-import com.winlator.cmod.ui.theme.WinZTheme
+import com.winlator.cmod.ui.components.showEdgeToEdge
 import com.winlator.cmod.ui.components.SelectionFilterChip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -102,19 +95,7 @@ object CommunityPresetsDialog {
     @JvmStatic
     fun show(context: Context, shortcut: Shortcut) {
         val dialog = ComponentDialog(context)
-        dialog.show()
-        dialog.window?.apply {
-            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-            setBackgroundDrawable(ColorDrawable(android.graphics.Color.BLACK))
-            decorView.setPadding(0, 0, 0, 0)
-            clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-            WindowCompat.setDecorFitsSystemWindows(this, false)
-        }
-        dialog.setContentView(ComposeView(context).apply {
-            setContent { WinZTheme { PresetsScreen(shortcut, dialog::dismiss) } }
-        })
-        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        dialog.showEdgeToEdge { PresetsScreen(shortcut, dialog::dismiss) }
     }
 }
 
@@ -166,7 +147,6 @@ private fun fileName(context: Context, uri: Uri): String = runCatching {
 
 @Composable
 private fun PresetsScreen(shortcut: Shortcut, close: () -> Unit) {
-    KeepDialogFullscreen()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var page by remember { mutableStateOf<Page>(Page.List) }
@@ -210,7 +190,7 @@ private fun PresetsScreen(shortcut: Shortcut, close: () -> Unit) {
     BackHandler { if (page is Page.List) close() else page = Page.List }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { if (page is Page.List) close() else page = Page.List }) { Icon(Icons.Outlined.ArrowBack, uiStr(R.string.l_lib_back)) }
             Column(Modifier.weight(1f)) {
                 Text(

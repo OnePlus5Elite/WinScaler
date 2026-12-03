@@ -24,21 +24,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsControllerCompat
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.graphics.ColorUtils
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.preference.PreferenceManager
 import com.google.android.material.navigation.NavigationView
 import com.winlator.cmod.R
-import com.winlator.cmod.MainActivity
-import com.winlator.cmod.XServerDisplayActivity
-import com.winlator.cmod.ui.AppWindowMode
 
 enum class WinlatorThemeType(
     val id: String,
@@ -338,16 +336,9 @@ fun WinZOverlayTheme(content: @Composable () -> Unit) {
 @Composable
 private fun ApplySystemBarAppearance(theme: WinlatorThemeType) {
     val activity = LocalContext.current.findActivity() ?: return
-    val colors = winlatorColorScheme(theme)
-    DisposableEffect(activity, theme) {
-        val window = activity.window
-        window.statusBarColor = colors.background.toArgb()
-        window.navigationBarColor = colors.background.toArgb()
-        val controller = WindowInsetsControllerCompat(window, window.decorView)
-        if (activity !is MainActivity && activity !is XServerDisplayActivity) {
-            WindowCompat.setDecorFitsSystemWindows(window, !AppWindowMode.isFullscreen(activity))
-            AppWindowMode.apply(activity, window)
-        }
+    val window = (LocalView.current.parent as? DialogWindowProvider)?.window ?: activity.window
+    DisposableEffect(window, theme) {
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
         val light = theme == WinlatorThemeType.WHITE
         controller.isAppearanceLightStatusBars = light
         controller.isAppearanceLightNavigationBars = light

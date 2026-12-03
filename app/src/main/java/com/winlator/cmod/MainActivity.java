@@ -35,11 +35,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.Insets;
 import androidx.core.view.GravityCompat;
 import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
@@ -147,7 +144,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         }
 
         setContentView(R.layout.main_activity);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.MainWindowContent), this::applyMainWindowInsets);
+        AppWindowMode.installContentInsets(findViewById(R.id.MainWindowContent));
 
         drawerLayout = findViewById(R.id.DrawerLayout);
         navigationView = findViewById(R.id.NavigationView);
@@ -175,11 +172,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         });
         updateStorageFooter();
         updateBenchTab();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            getWindow().setStatusBarColor(Color.BLACK);
-            getWindow().setNavigationBarColor(Color.BLACK);
-        }
-
         mainToolbar = findViewById(R.id.Toolbar);
         setSupportActionBar((androidx.appcompat.widget.Toolbar) mainToolbar);
         ActionBar actionBar = getSupportActionBar();
@@ -544,30 +536,9 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     }
 
     public void updateSystemBars() {
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        AppWindowMode.apply(this, getWindow());
+        AppWindowMode.applyEdgeToEdge(getWindow());
         View content = findViewById(R.id.MainWindowContent);
         if (content != null) ViewCompat.requestApplyInsets(content);
-    }
-
-    private Insets lastImeInsets = Insets.NONE;
-
-    private WindowInsetsCompat applyMainWindowInsets(View view, WindowInsetsCompat insets) {
-        // The notification shade is a separate window. Reserve stable system-bar space only
-        // when fullscreen is off, and keep the last keyboard inset while the shade has focus.
-        if (view.hasWindowFocus()) lastImeInsets = insets.getInsets(WindowInsetsCompat.Type.ime());
-        int fixedInsets = WindowInsetsCompat.Type.displayCutout();
-        if (!AppWindowMode.isFullscreen(this)) fixedInsets |= WindowInsetsCompat.Type.systemBars();
-        Insets padding = Insets.max(lastImeInsets, insets.getInsetsIgnoringVisibility(fixedInsets));
-        if (view.getPaddingLeft() != padding.left || view.getPaddingTop() != padding.top
-                || view.getPaddingRight() != padding.right || view.getPaddingBottom() != padding.bottom) {
-            view.setPadding(padding.left, padding.top, padding.right, padding.bottom);
-        }
-        return new WindowInsetsCompat.Builder(insets)
-                .setInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
-                        | WindowInsetsCompat.Type.ime(), Insets.NONE)
-                .setInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout(), Insets.NONE)
-                .build();
     }
 
     @Override

@@ -1,12 +1,59 @@
 package com.winlator.cmod.ui.components
 
+import android.graphics.drawable.ColorDrawable
+import android.os.Build
 import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.FrameLayout
+import androidx.activity.ComponentDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import com.winlator.cmod.ui.AppWindowMode
+import com.winlator.cmod.ui.theme.WinZTheme
+import com.winlator.cmod.ui.theme.WinlatorThemeManager
+import com.winlator.cmod.ui.theme.WinlatorThemeType
+import com.winlator.cmod.ui.theme.winlatorColorScheme
+
+internal fun ComponentDialog.showEdgeToEdge(content: @Composable () -> Unit) {
+    val dialogWindow = checkNotNull(window)
+    val theme = WinlatorThemeManager.currentTheme(context)
+    dialogWindow.setBackgroundDrawable(ColorDrawable(winlatorColorScheme(theme).background.toArgb()))
+    dialogWindow.decorView.setPadding(0, 0, 0, 0)
+    dialogWindow.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+    dialogWindow.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
+    dialogWindow.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+    AppWindowMode.applyEdgeToEdge(dialogWindow)
+    WindowCompat.getInsetsController(dialogWindow, dialogWindow.decorView).apply {
+        isAppearanceLightStatusBars = theme == WinlatorThemeType.WHITE
+        isAppearanceLightNavigationBars = theme == WinlatorThemeType.WHITE
+    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        dialogWindow.attributes = dialogWindow.attributes.apply { fitInsetsTypes = 0 }
+    }
+
+    val root = FrameLayout(context)
+    root.addView(
+        ComposeView(context).apply { setContent { WinZTheme(content) } },
+        FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    )
+    AppWindowMode.installContentInsets(root)
+    setContentView(root)
+    dialogWindow.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+    dialogWindow.decorView.viewTreeObserver.addOnWindowFocusChangeListener { hasFocus ->
+        if (hasFocus) {
+            AppWindowMode.apply(context, dialogWindow)
+            ViewCompat.requestApplyInsets(root)
+        }
+    }
+    show()
+}
 
 /**
  * Sheets and full-screen dialogs open in their own window, which by default shows the
@@ -14,9 +61,9 @@ import com.winlator.cmod.ui.AppWindowMode
  * screen behind jump. Call this inside the sheet / dialog content to keep it fullscreen.
  */
 @Composable
-fun KeepDialogFullscreen() {
+fun KeepDialogFullscreen(fullWindow: Boolean = false) {
     val view = LocalView.current
-    DisposableEffect(view) {
+    DisposableEffect(view, fullWindow) {
         var v: Any? = view
         var window: android.view.Window? = null
         while (v != null && window == null) {
@@ -24,23 +71,16 @@ fun KeepDialogFullscreen() {
             v = (v as? View)?.parent
         }
         window?.let { w ->
-            if (!AppWindowMode.isFullscreen(view.context)) {
+            if (!fullWindow && !AppWindowMode.isFullscreen(view.context)) {
                 WindowCompat.setDecorFitsSystemWindows(w, true)
                 AppWindowMode.apply(view.context, w)
                 return@let
             }
-            WindowCompat.setDecorFitsSystemWindows(w, false)
-            // A dialog window stops below the status bar by default. Once the bars come back (the
-            // keyboard opens, a swipe) the screen beneath showed through that strip (the
-            // container's title over the Windows components list): reach the top edge instead;
-            // the content keeps itself clear of the bars with its own padding.
-            w.attributes = w.attributes.also { a ->
-                if (android.os.Build.VERSION.SDK_INT >= 30) a.fitInsetsTypes = 0
-                if (android.os.Build.VERSION.SDK_INT >= 28)
-                    a.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            AppWindowMode.applyEdgeToEdge(w)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                w.attributes = w.attributes.apply { fitInsetsTypes = 0 }
             }
-            w.addFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
-            AppWindowMode.apply(view.context, w)
+            w.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
         }
         onDispose { }
     }

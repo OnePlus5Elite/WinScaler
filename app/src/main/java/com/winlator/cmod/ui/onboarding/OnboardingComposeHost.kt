@@ -23,6 +23,7 @@ import com.winlator.cmod.core.GpuProfileManager
 import com.winlator.cmod.core.WineInfo
 import com.winlator.cmod.fexcore.FEXCorePreset
 import com.winlator.cmod.ui.applyAppFullscreen
+import com.winlator.cmod.ui.AppWindowMode
 import com.winlator.cmod.ui.settings.cleanContainerEnvironment
 import com.winlator.cmod.ui.theme.WinZTheme
 import org.json.JSONObject
@@ -157,6 +158,7 @@ object OnboardingComposeHost {
                 )
             }
         }
+        AppWindowMode.installContentInsets(activity.findViewById(android.R.id.content))
         return controller
     }
 }

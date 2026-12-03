@@ -68,12 +68,14 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.view.ViewCompat
 import com.winlator.cmod.XrActivity
 import com.winlator.cmod.XServerDisplayActivity
 import com.winlator.cmod.container.Container
 import com.winlator.cmod.container.ContainerManager
 import com.winlator.cmod.core.FileUtils
 import com.winlator.cmod.core.StringUtils
+import com.winlator.cmod.ui.AppWindowMode
 import com.winlator.cmod.ui.applyAppFullscreen
 import com.winlator.cmod.ui.container.ContainerCreateComposeFragment
 import com.winlator.cmod.ui.theme.WinZTheme
@@ -93,6 +95,7 @@ class ContainersSettingsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         applyAppFullscreen(this)
         root = FrameLayout(this).apply { id = View.generateViewId() }
+        AppWindowMode.installContentInsets(root)
         setContentView(root)
 
         supportFragmentManager.addOnBackStackChangedListener {
@@ -109,6 +112,7 @@ class ContainersSettingsActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         applyAppFullscreen(this)
+        ViewCompat.requestApplyInsets(root)
         refresh()
     }
 

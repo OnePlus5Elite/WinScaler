@@ -1,9 +1,15 @@
 package com.winlator.cmod.ui;
 
 import android.content.Context;
+import android.graphics.Color;
+import android.os.Build;
+import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 
+import androidx.core.graphics.Insets;
+import androidx.core.view.OnApplyWindowInsetsListener;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -19,14 +25,67 @@ public final class AppWindowMode {
         return PreferenceManager.getDefaultSharedPreferences(context).getBoolean(FULLSCREEN, true);
     }
 
-    public static void apply(Context context, Window window) {
-        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
-        if (isFullscreen(context)) {
-            controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-            controller.hide(WindowInsetsCompat.Type.systemBars());
-        } else {
-            window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            controller.show(WindowInsetsCompat.Type.systemBars());
+    public static void applyEdgeToEdge(Window window) {
+        WindowCompat.setDecorFitsSystemWindows(window, false);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            WindowManager.LayoutParams attributes = window.getAttributes();
+            attributes.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                    ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                    : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            window.setAttributes(attributes);
         }
+        apply(window.getContext(), window);
+    }
+
+    public static void apply(Context context, Window window) {
+        boolean fullscreen = isFullscreen(context);
+        window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN
+                | WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
+                | WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        window.setStatusBarColor(Color.TRANSPARENT);
+        window.setNavigationBarColor(Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.setStatusBarContrastEnforced(false);
+            window.setNavigationBarContrastEnforced(!fullscreen);
+        }
+
+        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, window.getDecorView());
+        controller.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        controller.hide(WindowInsetsCompat.Type.statusBars());
+        if (fullscreen) {
+            controller.hide(WindowInsetsCompat.Type.navigationBars());
+        } else {
+            controller.show(WindowInsetsCompat.Type.navigationBars());
+        }
+    }
+
+    public static void installContentInsets(View content) {
+        ViewCompat.setOnApplyWindowInsetsListener(content, new OnApplyWindowInsetsListener() {
+            private Insets lastImeInsets = Insets.NONE;
+
+            @Override
+            public WindowInsetsCompat onApplyWindowInsets(View view, WindowInsetsCompat insets) {
+                // The shade can take focus without changing the app window or its keyboard.
+                if (view.hasWindowFocus()) lastImeInsets = insets.getInsets(WindowInsetsCompat.Type.ime());
+                Insets navigation = isFullscreen(view.getContext()) ? Insets.NONE
+                        : insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.navigationBars());
+                Insets cutout = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.displayCutout());
+                Insets padding = Insets.max(lastImeInsets, Insets.max(navigation, cutout));
+                if (view.getPaddingLeft() != padding.left || view.getPaddingTop() != 0
+                        || view.getPaddingRight() != padding.right || view.getPaddingBottom() != padding.bottom) {
+                    view.setPadding(padding.left, 0, padding.right, padding.bottom);
+                }
+
+                int handled = WindowInsetsCompat.Type.statusBars() | WindowInsetsCompat.Type.navigationBars()
+                        | WindowInsetsCompat.Type.displayCutout();
+                return new WindowInsetsCompat.Builder(insets)
+                        .setDisplayCutout(null)
+                        .setInsets(handled | WindowInsetsCompat.Type.ime(), Insets.NONE)
+                        .setInsetsIgnoringVisibility(handled, Insets.NONE)
+                        .build();
+            }
+        });
+        ViewCompat.requestApplyInsets(content);
     }
 }

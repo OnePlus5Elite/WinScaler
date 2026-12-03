@@ -4,9 +4,6 @@ import com.winlator.cmod.core.DownloadTracker
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
 import android.content.Context
-import android.graphics.drawable.ColorDrawable
-import android.view.ViewGroup
-import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentDialog
 import androidx.activity.compose.BackHandler
@@ -23,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -55,12 +51,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
 import com.winlator.cmod.components.Component
 import com.winlator.cmod.components.ComponentCatalog
 import com.winlator.cmod.components.ComponentExecInstaller
@@ -73,8 +67,6 @@ import com.winlator.cmod.components.GameImports
 import com.winlator.cmod.components.OfflineComponentInstaller
 import com.winlator.cmod.components.PrefixInstalledDetector
 import com.winlator.cmod.container.Container
-import com.winlator.cmod.ui.AppWindowMode
-import com.winlator.cmod.ui.theme.WinZTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
@@ -157,20 +149,7 @@ object WindowsComponentsDialog {
 
     private fun open(context: Context, container: Container, exe: File?, recs: List<DependencyDetector.Recommendation>) {
         val dialog = ComponentDialog(context)
-        dialog.show()
-        dialog.window?.apply {
-            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-            setBackgroundDrawable(ColorDrawable(android.graphics.Color.BLACK))
-            decorView.setPadding(0, 0, 0, 0)
-            clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-            setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-            WindowCompat.setDecorFitsSystemWindows(this, !AppWindowMode.isFullscreen(context))
-            AppWindowMode.apply(context, this)
-        }
-        dialog.setContentView(ComposeView(context).apply {
-            setContent { WinZTheme { ComponentsScreen(container, exe, recs, dialog::dismiss) } }
-        })
-        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        dialog.showEdgeToEdge { ComponentsScreen(container, exe, recs, dialog::dismiss) }
     }
 }
 
@@ -181,7 +160,6 @@ private class Job(val name: String) {
 
 @Composable
 private fun ComponentsScreen(container: Container, exe: File?, recs: List<DependencyDetector.Recommendation>, close: () -> Unit) {
-    KeepDialogFullscreen()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var catalog by remember { mutableStateOf<List<Component>?>(null) }
@@ -292,7 +270,7 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
     BackHandler { if (job == null) close() }
 
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(enabled = job == null, onClick = close) { Icon(Icons.Outlined.ArrowBack, uiStr(R.string.l_lib_back)) }
             Column(Modifier.weight(1f)) {
                 Text(if (exe != null) uiStr(R.string.l_wc_components_this_game_needs) else uiStr(R.string.l_lib_windows_components),

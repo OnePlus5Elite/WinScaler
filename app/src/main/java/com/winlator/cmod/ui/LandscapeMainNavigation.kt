@@ -4,10 +4,8 @@ import com.winlator.cmod.ui.uiStr
 import androidx.compose.material.icons.outlined.Speed
 import android.app.Activity
 import android.content.res.Configuration
-import android.os.Build
 import android.view.View
 import android.view.ViewTreeObserver
-import android.view.WindowManager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,30 +36,13 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.core.view.WindowCompat
 import androidx.drawerlayout.widget.DrawerLayout
 import com.winlator.cmod.MainActivity
 import com.winlator.cmod.R
 
 fun applyAppFullscreen(activity: Activity?) {
     if (activity == null || activity is MainActivity) return
-
-    val window = activity.window
-    WindowCompat.setDecorFitsSystemWindows(window, !AppWindowMode.isFullscreen(activity))
-    window.statusBarColor = android.graphics.Color.TRANSPARENT
-    window.navigationBarColor = android.graphics.Color.TRANSPARENT
-
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-        window.attributes = window.attributes.apply {
-            layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-            } else {
-                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-            }
-        }
-    }
-
-    AppWindowMode.apply(activity, window)
+    AppWindowMode.applyEdgeToEdge(activity.window)
 }
 
 @Composable

@@ -6,15 +6,21 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -36,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -43,7 +50,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.winlator.cmod.R
 import com.winlator.cmod.container.Container
+import com.winlator.cmod.ui.AppWindowMode
 import com.winlator.cmod.ui.uiStr
+import com.winlator.cmod.ui.components.KeepDialogFullscreen
 import com.winlator.cmod.ui.components.SelectionFilterChip
 import com.winlator.cmod.ui.components.selectionTileBorder
 import java.io.File
@@ -55,6 +64,7 @@ private val RUNNABLE = setOf("exe", "bat", "lnk", "msi")
  * Picks the program a library entry starts: the container's drives (C: and the mapped ones), their
  * folders and the programs in them (.exe, .bat, .lnk, .msi). Opens in the current program's folder.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ExePickerDialog(container: Container, start: File?, onPick: (File) -> Unit, onDismiss: () -> Unit) {
     val drives = remember(container) { ShortcutExe.drives(container) }
@@ -69,10 +79,17 @@ fun ExePickerDialog(container: Container, start: File?, onPick: (File) -> Unit, 
     val atRoot = dir.absolutePath.trimEnd('/') == root
     fun up() { dir.parentFile?.let { if (it.absolutePath.length >= root.length) dir = it } }
 
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+    ) {
+        KeepDialogFullscreen(fullWindow = true)
         BackHandler { if (atRoot) onDismiss() else up() }
+        val cutout = WindowInsets.displayCutout
+        val insets = if (AppWindowMode.isFullscreen(LocalContext.current)) cutout
+            else cutout.union(WindowInsets.navigationBarsIgnoringVisibility)
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+            Column(Modifier.fillMaxSize().windowInsetsPadding(insets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onDismiss) { Icon(Icons.Outlined.ArrowBack, null) }
                     Column(Modifier.weight(1f)) {
