@@ -63,7 +63,6 @@ import com.winlator.cmod.xenvironment.ImageFsInstaller;
 import com.winlator.cmod.ui.settings.SettingChoice;
 import com.winlator.cmod.ui.settings.SettingsCallbacks;
 import com.winlator.cmod.ui.settings.SettingsComposeHost;
-import com.winlator.cmod.ui.AppWindowMode;
 import com.winlator.cmod.ui.settings.SettingsModel;
 
 import org.json.JSONArray;
@@ -447,7 +446,6 @@ public class SettingsFragment extends Fragment {
                 soundFontChoices,
                 winlatorPath,
                 shortcutPath,
-                AppWindowMode.isFullscreen(requireContext()),
                 preferences.getBoolean("enable_big_picture_mode", false),
                 Math.round(preferences.getFloat("cursor_speed", 1.0f) * 100.0f),
                 preferences.getBoolean("cursor_lock", true),
@@ -564,8 +562,6 @@ public class SettingsFragment extends Fragment {
                 SharedPreferences.Editor editor = preferences.edit().putBoolean(key, value);
                 if ("enable_custom_api_key".equals(key) && !value) editor.remove("custom_api_key");
                 editor.apply();
-                if (AppWindowMode.FULLSCREEN.equals(key) && getActivity() instanceof MainActivity)
-                    ((MainActivity) getActivity()).updateSystemBars();
                 if ("enable_file_provider".equals(key)) {
                     AppUtils.showToast(requireContext(), R.string.take_effect_next_startup);
                 }

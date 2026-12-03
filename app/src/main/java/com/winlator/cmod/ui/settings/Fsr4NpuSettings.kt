@@ -244,7 +244,7 @@ fun Fsr4NpuSettingsCard(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
-                    SettingHint("RCAS Sharpness")
+                    SettingHint(SettingHints.of("RCAS Sharpness"))
                     Slider(
                         value = normSharp.toFloat(),
                         onValueChange = { onSharpnessChanged(it.roundToInt().coerceIn(0, 100)) },

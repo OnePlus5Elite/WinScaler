@@ -113,15 +113,6 @@ object UpdateNotice {
         }, "UpdateNotice").apply { isDaemon = true }.start()
     }
 
-    private const val TAG = "update_banner"
-
-    /** Shows the banner with a made-up update ("dev 999"), to check how it looks (test builds). */
-    @JvmStatic
-    fun preview(activity: Activity) {
-        val root = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
-        root.findViewWithTag<android.view.View>(TAG)?.let { root.removeView(it) }
-        show(activity, AppUpdater.Update("dev 999", "", 600L * 1048576, "", ""), preview = true)
-    }
     /** Gone by itself after this long when nothing was touched. */
     private const val SHOWN_MS = 5_000L
 
@@ -142,18 +133,23 @@ object UpdateNotice {
      * width it has on an upright phone (90 % of the short side; on a tablet at most 460 dp), never
      * stretched across a wide screen.
      */
-    private fun show(activity: Activity, update: AppUpdater.Update, preview: Boolean = false) {
+    private fun show(activity: Activity, update: AppUpdater.Update) {
         val root = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
         val look = Look.FINAL
         val view = ComposeView(activity)
-        view.tag = TAG
-        if (!preview) {
-            showing = true
-            done = true
-            handler.removeCallbacks(tick)
+        showing = true
+        done = true
+        handler.removeCallbacks(tick)
+        view.setContent {
+            com.winlator.cmod.ui.theme.WinZOverlayTheme {
+                Banner(update, look) {
+                    root.post {
+                        root.removeView(view)
+                        showing = false
+                    }
+                }
+            }
         }
-        val close = { root.post { root.removeView(view); if (!preview) showing = false } }
-        view.setContent { com.winlator.cmod.ui.theme.WinZOverlayTheme { Banner(update, look, preview) { close() } } }
         // Only the banner's own size: the screen around it stays usable.
         root.addView(view, place(activity, look))
         // The main screen handles turning itself (no restart): place the banner again when it turns.
@@ -197,7 +193,7 @@ object UpdateNotice {
      * third of its size sends it off with a spring at the finger's speed, otherwise it springs back.
      */
     @Composable
-    private fun Banner(update: AppUpdater.Update, look: Look, preview: Boolean, onGone: () -> Unit) {
+    private fun Banner(update: AppUpdater.Update, look: Look, onGone: () -> Unit) {
         val context = androidx.compose.ui.platform.LocalContext.current
         val density = androidx.compose.ui.platform.LocalDensity.current
         val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -319,7 +315,6 @@ object UpdateNotice {
                         Spacer(Modifier.width(6.dp))
                         when (st) {
                             Step.Offer, Step.Failed -> Button(onClick = {
-                                if (preview) { leave(); return@Button }
                                 step = Step.Downloading
                                 scope.launch { finished(AppUpdater.startDownload(context, update).await()) }
                             }) { Text(uiStr(R.string.l_upd_update), fontSize = (15 * t).sp) }

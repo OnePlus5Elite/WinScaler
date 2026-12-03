@@ -84,7 +84,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.winlator.cmod.MainActivity
 import com.winlator.cmod.R
-import com.winlator.cmod.ui.AppWindowMode
 import com.winlator.cmod.ui.LandscapeMainNavigation
 import com.winlator.cmod.ui.theme.WinZTheme
 import com.winlator.cmod.ui.theme.WinlatorThemePreferenceCard
@@ -102,7 +101,6 @@ data class SettingsModel(
     val soundFonts: List<SettingChoice>,
     val winlatorPath: String,
     val shortcutPath: String,
-    val appFullscreen: Boolean,
     val bigPicture: Boolean,
     val cursorSpeedPercent: Int,
     val cursorLock: Boolean,
@@ -199,13 +197,6 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
             item("appearance-title") { SectionTitle(uiStr(R.string.l_set_appearance)) }
             item("language") { AppLanguagePreferenceCard() }
             item("theme") { WinlatorThemePreferenceCard() }
-            item("fullscreen") {
-                GroupCard {
-                    ToggleRow(uiStr(R.string.pref_fullscreen), model.appFullscreen) {
-                        callbacks.onBooleanChanged(AppWindowMode.FULLSCREEN, it)
-                    }
-                }
-            }
             item("gpu-profile") { GpuProfilePreferenceCard() }
 
             item("environment-title") { SectionTitle(uiStr(R.string.l_set_environments)) }
@@ -356,12 +347,6 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
             // About is last; its version line unlocks the developer options (tap it five times).
             item("about-title") { SectionTitle(uiStr(R.string.l_set_about)) }
             item("update") { AppUpdatePreferenceCard() }
-            // Test builds only: the "new version" banner on demand, to check its look and place.
-            if (com.winlator.cmod.core.AppUpdater.installedVersion(context).contains("dev", ignoreCase = true)) item("update_preview") {
-                NavigationRow(Icons.Outlined.Info, "Показать уведомление об обновлении (тест)", null) {
-                    activity?.let { com.winlator.cmod.ui.settings.UpdateNotice.preview(it) }
-                }
-            }
             item("about") {
                 NavigationRow(Icons.Outlined.Info, uiStr(R.string.l_set_about_2), null) {
                     activity?.showAboutDialog { devOptions = DeveloperOptions.enabled(context); activity?.updateBenchTab() }

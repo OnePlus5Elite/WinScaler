@@ -575,7 +575,7 @@ internal fun SettingChoice(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        SettingHint(label)
+                        SettingHint(SettingHints.of(label))
                         if (supportingText != null) {
                             Text(
                                 supportingText,
@@ -829,7 +829,7 @@ internal fun SettingDriverChoice(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-                    SettingHint(label)
+                    SettingHint(SettingHints.of(label))
                 }
                 GlossaryHelpIcon(label)
                 // Kept away from the arrow: taps meant for the list often hit "?".
@@ -883,8 +883,13 @@ internal fun SettingToggle(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            Text(L10nDict.t(label), style = MaterialTheme.typography.bodyLarge)
-            SettingHint(label)
+            val hint = SettingHints.of(label)
+            Text(
+                L10nDict.t(label),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = if (hint == null) FontWeight.Bold else null
+            )
+            SettingHint(hint)
         }
         GlossaryHelpIcon(label)
         Switch(checked = checked, onCheckedChange = onChanged, enabled = enabled)
