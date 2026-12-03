@@ -68,7 +68,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
@@ -117,7 +116,6 @@ fun MotionSheet(
     containerColor: Color = BottomSheetDefaults.ContainerColor,
     dragHandle: (@Composable () -> Unit)? = { BottomSheetDefaults.DragHandle() },
     header: (@Composable () -> Unit)? = null,
-    sideVerticalInset: Dp = 0.dp,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     // Drawn inside the current window, over its content, instead of in a window of its own: a new
@@ -126,7 +124,6 @@ fun MotionSheet(
     // through the parent composition. A window too small for it (a small dialog) gets a Dialog.
     val root = rememberOverlayRoot()
     val paneBounds = LocalSettingsPaneBounds.current
-    val sideVerticalInsetPx = with(LocalDensity.current) { sideVerticalInset.roundToPx() }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val latestContent = rememberUpdatedState(content)
     val latestDismiss = rememberUpdatedState(onDismissRequest)
@@ -152,8 +149,7 @@ fun MotionSheet(
         val right = if (rtl) (bounds.right.roundToInt() - location[0]).coerceIn(0, root.width) else root.width
         val top = (bounds.top.roundToInt() - location[1]).coerceIn(0, root.height)
         val bottom = (bounds.bottom.roundToInt() - location[1]).coerceIn(top, root.height)
-        val inset = sideVerticalInsetPx.coerceIn(0, (bottom - top) / 8)
-        IntRect(left, top + inset, right, bottom - inset).takeIf { it.width > 0 && it.height > 0 }
+        IntRect(left, top, right, bottom).takeIf { it.width > 0 && it.height > 0 }
     }
     InWindowOverlay(root, bounds = sideBounds) {
         MotionSheetContent(

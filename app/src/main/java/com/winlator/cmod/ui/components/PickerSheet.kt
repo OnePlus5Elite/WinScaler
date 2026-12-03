@@ -60,7 +60,7 @@ data class PickerOption(val id: String, val title: String, val subtitle: String?
 
 /**
  * Picker for drivers and wrappers, with action cards above the installed options.
- * Alongside editor categories, it leaves extra space above and below the panel.
+ * The side panel leaves extra space around its header.
  */
 @Composable
 fun PickerSheet(
@@ -73,8 +73,12 @@ fun PickerSheet(
     onSelect: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    MotionSheet(onDismissRequest = onDismiss, sideVerticalInset = 20.dp, header = {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 16.dp)) {
+    val headerVerticalPadding = if (LocalSettingsPaneBounds.current != null) 16.dp else 0.dp
+    MotionSheet(onDismissRequest = onDismiss, header = {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = headerVerticalPadding),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             IconBox(icon, highlighted = true)
             Spacer(Modifier.width(12.dp))
             Column {
