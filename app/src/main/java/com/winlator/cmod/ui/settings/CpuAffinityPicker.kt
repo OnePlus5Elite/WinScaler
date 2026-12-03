@@ -1,13 +1,12 @@
 package com.winlator.cmod.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -20,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -41,6 +42,8 @@ import com.winlator.cmod.ui.L10nDict
 import com.winlator.cmod.ui.components.GlossaryHelpIcon
 import com.winlator.cmod.ui.components.MotionSheet
 import com.winlator.cmod.ui.components.selectionTileBorder
+import com.winlator.cmod.ui.theme.WinlatorThemeManager
+import com.winlator.cmod.ui.theme.WinlatorThemeType
 import com.winlator.cmod.ui.uiStr
 
 @Composable
@@ -75,42 +78,62 @@ internal fun CpuAffinitySheet(
         List(selected.size) { detected.getOrElse(it) { CoreClass.UNKNOWN } }
     }
     val groups = remember(classes) { classes.indices.groupBy { classes[it] }.toSortedMap() }
-    val enabledCount = selected.count { it }
     val colors = MaterialTheme.colorScheme
+    val defaultLightAccent = WinlatorThemeManager.currentTheme() == WinlatorThemeType.WHITE &&
+        WinlatorThemeManager.accent == 0 && WinlatorThemeManager.tint == 0
+    val activeBackground = if (defaultLightAccent) Color.Black else colors.primary
+    val activeForeground = if (defaultLightAccent) Color.White else colors.onPrimary
     MotionSheet(onDismissRequest = onDismiss) { sheet ->
         Text(
-            title, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+            title, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 6.dp),
             style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
             maxLines = 3, overflow = TextOverflow.Ellipsis
         )
-        FlowRow(
+        Column(
             Modifier.weight(1f, fill = false).fillMaxWidth().padding(horizontal = 16.dp)
                 .then(if (onApply == null) Modifier.navigationBarsPadding() else Modifier)
                 .verticalScroll(rememberScrollState()).padding(bottom = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             groups.forEach { (type, indices) ->
                 val typeName = uiStr(type.label())
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    for (index in indices) {
-                        val checked = selected[index]
-                        val label = uiStr(R.string.l_qm_cpu_1_d, index)
-                        val enabled = !checked || enabledCount > 1
-                        Surface(
-                            onClick = { onChange(selected.toMutableList().apply { this[index] = !checked }) },
-                            enabled = enabled,
-                            modifier = Modifier.semantics { this.selected = checked; contentDescription = typeName },
-                            shape = RoundedCornerShape(10.dp),
-                            color = if (checked) colors.secondaryContainer else colors.surface,
-                            border = colors.selectionTileBorder(checked, enabled)
-                        ) {
-                            Box(Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).padding(horizontal = 8.dp),
-                                contentAlignment = Alignment.Center) {
-                                Text(label, style = MaterialTheme.typography.labelMedium)
+                val groupState = when {
+                    indices.all { selected[it] } -> ToggleableState.On
+                    indices.any { selected[it] } -> ToggleableState.Indeterminate
+                    else -> ToggleableState.Off
+                }
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(typeName, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                        TriStateCheckbox(
+                            state = groupState,
+                            onClick = {
+                                val next = selected.toMutableList()
+                                indices.forEach { next[it] = groupState != ToggleableState.On }
+                                if (next.any { it }) onChange(next)
+                            },
+                            modifier = Modifier.height(32.dp).semantics { contentDescription = typeName }
+                        )
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        for (index in indices) {
+                            val checked = selected[index]
+                            Surface(
+                                onClick = {
+                                    val next = selected.toMutableList().apply { this[index] = !checked }
+                                    if (next.any { it }) onChange(next)
+                                },
+                                modifier = Modifier.semantics { this.selected = checked },
+                                shape = RoundedCornerShape(9.dp),
+                                color = if (checked) activeBackground else Color.Transparent,
+                                contentColor = if (checked) activeForeground else colors.onSurface,
+                                border = colors.selectionTileBorder(checked)
+                            ) {
+                                Text(
+                                    "CPU$index",
+                                    Modifier.padding(horizontal = 11.dp, vertical = 8.dp),
+                                    fontWeight = if (checked) FontWeight.SemiBold else FontWeight.Normal
+                                )
                             }
                         }
                     }
