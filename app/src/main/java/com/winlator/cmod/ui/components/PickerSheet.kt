@@ -80,10 +80,12 @@ fun PickerSheet(
     onSelect: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
-    MotionSheet(onDismissRequest = onDismiss, header = {
+    val listState = rememberLazyListState()
+    MotionSheet(onDismissRequest = onDismiss, swipeDismissList = listState, header = {
         PickerSheetHeader(title, subtitle, icon)
     }) { _ ->
         LazyColumn(
+            state = listState,
             modifier = Modifier.weight(1f, fill = false).fillMaxWidth().navigationBarsPadding(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -212,7 +214,8 @@ fun ChoiceSheet(
     compactOptions: Boolean = false,
     twoColumns: Boolean = false
 ) {
-    MotionSheet(onDismissRequest = onDismiss, header = {
+    val listState = rememberLazyListState()
+    MotionSheet(onDismissRequest = onDismiss, swipeDismissList = listState, header = {
         if (header != null) header() else {
             Text(
                 title,
@@ -225,6 +228,7 @@ fun ChoiceSheet(
         ChoiceList(
             options = options,
             selected = selected,
+            state = listState,
             onPick = { option ->
                 onPick(option)
                 if (option.installed) sheet.close()

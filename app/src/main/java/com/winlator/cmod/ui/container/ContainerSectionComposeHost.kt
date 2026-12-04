@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
@@ -694,10 +695,12 @@ private fun ChoiceSetting(
     }
     if (expanded) {
         val header = settingPickerHeader(label)
+        val listState = rememberLazyListState()
         MotionSheet(
             onDismissRequest = { expanded = false },
             containerColor = MaterialTheme.colorScheme.surface,
-            header = header
+            header = header,
+            swipeDismissList = listState
         ) { _ ->
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(bottom = 20.dp)
@@ -716,7 +719,7 @@ private fun ChoiceSetting(
                         modifier = Modifier.padding(horizontal = 8.dp).padding(bottom = 10.dp)
                     )
                 }
-                LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp)) {
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp), state = listState) {
                     items(entries.toList(), key = { it }) { value ->
                         val installed = installedEntries.any { it.equals(value, ignoreCase = true) }
                                 || value.equals(selected, ignoreCase = true)

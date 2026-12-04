@@ -62,15 +62,25 @@ internal fun sequentialScrollChild(state: ScrollableState): Modifier {
     return Modifier
         .onGloballyPositioned { connection.coordinates = it }
         .nestedScroll(connection, connection.dispatcher)
-        .pointerInput(connection) {
-            awaitEachGesture {
-                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                connection.startGesture()
-                do {
-                    val event = awaitPointerEvent(PointerEventPass.Final)
-                } while (event.changes.any { it.pressed })
-            }
+        .observeScrollGesture(connection, onStart = connection::startGesture)
+}
+
+internal fun Modifier.observeScrollGesture(
+    key: Any,
+    onStart: () -> Unit,
+    onFinish: () -> Unit = {}
+): Modifier = pointerInput(key) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        onStart()
+        try {
+            do {
+                val event = awaitPointerEvent(PointerEventPass.Final)
+            } while (event.changes.any { it.pressed })
+        } finally {
+            onFinish()
         }
+    }
 }
 
 // Swipe deltas are in pointer coordinates: negative moves toward the end of the list.
@@ -81,6 +91,7 @@ private class ScrollGesture {
         private set
     private var limit: Float? = null
     private var position = 0f
+    private var revealTowardEnd: Boolean? = null
 
     val canFlingParent: Boolean get() = parent && limit == null
 
@@ -90,6 +101,17 @@ private class ScrollGesture {
         limit = if (parent && clippedPixels > 0.5f) {
             if (direction < 0f) -clippedPixels else clippedPixels
         } else null
+    }
+
+    fun revealDelta(delta: Float, clippedEdge: (Boolean) -> Float): Float {
+        val towardEnd = delta < 0f
+        if (revealTowardEnd != towardEnd) {
+            revealTowardEnd = towardEnd
+            val clipped = clippedEdge(towardEnd)
+            limit = if (towardEnd) -clipped else clipped
+            position = 0f
+        }
+        return parentDelta(delta)
     }
 
     fun parentDelta(delta: Float): Float {
@@ -125,16 +147,26 @@ private class SequentialScrollConnection(
         if (!current.parent) return Offset.Zero
 
         // Route only the part permitted for this gesture. Never send the remainder to the child.
-        val delta = current.parentDelta(dy)
-        if (delta != 0f) {
-            val used = dispatcher.dispatchPostScroll(Offset.Zero, Offset(0f, delta), source)
-            current.consumedByParent(used.y)
+        scrollParent(current, current.parentDelta(dy), source)
+        return Offset(0f, dy)
+    }
+
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+        val current = gesture
+        val dy = available.y
+        // The child's gesture can reveal a hidden edge, then it absorbs any further movement.
+        if (current != null && current.started && !current.parent && dy != 0f) {
+            val atEdge = if (dy < 0f) !child.canScrollForward else !child.canScrollBackward
+            if (atEdge) scrollParent(current, current.revealDelta(dy, ::clippedEdge), source)
         }
         return Offset(0f, dy)
     }
 
-    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
-        Offset(0f, available.y)
+    private fun scrollParent(current: ScrollGesture, delta: Float, source: NestedScrollSource) {
+        if (delta == 0f) return
+        val used = dispatcher.dispatchPostScroll(Offset.Zero, Offset(0f, delta), source)
+        current.consumedByParent(used.y)
+    }
 
     override suspend fun onPreFling(available: Velocity): Velocity {
         val current = gesture ?: return Velocity.Zero
