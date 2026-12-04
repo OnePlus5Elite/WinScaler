@@ -44,8 +44,11 @@ import com.winlator.cmod.ui.Motion
 import com.winlator.cmod.ui.MotionKind
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+private val ActionCardVerticalPadding = 8.dp
 
 /** An action card at the top of the sheet ("Install from file", "Download …"). */
 data class PickerAction(
@@ -83,7 +86,7 @@ fun PickerSheet(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             items(actions, key = { "action:" + it.title }) { action ->
-                SheetCard(onClick = { if (!action.busy) action.onClick() }) {
+                SheetCard(verticalPadding = ActionCardVerticalPadding, onClick = { if (!action.busy) action.onClick() }) {
                     if (action.busy) {
                         Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
                             CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
@@ -147,7 +150,12 @@ internal fun PickerSheetHeader(title: String, subtitle: String, icon: ImageVecto
 }
 
 @Composable
-private fun SheetCard(selected: Boolean = false, onClick: () -> Unit, content: @Composable () -> Unit) {
+private fun SheetCard(
+    selected: Boolean = false,
+    verticalPadding: Dp = 14.dp,
+    onClick: () -> Unit,
+    content: @Composable () -> Unit
+) {
     val scheme = MaterialTheme.colorScheme
     Surface(
         onClick = onClick,
@@ -156,7 +164,7 @@ private fun SheetCard(selected: Boolean = false, onClick: () -> Unit, content: @
         color = if (selected) scheme.secondaryContainer else scheme.surface,
         border = scheme.selectionTileBorder(selected)
     ) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) { content() }
+        Row(Modifier.padding(horizontal = 14.dp, vertical = verticalPadding), verticalAlignment = Alignment.CenterVertically) { content() }
     }
 }
 
@@ -253,7 +261,10 @@ fun ChoiceSheet(
                     color = scheme.surface,
                     border = BorderStroke(1.dp, scheme.outlineVariant)
                 ) {
-                    Row(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.padding(horizontal = 12.dp, vertical = ActionCardVerticalPadding),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         Box(
                             Modifier.size(42.dp).background(scheme.surfaceVariant, RoundedCornerShape(10.dp)),
                             contentAlignment = Alignment.Center
