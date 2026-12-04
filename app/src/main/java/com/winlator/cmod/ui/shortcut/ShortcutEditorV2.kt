@@ -112,7 +112,7 @@ import com.winlator.cmod.midi.MidiManager
 import com.winlator.cmod.ui.settings.ContainersSettingsActivity
 import com.winlator.cmod.ui.settings.CpuSelectorRow
 import com.winlator.cmod.ui.settings.DriverOption
-import com.winlator.cmod.ui.settings.DxvkAsyncMode
+import com.winlator.cmod.ui.settings.DxvkConfigurationSetting
 import com.winlator.cmod.ui.settings.EnvironmentVariablesEditor
 import com.winlator.cmod.ui.settings.SettingChoice
 import com.winlator.cmod.ui.settings.SettingWineRuntimeChoice
@@ -126,16 +126,12 @@ import com.winlator.cmod.ui.settings.SettingsCard
 import com.winlator.cmod.ui.settings.SettingsCatalog
 import com.winlator.cmod.ui.settings.SettingsDivider
 import com.winlator.cmod.ui.settings.WineRuntimeOption
-import com.winlator.cmod.ui.settings.dxvkAsyncMode
 import com.winlator.cmod.ui.settings.envPut
 import com.winlator.cmod.ui.settings.envValue
-import com.winlator.cmod.ui.settings.filterDxvkForVkd3d
 import com.winlator.cmod.ui.settings.installAdrenoDriver
 import com.winlator.cmod.ui.settings.installRuntimeComponent
 import com.winlator.cmod.ui.settings.installWineRuntimeComponent
-import com.winlator.cmod.ui.settings.isDxvkCompatibleWithVkd3d
 import com.winlator.cmod.ui.settings.isTurnipDriver
-import com.winlator.cmod.ui.settings.isVkd3dEnabled
 import com.winlator.cmod.ui.settings.loadSettingsCatalog
 import com.winlator.cmod.ui.settings.loadWineRuntimeOptions
 import com.winlator.cmod.ui.settings.localeDisplayValue
@@ -229,14 +225,8 @@ private class ShortcutEditorStateV2(val shortcut: Shortcut, val initialTitle: St
     var oboeExclusive by mutableStateOf(shortcut.getExtra("oboeExclusive", container.getExtra("oboeExclusive", "0")) == "1")
     var wrapper by mutableStateOf(StringUtils.parseIdentifier(shortcut.getExtra("dxwrapper", container.getDXWrapper())))
     var wrapperConfig by mutableStateOf(shortcut.getExtra("dxwrapperConfig", container.getDXWrapperConfig()))
-    var dxvkVersion by mutableStateOf(readConfig(wrapperConfig, "version", ',').ifBlank { DefaultVersion.DXVK })
-    var vkd3dVersion by mutableStateOf(readConfig(wrapperConfig, "vkd3dVersion", ',').ifBlank { DefaultVersion.VKD3D })
-    var vkd3dLevel by mutableStateOf(readConfig(wrapperConfig, "vkd3dLevel", ',').ifBlank { "12_1" })
-    var frameRate by mutableStateOf(readConfig(wrapperConfig, "framerate", ',').ifBlank { "0" })
-    var maxFrameLatency by mutableStateOf(readConfig(wrapperConfig, "maxFrameLatency", ',') == "1")
-    var maliTweaks by mutableStateOf(readConfig(wrapperConfig, "maliTweaks", ',') != "0")
-    var async by mutableStateOf(readConfig(wrapperConfig, "async", ',') == "1")
-    var asyncCache by mutableStateOf(readConfig(wrapperConfig, "asyncCache", ',') == "1")
+    val dxvkVersion get() = readConfig(wrapperConfig, "version", ',').ifBlank { DefaultVersion.DXVK }
+    val vkd3dVersion get() = readConfig(wrapperConfig, "vkd3dVersion", ',').ifBlank { DefaultVersion.VKD3D }
     var ddrawWrapper by mutableStateOf(readConfig(wrapperConfig, "ddrawrapper", ',').ifBlank { "wined3d" })
 
     private val emulatorRaw = StringUtils.parseIdentifier(shortcut.getExtra("emulator", container.getEmulator()))
@@ -390,25 +380,6 @@ private class ShortcutEditorStateV2(val shortcut: Shortcut, val initialTitle: St
         wrapperConfig = writeConfig(wrapperConfig, key, value, ',')
         shortcut.putExtra("dxwrapperConfig", wrapperConfig)
         save()
-    }
-
-    fun selectDxvkVersion(version: String) {
-        dxvkVersion = version
-        wrapperValue("version", version)
-        when (dxvkAsyncMode(version)) {
-            DxvkAsyncMode.NONE -> {
-                async = false; asyncCache = false
-                wrapperValue("async", "0"); wrapperValue("asyncCache", "0")
-            }
-            DxvkAsyncMode.ASYNC -> {
-                async = true; asyncCache = false
-                wrapperValue("async", "1"); wrapperValue("asyncCache", "0")
-            }
-            DxvkAsyncMode.GPL_ASYNC -> {
-                async = true; asyncCache = true
-                wrapperValue("async", "1"); wrapperValue("asyncCache", "1")
-            }
-        }
     }
 
     fun setEnvironment(raw: String) {
@@ -1019,36 +990,14 @@ private fun ShortcutCategoryV2(
                     }
                 }
                 if (s.wrapper.contains("dxvk", true)) {
-                    catalog?.let { c ->
-                        val dxvkCatalog = filterDxvkForVkd3d(c.dxvk, s.vkd3dVersion)
-                        SettingsDivider()
-                        SettingInstallChoice("DXVK Version", s.dxvkVersion, dxvkCatalog, s.installing, "DXVK",
-                            { v -> installRuntime("DXVK", v) { installed -> s.selectDxvkVersion(installed) } }) { s.selectDxvkVersion(it) }
-                        SettingsDivider()
-                        SettingInstallChoice("VKD3D Version", s.vkd3dVersion, c.vkd3d, s.installing, "VKD3D",
-                            { v -> installRuntime("VKD3D", v) { installed ->
-                                s.vkd3dVersion = installed
-                                s.wrapperValue("vkd3dVersion", installed)
-                                if (isVkd3dEnabled(installed) && !isDxvkCompatibleWithVkd3d(s.dxvkVersion)) {
-                                    c.dxvk.all.firstOrNull { candidate -> isDxvkCompatibleWithVkd3d(candidate) && candidate in c.dxvk.installed }?.let(s::selectDxvkVersion)
-                                }
-                            } }) {
-                            s.vkd3dVersion = it
-                            s.wrapperValue("vkd3dVersion", it)
-                            if (isVkd3dEnabled(it) && !isDxvkCompatibleWithVkd3d(s.dxvkVersion)) {
-                                c.dxvk.all.firstOrNull { candidate -> isDxvkCompatibleWithVkd3d(candidate) && candidate in c.dxvk.installed }?.let(s::selectDxvkVersion)
-                            }
+                    SettingsDivider()
+                    DxvkConfigurationSetting(
+                        s.wrapperConfig, s.dxvkVersion, s.vkd3dVersion, catalog, s.installing, installRuntime,
+                        onApply = { updated ->
+                            s.wrapperConfig = updated
+                            s.extra("dxwrapperConfig", updated)
                         }
-                    }
-                    SettingsDivider()
-                    SettingChoice("VKD3D Feature Level", s.vkd3dLevel, listOf("12_0", "12_1", "12_2", "11_1", "11_0", "10_1", "10_0", "9_3", "9_2", "9_1")) { s.vkd3dLevel = it; s.wrapperValue("vkd3dLevel", it) }
-                    if (s.vkd3dLevel == "12_2") androidx.compose.material3.Text(
-                        uiStr(R.string.l_ed_12_2_needs_gpu_features_turnip),
-                        modifier = androidx.compose.ui.Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
-                        style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.error)
-                    SettingsDivider()
-                    SettingText("Frame Rate", s.frameRate) { s.frameRate = it.filter(Char::isDigit).take(4); s.wrapperValue("framerate", s.frameRate.ifBlank { "0" }) }
+                    )
                 }
             }
             SettingsCard {
@@ -1098,21 +1047,6 @@ private fun ShortcutCategoryV2(
                 }
                 SettingWrapperChoice(readConfig(s.graphicsConfig, "wrapper", ';')) { s.graphics("wrapper", it) }
                 if (s.wrapper.contains("dxvk", true)) {
-                    SettingsDivider()
-                    SettingToggle("Max Frame Latency", s.maxFrameLatency) { s.maxFrameLatency = it; s.wrapperValue("maxFrameLatency", if (it) "1" else "0") }
-                    if (!com.winlator.cmod.core.GPUInformation.isAdrenoGPU(context)) {
-                        SettingsDivider()
-                        SettingToggle("Mali barrier tweaks", s.maliTweaks) { s.maliTweaks = it; s.wrapperValue("maliTweaks", if (it) "1" else "0") }
-                    }
-                    val asyncMode = dxvkAsyncMode(s.dxvkVersion)
-                    if (asyncMode != DxvkAsyncMode.NONE) {
-                        SettingsDivider()
-                        SettingToggle("Async", s.async) { s.async = it; s.wrapperValue("async", if (it) "1" else "0") }
-                    }
-                    if (asyncMode == DxvkAsyncMode.GPL_ASYNC) {
-                        SettingsDivider()
-                        SettingToggle("Async Cache", s.asyncCache) { s.asyncCache = it; s.wrapperValue("asyncCache", if (it) "1" else "0") }
-                    }
                     SettingsDivider()
                     SettingChoice("DDraw Wrapper", s.ddrawWrapper, listOf("none", "wined3d", "cnc-ddraw", "dd7to9", "d7vk")) { s.ddrawWrapper = it; s.wrapperValue("ddrawrapper", it) }
                 } else {

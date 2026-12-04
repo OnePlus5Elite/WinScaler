@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- UI texts moved out of the Kotlin code (YurNLator localization). -->
 <resources>
+    <string name="l_dx_configuration">Конфигурация</string>
+    <string name="l_dx_download_version">Загрузить новую версию</string>
+    <string name="l_dx_no_downloads">Нет совместимых версий для загрузки</string>
+    <string name="l_dx_no_installed_versions">Нет установленных совместимых версий</string>
     <string name="l_wc_no_prefix">Откройте контейнер один раз, чтобы создать префикс Wine.</string>
     <string name="l_wc_setup_busy">Закройте активный сеанс Wine перед запуском установщика.</string>
     <string name="l_wc_setup_bad_file">Файл не совпадает с оригинальным установщиком.</string>

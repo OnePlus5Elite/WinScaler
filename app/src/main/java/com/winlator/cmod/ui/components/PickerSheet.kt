@@ -212,7 +212,8 @@ fun ChoiceSheet(
     actions: List<PickerAction> = emptyList(),
     header: (@Composable () -> Unit)? = null,
     compactOptions: Boolean = false,
-    twoColumns: Boolean = false
+    twoColumns: Boolean = false,
+    emptyMessage: String? = null
 ) {
     val scheme = MaterialTheme.colorScheme
     // Consecutive options of one group -> one block; ungrouped options are blocks of one.
@@ -283,6 +284,12 @@ fun ChoiceSheet(
             }
             if (actions.isNotEmpty()) {
                 item(key = "choice-actions-spacing") { Spacer(Modifier.height(8.dp)) }
+            }
+            if (options.isEmpty() && emptyMessage != null) {
+                item(key = "choice-empty") {
+                    Text(emptyMessage, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = 12.dp))
+                }
             }
             if (twoColumns) {
                 items(options.chunked(2), key = { "choice-row:" + it.first().value }) { row ->

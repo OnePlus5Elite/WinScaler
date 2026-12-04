@@ -31,6 +31,7 @@ import com.winlator.cmod.container.ContainerManager
 import com.winlator.cmod.core.StringUtils
 import com.winlator.cmod.fexcore.FEXCorePresetManager
 import com.winlator.cmod.ui.settings.DriverOption
+import com.winlator.cmod.ui.settings.DxvkConfigurationSetting
 import com.winlator.cmod.ui.settings.SettingChoice
 import com.winlator.cmod.ui.settings.SettingDriverChoice
 import com.winlator.cmod.ui.settings.SettingWrapperChoice
@@ -92,13 +93,8 @@ internal fun ContainerRuntimePane(
 
     var wrapper by remember { mutableStateOf(StringUtils.parseIdentifier(container.getDXWrapper())) }
     var wrapperConfig by remember { mutableStateOf(container.getDXWrapperConfig()) }
-    var dxvkVersion by remember { mutableStateOf(readConfig(wrapperConfig, "version", ',').ifBlank { "" }) }
-    var vkd3dVersion by remember { mutableStateOf(readConfig(wrapperConfig, "vkd3dVersion", ',').ifBlank { "None" }) }
-    var vkd3dLevel by remember { mutableStateOf(readConfig(wrapperConfig, "vkd3dLevel", ',').ifBlank { "12_1" }) }
-    var frameRate by remember { mutableStateOf(readConfig(wrapperConfig, "framerate", ',').ifBlank { "0" }) }
-    var maxFrameLatency by remember { mutableStateOf(readConfig(wrapperConfig, "maxFrameLatency", ',') == "1") }
-    var async by remember { mutableStateOf(readConfig(wrapperConfig, "async", ',') == "1") }
-    var asyncCache by remember { mutableStateOf(readConfig(wrapperConfig, "asyncCache", ',') == "1") }
+    val dxvkVersion = readConfig(wrapperConfig, "version", ',')
+    val vkd3dVersion = readConfig(wrapperConfig, "vkd3dVersion", ',').ifBlank { "None" }
     var ddrawWrapper by remember { mutableStateOf(readConfig(wrapperConfig, "ddrawrapper", ',').ifBlank { "wined3d" }) }
     var csmt by remember { mutableStateOf(readConfig(wrapperConfig, "csmt", ',') != "0") }
     var strictShaderMath by remember { mutableStateOf(readConfig(wrapperConfig, "strict_shader_math", ',') == "1") }
@@ -117,7 +113,8 @@ internal fun ContainerRuntimePane(
     var revision by remember { mutableStateOf(0) }
     var installing by remember { mutableStateOf<Set<String>>(emptySet()) }
     val scope = rememberCoroutineScope()
-    val catalog by produceState<SettingsCatalog?>(null, arm64, revision, DriverSources.revision.intValue, ContentFileImport.revision.intValue) {
+    val catalog by produceState<SettingsCatalog?>(null, arm64, revision, dxvkVersion, vkd3dVersion,
+        DriverSources.revision.intValue, ContentFileImport.revision.intValue) {
         // Saved data first (instant, offline), then refresh from the network in the background.
         value = loadSettingsCatalog(context, arm64, dxvkVersion, vkd3dVersion, fexVersion, boxVersion, driverVersion, allowNetwork = false)
         value = loadSettingsCatalog(context, arm64, dxvkVersion, vkd3dVersion, fexVersion, boxVersion, driverVersion)
@@ -238,15 +235,16 @@ internal fun ContainerRuntimePane(
                 val shownWrapper = wrapperEntries.firstOrNull { StringUtils.parseIdentifier(it).equals(wrapper, true) } ?: wrapper
                 SettingChoice("DX Wrapper", shownWrapper, wrapperEntries) { wrapper = StringUtils.parseIdentifier(it); container.setDXWrapper(wrapper); container.saveData() }
                 if (wrapper.contains("dxvk", true)) {
-                    catalog?.let { c ->
-                        SettingsDivider(); SettingInstallChoice("DXVK Version", dxvkVersion, c.dxvk, installing, "DXVK", { v -> installRuntime("DXVK", v) { dxvkVersion = it; saveWrapper("version", it) } }) { dxvkVersion = it; saveWrapper("version", it) }
-                        SettingsDivider(); SettingInstallChoice("VKD3D Version", vkd3dVersion, c.vkd3d, installing, "VKD3D", { v -> installRuntime("VKD3D", v) { vkd3dVersion = it; saveWrapper("vkd3dVersion", it) } }) { vkd3dVersion = it; saveWrapper("vkd3dVersion", it) }
-                    }
-                    SettingsDivider(); SettingChoice("VKD3D Feature Level", vkd3dLevel, listOf("12_0", "12_1", "12_2")) { vkd3dLevel = it; saveWrapper("vkd3dLevel", it) }
-                    SettingsDivider(); SettingText("Frame Rate", frameRate) { frameRate = it.filter(Char::isDigit).take(4); saveWrapper("framerate", frameRate.ifBlank { "0" }) }
-                    SettingsDivider(); SettingToggle("Max Frame Latency", maxFrameLatency) { maxFrameLatency = it; saveWrapper("maxFrameLatency", if (it) "1" else "0") }
-                    SettingsDivider(); SettingToggle("Async", async) { async = it; saveWrapper("async", if (it) "1" else "0") }
-                    SettingsDivider(); SettingToggle("Async Cache", asyncCache) { asyncCache = it; saveWrapper("asyncCache", if (it) "1" else "0") }
+                    SettingsDivider()
+                    DxvkConfigurationSetting(
+                        wrapperConfig, dxvkVersion, vkd3dVersion, catalog, installing, ::installRuntime,
+                        onApply = { updated ->
+                            wrapperConfig = updated
+                            container.setDXWrapperConfig(updated)
+                            container.saveData()
+                        },
+                        useVersionRules = false
+                    )
                     SettingsDivider(); SettingChoice("DDraw Wrapper", ddrawWrapper, listOf("wined3d", "cnc-ddraw", "dd7to9", "d7vk", "none")) { ddrawWrapper = it; saveWrapper("ddrawrapper", it) }
                 } else {
                     SettingsDivider(); SettingToggle("CSMT", csmt) { csmt = it; saveWrapper("csmt", if (it) "3" else "0") }

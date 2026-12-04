@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- UI texts moved out of the Kotlin code (YurNLator localization). -->
 <resources>
+    <string name="l_dx_configuration">Configuration</string>
+    <string name="l_dx_download_version">Download a new version</string>
+    <string name="l_dx_no_downloads">No compatible versions available to download</string>
+    <string name="l_dx_no_installed_versions">No compatible versions installed</string>
     <string name="l_wc_no_prefix">Launch this container once to create its Wine prefix.</string>
     <string name="l_wc_setup_busy">Close the active Wine session before starting the installer.</string>
     <string name="l_wc_setup_bad_file">This file does not match the expected installer.</string>

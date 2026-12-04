@@ -56,6 +56,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -689,6 +690,39 @@ internal fun SettingWineRuntimeChoice(
 }
 
 @Composable
+internal fun rememberRuntimeFileImporter(
+    prefix: String,
+    onSelected: (String) -> Unit
+): Pair<Boolean, () -> Unit> {
+    var importing by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val onImported by rememberUpdatedState(onSelected)
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        importing = true
+        scope.launch {
+            try {
+                when (val result = ContentFileImport.import(context, uri)) {
+                    is ContentFileImport.Result.Failed -> Toast.makeText(context, result.message, Toast.LENGTH_LONG).show()
+                    is ContentFileImport.Result.Ok -> {
+                        if (result.type.equals(prefix, ignoreCase = true)) {
+                            onImported(result.versionName)
+                            Toast.makeText(context, uiStr(R.string.l_rt_installed_1_s_2, result.versionName), Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(context, uiStr(R.string.l_rt_installed_1_s_it_s_a, result.versionName, result.type), Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            } finally {
+                importing = false
+            }
+        }
+    }
+    return importing to { importLauncher.launch(arrayOf("*/*")) }
+}
+
+@Composable
 internal fun SettingInstallChoice(
     label: String,
     selected: String,
@@ -699,30 +733,9 @@ internal fun SettingInstallChoice(
     onSelected: (String) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
-    var importing by remember { mutableStateOf(false) }
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    // Offline: install a .wcp package from the phone, then select it if it's this type.
-    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        importing = true
-        scope.launch {
-            val result = ContentFileImport.import(context, uri)
-            importing = false
-            when (result) {
-                is ContentFileImport.Result.Failed -> Toast.makeText(context, result.message, Toast.LENGTH_LONG).show()
-                is ContentFileImport.Result.Ok -> {
-                    val sameType = result.type.equals(prefix, ignoreCase = true)
-                    if (sameType) {
-                        onSelected(result.versionName)
-                        expanded = false
-                        Toast.makeText(context, uiStr(R.string.l_rt_installed_1_s_2, result.versionName), Toast.LENGTH_SHORT).show()
-                    } else {
-                        Toast.makeText(context, uiStr(R.string.l_rt_installed_1_s_it_s_a, result.versionName, result.type), Toast.LENGTH_LONG).show()
-                    }
-                }
-            }
-        }
+    val (importing, importFile) = rememberRuntimeFileImporter(prefix) {
+        onSelected(it)
+        expanded = false
     }
     Box(Modifier.fillMaxWidth()) {
         Surface(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth(), color = Color.Transparent) {
@@ -742,35 +755,64 @@ internal fun SettingInstallChoice(
         }
     }
     if (expanded) {
-        val filterForMali = MaliCompat.active(context)
-        val fitting = catalog.all.filter { !filterForMali || it == selected || MaliCompat.fits(context, prefix, it) }
-        ChoiceSheet(
-            title = L10nDict.t(label),
-            // One row per family (e.g. "DXVK gplasync arm64ec", "FEXCore nightly"), other versions behind the arrow.
-            options = VersionGroups.arrange(fitting, { prefix }, { it }, { v ->
-                catalog.installed.any { it.equals(v, ignoreCase = true) } || v == selected
-            }).flatMap { (family, members) ->
-                members.map { value ->
-                    val available = catalog.installed.any { it.equals(value, ignoreCase = true) } || value == selected
-                    ChoiceOption(
-                        value, VersionGroups.title(value, prefix), VersionGroups.note(value),
-                        installed = available, busy = "$prefix:$value" in installing, group = family,
-                        downloadKey = "$prefix:$value"
-                    )
-                }
-            },
-            selected = selected,
-            onPick = { if (it.installed) onSelected(it.value) else onInstall(it.value) },
+        RuntimeVersionSheet(
+            label, selected, catalog, installing, prefix, onInstall, onSelected,
             onDismiss = { expanded = false },
-            header = settingPickerHeader(label),
-            compactOptions = true,
             actions = listOf(
-                PickerAction(Icons.Outlined.FileOpen, uiStr(R.string.l_wrp_install_from_file), uiStr(R.string.l_rt_1_s_package_wcp_from_your, prefix), busy = importing) {
-                    importLauncher.launch(arrayOf("*/*"))
-                }
+                PickerAction(Icons.Outlined.FileOpen, uiStr(R.string.l_wrp_install_from_file),
+                    uiStr(R.string.l_rt_1_s_package_wcp_from_your, prefix), busy = importing, onClick = importFile)
             )
         )
     }
+}
+
+@Composable
+internal fun RuntimeVersionSheet(
+    label: String,
+    selected: String,
+    catalog: VersionCatalog,
+    installing: Set<String>,
+    prefix: String,
+    onInstall: (String) -> Unit,
+    onSelected: (String) -> Unit,
+    onDismiss: () -> Unit,
+    actions: List<PickerAction> = emptyList(),
+    emptyMessage: String? = null
+) {
+    val context = LocalContext.current
+    val fitting = compatibleRuntimeVersions(context, prefix, selected, catalog.all)
+    ChoiceSheet(
+        title = L10nDict.t(label),
+        options = VersionGroups.arrange(fitting, { prefix }, { it }, { v ->
+            catalog.installed.any { it.equals(v, ignoreCase = true) } || v == selected
+        }).flatMap { (family, members) ->
+            members.map { value ->
+                val available = catalog.installed.any { it.equals(value, ignoreCase = true) } || value == selected
+                ChoiceOption(
+                    value, VersionGroups.title(value, prefix), VersionGroups.note(value),
+                    installed = available, busy = "$prefix:$value" in installing, group = family,
+                    downloadKey = "$prefix:$value"
+                )
+            }
+        },
+        selected = selected,
+        onPick = { if (it.installed) onSelected(it.value) else onInstall(it.value) },
+        onDismiss = onDismiss,
+        header = settingPickerHeader(label),
+        compactOptions = true,
+        actions = actions,
+        emptyMessage = emptyMessage
+    )
+}
+
+private fun compatibleRuntimeVersions(
+    context: Context,
+    prefix: String,
+    selected: String,
+    versions: List<String>
+): List<String> {
+    if (!MaliCompat.active(context)) return versions
+    return versions.filter { it == selected || MaliCompat.fits(context, prefix, it) }
 }
 
 @Composable
