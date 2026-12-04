@@ -119,6 +119,7 @@ fun MotionSheet(
     showCloseButtonInBottomSheet: Boolean = false,
     dismissEnabled: Boolean = true,
     fillWindowWidth: Boolean = false,
+    showCloseButtonInSideSheet: Boolean = true,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     // Drawn inside the current window, over its content, instead of in a window of its own: a new
@@ -165,7 +166,8 @@ fun MotionSheet(
             side = sideBounds != null,
             header = if (header != null) ({ latestHeader.value?.invoke() }) else null,
             showCloseButtonInBottomSheet = showCloseButtonInBottomSheet,
-            fillWindowWidth = fillWindowWidth
+            fillWindowWidth = fillWindowWidth,
+            showCloseButtonInSideSheet = showCloseButtonInSideSheet
         ) { sheet ->
             latestContent.value(this, sheet)
         }
@@ -183,12 +185,21 @@ internal fun MotionSheetContent(
     header: (@Composable () -> Unit)? = null,
     showCloseButtonInBottomSheet: Boolean = false,
     fillWindowWidth: Boolean = false,
+    showCloseButtonInSideSheet: Boolean = true,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     var close by remember { mutableStateOf<(() -> Unit)?>(null) }
     BackHandler { if (dismissEnabled) close?.invoke() ?: onDismissRequest() }
-    SheetBody(onDismissRequest, { close = it }, SheetLook(containerColor, dragHandle),
-        dismissEnabled, side, header, showCloseButtonInBottomSheet, fillWindowWidth, content)
+    SheetBody(
+        onDismissRequest, { close = it }, SheetLook(containerColor, dragHandle),
+        dismissEnabled = dismissEnabled,
+        side = side,
+        header = header,
+        showCloseButtonInBottomSheet = showCloseButtonInBottomSheet,
+        fillWindowWidth = fillWindowWidth,
+        showCloseButtonInSideSheet = showCloseButtonInSideSheet,
+        content = content
+    )
 }
 
 /**
@@ -245,6 +256,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                       header: (@Composable () -> Unit)? = null,
                       showCloseButtonInBottomSheet: Boolean = false,
                       fillWindowWidth: Boolean = false,
+                      showCloseButtonInSideSheet: Boolean = true,
                       content: @Composable ColumnScope.(MotionSheetScope) -> Unit) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -389,7 +401,8 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                     },
                     contentAlignment = Alignment.Center
                 ) { look.dragHandle?.invoke() ?: Spacer(Modifier.height(16.dp)) }
-                if (side || showCloseButtonInBottomSheet) {
+                val showCloseButton = if (side) showCloseButtonInSideSheet else showCloseButtonInBottomSheet
+                if (showCloseButton) {
                     Row(Modifier.fillMaxWidth().padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.weight(1f)) { header?.invoke() }
                         IconButton(onClick = sheetScope::close, enabled = dismissEnabled) {

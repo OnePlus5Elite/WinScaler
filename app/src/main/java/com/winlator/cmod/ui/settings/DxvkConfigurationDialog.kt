@@ -31,7 +31,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -46,7 +45,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -139,15 +141,21 @@ internal fun DxvkConfigurationSetting(
     }
     if (open) {
         val draft = remember { DxvkConfigDraft(config, dxvkVersion, vkd3dVersion) }
-        DxvkConfigurationDialog(
-            draft, catalog, installing, installRuntime, useVersionRules,
-            onDismiss = { open = false },
-            onApply = {
-                val updated = draft.applyTo(config)
-                if (updated != config) onApply(updated)
-                open = false
-            }
-        )
+        val colors = MaterialTheme.colorScheme
+        val dialogColors = if (colors.surface.luminance() < colors.onSurface.luminance()) {
+            colors.copy(outlineVariant = lerp(colors.outlineVariant, colors.onSurface, 0.55f))
+        } else colors
+        MaterialTheme(colorScheme = dialogColors) {
+            DxvkConfigurationDialog(
+                draft, catalog, installing, installRuntime, useVersionRules,
+                onDismiss = { open = false },
+                onApply = {
+                    val updated = draft.applyTo(config)
+                    if (updated != config) onApply(updated)
+                    open = false
+                }
+            )
+        }
     }
 }
 
@@ -192,17 +200,30 @@ private fun DxvkConfigurationDialog(
         dxvkCatalog?.let { if (useVersionRules) filterDxvkForVkd3d(it, draft.vkd3dVersion) else it }
     } else vkd3dCatalog
 
+    val landscape = rememberEditorLandscape()
     MotionSheet(
         onDismissRequest = onDismiss,
         dismissEnabled = !importingDxvk,
         fillWindowWidth = true,
+        showCloseButtonInSideSheet = false,
         header = {
-            Text(
-                "DXVK / VKD3D",
-                modifier = Modifier.padding(start = 16.dp),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
+            Row(
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "DXVK / VKD3D",
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (landscape) {
+                    DxvkConfigurationActions(onDismiss, onApply, importingDxvk, installingComponent)
+                }
+            }
         }
     ) { _ ->
         Column(
@@ -210,11 +231,11 @@ private fun DxvkConfigurationDialog(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                DxComponent.entries.forEachIndexed { index, component ->
+                DxComponent.entries.forEach { component ->
                     SegmentedButton(
                         selected = tab == component,
                         onClick = { tab = component },
-                        shape = SegmentedButtonDefaults.itemShape(index, DxComponent.entries.size),
+                        shape = RectangleShape,
                         label = { Text(component.key) }
                     )
                 }
@@ -257,11 +278,24 @@ private fun DxvkConfigurationDialog(
                 if (tab == DxComponent.DXVK) DxvkOptions(draft, useVersionRules, showMaliTweaks)
                 else Vkd3dOptions(draft, useVersionRules)
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                TextButton(onClick = onDismiss, enabled = !importingDxvk) { Text(uiStr(R.string.l_qm_cancel)) }
-                TextButton(onClick = onApply, enabled = !installingComponent) { Text(uiStr(android.R.string.ok)) }
+            if (!landscape) {
+                DxvkConfigurationActions(onDismiss, onApply, importingDxvk, installingComponent, Modifier.align(Alignment.End))
             }
         }
+    }
+}
+
+@Composable
+private fun DxvkConfigurationActions(
+    onDismiss: () -> Unit,
+    onApply: () -> Unit,
+    importing: Boolean,
+    installing: Boolean,
+    modifier: Modifier = Modifier
+) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextButton(onClick = onDismiss, enabled = !importing) { Text(uiStr(R.string.l_qm_cancel)) }
+        TextButton(onClick = onApply, enabled = !installing) { Text(uiStr(android.R.string.ok)) }
     }
 }
 
@@ -306,7 +340,7 @@ private fun InlineVersionPicker(
             },
             leadingContent = if (onImport != null) {
                 {
-                    OutlinedIconButton(onClick = onImport, enabled = importEnabled) {
+                    OutlinedIconButton(onClick = onImport, enabled = importEnabled, shape = RectangleShape) {
                         if (importing) {
                             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                         } else {
