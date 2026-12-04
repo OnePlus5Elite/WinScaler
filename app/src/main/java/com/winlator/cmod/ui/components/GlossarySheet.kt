@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -374,7 +375,7 @@ fun GlossarySheet(onDismiss: () -> Unit, focus: GlossaryEntry? = null) {
     }
 
     MotionSheet(onDismissRequest = onDismiss, showCloseButtonInBottomSheet = true, header = {
-        Column(Modifier.padding(start = 16.dp)) {
+        Column(Modifier.padding(start = 16.dp).offset(y = 5.dp)) {
             Text(
                 if (ru) "Справочник по настройкам" else "What is all this?",
                 style = MaterialTheme.typography.titleLarge,
