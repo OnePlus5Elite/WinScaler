@@ -1052,6 +1052,22 @@ private fun ContainerCategoryV2(
                     s.renderer = it
                     if (it == "EGL" && s.filterMode > 1) s.filterMode = 0
                 }
+                when (s.renderer) {
+                    "Vulkan" -> {
+                        SettingsDivider()
+                        SettingChoice("Vulkan Version", s.vulkanVersion, listOf("1.1", "1.2", "1.3")) {
+                            s.vulkanVersion = it; s.graphics("vulkanVersion", it)
+                        }
+                    }
+                    "EGL" -> if (GPUInformation.isAdrenoGPU(context)) {
+                        SettingsDivider()
+                        SettingChoice(
+                            "Graphics Driver",
+                            graphicsEntries.firstOrNull { StringUtils.parseIdentifier(it).equals(s.graphicsDriver, true) } ?: s.graphicsDriver,
+                            graphicsEntries
+                        ) { s.selectGraphicsDriver(StringUtils.parseIdentifier(it)) }
+                    }
+                }
                 SettingsDivider()
                 SettingChoice("GPU Name", s.gpuName, gpuNames) { s.gpuName = it; s.graphics("gpuName", it) }
                 SettingsDivider()
@@ -1095,15 +1111,6 @@ private fun ContainerCategoryV2(
                         s.filterMode = filters.indexOf(it).coerceAtLeast(0)
                     }
                     SettingsDivider()
-                }
-                SettingChoice(
-                    "Graphics Driver",
-                    graphicsEntries.firstOrNull { StringUtils.parseIdentifier(it).equals(s.graphicsDriver, true) } ?: s.graphicsDriver,
-                    graphicsEntries
-                ) { s.selectGraphicsDriver(StringUtils.parseIdentifier(it)) }
-                SettingsDivider()
-                SettingChoice("Vulkan Version", s.vulkanVersion, listOf("1.1", "1.2", "1.3")) {
-                    s.vulkanVersion = it; s.graphics("vulkanVersion", it)
                 }
                 if (isTurnipDriver(s.driverVersion)) {
                     SettingsDivider()

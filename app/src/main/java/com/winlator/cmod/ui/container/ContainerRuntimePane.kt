@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.winlator.cmod.R
 import com.winlator.cmod.box64.Box64PresetManager
 import com.winlator.cmod.container.ContainerManager
+import com.winlator.cmod.core.GPUInformation
 import com.winlator.cmod.core.StringUtils
 import com.winlator.cmod.fexcore.FEXCorePresetManager
 import com.winlator.cmod.ui.components.LocalSettingsPaneBounds
@@ -74,7 +75,10 @@ internal fun ContainerRuntimePane(
     var screenChoice by remember {
         mutableStateOf(screenEntries.firstOrNull { normalizeResolution(it).equals(screen, true) } ?: "Custom")
     }
-    var graphics by remember { mutableStateOf(graphicsEntries.firstOrNull() ?: "Wrapper") }
+    var graphics by remember {
+        val saved = container.getGraphicsDriver()
+        mutableStateOf(graphicsEntries.firstOrNull { StringUtils.parseIdentifier(it).equals(saved, true) } ?: saved)
+    }
     var graphicsConfig by remember { mutableStateOf(container.getGraphicsDriverConfig()) }
     var driverVersion by remember { mutableStateOf(readConfig(graphicsConfig, "version", ';').ifBlank { "System" }) }
     var vulkanVersion by remember { mutableStateOf(readConfig(graphicsConfig, "vulkanVersion", ';').ifBlank { "1.3" }) }
@@ -173,6 +177,20 @@ internal fun ContainerRuntimePane(
                 SettingChoice("Renderer", renderer, listOf("Vulkan", "EGL")) {
                     renderer = it; container.setRendererNative(it == "EGL"); container.saveData()
                 }
+                when (renderer) {
+                    "Vulkan" -> {
+                        SettingsDivider()
+                        SettingChoice("Vulkan Version", vulkanVersion, listOf("1.1", "1.2", "1.3")) {
+                            vulkanVersion = it; saveGraphics("vulkanVersion", it)
+                        }
+                    }
+                    "EGL" -> if (GPUInformation.isAdrenoGPU(context)) {
+                        SettingsDivider()
+                        SettingChoice("Graphics Driver", graphics, graphicsEntries) {
+                            graphics = it; container.setGraphicsDriver(StringUtils.parseIdentifier(it)); container.saveData()
+                        }
+                    }
+                }
                 SettingsDivider()
                 SettingChoice("Present Mode", presentMode, listOf("mailbox", "fifo")) {
                     presentMode = it; container.setRendererPresentMode(it); container.saveData()
@@ -208,17 +226,14 @@ internal fun ContainerRuntimePane(
                 }
             }
             SettingsCard {
-                SettingChoice("Graphics Driver", graphics, graphicsEntries) {
-                    graphics = it; container.setGraphicsDriver(StringUtils.parseIdentifier(it)); container.saveData()
-                }
                 catalog?.let { c ->
-                    SettingsDivider(); SettingDriverChoice("Driver Version", driverVersion, c.drivers, installing, ::installDriver) {
+                    SettingDriverChoice("Driver Version", driverVersion, c.drivers, installing, ::installDriver) {
                         driverVersion = it; saveGraphics("version", it)
                     }
                     SettingsDivider(); SettingWrapperChoice(readConfig(graphicsConfig, "wrapper", ';')) { saveGraphics("wrapper", it) }
+                    SettingsDivider()
                 }
-                SettingsDivider(); SettingChoice("Vulkan Version", vulkanVersion, listOf("1.1", "1.2", "1.3")) { vulkanVersion = it; saveGraphics("vulkanVersion", it) }
-                SettingsDivider(); SettingChoice("Max Device Memory", maxDeviceMemory, listOf("0", "512", "1024", "2048", "4096", "8192", "12288", "16384")) { maxDeviceMemory = it; saveGraphics("maxDeviceMemory", it) }
+                SettingChoice("Max Device Memory", maxDeviceMemory, listOf("0", "512", "1024", "2048", "4096", "8192", "12288", "16384")) { maxDeviceMemory = it; saveGraphics("maxDeviceMemory", it) }
                 SettingsDivider(); SettingChoice("Driver Present Mode", graphicsPresentMode, listOf("mailbox", "fifo", "immediate", "relaxed")) { graphicsPresentMode = it; saveGraphics("presentMode", it) }
                 SettingsDivider(); SettingToggle("Sync Frame", syncFrame) { syncFrame = it; saveGraphics("syncFrame", if (it) "1" else "0") }
                 SettingsDivider(); SettingToggle("Disable Present Wait", disablePresentWait) { disablePresentWait = it; saveGraphics("disablePresentWait", if (it) "1" else "0") }
