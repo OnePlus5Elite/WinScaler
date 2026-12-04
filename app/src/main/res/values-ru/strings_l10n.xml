@@ -474,9 +474,6 @@
     <string name="l_rt_1_s_newer_build_of_your">%1$s · более новая сборка текущей</string>
     <string name="l_rt_1_s_package_wcp_from_your">Пакет %1$s (.wcp) из памяти телефона, без интернета</string>
     <string name="l_rt_installed_1_s">Установлено: %1$s</string>
-    <string name="l_rt_hide_adreno_only_versions">Скрыть версии только для Adreno</string>
-    <string name="l_rt_hidden_for_your_mali_gpu_they">Скрыты для вашего Mali: им нужен Turnip / Adreno или более новый Vulkan</string>
-    <string name="l_rt_show_only_versions_that_work_on">Показывать только версии, работающие на Mali</string>
     <string name="l_rt_choose_a_version">Выберите версию</string>
     <string name="l_rt_not_a_driver_archive_zip_with">Это не архив драйвера (.zip с meta.json)</string>
     <string name="l_rt_gpu_driver">Драйвер GPU</string>
@@ -753,7 +750,6 @@
     <string name="l_cb_from_your_files">Из ваших файлов</string>
     <string name="l_cb_hide_versions">Скрыть версии</string>
     <string name="l_cb_show_versions">Показать версии</string>
-    <string name="l_cb_showing_all_versions_including_adreno_only">Показаны все версии, включая только для Adreno</string>
     <string name="l_wc_checking_what_1_s_needs">Проверяю, что нужно %1$s…</string>
     <string name="l_wc_1_s_no_extra_components_found">%1$s: дополнительных компонентов не найдено</string>
     <string name="l_wc_windows_components_nothing_missing_for_1">Компоненты Windows: для %1$s ничего не нужно</string>

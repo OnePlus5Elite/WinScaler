@@ -16,7 +16,6 @@ class YurnApp : Application() {
         for (init in listOf<() -> Any>(
             { com.winlator.cmod.core.DownloadTracker.states },
             { com.winlator.cmod.core.LocalInstalls.revision },
-            { com.winlator.cmod.core.MaliCompat.showAllState },
             { com.winlator.cmod.contents.WrapperManager.revision },
             { com.winlator.cmod.contents.ContentFileImport.revision },
             { com.winlator.cmod.ui.LandscapeNavRail },

@@ -202,7 +202,8 @@ fun ChoiceSheet(
     onPick: (ChoiceOption) -> Unit,
     onDismiss: () -> Unit,
     actions: List<PickerAction> = emptyList(),
-    header: (@Composable () -> Unit)? = null
+    header: (@Composable () -> Unit)? = null,
+    compactOptions: Boolean = false
 ) {
     val scheme = MaterialTheme.colorScheme
     // Consecutive options of one group -> one block; ungrouped options are blocks of one.
@@ -283,6 +284,7 @@ fun ChoiceSheet(
                         modifier = Modifier.animateItem(Motion.expand(), Motion.expand(), Motion.exitTween(MotionKind.EXPAND)),
                         option = head,
                         selected = selected,
+                        compact = compactOptions,
                         more = rest.size,
                         moreInstalled = rest.count { it.installed },
                         expanded = isOpen,
@@ -294,7 +296,7 @@ fun ChoiceSheet(
                 }
                 if (isOpen) items(rest, key = { "choice:" + it.value }) { option ->
                     Box(Modifier.animateItem(Motion.expand(), Motion.expand(), Motion.exitTween(MotionKind.EXPAND)).padding(start = 18.dp)) {
-                        ChoiceRow(option = option, selected = selected, onClick = { pick(option) })
+                        ChoiceRow(option = option, selected = selected, compact = compactOptions, onClick = { pick(option) })
                     }
                 }
             }
@@ -308,12 +310,15 @@ private fun ChoiceRow(
     option: ChoiceOption,
     selected: String,
     onClick: () -> Unit,
+    compact: Boolean,
     more: Int = 0,
     moreInstalled: Int = 0,
     expanded: Boolean = false,
     onToggle: (() -> Unit)? = null
 ) {
     val scheme = MaterialTheme.colorScheme
+    val typography = MaterialTheme.typography
+    val labelStyle = if (compact) typography.labelSmall else typography.labelMedium
     val isSelected = option.installed && option.value.equals(selected, ignoreCase = true)
     Surface(
         onClick = onClick,
@@ -341,7 +346,7 @@ private fun ChoiceRow(
             Column(Modifier.weight(1f)) {
                 Text(
                     option.title,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = if (compact) typography.bodyMedium else typography.bodyLarge,
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                     color = if (option.installed) scheme.onSurface else scheme.onSurfaceVariant,
                     maxLines = 2,
@@ -356,14 +361,14 @@ private fun ChoiceRow(
                     else -> option.subtitle
                 }
                 if (!sub.isNullOrBlank()) {
-                    Text(sub, style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+                    Text(sub, style = labelStyle, color = scheme.onSurfaceVariant)
                 }
                 if (tracked) DownloadProgress(option.downloadKey, Modifier.padding(top = 4.dp))
                 if (more > 0) {
                     val inside = if (moreInstalled > 0) " · $moreInstalled installed" else ""
                     Text(
                         com.winlator.cmod.core.VersionGroups.moreLabel(more) + inside,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = labelStyle,
                         fontWeight = FontWeight.SemiBold,
                         color = scheme.primary
                     )

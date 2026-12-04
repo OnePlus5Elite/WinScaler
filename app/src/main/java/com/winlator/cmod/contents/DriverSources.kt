@@ -105,8 +105,8 @@ object DriverSources {
     fun all(context: Context): List<DriverSource> = BUILT_IN + custom(context)
 
     /**
-     * Authors shown for the active GPU profile: Mali hides the Turnip / Qualcomm authors (unless
-     * "show Adreno-only" is on), Adreno hides PanVK. Custom authors are always shown.
+     * Authors shown for the active GPU profile: Mali hides Turnip / Qualcomm authors, and
+     * Adreno hides PanVK. Custom authors are always shown.
      */
     @JvmStatic
     fun forProfile(context: Context): List<DriverSource> {
@@ -133,7 +133,7 @@ object DriverSources {
         if (source.gpu == "xclipse") profile == com.winlator.cmod.core.GpuProfile.UNIVERSAL || isXclipse(context)
         else when (profile) {
         com.winlator.cmod.core.GpuProfile.ADRENO -> source.gpu != "mali"
-        com.winlator.cmod.core.GpuProfile.MALI -> source.gpu != "adreno" || com.winlator.cmod.core.MaliCompat.showAll(context)
+        com.winlator.cmod.core.GpuProfile.MALI -> source.gpu != "adreno"
         else -> true
     }
 

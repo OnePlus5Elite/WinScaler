@@ -72,9 +72,10 @@ import androidx.compose.ui.unit.dp
 import com.winlator.cmod.contents.DriverSource
 import com.winlator.cmod.contents.DriverSources
 import com.winlator.cmod.core.DriverNames
+import com.winlator.cmod.core.GpuProfile
+import com.winlator.cmod.core.GpuProfileManager
 import com.winlator.cmod.core.LocalInstalls
 import com.winlator.cmod.core.MaliCompat
-import androidx.compose.material3.TextButton
 import com.winlator.cmod.core.VersionGroups
 import com.winlator.cmod.ui.settings.AddDriverSourceDialog
 import com.winlator.cmod.ui.settings.RemoveDriverSourceDialog
@@ -157,24 +158,21 @@ fun ComponentBrowser(
     downloadKey: (BrowserItem) -> String? = { null },
     typeHeader: @Composable (ComponentType) -> Unit = {}
 ) {
-    // Mali profile: versions that only work on Adreno are hidden (a banner shows them again).
     val context = LocalContext.current
-    val maliActive = remember { MaliCompat.active(context) }
-    MaliCompat.showAll(context)
-    val maliShowAll = MaliCompat.showAllState.value == true
-    val visible = remember(items, maliActive, maliShowAll) {
+    val profile = GpuProfileManager.current(context)
+    val sourcesRevision = DriverSources.revision.intValue
+    val visible = remember(items, profile, sourcesRevision) {
         // Each driver author is for one GPU family: Turnip / Qualcomm for Adreno, PanVK for Mali.
         val sourceGpu = DriverSources.all(context).associate { it.name to it.gpu }
-        val profile = com.winlator.cmod.core.GpuProfileManager.current(context)
-        when {
-            profile == com.winlator.cmod.core.GpuProfile.ADRENO ->
+        when (profile) {
+            GpuProfile.ADRENO ->
                 items.filter { it.installed || it.type != GPU_DRIVER || (sourceGpu[it.author] != "mali" && sourceGpu[it.author] != "xclipse") }
-            !maliActive || maliShowAll -> items
-            else -> items.filter {
+            GpuProfile.MALI -> items.filter {
                 it.inUse || it.type == WRAPPER ||
                     (it.type == GPU_DRIVER && sourceGpu[it.author] == "mali") ||
                     MaliCompat.fits(context, it.type, it.name)
             }
+            GpuProfile.UNIVERSAL -> items
         }
     }
     var currentKey by rememberSaveable { mutableStateOf(initialType) }
@@ -230,11 +228,10 @@ fun ComponentBrowser(
                 onLocalPackage = { onLocalPackage(current) },
                 header = {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (maliActive) MaliNotice(
+                        if (profile == GpuProfile.MALI) MaliNotice(
                             hidden = items.count { current.matches(it) } - visible.count { current.matches(it) },
-                            showAll = maliShowAll,
                             gpuDriver = current.isGpuDriver
-                        ) { MaliCompat.setShowAll(context, it) }
+                        )
                         typeHeader(current)
                     }
                 }
@@ -340,7 +337,7 @@ private fun TypePage(
     // Selector: GPU drivers have many authors -> All, Installed, authors, My files, + Add.
     // Other types have one source -> no selector, unless there are own files: All, My files.
     val customSources = remember(sourcesRev) { DriverSources.custom(context) }
-    val authors = remember(items, type.key, sourcesRev, myFiles, MaliCompat.showAllState.value) {
+    val authors = remember(items, type.key, sourcesRev, myFiles) {
         // Other types get the selector too as soon as their versions come from 2+ sources.
         val sourceCount = items.filter { !it.installed }.mapNotNull { it.author }.distinct().size
         if (type.hasAuthors || sourceCount > 1) {
@@ -654,24 +651,16 @@ private fun Hint(text: String) {
     )
 }
 
-/** Mali profile: "N Adreno-only versions hidden · Show" (or uiStr(R.string.l_bench_hide) when they're shown). */
 @Composable
-private fun MaliNotice(hidden: Int, showAll: Boolean, gpuDriver: Boolean, onShowAll: (Boolean) -> Unit) {
-    if (!showAll && hidden == 0) return
+private fun MaliNotice(hidden: Int, gpuDriver: Boolean) {
+    if (hidden == 0) return
     val scheme = MaterialTheme.colorScheme
     Surface(shape = RoundedCornerShape(12.dp), color = scheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                when {
-                    showAll -> uiStr(R.string.l_cb_showing_all_versions_including_adreno_only)
-                    gpuDriver -> uiStr(R.string.l_cb_1_s_turnip_adreno_drivers_hidden, hidden)
-                    else -> uiStr(R.string.l_cb_1_s_adreno_only_versions_hidden, hidden)
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = scheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f)
-            )
-            TextButton(onClick = { onShowAll(!showAll) }) { Text(if (showAll) uiStr(R.string.l_bench_hide) else uiStr(R.string.l_bench_show)) }
-        }
+        Text(
+            uiStr(if (gpuDriver) R.string.l_cb_1_s_turnip_adreno_drivers_hidden else R.string.l_cb_1_s_adreno_only_versions_hidden, hidden),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = scheme.onSurfaceVariant
+        )
     }
 }

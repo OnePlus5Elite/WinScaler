@@ -474,9 +474,6 @@
     <string name="l_rt_1_s_newer_build_of_your">%1$s · Newer build of your current one</string>
     <string name="l_rt_1_s_package_wcp_from_your">%1$s package (.wcp) from your phone, works offline</string>
     <string name="l_rt_installed_1_s">Installed: %1$s</string>
-    <string name="l_rt_hide_adreno_only_versions">Hide Adreno-only versions</string>
-    <string name="l_rt_hidden_for_your_mali_gpu_they">Hidden for your Mali GPU: they need Turnip / Adreno or newer Vulkan</string>
-    <string name="l_rt_show_only_versions_that_work_on">Show only versions that work on Mali</string>
     <string name="l_rt_choose_a_version">Choose a version</string>
     <string name="l_rt_not_a_driver_archive_zip_with">Not a driver archive (.zip with meta.json)</string>
     <string name="l_rt_gpu_driver">GPU driver</string>
@@ -753,7 +750,6 @@
     <string name="l_cb_from_your_files">From your files</string>
     <string name="l_cb_hide_versions">Hide versions</string>
     <string name="l_cb_show_versions">Show versions</string>
-    <string name="l_cb_showing_all_versions_including_adreno_only">Showing all versions, including Adreno-only ones</string>
     <string name="l_wc_checking_what_1_s_needs">Checking what %1$s needs…</string>
     <string name="l_wc_1_s_no_extra_components_found">%1$s: no extra components found</string>
     <string name="l_wc_windows_components_nothing_missing_for_1">Windows components: nothing missing for %1$s</string>

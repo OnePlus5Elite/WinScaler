@@ -1,8 +1,6 @@
 package com.winlator.cmod.core
 
 import android.content.Context
-import androidx.compose.runtime.mutableStateOf
-import androidx.preference.PreferenceManager
 import java.util.Locale
 
 /**
@@ -16,34 +14,14 @@ import java.util.Locale
  *  - VKD3D-Proton up to 2.14 (Winlator Mali ships 2.8 and 2.14.1); 2.8 max on Vulkan < 1.3.
  *  - Wine / Proton, Box64, FEX are CPU-side and fit any GPU; only builds marked for
  *    Adreno / Turnip are hidden.
- * Builds named for Mali always fit. The user can still show everything ([showAll]).
+ * Builds named for Mali always fit.
  */
 object MaliCompat {
-    private const val KEY_SHOW_ALL = "yurn_show_adreno_only"
-
-    /** Observed by the lists, so the toggle applies at once. */
-    val showAllState = mutableStateOf<Boolean?>(null)
-
     @Volatile private var vulkan13: Boolean? = null
 
-    @JvmStatic
-    fun showAll(context: Context): Boolean =
-        showAllState.value ?: PreferenceManager.getDefaultSharedPreferences(context)
-            .getBoolean(KEY_SHOW_ALL, false).also { showAllState.value = it }
-
-    @JvmStatic
-    fun setShowAll(context: Context, on: Boolean) {
-        PreferenceManager.getDefaultSharedPreferences(context).edit().putBoolean(KEY_SHOW_ALL, on).apply()
-        showAllState.value = on
-    }
-
-    /** The Mali profile is active (filtering applies, whether or not it's switched off). */
+    /** Compatibility filtering applies under the Mali profile. */
     @JvmStatic
     fun active(context: Context): Boolean = GpuProfileManager.current(context) == GpuProfile.MALI
-
-    /** Filtering is on right now. */
-    @JvmStatic
-    fun filtering(context: Context): Boolean = active(context) && !showAll(context)
 
     /** System Vulkan driver reports 1.3+. Unknown -> assume yes (don't hide too much). */
     @JvmStatic
@@ -103,9 +81,4 @@ object MaliCompat {
         context.packageName != "com.yurnayt.yurnlator" && wrapperId != null &&
             wrapperId.startsWith("mali-wrapper") &&
             !wrapperId.startsWith("mali-wrapper-gamenative")
-
-    /** Short reason shown on hidden-type notices. */
-    @JvmStatic
-    fun hiddenLabel(count: Int): String =
-        if (count == 1) "Show 1 Adreno-only version" else "Show $count Adreno-only versions"
 }
