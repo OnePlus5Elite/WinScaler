@@ -12,7 +12,8 @@ import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.ui.components.GlossaryButton
 import com.winlator.cmod.ui.components.CollapsibleHudMetricTiles
 import com.winlator.cmod.session.MediaDecoder
-import com.winlator.cmod.ui.settings.BcnAdvancedSettings
+import com.winlator.cmod.ui.settings.BcnConfigurationSetting
+import com.winlator.cmod.ui.settings.VulkanExtensionsUsageHint
 import com.winlator.cmod.ui.settings.ColorOrderSetting
 import com.winlator.cmod.ui.settings.EditorAdvancedCard
 import com.winlator.cmod.ui.settings.EditorCategoryTile
@@ -1074,6 +1075,7 @@ private fun ContainerCategoryV2(
                 SettingChoice("Max Device Memory", s.maxMemory, listOf("0", "512", "1024", "2048", "4096", "8192", "12288", "16384")) {
                     s.maxMemory = it; s.graphics("maxDeviceMemory", it)
                 }
+                BcnConfigurationSetting(context, s.graphicsConfig) { s.graphicsConfig = it }
             }
             AdrenoUpscalerCard(
                 context = context,
@@ -1122,6 +1124,7 @@ private fun ContainerCategoryV2(
                 ContainerVulkanExtensionsV2(context, s.driverVersion, s.blacklistedExtensions) {
                     s.graphics("blacklistedExtensions", it)
                 }
+                VulkanExtensionsUsageHint()
                 SettingsDivider()
                 SettingChoice("Driver Present Mode", s.driverPresentMode, listOf("mailbox", "fifo", "immediate", "relaxed")) {
                     s.driverPresentMode = it; s.graphics("presentMode", it)
@@ -1136,7 +1139,6 @@ private fun ContainerCategoryV2(
                 SettingChoice("Resource Type", s.resourceType, listOf("auto", "dmabuf", "ahb", "opaque")) {
                     s.resourceType = it; s.graphics("resourceType", it)
                 }
-                BcnAdvancedSettings(context, s.graphicsConfig, s::graphics)
             }
         }
 

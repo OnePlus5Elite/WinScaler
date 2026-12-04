@@ -798,7 +798,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
     private void extractGraphicsDriverFiles() {
         com.winlator.cmod.session.GraphicsSetup.prepare(this, preferences, imageFs, envVars, container, graphicsDriver,
                 graphicsDriverConfig, dxwrapper, dxwrapperConfig, vkbasaltConfig, firstTimeBoot, waylandMode,
-                wineInfo.path, xServer.getSurfaceFormat() == Drawable.HAL_PIXEL_FORMAT_RGBA_8888);
+                wineInfo.path, xServer.getSurfaceFormat() == Drawable.HAL_PIXEL_FORMAT_RGBA_8888,
+                xServerView instanceof VulkanXServerView);
     }
 
     @Override

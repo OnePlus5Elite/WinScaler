@@ -11,7 +11,8 @@ import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.ui.components.GlossaryButton
 import com.winlator.cmod.ui.components.CollapsibleHudMetricTiles
 import com.winlator.cmod.session.MediaDecoder
-import com.winlator.cmod.ui.settings.BcnAdvancedSettings
+import com.winlator.cmod.ui.settings.BcnConfigurationSetting
+import com.winlator.cmod.ui.settings.VulkanExtensionsUsageHint
 import com.winlator.cmod.ui.settings.ColorOrderSetting
 import com.winlator.cmod.ui.settings.EditorAdvancedCard
 import com.winlator.cmod.ui.settings.EditorCategoryTile
@@ -350,7 +351,11 @@ private class ShortcutEditorStateV2(val shortcut: Shortcut, val initialTitle: St
     }
 
     fun graphics(key: String, value: String) {
-        graphicsConfig = writeConfig(graphicsConfig, key, value, ';')
+        saveGraphicsConfig(writeConfig(graphicsConfig, key, value, ';'))
+    }
+
+    fun saveGraphicsConfig(config: String) {
+        graphicsConfig = config
         shortcut.putExtra("graphicsDriverConfig", graphicsConfig)
         shortcut.putExtra("rendererDriverFollowsVulkan", if (rendererDriverFollowsVulkan) "1" else "0")
         save()
@@ -903,12 +908,29 @@ private fun ShortcutCategoryV2(
                     if (it == "EGL" && s.filterMode > 1) s.filterMode = 0
                     s.saveRenderer()
                 }
+                when (s.renderer) {
+                    "Vulkan" -> {
+                        SettingsDivider()
+                        SettingChoice("Vulkan Version", s.vulkanVersion, listOf("1.1", "1.2", "1.3")) {
+                            s.vulkanVersion = it; s.graphics("vulkanVersion", it)
+                        }
+                    }
+                    "EGL" -> if (GPUInformation.isAdrenoGPU(context)) {
+                        SettingsDivider()
+                        SettingChoice(
+                            "Graphics Driver",
+                            graphicsEntries.firstOrNull { StringUtils.parseIdentifier(it).equals(s.graphicsDriver, true) } ?: s.graphicsDriver,
+                            graphicsEntries
+                        ) { s.selectGraphicsDriver(StringUtils.parseIdentifier(it)) }
+                    }
+                }
                 SettingsDivider()
                 SettingChoice("GPU Name", s.gpuName, gpuNames) { s.gpuName = it; s.graphics("gpuName", it) }
                 SettingsDivider()
                 SettingChoice("Max Device Memory", s.maxMemory, listOf("0", "512", "1024", "2048", "4096", "8192", "12288", "16384")) {
                     s.maxMemory = it; s.graphics("maxDeviceMemory", it)
                 }
+                BcnConfigurationSetting(context, s.graphicsConfig, onApply = s::saveGraphicsConfig)
             }
             AdrenoUpscalerCard(
                 context = context,
@@ -949,12 +971,6 @@ private fun ShortcutCategoryV2(
                         s.saveRenderer()
                     }
                 }
-                SettingsDivider()
-                SettingChoice("Graphics Driver", graphicsEntries.firstOrNull { StringUtils.parseIdentifier(it).equals(s.graphicsDriver, true) } ?: s.graphicsDriver, graphicsEntries) {
-                    s.selectGraphicsDriver(StringUtils.parseIdentifier(it))
-                }
-                SettingsDivider()
-                SettingChoice("Vulkan Version", s.vulkanVersion, listOf("1.1", "1.2", "1.3")) { s.vulkanVersion = it; s.graphics("vulkanVersion", it) }
                 if (isTurnipDriver(s.driverVersion)) {
                     SettingsDivider()
                     SettingChoice("Rendering Mode", turnipRenderingMode(s.envVars, s.container.envVars), turnipRenderingModes) {
@@ -965,6 +981,7 @@ private fun ShortcutCategoryV2(
                 ShortcutVulkanExtensionsV2(context, s.driverVersion, s.blacklistedExtensions) {
                     s.blacklistedExtensions = it; s.graphics("blacklistedExtensions", it)
                 }
+                VulkanExtensionsUsageHint()
                 SettingsDivider()
                 SettingChoice("Driver Present Mode", s.graphicsPresentMode, listOf("mailbox", "fifo", "immediate", "relaxed")) {
                     s.graphicsPresentMode = it; s.graphics("presentMode", it)
@@ -975,7 +992,6 @@ private fun ShortcutCategoryV2(
                 SettingToggle("Disable Present Wait", s.disablePresentWait) { s.disablePresentWait = it; s.graphics("disablePresentWait", if (it) "1" else "0") }
                 SettingsDivider()
                 SettingChoice("Resource Type", s.resourceType, listOf("auto", "dmabuf", "ahb", "opaque")) { s.resourceType = it; s.graphics("resourceType", it) }
-                BcnAdvancedSettings(context, s.graphicsConfig, s::graphics)
             }
         }
 

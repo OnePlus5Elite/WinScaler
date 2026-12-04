@@ -31,10 +31,15 @@ import com.winlator.cmod.R
 import com.winlator.cmod.box64.Box64PresetManager
 import com.winlator.cmod.container.ContainerManager
 import com.winlator.cmod.core.GPUInformation
+import com.winlator.cmod.core.GpuProfile
+import com.winlator.cmod.core.GpuProfileManager
 import com.winlator.cmod.core.StringUtils
 import com.winlator.cmod.fexcore.FEXCorePresetManager
 import com.winlator.cmod.ui.components.LocalSettingsPaneBounds
+import com.winlator.cmod.ui.settings.BcnConfigurationSetting
 import com.winlator.cmod.ui.settings.DriverOption
+import com.winlator.cmod.ui.settings.EditorAdvancedCard
+import com.winlator.cmod.ui.settings.VulkanExtensionsUsageHint
 import com.winlator.cmod.ui.settings.DxvkConfigurationSetting
 import com.winlator.cmod.ui.settings.SettingChoice
 import com.winlator.cmod.ui.settings.SettingDriverChoice
@@ -87,9 +92,6 @@ internal fun ContainerRuntimePane(
     var syncFrame by remember { mutableStateOf(readConfig(graphicsConfig, "syncFrame", ';') == "1") }
     var disablePresentWait by remember { mutableStateOf(readConfig(graphicsConfig, "disablePresentWait", ';') == "1") }
     var resourceType by remember { mutableStateOf(readConfig(graphicsConfig, "resourceType", ';').ifBlank { "auto" }) }
-    var bcnEmulation by remember { mutableStateOf(readConfig(graphicsConfig, "bcnEmulation", ';').ifBlank { "auto" }) }
-    var bcnType by remember { mutableStateOf(readConfig(graphicsConfig, "bcnEmulationType", ';').ifBlank { "compute" }) }
-    var bcnCache by remember { mutableStateOf(readConfig(graphicsConfig, "bcnEmulationCache", ';') == "1") }
     var gpuName by remember { mutableStateOf(readConfig(graphicsConfig, "gpuName", ';').ifBlank { "Device" }) }
     var blacklistedExtensions by remember { mutableStateOf(readConfig(graphicsConfig, "blacklistedExtensions", ';')) }
 
@@ -208,6 +210,17 @@ internal fun ContainerRuntimePane(
                 }
                 SettingsDivider()
                 SettingToggle("Swap red/blue channels", swapRB) { swapRB = it; container.setRendererSwapRB(it); container.saveData() }
+                CompositionLocalProvider(LocalSettingsPaneBounds provides settingsPaneBounds) {
+                    BcnConfigurationSetting(
+                        context,
+                        graphicsConfig,
+                        visible = GpuProfileManager.current(context) != GpuProfile.ADRENO
+                    ) {
+                        graphicsConfig = it
+                        container.setGraphicsDriverConfig(it)
+                        container.saveData()
+                    }
+                }
             }
             SettingsCard {
                 SettingChoice("Screen Size", screenChoice, screenEntries) {
@@ -238,14 +251,14 @@ internal fun ContainerRuntimePane(
                 SettingsDivider(); SettingToggle("Sync Frame", syncFrame) { syncFrame = it; saveGraphics("syncFrame", if (it) "1" else "0") }
                 SettingsDivider(); SettingToggle("Disable Present Wait", disablePresentWait) { disablePresentWait = it; saveGraphics("disablePresentWait", if (it) "1" else "0") }
                 SettingsDivider(); SettingChoice("Resource Type", resourceType, listOf("auto", "dmabuf", "ahb", "opaque")) { resourceType = it; saveGraphics("resourceType", it) }
-                // BCn emulation is for Mali and other GPUs without BCn; Adreno reads BCn itself.
-                if (com.winlator.cmod.core.GpuProfileManager.current(context) != com.winlator.cmod.core.GpuProfile.ADRENO) {
-                    SettingsDivider(); SettingChoice("BCN Emulation", bcnEmulation, listOf("none", "partial", "full", "auto")) { bcnEmulation = it; saveGraphics("bcnEmulation", it) }
-                    SettingsDivider(); SettingChoice("BCN Emulation Type", bcnType, listOf("software", "compute")) { bcnType = it; saveGraphics("bcnEmulationType", it) }
-                    SettingsDivider(); SettingToggle("BCN Emulation Cache", bcnCache) { bcnCache = it; saveGraphics("bcnEmulationCache", if (it) "1" else "0") }
-                }
                 SettingsDivider(); SettingText("GPU Name", gpuName) { gpuName = it; saveGraphics("gpuName", it) }
-                SettingsDivider(); SettingText("Blacklisted Extensions", blacklistedExtensions, 2) { blacklistedExtensions = it; saveGraphics("blacklistedExtensions", it.replace(" ", "")) }
+            }
+            EditorAdvancedCard {
+                SettingText("Blacklisted Extensions", blacklistedExtensions, 2) {
+                    blacklistedExtensions = it
+                    saveGraphics("blacklistedExtensions", it.replace(" ", ""))
+                }
+                VulkanExtensionsUsageHint()
             }
         }
 

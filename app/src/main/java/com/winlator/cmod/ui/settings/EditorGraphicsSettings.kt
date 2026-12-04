@@ -3,10 +3,16 @@ package com.winlator.cmod.ui.settings
 import android.content.Context
 import android.view.View
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -27,11 +33,13 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.winlator.cmod.R
 import com.winlator.cmod.core.GPUInformation
 import com.winlator.cmod.core.MaliCompat
 import com.winlator.cmod.ui.L10nDict
+import com.winlator.cmod.ui.components.MotionSheet
 import com.winlator.cmod.ui.components.selectionTileBorder
 import com.winlator.cmod.ui.uiStr
 
@@ -105,33 +113,119 @@ internal fun EditorAdvancedCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-internal fun BcnAdvancedSettings(context: Context, graphicsConfig: String, onChange: (String, String) -> Unit) {
-    if (GPUInformation.isAdrenoGPU(context)) return
+internal fun BcnConfigurationSetting(
+    context: Context,
+    graphicsConfig: String,
+    visible: Boolean = !GPUInformation.isAdrenoGPU(context),
+    onApply: (String) -> Unit
+) {
+    if (!visible) return
 
+    var open by remember { mutableStateOf(false) }
+    SettingsDivider()
+    Surface(onClick = { open = true }, modifier = Modifier.fillMaxWidth(), color = Color.Transparent) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(uiStr(R.string.l_lbl_bcn_emulation), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    uiStr(R.string.l_dx_configuration),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Icon(Icons.Default.ExpandMore, contentDescription = null)
+        }
+    }
+    if (!open) return
+
+    var changes by remember { mutableStateOf(emptyMap<String, String>()) }
+    val apply: () -> Unit = {
+        val updated = applyBcnChanges(graphicsConfig, changes)
+        if (updated != graphicsConfig) onApply(updated)
+        open = false
+    }
+    val dismiss: () -> Unit = { open = false }
+    val landscape = rememberEditorLandscape()
+    MotionSheet(
+        onDismissRequest = dismiss,
+        fillWindowWidth = true,
+        showCloseButtonInSideSheet = false,
+        header = {
+            Row(
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    uiStr(R.string.l_ed_bcn_configuration),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (landscape) ConfigurationSheetActions(dismiss, apply)
+            }
+        }
+    ) { _ ->
+        Column(
+            Modifier.fillMaxHeight().imePadding().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                SettingsCard {
+                    BcnOptions(context, applyBcnChanges(graphicsConfig, changes)) { key, value ->
+                        changes = changes + (key to value)
+                    }
+                }
+            }
+            if (!landscape) ConfigurationSheetActions(dismiss, apply, modifier = Modifier.align(Alignment.End))
+        }
+    }
+}
+
+private fun applyBcnChanges(config: String, changes: Map<String, String>): String =
+    changes.entries.fold(config) { current, (key, value) -> writeConfig(current, key, value, ';') }
+
+@Composable
+internal fun VulkanExtensionsUsageHint() {
+    Text(
+        uiStr(R.string.l_ed_vulkan_extensions_renderer_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 8.dp)
+    )
+}
+
+@Composable
+private fun BcnOptions(context: Context, graphicsConfig: String, onChange: (String, String) -> Unit) {
     val emulation = readConfig(graphicsConfig, "bcnEmulation", ';').ifBlank { "auto" }
     val type = readConfig(graphicsConfig, "bcnEmulationType", ';').ifBlank { "compute" }
     val layer = readConfig(graphicsConfig, "bcnVersion", ';').ifBlank { "current" }
     val wrapper = readConfig(graphicsConfig, "wrapper", ';')
     val forcedLegacy = MaliCompat.forcesLegacyBcn(context, wrapper)
+    SettingChoice("BCN Emulation", emulation, listOf("none", "partial", "full", "auto"), inline = true) { onChange("bcnEmulation", it) }
     SettingsDivider()
-    SettingChoice("BCN Emulation", emulation, listOf("none", "partial", "full", "auto")) { onChange("bcnEmulation", it) }
-    SettingsDivider()
-    SettingChoice("BCN Emulation Type", type, listOf("software", "compute")) { onChange("bcnEmulationType", it) }
+    SettingChoice("BCN Emulation Type", type, listOf("software", "compute"), inline = true) { onChange("bcnEmulationType", it) }
     if (type == "compute") {
         SettingsDivider()
         SettingChoice(
             "BCn layer (Winlator Mali)",
             if (forcedLegacy) "legacy" else layer,
             listOf("current", "legacy", "xclipse", "july13", "gseries"),
-            supportingText = if (forcedLegacy) uiStr(R.string.l_ed_legacy_is_used_with_this_wrapper) else null
+            supportingText = if (forcedLegacy) uiStr(R.string.l_ed_legacy_is_used_with_this_wrapper) else null,
+            inline = true
         ) { onChange("bcnVersion", it) }
         if (forcedLegacy || layer == "legacy") {
             SettingsDivider()
             val transcode = readConfig(graphicsConfig, "bcnTranscode", ';').ifBlank { "astc" }
-            SettingChoice("BCn transcode to", transcode, listOf("astc", "etc2", "etc1")) { onChange("bcnTranscode", it) }
+            SettingChoice("BCn transcode to", transcode, listOf("astc", "etc2", "etc1"), inline = true) { onChange("bcnTranscode", it) }
             SettingsDivider()
             val quality = readConfig(graphicsConfig, "bcnQuality", ';').ifBlank { "auto" }
-            SettingChoice("BCn quality", quality, listOf("auto", "fast", "balanced", "high")) { onChange("bcnQuality", it) }
+            SettingChoice("BCn quality", quality, listOf("auto", "fast", "balanced", "high"), inline = true) { onChange("bcnQuality", it) }
         }
     }
     SettingsDivider()

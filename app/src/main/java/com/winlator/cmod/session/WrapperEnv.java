@@ -30,15 +30,18 @@ public final class WrapperEnv {
     }
 
     public static Result apply(Context context, Map<String, String> graphicsDriverConfig, KeyValueSet dxwrapperConfig,
-                               EnvVars envVars, String adrenoToolsDriverId, boolean rgba8Surface) {
+                               EnvVars envVars, String adrenoToolsDriverId, boolean rgba8Surface,
+                               boolean vulkanRenderer) {
         Result result = new Result();
         String vulkanVersion = graphicsDriverConfig.get("vulkanVersion");
         String vulkanVersionPatch = GPUInformation.getVulkanVersion(adrenoToolsDriverId, context).split("\\.")[2];
         vulkanVersion = vulkanVersion + "." + vulkanVersionPatch;
         envVars.put("WRAPPER_VK_VERSION", vulkanVersion);
 
-        String blacklistedExtensions = graphicsDriverConfig.get("blacklistedExtensions");
-        envVars.put("WRAPPER_EXTENSION_BLACKLIST", blacklistedExtensions);
+        if (vulkanRenderer) {
+            String blacklistedExtensions = graphicsDriverConfig.get("blacklistedExtensions");
+            envVars.put("WRAPPER_EXTENSION_BLACKLIST", blacklistedExtensions);
+        }
 
         String gpuName = graphicsDriverConfig.get("gpuName");
         String dxvkVersion = dxwrapperConfig.get("version");

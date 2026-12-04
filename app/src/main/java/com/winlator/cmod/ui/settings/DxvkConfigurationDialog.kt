@@ -238,7 +238,7 @@ private fun DxvkConfigurationDialog(
                     overflow = TextOverflow.Ellipsis
                 )
                 if (landscape) {
-                    DxvkConfigurationActions(onDismiss, onApply, importing, installingComponent)
+                    ConfigurationSheetActions(onDismiss, onApply, importing, installingComponent)
                 }
             }
         }
@@ -296,18 +296,18 @@ private fun DxvkConfigurationDialog(
                 else Vkd3dOptions(draft, useVersionRules, cardBorder)
             }
             if (!landscape) {
-                DxvkConfigurationActions(onDismiss, onApply, importing, installingComponent, Modifier.align(Alignment.End))
+                ConfigurationSheetActions(onDismiss, onApply, importing, installingComponent, Modifier.align(Alignment.End))
             }
         }
     }
 }
 
 @Composable
-private fun DxvkConfigurationActions(
+internal fun ConfigurationSheetActions(
     onDismiss: () -> Unit,
     onApply: () -> Unit,
-    importing: Boolean,
-    installing: Boolean,
+    importing: Boolean = false,
+    installing: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

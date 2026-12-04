@@ -8,6 +8,7 @@ import com.winlator.cmod.core.ProtonVersions
 import com.winlator.cmod.core.VersionGroups
 import com.winlator.cmod.contents.ContentCatalogs
 import com.winlator.cmod.contents.ContentFileImport
+import com.winlator.cmod.ui.components.ChoiceList
 import com.winlator.cmod.ui.components.ChoiceOption
 import com.winlator.cmod.ui.components.ChoiceSheet
 import com.winlator.cmod.contents.DriverOrigins
@@ -24,11 +25,13 @@ import com.winlator.cmod.core.LocalInstalls
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.net.Uri
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
@@ -543,6 +546,7 @@ internal fun SettingChoice(
     selected: String,
     entries: List<String>,
     supportingText: String? = null,
+    inline: Boolean = false,
     onSelected: (String) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -552,7 +556,7 @@ internal fun SettingChoice(
     Column(Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth()) {
             Surface(
-                onClick = { expanded = true },
+                onClick = { expanded = !inline || !expanded },
                 modifier = Modifier.fillMaxWidth(),
                 color = Color.Transparent
             ) {
@@ -585,7 +589,23 @@ internal fun SettingChoice(
                 }
             }
         }
-        if (expanded) {
+        if (inline) {
+            AnimatedVisibility(visible = expanded) {
+                ChoiceList(
+                    options = displayEntries.distinct().map { ChoiceOption(it, settingDisplayLabel(it)) },
+                    selected = displaySelected,
+                    onPick = {
+                        if (expanded) {
+                            onSelected(it.value)
+                            expanded = false
+                        }
+                    },
+                    modifier = Modifier.heightIn(max = 220.dp),
+                    contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 10.dp),
+                    compactOptions = true
+                )
+            }
+        } else if (expanded) {
             ChoiceSheet(
                 title = displayLabel,
                 options = displayEntries.distinct().map { ChoiceOption(it, settingDisplayLabel(it)) },

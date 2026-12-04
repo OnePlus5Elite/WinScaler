@@ -440,6 +440,8 @@
     <string name="l_ed_12_2_needs_gpu_features_turnip">12_2 требует функций GPU, которых нет у Turnip и PanVK (mesh-шейдеры, новые модели шейдеров): игры на DX12 тогда падают на старте. Используйте 12_1 или 12_0.</string>
     <string name="l_ed_download_windows_components_visual_c_net">Скачать компоненты Windows (Visual C++, .NET, DirectX, PhysX…)</string>
     <string name="l_ed_vulkan_extensions">Расширения Vulkan</string>
+    <string name="l_ed_vulkan_extensions_renderer_hint">Применяется только при выборе рендерера Vulkan.</string>
+    <string name="l_ed_bcn_configuration">Конфигурация BCn</string>
     <string name="l_ed_done">Готово</string>
     <string name="l_ed_selected_wine_proton_is_not_installed">Выбранный Wine/Proton не установлен.</string>
     <string name="l_ed_unable_to_create_container">Не удалось создать контейнер.</string>

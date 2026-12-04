@@ -440,6 +440,8 @@
     <string name="l_ed_12_2_needs_gpu_features_turnip">12_2 needs GPU features Turnip and PanVK lack (mesh shaders, newer shader models): DX12 games then crash at start. Use 12_1 or 12_0.</string>
     <string name="l_ed_download_windows_components_visual_c_net">Download Windows components (Visual C++, .NET, DirectX, PhysX…)</string>
     <string name="l_ed_vulkan_extensions">Vulkan Extensions</string>
+    <string name="l_ed_vulkan_extensions_renderer_hint">Applies only when the Vulkan renderer is selected.</string>
+    <string name="l_ed_bcn_configuration">BCn Configuration</string>
     <string name="l_ed_done">Done</string>
     <string name="l_ed_selected_wine_proton_is_not_installed">Selected Wine/Proton is not installed.</string>
     <string name="l_ed_unable_to_create_container">Unable to create container.</string>

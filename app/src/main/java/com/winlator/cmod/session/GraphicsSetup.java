@@ -28,7 +28,8 @@ public final class GraphicsSetup {
     public static void prepare(Activity activity, SharedPreferences preferences, ImageFs imageFs, EnvVars envVars,
                                Container container, String graphicsDriver, java.util.Map<String, String> graphicsDriverConfig,
                                String dxwrapper, KeyValueSet dxwrapperConfig, String vkbasaltConfig,
-                               boolean firstTimeBoot, boolean waylandMode, String winePath, boolean rgbaSurface) {
+                               boolean firstTimeBoot, boolean waylandMode, String winePath, boolean rgbaSurface,
+                               boolean vulkanRenderer) {
         String driverId = graphicsDriverConfig.get("version");
         Log.d(TAG, "Adrenotools DriverID: " + driverId);
         File rootDir = imageFs.getRootDir();
@@ -57,7 +58,7 @@ public final class GraphicsSetup {
         if (!"System".equals(driverId)) new AdrenotoolsManager(activity).setDriverById(envVars, imageFs, driverId);
         if (waylandMode) Log.i(TAG, "wayland: " + WaylandSupport.applyGameDriver(activity, envVars, driverId, winePath));
 
-        WrapperEnv.Result wenv = WrapperEnv.apply(activity, graphicsDriverConfig, dxwrapperConfig, envVars, driverId, rgbaSurface);
+        WrapperEnv.Result wenv = WrapperEnv.apply(activity, graphicsDriverConfig, dxwrapperConfig, envVars, driverId, rgbaSurface, vulkanRenderer);
         if (wenv.bcnLayer) GraphicsDriverFiles.installBcnLayer(activity, rootDir, wenv.bcnBuild);
 
         if (vkbasaltConfig != null && !vkbasaltConfig.isEmpty()) {

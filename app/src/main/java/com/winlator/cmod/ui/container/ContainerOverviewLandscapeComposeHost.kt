@@ -149,8 +149,8 @@ private fun LandscapeContainerOverview(model: ContainerOverviewModel, callbacks:
                         item(key = selected) {
                             when (selected) {
                                 ContainerOverviewComposeHost.SECTION_SYSTEM -> ContainerSystemInline(model.containerId, callbacks)
-                                ContainerOverviewComposeHost.SECTION_VIDEO,
                                 ContainerOverviewComposeHost.SECTION_AUDIO -> ContainerRuntimePane(model.containerId, selected)
+                                ContainerOverviewComposeHost.SECTION_VIDEO,
                                 ContainerOverviewComposeHost.SECTION_COMPATIBILITY ->
                                     ContainerRuntimePane(model.containerId, selected, settingsPaneBounds)
                                 ContainerOverviewComposeHost.SECTION_STORAGE -> ContainerStorageInline(model.containerId, callbacks)
