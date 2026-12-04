@@ -1,14 +1,11 @@
 package com.winlator.cmod.ui.settings
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -41,6 +38,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -50,8 +48,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -65,6 +65,7 @@ import com.winlator.cmod.ui.components.ChoiceOption
 import com.winlator.cmod.ui.components.DownloadProgress
 import com.winlator.cmod.ui.components.MotionSheet
 import com.winlator.cmod.ui.components.SequentialScrollColumn
+import com.winlator.cmod.ui.components.rememberScrollViewport
 import com.winlator.cmod.ui.uiStr
 
 /** Edits only the keys touched in this dialog, leaving the rest of dxwrapperConfig intact. */
@@ -213,6 +214,7 @@ private fun DxvkConfigurationDialog(
     } else vkd3dCatalog
 
     val landscape = rememberEditorLandscape()
+    val viewport = rememberScrollViewport(if (tab == DxComponent.DXVK) dxvkScroll else vkd3dScroll)
     val scheme = MaterialTheme.colorScheme
     val tabColors = SegmentedButtonDefaults.colors()
     val cardBorder = if (scheme.surface.luminance() < scheme.onSurface.luminance()) {
@@ -223,6 +225,7 @@ private fun DxvkConfigurationDialog(
         dismissEnabled = !importing,
         fillWindowWidth = true,
         showCloseButtonInSideSheet = false,
+        swipeDismissAtTop = { viewport.isAtTop },
         header = {
             Row(
                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
@@ -260,7 +263,7 @@ private fun DxvkConfigurationDialog(
             }
             SequentialScrollColumn(
                 Modifier.weight(1f),
-                state = if (tab == DxComponent.DXVK) dxvkScroll else vkd3dScroll,
+                viewport = viewport,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 key(component) {
@@ -346,7 +349,8 @@ private fun InlineVersionPicker(
         animationSpec = if (expanded) Motion.tween(MotionKind.VAR_LIST) else Motion.exitTween(MotionKind.VAR_LIST),
         label = "version-list-arrow"
     )
-    SettingsCard(border = border) {
+    var headerHeight by remember { mutableIntStateOf(0) }
+    val versionHeader: @Composable () -> Unit = {
         ListItem(
             headlineContent = {
                 Text(
@@ -374,52 +378,65 @@ private fun InlineVersionPicker(
             trailingContent = {
                 Icon(Icons.Outlined.KeyboardArrowDown, null, Modifier.graphicsLayer { rotationZ = arrowTurn })
             },
-            modifier = Modifier.clickable(enabled = catalog != null, onClick = onToggle)
+            modifier = Modifier.onSizeChanged { headerHeight = it.height }
+                .clickable(enabled = catalog != null, onClick = onToggle)
         )
-        if (catalog == null) {
-            Text(
-                uiStr(R.string.l_ob_loading_component_catalog),
-                Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    SettingsCard(border = border) {
+        Box(
+            Modifier.fillMaxWidth().animateContentSize(
+                animationSpec = Motion.tween(MotionKind.VAR_LIST),
+                alignment = Alignment.TopStart
             )
-        }
-        AnimatedVisibility(
-            visible = expanded && catalog != null,
-            enter = expandVertically(Motion.tween(MotionKind.VAR_LIST), expandFrom = Alignment.Top) +
-                fadeIn(Motion.tween(MotionKind.VAR_LIST)),
-            exit = shrinkVertically(Motion.exitTween(MotionKind.VAR_LIST), shrinkTowards = Alignment.Top) +
-                fadeOut(Motion.exitTween(MotionKind.VAR_LIST))
         ) {
-            val context = LocalContext.current
-            val installedLabel = uiStr(R.string.l_pre_installed)
-            val options = remember(context, selected, catalog, installing, component, installedLabel) {
-                val choices = catalog?.let { runtimeVersionOptions(context, selected, it, installing, component.key) }
-                    .orEmpty()
-                    .map { option ->
-                        if (option.installed && (component != DxComponent.VKD3D || isVkd3dEnabled(option.value))) {
-                            option.copy(subtitle = listOfNotNull(option.subtitle, installedLabel).joinToString(" · "))
-                        } else option
+            if (!expanded || catalog == null) {
+                Column {
+                    versionHeader()
+                    if (catalog == null) {
+                        Text(
+                            uiStr(R.string.l_ob_loading_component_catalog),
+                            Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
-                if (component == DxComponent.VKD3D) {
-                    choices.sortedBy { it.value.equals("None", ignoreCase = true) }
-                } else choices
-            }
-            // Bound the lazy list independently of the sheet's outer scroll on short displays.
-            val maxHeight = minOf(220.dp, LocalConfiguration.current.screenHeightDp.dp * 0.42f)
-            Column {
-                SettingsDivider()
+                }
+            } else {
+                val context = LocalContext.current
+                val installedLabel = uiStr(R.string.l_pre_installed)
+                val options = remember(context, selected, catalog, installing, component, installedLabel) {
+                    val choices = runtimeVersionOptions(context, selected, catalog, installing, component.key)
+                        .map { option ->
+                            if (option.installed && (component != DxComponent.VKD3D || isVkd3dEnabled(option.value))) {
+                                option.copy(subtitle = listOfNotNull(option.subtitle, installedLabel).joinToString(" · "))
+                            } else option
+                        }
+                    if (component == DxComponent.VKD3D) {
+                        choices.sortedBy { it.value.equals("None", ignoreCase = true) }
+                    } else choices
+                }
+                val maxHeight = minOf(220.dp, LocalConfiguration.current.screenHeightDp.dp * 0.42f)
+                val headerSpace = with(LocalDensity.current) { headerHeight.toDp() }
                 ChoiceList(
                     options = options,
                     selected = selected,
                     onPick = { if (expanded) onPick(it) },
-                    modifier = Modifier.heightIn(max = maxHeight),
+                    modifier = Modifier.heightIn(max = maxHeight + headerSpace + 7.dp),
                     state = listState,
-                    contentPadding = PaddingValues(6.dp),
+                    contentPadding = PaddingValues(bottom = 6.dp),
                     compactOptions = true,
                     emptyMessage = uiStr(R.string.l_dx_no_downloads),
                     captionStyle = MaterialTheme.typography.bodySmall,
-                    optionBorder = border
+                    optionBorder = border,
+                    pinnedHeader = {
+                        Surface(color = MaterialTheme.colorScheme.surface) {
+                            Column {
+                                versionHeader()
+                                SettingsDivider()
+                            }
+                        }
+                    },
+                    rowHorizontalPadding = 6.dp
                 )
             }
         }

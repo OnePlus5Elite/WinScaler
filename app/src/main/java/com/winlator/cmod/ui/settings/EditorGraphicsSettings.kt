@@ -42,6 +42,7 @@ import com.winlator.cmod.core.MaliCompat
 import com.winlator.cmod.ui.L10nDict
 import com.winlator.cmod.ui.components.MotionSheet
 import com.winlator.cmod.ui.components.SequentialScrollColumn
+import com.winlator.cmod.ui.components.rememberScrollViewport
 import com.winlator.cmod.ui.components.selectionTileBorder
 import com.winlator.cmod.ui.uiStr
 
@@ -151,6 +152,7 @@ internal fun BcnConfigurationSetting(
     }
     val dismiss: () -> Unit = { open = false }
     val landscape = rememberEditorLandscape()
+    val viewport = rememberScrollViewport()
     val scheme = MaterialTheme.colorScheme
     val border = if (scheme.surface.luminance() < scheme.onSurface.luminance()) {
         SegmentedButtonDefaults.borderStroke(SegmentedButtonDefaults.colors().activeBorderColor)
@@ -159,6 +161,7 @@ internal fun BcnConfigurationSetting(
         onDismissRequest = dismiss,
         fillWindowWidth = true,
         showCloseButtonInSideSheet = false,
+        swipeDismissAtTop = { viewport.isAtTop },
         header = {
             Row(
                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
@@ -181,7 +184,7 @@ internal fun BcnConfigurationSetting(
             Modifier.fillMaxHeight().imePadding().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            SequentialScrollColumn(Modifier.weight(1f)) {
+            SequentialScrollColumn(Modifier.weight(1f), viewport = viewport) {
                 SettingsCard(border = border) {
                     BcnOptions(context, applyBcnChanges(graphicsConfig, changes), border) { key, value ->
                         changes = changes + (key to value)

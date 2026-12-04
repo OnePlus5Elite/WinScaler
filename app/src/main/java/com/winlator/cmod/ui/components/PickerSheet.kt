@@ -81,7 +81,7 @@ fun PickerSheet(
     onDismiss: () -> Unit
 ) {
     val listState = rememberLazyListState()
-    MotionSheet(onDismissRequest = onDismiss, swipeDismissList = listState, header = {
+    MotionSheet(onDismissRequest = onDismiss, swipeDismissAtTop = { !listState.canScrollBackward }, header = {
         PickerSheetHeader(title, subtitle, icon)
     }) { _ ->
         LazyColumn(
@@ -215,7 +215,7 @@ fun ChoiceSheet(
     twoColumns: Boolean = false
 ) {
     val listState = rememberLazyListState()
-    MotionSheet(onDismissRequest = onDismiss, swipeDismissList = listState, header = {
+    MotionSheet(onDismissRequest = onDismiss, swipeDismissAtTop = { !listState.canScrollBackward }, header = {
         if (header != null) header() else {
             Text(
                 title,
@@ -255,7 +255,9 @@ internal fun ChoiceList(
     twoColumns: Boolean = false,
     emptyMessage: String? = null,
     captionStyle: TextStyle? = null,
-    optionBorder: BorderStroke? = null
+    optionBorder: BorderStroke? = null,
+    pinnedHeader: (@Composable () -> Unit)? = null,
+    rowHorizontalPadding: Dp = 0.dp
 ) {
     val scheme = MaterialTheme.colorScheme
     // Consecutive options of one group -> one block; ungrouped options are blocks of one.
@@ -282,6 +284,7 @@ internal fun ChoiceList(
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
+        if (pinnedHeader != null) stickyHeader(key = "choice-header") { _ -> pinnedHeader() }
         items(actions, key = { "choice-action:" + it.title }) { action ->
             Surface(
                 onClick = { if (!action.busy) action.onClick() },
@@ -315,7 +318,7 @@ internal fun ChoiceList(
         if (options.isEmpty() && emptyMessage != null) {
             item(key = "choice-empty") {
                 Text(emptyMessage, style = captionStyle ?: MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 12.dp))
+                    modifier = Modifier.padding(horizontal = rowHorizontalPadding, vertical = 12.dp))
             }
         }
         if (twoColumns) {
@@ -346,7 +349,8 @@ internal fun ChoiceList(
             // expand motion (ease-out, 0.5 s); before, they just appeared.
             item(key = "choice:" + head.value) {
                 ChoiceRow(
-                    modifier = Modifier.animateItem(Motion.expand(), Motion.expand(), Motion.exitTween(MotionKind.EXPAND)),
+                    modifier = Modifier.animateItem(Motion.expand(), Motion.expand(), Motion.exitTween(MotionKind.EXPAND))
+                        .padding(horizontal = rowHorizontalPadding),
                     option = head,
                     selected = selected,
                     compact = compactOptions,
@@ -362,7 +366,10 @@ internal fun ChoiceList(
                 )
             }
             if (isOpen) items(rest, key = { "choice:" + it.value }) { option ->
-                Box(Modifier.animateItem(Motion.expand(), Motion.expand(), Motion.exitTween(MotionKind.EXPAND)).padding(start = 18.dp)) {
+                Box(
+                    Modifier.animateItem(Motion.expand(), Motion.expand(), Motion.exitTween(MotionKind.EXPAND))
+                        .padding(start = 18.dp + rowHorizontalPadding, end = rowHorizontalPadding)
+                ) {
                     ChoiceRow(
                         option = option, selected = selected, compact = compactOptions,
                         onClick = { pick(option) }, captionStyle = captionStyle, border = optionBorder

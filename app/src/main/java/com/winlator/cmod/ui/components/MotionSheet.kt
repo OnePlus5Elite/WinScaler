@@ -1,5 +1,6 @@
 package com.winlator.cmod.ui.components
 
+import android.content.res.Configuration
 import android.view.View
 import android.view.ViewGroup
 import android.view.Gravity
@@ -11,7 +12,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -110,7 +110,7 @@ interface MotionSheetScope {
  * Dragging the handle follows the finger 1:1. It closes past 40% of its height or on a downward
  * flick. Back and a tap on the dim close it.
  *
- * @param swipeDismissList the scroll state of a standalone list that can drag the sheet from its top.
+ * @param swipeDismissAtTop checks whether the sheet content is at its upper boundary.
  */
 @Composable
 fun MotionSheet(
@@ -122,7 +122,7 @@ fun MotionSheet(
     dismissEnabled: Boolean = true,
     fillWindowWidth: Boolean = false,
     showCloseButtonInSideSheet: Boolean = true,
-    swipeDismissList: ScrollableState? = null,
+    swipeDismissAtTop: (() -> Boolean)? = null,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     // Drawn inside the current window, over its content, instead of in a window of its own: a new
@@ -148,7 +148,7 @@ fun MotionSheet(
             SheetBody(onDismissRequest, { closer.value = it }, SheetLook(containerColor, dragHandle),
                 dismissEnabled = dismissEnabled, header = header,
                 showCloseButtonInBottomSheet = showCloseButtonInBottomSheet, fillWindowWidth = fillWindowWidth,
-                swipeDismissList = swipeDismissList, content = content)
+                swipeDismissAtTop = swipeDismissAtTop, content = content)
         }
         return
     }
@@ -172,7 +172,7 @@ fun MotionSheet(
             showCloseButtonInBottomSheet = showCloseButtonInBottomSheet,
             fillWindowWidth = fillWindowWidth,
             showCloseButtonInSideSheet = showCloseButtonInSideSheet,
-            swipeDismissList = swipeDismissList
+            swipeDismissAtTop = swipeDismissAtTop
         ) { sheet ->
             latestContent.value(this, sheet)
         }
@@ -191,7 +191,7 @@ internal fun MotionSheetContent(
     showCloseButtonInBottomSheet: Boolean = false,
     fillWindowWidth: Boolean = false,
     showCloseButtonInSideSheet: Boolean = true,
-    swipeDismissList: ScrollableState? = null,
+    swipeDismissAtTop: (() -> Boolean)? = null,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     var close by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -204,7 +204,7 @@ internal fun MotionSheetContent(
         showCloseButtonInBottomSheet = showCloseButtonInBottomSheet,
         fillWindowWidth = fillWindowWidth,
         showCloseButtonInSideSheet = showCloseButtonInSideSheet,
-        swipeDismissList = swipeDismissList,
+        swipeDismissAtTop = swipeDismissAtTop,
         content = content
     )
 }
@@ -264,7 +264,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                       showCloseButtonInBottomSheet: Boolean = false,
                       fillWindowWidth: Boolean = false,
                       showCloseButtonInSideSheet: Boolean = true,
-                      swipeDismissList: ScrollableState? = null,
+                      swipeDismissAtTop: (() -> Boolean)? = null,
                       content: @Composable ColumnScope.(MotionSheetScope) -> Unit) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -340,10 +340,12 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
     }
     LaunchedEffect(sheetScope) { registerClose { sheetScope.close() } }
 
-    val listDrag = if (swipeDismissList == null) Modifier else {
-        val connection = remember(swipeDismissList) {
+    val portrait = !side && LocalConfiguration.current.orientation != Configuration.ORIENTATION_LANDSCAPE
+    val atTop by rememberUpdatedState(swipeDismissAtTop)
+    val listDrag = if (!portrait || swipeDismissAtTop == null) Modifier else {
+        val connection = remember {
             ListSheetDrag(
-                list = swipeDismissList,
+                isAtTop = { atTop?.invoke() == true },
                 canDrag = { canDismiss && !closing },
                 onDrag = { delta ->
                     job?.cancel()
@@ -442,7 +444,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
 }
 
 private class ListSheetDrag(
-    private val list: ScrollableState,
+    private val isAtTop: () -> Boolean,
     private val canDrag: () -> Boolean,
     private val onDrag: (Float) -> Unit,
     private val onRelease: (Float) -> Unit
@@ -456,7 +458,7 @@ private class ListSheetDrag(
 
     fun startGesture() {
         gesture?.let { finishGesture(it) }
-        gesture = Gesture(atTop = !list.canScrollBackward)
+        gesture = Gesture(atTop = isAtTop())
     }
 
     fun finishGesture(current: Gesture, velocity: Float = 0f) {
@@ -469,7 +471,7 @@ private class ListSheetDrag(
         val current = gesture ?: return Offset.Zero
         val dy = available.y
         if (source != NestedScrollSource.UserInput || dy == 0f || !canDrag()) return Offset.Zero
-        if (current.dragging == null) current.dragging = current.atTop && dy > 0f
+        if (current.dragging == null) current.dragging = current.atTop && dy > 0f && isAtTop()
         if (current.dragging != true) return Offset.Zero
 
         onDrag(dy)

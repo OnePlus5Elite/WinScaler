@@ -700,7 +700,7 @@ private fun ChoiceSetting(
             onDismissRequest = { expanded = false },
             containerColor = MaterialTheme.colorScheme.surface,
             header = header,
-            swipeDismissList = listState
+            swipeDismissAtTop = { !listState.canScrollBackward }
         ) { _ ->
             Column(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(bottom = 20.dp)

@@ -13,6 +13,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -27,24 +28,31 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Velocity
 
-private class ScrollViewport {
+internal class ScrollViewport(val state: ScrollState) {
     var coordinates: LayoutCoordinates? = null
+    val children = mutableSetOf<ScrollableState>()
+
+    val isAtTop: Boolean
+        get() = !state.canScrollBackward && children.none { it.canScrollBackward }
 }
 
 private val LocalScrollViewport = staticCompositionLocalOf<ScrollViewport?> { null }
 
 @Composable
+internal fun rememberScrollViewport(state: ScrollState = rememberScrollState()): ScrollViewport =
+    remember(state) { ScrollViewport(state) }
+
+@Composable
 internal fun SequentialScrollColumn(
     modifier: Modifier = Modifier,
-    state: ScrollState = rememberScrollState(),
+    viewport: ScrollViewport = rememberScrollViewport(),
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val viewport = remember { ScrollViewport() }
-    val nestedModifier = sequentialScrollChild(state)
+    val nestedModifier = sequentialScrollChild(viewport.state)
     Box(modifier.then(nestedModifier).onGloballyPositioned { viewport.coordinates = it }) {
         CompositionLocalProvider(LocalScrollViewport provides viewport) {
-            Column(Modifier.verticalScroll(state), verticalArrangement = verticalArrangement, content = content)
+            Column(Modifier.verticalScroll(viewport.state), verticalArrangement = verticalArrangement, content = content)
         }
     }
 }
@@ -59,6 +67,10 @@ internal fun ScrollViewportRoot(content: @Composable () -> Unit) {
 internal fun sequentialScrollChild(state: ScrollableState): Modifier {
     val viewport = LocalScrollViewport.current ?: return Modifier
     val connection = remember(viewport, state) { SequentialScrollConnection(viewport, state) }
+    DisposableEffect(viewport, state) {
+        viewport.children.add(state)
+        onDispose { viewport.children.remove(state) }
+    }
     return Modifier
         .onGloballyPositioned { connection.coordinates = it }
         .nestedScroll(connection, connection.dispatcher)
