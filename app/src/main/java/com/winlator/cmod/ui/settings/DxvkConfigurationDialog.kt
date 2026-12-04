@@ -1,19 +1,30 @@
 package com.winlator.cmod.ui.settings
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChevronRight
-import androidx.compose.material.icons.outlined.CloudDownload
-import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -21,17 +32,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -40,6 +55,10 @@ import com.winlator.cmod.R
 import com.winlator.cmod.core.GPUInformation
 import com.winlator.cmod.core.VersionGroups
 import com.winlator.cmod.ui.L10nDict
+import com.winlator.cmod.ui.Motion
+import com.winlator.cmod.ui.MotionKind
+import com.winlator.cmod.ui.components.ChoiceList
+import com.winlator.cmod.ui.components.ChoiceOption
 import com.winlator.cmod.ui.components.DownloadProgress
 import com.winlator.cmod.ui.components.LocalSettingsPaneBounds
 import com.winlator.cmod.ui.components.MotionSheet
@@ -89,8 +108,6 @@ private enum class DxComponent(val key: String, val label: String) {
     VKD3D("VKD3D", "VKD3D Version")
 }
 
-private enum class VersionList { INSTALLED, DOWNLOADS }
-
 private val vkd3dLevels = listOf("12_0", "12_1", "12_2", "11_1", "11_0", "10_1", "10_0", "9_3", "9_2", "9_1")
 
 @Composable
@@ -137,27 +154,31 @@ private fun DxvkConfigurationDialog(
     onApply: () -> Unit
 ) {
     var tab by remember { mutableStateOf(DxComponent.DXVK) }
-    var versionList by remember { mutableStateOf<VersionList?>(null) }
+    var expandedComponents by remember { mutableStateOf(emptySet<DxComponent>()) }
+    var completedInstalls by remember { mutableStateOf(emptyMap<DxComponent, Map<String, String>>()) }
     val dxvkScroll = rememberScrollState()
     val vkd3dScroll = rememberScrollState()
-    val currentCatalog by rememberUpdatedState(catalog)
+    val dxvkVersionsScroll = rememberLazyListState()
+    val vkd3dVersionsScroll = rememberLazyListState()
+    val dxvkCatalog = catalog?.dxvk?.withCompletedInstalls(completedInstalls[DxComponent.DXVK].orEmpty())
+    val vkd3dCatalog = catalog?.vkd3d?.withCompletedInstalls(completedInstalls[DxComponent.VKD3D].orEmpty())
+    val currentDxvkCatalog by rememberUpdatedState(dxvkCatalog)
     val chooseDxvk = { version: String -> draft.selectDxvk(version, useVersionRules) }
-    val chooseVkd3d = { version: String -> draft.selectVkd3d(version, currentCatalog?.dxvk, useVersionRules) }
-    val (importingDxvk, importDxvk) = rememberRuntimeFileImporter(DxComponent.DXVK.key, chooseDxvk)
-    val (importingVkd3d, importVkd3d) = rememberRuntimeFileImporter(DxComponent.VKD3D.key, chooseVkd3d)
-    val importing = importingDxvk || importingVkd3d
+    val chooseVkd3d = { version: String -> draft.selectVkd3d(version, currentDxvkCatalog, useVersionRules) }
     val activeDownloads = installing.filter { it.startsWith("DXVK:") || it.startsWith("VKD3D:") }
-    val installingComponent = importing || activeDownloads.isNotEmpty()
+    val installingComponent = activeDownloads.isNotEmpty()
     val context = LocalContext.current
     val showMaliTweaks = useVersionRules && remember(context) { !GPUInformation.isAdrenoGPU(context) }
-    val selected = if (tab == DxComponent.DXVK) draft.dxvkVersion else draft.vkd3dVersion
-    val choose = if (tab == DxComponent.DXVK) chooseDxvk else chooseVkd3d
-    val versions = if (tab == DxComponent.DXVK) {
-        catalog?.dxvk?.let { if (useVersionRules) filterDxvkForVkd3d(it, draft.vkd3dVersion) else it }
-    } else catalog?.vkd3d
+    val component = tab
+    val expanded = component in expandedComponents
+    val selected = if (component == DxComponent.DXVK) draft.dxvkVersion else draft.vkd3dVersion
+    val choose = if (component == DxComponent.DXVK) chooseDxvk else chooseVkd3d
+    val versions = if (component == DxComponent.DXVK) {
+        dxvkCatalog?.let { if (useVersionRules) filterDxvkForVkd3d(it, draft.vkd3dVersion) else it }
+    } else vkd3dCatalog
 
     CompositionLocalProvider(LocalSettingsPaneBounds provides null) {
-        MotionSheet(onDismissRequest = onDismiss, dismissEnabled = !importing, fillWindowWidth = true) { _ ->
+        MotionSheet(onDismissRequest = onDismiss, fillWindowWidth = true) { _ ->
             Column(
                 Modifier.imePadding().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -177,72 +198,131 @@ private fun DxvkConfigurationDialog(
                     Modifier.weight(1f, fill = false).verticalScroll(if (tab == DxComponent.DXVK) dxvkScroll else vkd3dScroll),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    SettingsCard {
-                        ListItem(
-                            headlineContent = {
-                                Text(if (selected.isBlank()) uiStr(R.string.l_rt_choose_a_version) else VersionGroups.title(selected, tab.key),
-                                    maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    key(component) {
+                        InlineVersionPicker(
+                            component = component,
+                            selected = selected,
+                            catalog = versions,
+                            installing = installing,
+                            expanded = expanded,
+                            listState = if (component == DxComponent.DXVK) dxvkVersionsScroll else vkd3dVersionsScroll,
+                            onToggle = {
+                                expandedComponents = if (expanded) expandedComponents - component else expandedComponents + component
                             },
-                            overlineContent = { Text(L10nDict.t(tab.label)) },
-                            trailingContent = { Icon(Icons.Outlined.KeyboardArrowDown, null) },
-                            modifier = Modifier.clickable(enabled = versions != null && !installingComponent) { versionList = VersionList.INSTALLED }
+                            onPick = { option ->
+                                if (option.installed) {
+                                    choose(option.value)
+                                    expandedComponents = expandedComponents - component
+                                } else if (!installingComponent && option.value !in completedInstalls[component].orEmpty()) {
+                                    installRuntime(component.key, option.value) { installed ->
+                                        val completed = completedInstalls[component].orEmpty() + (option.value to installed)
+                                        completedInstalls = completedInstalls + (component to completed)
+                                    }
+                                }
+                            }
                         )
-                        SettingsDivider()
-                        ListItem(
-                            headlineContent = { Text(uiStr(R.string.l_dx_download_version)) },
-                            trailingContent = { Icon(Icons.Outlined.CloudDownload, null) },
-                            modifier = Modifier.clickable(enabled = versions != null && !installingComponent) { versionList = VersionList.DOWNLOADS }
-                        )
-                        ListItem(
-                            headlineContent = { Text(uiStr(R.string.l_wrp_install_from_file)) },
-                            trailingContent = { Icon(Icons.Outlined.FileOpen, null) },
-                            modifier = Modifier.clickable(enabled = !installingComponent,
-                                onClick = if (tab == DxComponent.DXVK) importDxvk else importVkd3d)
-                        )
-                        if (versions == null) {
-                            Text(uiStr(R.string.l_ob_loading_component_catalog), Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                                style = MaterialTheme.typography.bodySmall)
-                        }
-                        if (importing) Text(uiStr(R.string.l_dl_installing), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-                        activeDownloads.forEach { key ->
-                            DownloadProgress(key, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-                        }
+                    }
+                    activeDownloads.filter { !expanded || !it.startsWith("${component.key}:") }.forEach { key ->
+                        DownloadProgress(key, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                     }
                     if (tab == DxComponent.DXVK) DxvkOptions(draft, useVersionRules, showMaliTweaks)
                     else Vkd3dOptions(draft, useVersionRules)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                    TextButton(onClick = onDismiss, enabled = !importing) { Text(uiStr(R.string.l_qm_cancel)) }
+                    TextButton(onClick = onDismiss) { Text(uiStr(R.string.l_qm_cancel)) }
                     TextButton(onClick = onApply, enabled = !installingComponent) { Text(uiStr(android.R.string.ok)) }
                 }
             }
         }
+    }
+}
 
-        val list = versionList
-        if (list != null && versions != null) {
-            val downloading = list == VersionList.DOWNLOADS
-            val prefix = tab.key
-            val matching = versions.all.filter { version ->
-                val installed = version == selected || versions.installed.any { it.equals(version, ignoreCase = true) }
-                installed != downloading
-            }
-            RuntimeVersionSheet(
-                label = tab.label,
-                selected = selected,
-                catalog = versions.copy(all = matching),
-                installing = installing,
-                prefix = prefix,
-                onInstall = { version ->
-                    if (!installingComponent) {
-                        versionList = null
-                        installRuntime(prefix, version, choose)
-                    }
+// Use the installed package name immediately, while the editor refreshes its catalog.
+private fun VersionCatalog.withCompletedInstalls(completed: Map<String, String>): VersionCatalog {
+    if (completed.isEmpty()) return this
+    return copy(
+        all = (all.map { completed[it] ?: it } + completed.values).distinct(),
+        installed = installed + completed.values
+    )
+}
+
+@Composable
+private fun InlineVersionPicker(
+    component: DxComponent,
+    selected: String,
+    catalog: VersionCatalog?,
+    installing: Set<String>,
+    expanded: Boolean,
+    listState: LazyListState,
+    onToggle: () -> Unit,
+    onPick: (ChoiceOption) -> Unit
+) {
+    val arrowTurn by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = if (expanded) Motion.tween(MotionKind.VAR_LIST) else Motion.exitTween(MotionKind.VAR_LIST),
+        label = "version-list-arrow"
+    )
+    Column(Modifier.fillMaxWidth()) {
+        SettingsCard {
+            ListItem(
+                headlineContent = {
+                    Text(
+                        if (selected.isBlank()) uiStr(R.string.l_rt_choose_a_version) else VersionGroups.title(selected, component.key),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 },
-                onSelected = choose,
-                onDismiss = { versionList = null },
-                emptyMessage = uiStr(if (downloading) R.string.l_dx_no_downloads else R.string.l_dx_no_installed_versions),
-                showInDialog = true
+                overlineContent = { Text(L10nDict.t(component.label)) },
+                trailingContent = {
+                    Icon(Icons.Outlined.KeyboardArrowDown, null, Modifier.graphicsLayer { rotationZ = arrowTurn })
+                },
+                modifier = Modifier.clickable(enabled = catalog != null, onClick = onToggle)
             )
+            if (catalog == null) {
+                Text(
+                    uiStr(R.string.l_ob_loading_component_catalog),
+                    Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+        AnimatedVisibility(
+            visible = expanded && catalog != null,
+            enter = expandVertically(Motion.tween(MotionKind.VAR_LIST), expandFrom = Alignment.Top) +
+                fadeIn(Motion.tween(MotionKind.VAR_LIST)),
+            exit = shrinkVertically(Motion.exitTween(MotionKind.VAR_LIST), shrinkTowards = Alignment.Top) +
+                fadeOut(Motion.exitTween(MotionKind.VAR_LIST))
+        ) {
+            val context = LocalContext.current
+            val installedLabel = uiStr(R.string.l_pre_installed)
+            val options = remember(context, selected, catalog, installing, component, installedLabel) {
+                catalog?.let { runtimeVersionOptions(context, selected, it, installing, component.key) }
+                    .orEmpty()
+                    .map { option ->
+                        if (option.installed && (component != DxComponent.VKD3D || isVkd3dEnabled(option.value))) {
+                            option.copy(subtitle = listOfNotNull(option.subtitle, installedLabel).joinToString(" · "))
+                        } else option
+                    }
+            }
+            // Bound the lazy list independently of the sheet's outer scroll on short displays.
+            val maxHeight = minOf(220.dp, LocalConfiguration.current.screenHeightDp.dp * 0.42f)
+            Surface(
+                modifier = Modifier.padding(top = 6.dp).fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                color = AlertDialogDefaults.containerColor
+            ) {
+                ChoiceList(
+                    options = options,
+                    selected = selected,
+                    onPick = { if (expanded) onPick(it) },
+                    modifier = Modifier.heightIn(max = maxHeight),
+                    state = listState,
+                    contentPadding = PaddingValues(6.dp),
+                    compactOptions = true,
+                    emptyMessage = uiStr(R.string.l_dx_no_downloads)
+                )
+            }
         }
     }
 }

@@ -776,35 +776,40 @@ internal fun RuntimeVersionSheet(
     onInstall: (String) -> Unit,
     onSelected: (String) -> Unit,
     onDismiss: () -> Unit,
-    actions: List<PickerAction> = emptyList(),
-    emptyMessage: String? = null,
-    showInDialog: Boolean = false
+    actions: List<PickerAction> = emptyList()
 ) {
-    val context = LocalContext.current
-    val fitting = compatibleRuntimeVersions(context, prefix, selected, catalog.all)
     ChoiceSheet(
         title = L10nDict.t(label),
-        options = VersionGroups.arrange(fitting, { prefix }, { it }, { v ->
-            catalog.installed.any { it.equals(v, ignoreCase = true) } || v == selected
-        }).flatMap { (family, members) ->
-            members.map { value ->
-                val available = catalog.installed.any { it.equals(value, ignoreCase = true) } || value == selected
-                ChoiceOption(
-                    value, VersionGroups.title(value, prefix), VersionGroups.note(value),
-                    installed = available, busy = "$prefix:$value" in installing, group = family,
-                    downloadKey = "$prefix:$value"
-                )
-            }
-        },
+        options = runtimeVersionOptions(LocalContext.current, selected, catalog, installing, prefix),
         selected = selected,
         onPick = { if (it.installed) onSelected(it.value) else onInstall(it.value) },
         onDismiss = onDismiss,
         header = settingPickerHeader(label),
         compactOptions = true,
-        actions = actions,
-        emptyMessage = emptyMessage,
-        showInDialog = showInDialog
+        actions = actions
     )
+}
+
+internal fun runtimeVersionOptions(
+    context: Context,
+    selected: String,
+    catalog: VersionCatalog,
+    installing: Set<String>,
+    prefix: String
+): List<ChoiceOption> {
+    val fitting = compatibleRuntimeVersions(context, prefix, selected, catalog.all)
+    fun isInstalled(value: String) =
+        value == selected || catalog.installed.any { it.equals(value, ignoreCase = true) }
+
+    return VersionGroups.arrange(fitting, { prefix }, { it }, ::isInstalled).flatMap { (family, members) ->
+        members.map { value ->
+            val key = "$prefix:$value"
+            ChoiceOption(
+                value, VersionGroups.title(value, prefix), VersionGroups.note(value),
+                installed = isInstalled(value), busy = key in installing, group = family, downloadKey = key
+            )
+        }
+    }
 }
 
 private fun compatibleRuntimeVersions(
