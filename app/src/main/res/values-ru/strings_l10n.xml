@@ -1232,6 +1232,8 @@
     <string name="affinity_performance">Производительное</string>
     <string name="affinity_prime">Прайм</string>
     <string name="affinity_unknown">Неизвестно</string>
+    <string name="affinity_three_cores_one_row">3 ядра: 1 ряд</string>
+    <string name="affinity_three_cores_two_rows">3 ядра: 2 ряда</string>
     <string name="affinity_count">Выбрано %1$d из %2$d</string>
     <string name="component_downloads">Загрузка компонентов</string>
     <string name="l_sc_runtime_prepare_failed">Не удалось подготовить контейнер для %1$s.</string>

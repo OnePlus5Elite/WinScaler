@@ -1232,6 +1232,8 @@
     <string name="affinity_performance">Performance</string>
     <string name="affinity_prime">Prime</string>
     <string name="affinity_unknown">Unknown</string>
+    <string name="affinity_three_cores_one_row">3 cores: 1 row</string>
+    <string name="affinity_three_cores_two_rows">3 cores: 2 rows</string>
     <string name="affinity_count">%1$d of %2$d selected</string>
     <string name="component_downloads">Component downloads</string>
     <string name="l_sc_runtime_prepare_failed">Could not prepare the container for %1$s.</string>

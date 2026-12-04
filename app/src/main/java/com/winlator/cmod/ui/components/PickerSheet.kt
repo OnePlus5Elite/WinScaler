@@ -211,7 +211,8 @@ fun ChoiceSheet(
     onDismiss: () -> Unit,
     actions: List<PickerAction> = emptyList(),
     header: (@Composable () -> Unit)? = null,
-    compactOptions: Boolean = false
+    compactOptions: Boolean = false,
+    twoColumns: Boolean = false
 ) {
     val scheme = MaterialTheme.colorScheme
     // Consecutive options of one group -> one block; ungrouped options are blocks of one.
@@ -282,6 +283,23 @@ fun ChoiceSheet(
             }
             if (actions.isNotEmpty()) {
                 item(key = "choice-actions-spacing") { Spacer(Modifier.height(8.dp)) }
+            }
+            if (twoColumns) {
+                items(options.chunked(2), key = { "choice-row:" + it.first().value }) { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        row.forEach { option ->
+                            ChoiceRow(
+                                modifier = Modifier.weight(1f),
+                                option = option,
+                                selected = selected,
+                                onClick = { pick(option) },
+                                compact = compactOptions
+                            )
+                        }
+                        if (row.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+                return@LazyColumn
             }
             blocks.forEach { block ->
                 val head = block.first()
