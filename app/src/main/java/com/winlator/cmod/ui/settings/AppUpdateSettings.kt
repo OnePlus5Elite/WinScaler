@@ -1,6 +1,8 @@
 package com.winlator.cmod.ui.settings
 
 import com.winlator.cmod.ui.components.MotionSheet
+import com.winlator.cmod.ui.components.SequentialScrollColumn
+import com.winlator.cmod.ui.components.sequentialScrollChild
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -127,9 +129,8 @@ internal fun AppUpdateSheet(start: AppUpdater.Update? = null, onDismiss: () -> U
 
     MotionSheet(onDismissRequest = onDismiss) { _ ->
         KeepDialogFullscreen()
-        Column(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 18.dp, end = 18.dp, bottom = 22.dp)
-                .verticalScroll(rememberScrollState()),
+        SequentialScrollColumn(
+            Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 18.dp, end = 18.dp, bottom = 22.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(uiStr(R.string.l_upd_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
@@ -175,7 +176,8 @@ internal fun AppUpdateSheet(start: AppUpdater.Update? = null, onDismiss: () -> U
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
                             shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth().heightIn(max = 220.dp)
                         ) {
-                            Text(u.notes, Modifier.padding(12.dp).verticalScroll(rememberScrollState()),
+                            val notesScroll = rememberScrollState()
+                            Text(u.notes, Modifier.padding(12.dp).then(sequentialScrollChild(notesScroll)).verticalScroll(notesScroll),
                                 style = MaterialTheme.typography.bodySmall)
                         }
                         Button(onClick = {

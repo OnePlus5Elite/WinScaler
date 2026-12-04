@@ -273,7 +273,7 @@ internal fun ChoiceList(
     }
     val pick: (ChoiceOption) -> Unit = { if (!it.busy) onPick(it) }
     LazyColumn(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.then(sequentialScrollChild(state)).fillMaxWidth(),
         state = state,
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(6.dp)

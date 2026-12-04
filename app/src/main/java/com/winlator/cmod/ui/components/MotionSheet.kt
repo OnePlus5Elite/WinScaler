@@ -56,9 +56,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.onSizeChanged
@@ -70,7 +67,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -106,11 +102,8 @@ interface MotionSheetScope {
  * Material one doesn't allow. The dim behind it is derived from the sheet's position, so the two
  * never drift apart.
  *
- * Dragging (handle, or the content once its list is at the top) follows the finger 1:1; on release
- * it closes past 40 % of its height or on a downward flick, otherwise it returns. A drag can
- * interrupt opening. Dismissal runs to completion. Back and a tap on the dim close it.
- *
- * @param dragFromContent lets scrolling gestures at the content edge drag the bottom sheet.
+ * Dragging the handle follows the finger 1:1. It closes past 40% of its height or on a downward
+ * flick. Back and a tap on the dim close it.
  */
 @Composable
 fun MotionSheet(
@@ -122,7 +115,6 @@ fun MotionSheet(
     dismissEnabled: Boolean = true,
     fillWindowWidth: Boolean = false,
     showCloseButtonInSideSheet: Boolean = true,
-    dragFromContent: Boolean = true,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     // Drawn inside the current window, over its content, instead of in a window of its own: a new
@@ -148,7 +140,7 @@ fun MotionSheet(
             SheetBody(onDismissRequest, { closer.value = it }, SheetLook(containerColor, dragHandle),
                 dismissEnabled = dismissEnabled, header = header,
                 showCloseButtonInBottomSheet = showCloseButtonInBottomSheet, fillWindowWidth = fillWindowWidth,
-                dragFromContent = dragFromContent, content = content)
+                content = content)
         }
         return
     }
@@ -171,8 +163,7 @@ fun MotionSheet(
             header = if (header != null) ({ latestHeader.value?.invoke() }) else null,
             showCloseButtonInBottomSheet = showCloseButtonInBottomSheet,
             fillWindowWidth = fillWindowWidth,
-            showCloseButtonInSideSheet = showCloseButtonInSideSheet,
-            dragFromContent = dragFromContent
+            showCloseButtonInSideSheet = showCloseButtonInSideSheet
         ) { sheet ->
             latestContent.value(this, sheet)
         }
@@ -191,7 +182,6 @@ internal fun MotionSheetContent(
     showCloseButtonInBottomSheet: Boolean = false,
     fillWindowWidth: Boolean = false,
     showCloseButtonInSideSheet: Boolean = true,
-    dragFromContent: Boolean = true,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     var close by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -204,7 +194,6 @@ internal fun MotionSheetContent(
         showCloseButtonInBottomSheet = showCloseButtonInBottomSheet,
         fillWindowWidth = fillWindowWidth,
         showCloseButtonInSideSheet = showCloseButtonInSideSheet,
-        dragFromContent = dragFromContent,
         content = content
     )
 }
@@ -264,7 +253,6 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                       showCloseButtonInBottomSheet: Boolean = false,
                       fillWindowWidth: Boolean = false,
                       showCloseButtonInSideSheet: Boolean = true,
-                      dragFromContent: Boolean = true,
                       content: @Composable ColumnScope.(MotionSheetScope) -> Unit) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -340,33 +328,6 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
     }
     LaunchedEffect(sheetScope) { registerClose { sheetScope.close() } }
 
-    // Drags that start in the list: when it can't scroll up any more, the sheet moves instead.
-    val nested = remember {
-        object : NestedScrollConnection {
-            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (canDismiss && !closing && available.y < 0 && offset > 0f) {
-                    job?.cancel()
-                    val used = maxOf(available.y, -offset)
-                    offset += used
-                    return Offset(0f, used)
-                }
-                return Offset.Zero
-            }
-            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (canDismiss && !closing && source == NestedScrollSource.UserInput && available.y > 0f) {
-                    job?.cancel()
-                    offset += available.y
-                    return Offset(0f, available.y)
-                }
-                return Offset.Zero
-            }
-            override suspend fun onPreFling(available: Velocity): Velocity {
-                if (canDismiss && !closing && offset > 0.5f) { settle(available.y); return available }
-                return Velocity.Zero
-            }
-        }
-    }
-
     val fraction = if (extentPx > 0) 1f - (offset / travel()).coerceIn(0f, 1f) else 0f
     Box(Modifier.fillMaxSize()) {
         // Dim, as Material's (32 % black), following the sheet.
@@ -391,8 +352,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                     if (side) translationX = endDirection * offset.coerceAtLeast(0f)
                     else translationY = offset.coerceAtLeast(0f)
                     alpha = if (large) fraction else 1f
-                }
-                .then(if (!side && dragFromContent) Modifier.nestedScroll(nested) else Modifier),
+                },
             shape = if (side) RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp)
                     else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
             color = look.containerColor,
@@ -436,7 +396,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                     }
                 } else header?.invoke()
                 if (!side && header != null) Spacer(Modifier.height(8.dp))
-                content(sheetScope)
+                ScrollViewportRoot { content(sheetScope) }
             }
         }
     }

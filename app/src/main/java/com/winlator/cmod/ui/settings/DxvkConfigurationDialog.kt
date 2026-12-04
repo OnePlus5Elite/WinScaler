@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
@@ -65,6 +64,7 @@ import com.winlator.cmod.ui.components.ChoiceList
 import com.winlator.cmod.ui.components.ChoiceOption
 import com.winlator.cmod.ui.components.DownloadProgress
 import com.winlator.cmod.ui.components.MotionSheet
+import com.winlator.cmod.ui.components.SequentialScrollColumn
 import com.winlator.cmod.ui.uiStr
 
 /** Edits only the keys touched in this dialog, leaving the rest of dxwrapperConfig intact. */
@@ -258,8 +258,9 @@ private fun DxvkConfigurationDialog(
                     )
                 }
             }
-            Column(
-                Modifier.weight(1f).verticalScroll(if (tab == DxComponent.DXVK) dxvkScroll else vkd3dScroll),
+            SequentialScrollColumn(
+                Modifier.weight(1f),
+                state = if (tab == DxComponent.DXVK) dxvkScroll else vkd3dScroll,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 key(component) {

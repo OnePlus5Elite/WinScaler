@@ -546,7 +546,7 @@ internal fun SettingChoice(
     selected: String,
     entries: List<String>,
     supportingText: String? = null,
-    inlineListModifier: Modifier? = null,
+    inline: Boolean = false,
     inlineOptionBorder: BorderStroke? = null,
     onSelected: (String) -> Unit
 ) {
@@ -557,7 +557,7 @@ internal fun SettingChoice(
     Column(Modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth()) {
             Surface(
-                onClick = { expanded = inlineListModifier == null || !expanded },
+                onClick = { expanded = !inline || !expanded },
                 modifier = Modifier.fillMaxWidth(),
                 color = Color.Transparent
             ) {
@@ -590,7 +590,7 @@ internal fun SettingChoice(
                 }
             }
         }
-        if (inlineListModifier != null) {
+        if (inline) {
             AnimatedVisibility(visible = expanded) {
                 ChoiceList(
                     options = displayEntries.distinct().map { ChoiceOption(it, settingDisplayLabel(it)) },
@@ -601,7 +601,7 @@ internal fun SettingChoice(
                             expanded = false
                         }
                     },
-                    modifier = inlineListModifier.heightIn(max = 220.dp),
+                    modifier = Modifier.heightIn(max = 220.dp),
                     contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 10.dp),
                     compactOptions = true,
                     optionBorder = inlineOptionBorder

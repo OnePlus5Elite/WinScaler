@@ -11,9 +11,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -30,24 +28,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import com.winlator.cmod.R
 import com.winlator.cmod.core.GPUInformation
 import com.winlator.cmod.core.MaliCompat
 import com.winlator.cmod.ui.L10nDict
 import com.winlator.cmod.ui.components.MotionSheet
+import com.winlator.cmod.ui.components.SequentialScrollColumn
 import com.winlator.cmod.ui.components.selectionTileBorder
 import com.winlator.cmod.ui.uiStr
 
@@ -161,12 +155,10 @@ internal fun BcnConfigurationSetting(
     val border = if (scheme.surface.luminance() < scheme.onSurface.luminance()) {
         SegmentedButtonDefaults.borderStroke(SegmentedButtonDefaults.colors().activeBorderColor)
     } else null
-    val listModifier = if (landscape) Modifier else Modifier.nestedScroll(BcnChoiceScrollBoundary)
     MotionSheet(
         onDismissRequest = dismiss,
         fillWindowWidth = true,
         showCloseButtonInSideSheet = false,
-        dragFromContent = landscape,
         header = {
             Row(
                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
@@ -189,9 +181,9 @@ internal fun BcnConfigurationSetting(
             Modifier.fillMaxHeight().imePadding().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            SequentialScrollColumn(Modifier.weight(1f)) {
                 SettingsCard(border = border) {
-                    BcnOptions(context, applyBcnChanges(graphicsConfig, changes), listModifier, border) { key, value ->
+                    BcnOptions(context, applyBcnChanges(graphicsConfig, changes), border) { key, value ->
                         changes = changes + (key to value)
                     }
                 }
@@ -199,15 +191,6 @@ internal fun BcnConfigurationSetting(
             if (!landscape) ConfigurationSheetActions(dismiss, apply, modifier = Modifier.align(Alignment.End))
         }
     }
-}
-
-// The option list scrolls first. Absorb the remainder before it reaches the sheet's content.
-private object BcnChoiceScrollBoundary : NestedScrollConnection {
-    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
-        Offset(0f, available.y)
-
-    override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity =
-        Velocity(0f, available.y)
 }
 
 private fun applyBcnChanges(config: String, changes: Map<String, String>): String =
@@ -227,7 +210,6 @@ internal fun VulkanExtensionsUsageHint() {
 private fun BcnOptions(
     context: Context,
     graphicsConfig: String,
-    listModifier: Modifier,
     border: BorderStroke?,
     onChange: (String, String) -> Unit
 ) {
@@ -238,13 +220,13 @@ private fun BcnOptions(
     val forcedLegacy = MaliCompat.forcesLegacyBcn(context, wrapper)
     SettingChoice(
         "BCN Emulation", emulation, listOf("none", "partial", "full", "auto"),
-        inlineListModifier = listModifier,
+        inline = true,
         inlineOptionBorder = border
     ) { onChange("bcnEmulation", it) }
     SettingsDivider()
     SettingChoice(
         "BCN Emulation Type", type, listOf("software", "compute"),
-        inlineListModifier = listModifier,
+        inline = true,
         inlineOptionBorder = border
     ) { onChange("bcnEmulationType", it) }
     if (type == "compute") {
@@ -254,7 +236,7 @@ private fun BcnOptions(
             if (forcedLegacy) "legacy" else layer,
             listOf("current", "legacy", "xclipse", "july13", "gseries"),
             supportingText = if (forcedLegacy) uiStr(R.string.l_ed_legacy_is_used_with_this_wrapper) else null,
-            inlineListModifier = listModifier,
+            inline = true,
             inlineOptionBorder = border
         ) { onChange("bcnVersion", it) }
         if (forcedLegacy || layer == "legacy") {
@@ -262,14 +244,14 @@ private fun BcnOptions(
             val transcode = readConfig(graphicsConfig, "bcnTranscode", ';').ifBlank { "astc" }
             SettingChoice(
                 "BCn transcode to", transcode, listOf("astc", "etc2", "etc1"),
-                inlineListModifier = listModifier,
+                inline = true,
                 inlineOptionBorder = border
             ) { onChange("bcnTranscode", it) }
             SettingsDivider()
             val quality = readConfig(graphicsConfig, "bcnQuality", ';').ifBlank { "auto" }
             SettingChoice(
                 "BCn quality", quality, listOf("auto", "fast", "balanced", "high"),
-                inlineListModifier = listModifier,
+                inline = true,
                 inlineOptionBorder = border
             ) { onChange("bcnQuality", it) }
         }
