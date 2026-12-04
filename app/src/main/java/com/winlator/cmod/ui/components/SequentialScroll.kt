@@ -50,7 +50,11 @@ internal fun SequentialScrollColumn(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val nestedModifier = sequentialScrollChild(viewport.state)
-    Box(modifier.then(nestedModifier).onGloballyPositioned { viewport.coordinates = it }) {
+    Box(
+        modifier.then(nestedModifier).onGloballyPositioned { viewport.coordinates = it },
+        // The scroll surface also owns gestures that start in the empty part of the viewport.
+        propagateMinConstraints = true
+    ) {
         CompositionLocalProvider(LocalScrollViewport provides viewport) {
             Column(Modifier.verticalScroll(viewport.state), verticalArrangement = verticalArrangement, content = content)
         }
