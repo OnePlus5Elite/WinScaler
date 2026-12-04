@@ -5,17 +5,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -23,7 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,14 +36,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.winlator.cmod.R
 import com.winlator.cmod.core.GPUInformation
 import com.winlator.cmod.core.VersionGroups
 import com.winlator.cmod.ui.L10nDict
 import com.winlator.cmod.ui.components.DownloadProgress
 import com.winlator.cmod.ui.components.LocalSettingsPaneBounds
+import com.winlator.cmod.ui.components.MotionSheet
 import com.winlator.cmod.ui.uiStr
 
 /** Edits only the keys touched in this dialog, leaving the rest of dxwrapperConfig intact. */
@@ -160,100 +156,93 @@ private fun DxvkConfigurationDialog(
         catalog?.dxvk?.let { if (useVersionRules) filterDxvkForVkd3d(it, draft.vkd3dVersion) else it }
     } else catalog?.vkd3d
 
-    Dialog(
-        onDismissRequest = { if (!importing) onDismiss() },
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        // Pickers opened by this dialog are bottom sheets in its own window.
-        CompositionLocalProvider(LocalSettingsPaneBounds provides null) {
-            Surface(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).widthIn(max = 560.dp).fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
-                color = AlertDialogDefaults.containerColor,
-                tonalElevation = AlertDialogDefaults.TonalElevation
+    CompositionLocalProvider(LocalSettingsPaneBounds provides null) {
+        MotionSheet(onDismissRequest = onDismiss, dismissEnabled = !importing, fillWindowWidth = true) { _ ->
+            Column(
+                Modifier.imePadding().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("DXVK / VKD3D", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                        DxComponent.entries.forEachIndexed { index, component ->
-                            SegmentedButton(
-                                selected = tab == component,
-                                onClick = { tab = component },
-                                shape = SegmentedButtonDefaults.itemShape(index, DxComponent.entries.size),
-                                label = { Text(component.key) }
-                            )
-                        }
-                    }
-                    Column(
-                        Modifier.weight(1f, fill = false).verticalScroll(if (tab == DxComponent.DXVK) dxvkScroll else vkd3dScroll),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        SettingsCard {
-                            ListItem(
-                                headlineContent = {
-                                    Text(if (selected.isBlank()) uiStr(R.string.l_rt_choose_a_version) else VersionGroups.title(selected, tab.key),
-                                        maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                },
-                                overlineContent = { Text(L10nDict.t(tab.label)) },
-                                trailingContent = { Icon(Icons.Outlined.KeyboardArrowDown, null) },
-                                modifier = Modifier.clickable(enabled = versions != null && !installingComponent) { versionList = VersionList.INSTALLED }
-                            )
-                            SettingsDivider()
-                            ListItem(
-                                headlineContent = { Text(uiStr(R.string.l_dx_download_version)) },
-                                trailingContent = { Icon(Icons.Outlined.CloudDownload, null) },
-                                modifier = Modifier.clickable(enabled = versions != null && !installingComponent) { versionList = VersionList.DOWNLOADS }
-                            )
-                            ListItem(
-                                headlineContent = { Text(uiStr(R.string.l_wrp_install_from_file)) },
-                                trailingContent = { Icon(Icons.Outlined.FileOpen, null) },
-                                modifier = Modifier.clickable(enabled = !installingComponent,
-                                    onClick = if (tab == DxComponent.DXVK) importDxvk else importVkd3d)
-                            )
-                            if (versions == null) {
-                                Text(uiStr(R.string.l_ob_loading_component_catalog), Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                                    style = MaterialTheme.typography.bodySmall)
-                            }
-                            if (importing) Text(uiStr(R.string.l_dl_installing), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-                            activeDownloads.forEach { key ->
-                                DownloadProgress(key, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-                            }
-                        }
-                        if (tab == DxComponent.DXVK) DxvkOptions(draft, useVersionRules, showMaliTweaks)
-                        else Vkd3dOptions(draft, useVersionRules)
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                        TextButton(onClick = onDismiss, enabled = !importing) { Text(uiStr(R.string.l_qm_cancel)) }
-                        TextButton(onClick = onApply, enabled = !installingComponent) { Text(uiStr(android.R.string.ok)) }
+                Text("DXVK / VKD3D", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    DxComponent.entries.forEachIndexed { index, component ->
+                        SegmentedButton(
+                            selected = tab == component,
+                            onClick = { tab = component },
+                            shape = SegmentedButtonDefaults.itemShape(index, DxComponent.entries.size),
+                            label = { Text(component.key) }
+                        )
                     }
                 }
+                Column(
+                    Modifier.weight(1f, fill = false).verticalScroll(if (tab == DxComponent.DXVK) dxvkScroll else vkd3dScroll),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    SettingsCard {
+                        ListItem(
+                            headlineContent = {
+                                Text(if (selected.isBlank()) uiStr(R.string.l_rt_choose_a_version) else VersionGroups.title(selected, tab.key),
+                                    maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            },
+                            overlineContent = { Text(L10nDict.t(tab.label)) },
+                            trailingContent = { Icon(Icons.Outlined.KeyboardArrowDown, null) },
+                            modifier = Modifier.clickable(enabled = versions != null && !installingComponent) { versionList = VersionList.INSTALLED }
+                        )
+                        SettingsDivider()
+                        ListItem(
+                            headlineContent = { Text(uiStr(R.string.l_dx_download_version)) },
+                            trailingContent = { Icon(Icons.Outlined.CloudDownload, null) },
+                            modifier = Modifier.clickable(enabled = versions != null && !installingComponent) { versionList = VersionList.DOWNLOADS }
+                        )
+                        ListItem(
+                            headlineContent = { Text(uiStr(R.string.l_wrp_install_from_file)) },
+                            trailingContent = { Icon(Icons.Outlined.FileOpen, null) },
+                            modifier = Modifier.clickable(enabled = !installingComponent,
+                                onClick = if (tab == DxComponent.DXVK) importDxvk else importVkd3d)
+                        )
+                        if (versions == null) {
+                            Text(uiStr(R.string.l_ob_loading_component_catalog), Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                                style = MaterialTheme.typography.bodySmall)
+                        }
+                        if (importing) Text(uiStr(R.string.l_dl_installing), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                        activeDownloads.forEach { key ->
+                            DownloadProgress(key, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+                        }
+                    }
+                    if (tab == DxComponent.DXVK) DxvkOptions(draft, useVersionRules, showMaliTweaks)
+                    else Vkd3dOptions(draft, useVersionRules)
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                    TextButton(onClick = onDismiss, enabled = !importing) { Text(uiStr(R.string.l_qm_cancel)) }
+                    TextButton(onClick = onApply, enabled = !installingComponent) { Text(uiStr(android.R.string.ok)) }
+                }
             }
+        }
 
-            val list = versionList
-            if (list != null && versions != null) {
-                val downloading = list == VersionList.DOWNLOADS
-                val prefix = tab.key
-                val matching = versions.all.filter { version ->
-                    val installed = version == selected || versions.installed.any { it.equals(version, ignoreCase = true) }
-                    installed != downloading
-                }
-                RuntimeVersionSheet(
-                    label = tab.label,
-                    selected = selected,
-                    catalog = versions.copy(all = matching),
-                    installing = installing,
-                    prefix = prefix,
-                    onInstall = { version ->
-                        if (!installingComponent) {
-                            versionList = null
-                            installRuntime(prefix, version, choose)
-                        }
-                    },
-                    onSelected = choose,
-                    onDismiss = { versionList = null },
-                    emptyMessage = uiStr(if (downloading) R.string.l_dx_no_downloads else R.string.l_dx_no_installed_versions)
-                )
+        val list = versionList
+        if (list != null && versions != null) {
+            val downloading = list == VersionList.DOWNLOADS
+            val prefix = tab.key
+            val matching = versions.all.filter { version ->
+                val installed = version == selected || versions.installed.any { it.equals(version, ignoreCase = true) }
+                installed != downloading
             }
+            RuntimeVersionSheet(
+                label = tab.label,
+                selected = selected,
+                catalog = versions.copy(all = matching),
+                installing = installing,
+                prefix = prefix,
+                onInstall = { version ->
+                    if (!installingComponent) {
+                        versionList = null
+                        installRuntime(prefix, version, choose)
+                    }
+                },
+                onSelected = choose,
+                onDismiss = { versionList = null },
+                emptyMessage = uiStr(if (downloading) R.string.l_dx_no_downloads else R.string.l_dx_no_installed_versions),
+                showInDialog = true
+            )
         }
     }
 }

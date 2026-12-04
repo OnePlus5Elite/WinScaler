@@ -777,7 +777,8 @@ internal fun RuntimeVersionSheet(
     onSelected: (String) -> Unit,
     onDismiss: () -> Unit,
     actions: List<PickerAction> = emptyList(),
-    emptyMessage: String? = null
+    emptyMessage: String? = null,
+    showInDialog: Boolean = false
 ) {
     val context = LocalContext.current
     val fitting = compatibleRuntimeVersions(context, prefix, selected, catalog.all)
@@ -801,7 +802,8 @@ internal fun RuntimeVersionSheet(
         header = settingPickerHeader(label),
         compactOptions = true,
         actions = actions,
-        emptyMessage = emptyMessage
+        emptyMessage = emptyMessage,
+        showInDialog = showInDialog
     )
 }
 

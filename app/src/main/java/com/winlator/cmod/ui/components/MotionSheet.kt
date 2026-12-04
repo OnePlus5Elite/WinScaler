@@ -117,6 +117,8 @@ fun MotionSheet(
     dragHandle: (@Composable () -> Unit)? = { BottomSheetDefaults.DragHandle() },
     header: (@Composable () -> Unit)? = null,
     showCloseButtonInBottomSheet: Boolean = false,
+    dismissEnabled: Boolean = true,
+    fillWindowWidth: Boolean = false,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     // Drawn inside the current window, over its content, instead of in a window of its own: a new
@@ -132,7 +134,7 @@ fun MotionSheet(
     if (root == null) {
         val closer = remember { mutableStateOf<(() -> Unit)?>(null) }
         Dialog(
-            onDismissRequest = { closer.value?.invoke() ?: onDismissRequest() },
+            onDismissRequest = { if (dismissEnabled) closer.value?.invoke() ?: onDismissRequest() },
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnClickOutside = false)
         ) {
             (LocalView.current.parent as? DialogWindowProvider)?.window?.let { w ->
@@ -140,7 +142,8 @@ fun MotionSheet(
             }
             KeepDialogFullscreen()
             SheetBody(onDismissRequest, { closer.value = it }, SheetLook(containerColor, dragHandle),
-                header = header, showCloseButtonInBottomSheet = showCloseButtonInBottomSheet, content = content)
+                dismissEnabled = dismissEnabled, header = header,
+                showCloseButtonInBottomSheet = showCloseButtonInBottomSheet, fillWindowWidth = fillWindowWidth, content = content)
         }
         return
     }
@@ -158,9 +161,11 @@ fun MotionSheet(
             onDismissRequest = { latestDismiss.value() },
             containerColor = containerColor,
             dragHandle = dragHandle,
+            dismissEnabled = dismissEnabled,
             side = sideBounds != null,
             header = if (header != null) ({ latestHeader.value?.invoke() }) else null,
-            showCloseButtonInBottomSheet = showCloseButtonInBottomSheet
+            showCloseButtonInBottomSheet = showCloseButtonInBottomSheet,
+            fillWindowWidth = fillWindowWidth
         ) { sheet ->
             latestContent.value(this, sheet)
         }
@@ -177,12 +182,13 @@ internal fun MotionSheetContent(
     side: Boolean = false,
     header: (@Composable () -> Unit)? = null,
     showCloseButtonInBottomSheet: Boolean = false,
+    fillWindowWidth: Boolean = false,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     var close by remember { mutableStateOf<(() -> Unit)?>(null) }
     BackHandler { if (dismissEnabled) close?.invoke() ?: onDismissRequest() }
     SheetBody(onDismissRequest, { close = it }, SheetLook(containerColor, dragHandle),
-        dismissEnabled, side, header, showCloseButtonInBottomSheet, content)
+        dismissEnabled, side, header, showCloseButtonInBottomSheet, fillWindowWidth, content)
 }
 
 /**
@@ -238,6 +244,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                       dismissEnabled: Boolean = true, side: Boolean = false,
                       header: (@Composable () -> Unit)? = null,
                       showCloseButtonInBottomSheet: Boolean = false,
+                      fillWindowWidth: Boolean = false,
                       content: @Composable ColumnScope.(MotionSheetScope) -> Unit) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -342,7 +349,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
         Surface(
             modifier = Modifier
                 .align(if (side) Alignment.CenterEnd else Alignment.BottomCenter)
-                .then(if (side) Modifier else Modifier.widthIn(max = 640.dp))
+                .then(if (side || fillWindowWidth) Modifier else Modifier.widthIn(max = 640.dp))
                 .fillMaxWidth()
                 .then(if (side) Modifier.fillMaxHeight() else Modifier.heightIn(max = maxHeight))
                 // The sheet's own size never depends on the system bars: they are hidden just after

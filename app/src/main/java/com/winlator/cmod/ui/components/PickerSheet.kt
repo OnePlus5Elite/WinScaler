@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,12 +27,14 @@ import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,13 +44,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.winlator.cmod.ui.Motion
-import com.winlator.cmod.ui.MotionKind
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.winlator.cmod.R
+import com.winlator.cmod.ui.Motion
+import com.winlator.cmod.ui.MotionKind
+import com.winlator.cmod.ui.uiStr
 
 private val ActionCardVerticalPadding = 8.dp
 
@@ -197,10 +205,10 @@ data class ChoiceOption(
 )
 
 /**
- * Compact bottom sheet for any setting with a list of values (memory size, present mode,
- * DXVK version…), in the GPU driver sheet's style but denser. Short lists only take the
- * height they need; long ones grow up to the same full height as the driver sheet.
- * [onPick] gets the chosen option; the sheet closes itself for installed options.
+ * Compact picker for settings with a list of values (memory size, present mode,
+ * DXVK version…) using the same rows in a sheet or a centered modal. Long lists scroll
+ * within the available height.
+ * [onPick] gets the chosen option; the picker closes itself for installed options.
  */
 @Composable
 fun ChoiceSheet(
@@ -213,7 +221,8 @@ fun ChoiceSheet(
     header: (@Composable () -> Unit)? = null,
     compactOptions: Boolean = false,
     twoColumns: Boolean = false,
-    emptyMessage: String? = null
+    emptyMessage: String? = null,
+    showInDialog: Boolean = false
 ) {
     val scheme = MaterialTheme.colorScheme
     // Consecutive options of one group -> one block; ungrouped options are blocks of one.
@@ -233,7 +242,7 @@ fun ChoiceSheet(
                 .mapNotNull { it.first().group }.toSet()
         )
     }
-    MotionSheet(onDismissRequest = onDismiss, header = {
+    val choiceHeader: @Composable () -> Unit = {
         if (header != null) header() else {
             Text(
                 title,
@@ -242,12 +251,12 @@ fun ChoiceSheet(
                 fontWeight = FontWeight.Bold
             )
         }
-    }) { sheet ->
-        // Picking an installed option closes the sheet the animated way (it used to vanish).
+    }
+    val choiceList: @Composable ColumnScope.(() -> Unit) -> Unit = { close ->
         val pick: (ChoiceOption) -> Unit = { option ->
             if (!option.busy) {
                 onPick(option)
-                if (option.installed) sheet.close()
+                if (option.installed) close()
             }
         }
         LazyColumn(
@@ -336,6 +345,30 @@ fun ChoiceSheet(
                     }
                 }
             }
+        }
+    }
+
+    if (showInDialog) {
+        Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            Surface(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).widthIn(max = 560.dp).fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                color = AlertDialogDefaults.containerColor,
+                tonalElevation = AlertDialogDefaults.TonalElevation
+            ) {
+                Column(Modifier.padding(vertical = 12.dp)) {
+                    choiceHeader()
+                    Spacer(Modifier.height(8.dp))
+                    choiceList(onDismiss)
+                    TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End).padding(end = 12.dp)) {
+                        Text(uiStr(R.string.l_qm_close))
+                    }
+                }
+            }
+        }
+    } else {
+        MotionSheet(onDismissRequest = onDismiss, header = choiceHeader) { sheet ->
+            choiceList(sheet::close)
         }
     }
 }
