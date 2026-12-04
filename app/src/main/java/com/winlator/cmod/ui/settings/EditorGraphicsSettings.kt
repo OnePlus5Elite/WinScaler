@@ -59,7 +59,7 @@ internal fun rememberEditorLandscape(): Boolean {
 @Composable
 internal fun ColorOrderSetting(format: String, onChange: (String) -> Unit) {
     SettingMappedChoice(
-        "Color order (BGRA = swap red / blue)",
+        "Color order",
         format,
         linkedMapOf("auto" to "Auto", "rgba8" to "RGBA", "bgra8" to "BGRA"),
         onChange

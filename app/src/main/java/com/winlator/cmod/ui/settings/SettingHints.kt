@@ -16,6 +16,7 @@ internal object SettingHints {
         "Rendering Mode" to R.string.l_hint_turnip,
         "Force SSBS (CPU speed fix, arm64ec)" to R.string.l_hint_ssbs,
         "Display backend" to R.string.l_hint_wayland,
+        "Color order" to R.string.l_hint_color_order,
         "Graphics Driver" to R.string.l_hint_freedreno,
         "Driver Version" to R.string.l_hint_vk_driver,
         "Gamepad API" to R.string.l_hint_pad_api,

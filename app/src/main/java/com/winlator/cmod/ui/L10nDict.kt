@@ -40,7 +40,7 @@ object L10nDict {
         "Screen Size" to R.string.l_lbl_screen_size,
         "Custom resolution" to R.string.l_lbl_custom_resolution,
         "Display backend" to R.string.l_lbl_display_backend,
-        "Color order (BGRA = swap red / blue)" to R.string.l_lbl_color_order_bgra_swap_red_blue,
+        "Color order" to R.string.l_lbl_color_order,
         "Swap red/blue channels" to R.string.l_lbl_swap_red_blue_channels,
         "Bypass X11" to R.string.l_lbl_bypass_x11,
         "Performance mode" to R.string.l_lbl_performance_mode,

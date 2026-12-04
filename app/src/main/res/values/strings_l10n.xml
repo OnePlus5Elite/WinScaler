@@ -326,7 +326,8 @@
     <string name="l_lbl_screen_size">Screen Size</string>
     <string name="l_lbl_custom_resolution">Custom resolution</string>
     <string name="l_lbl_display_backend">Display backend</string>
-    <string name="l_lbl_color_order_bgra_swap_red_blue">Color order (BGRA = swap red / blue)</string>
+    <string name="l_lbl_color_order">Color order</string>
+    <string name="l_hint_color_order">Swap red and blue</string>
     <string name="l_lbl_swap_red_blue_channels">Swap red/blue channels</string>
     <string name="l_lbl_bypass_x11">Bypass X11</string>
     <string name="l_lbl_performance_mode">Performance mode</string>

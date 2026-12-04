@@ -406,6 +406,7 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
     var category by remember { mutableStateOf("General") }
     val categories = editorCategories
     val landscape = rememberEditorLandscape()
+    var settingsPaneBounds by remember(landscape) { mutableStateOf<Rect?>(null) }
     var revision by remember { mutableIntStateOf(0) }
     var installing by remember { mutableStateOf<Set<String>>(emptySet()) }
     var creating by remember { mutableStateOf(false) }
@@ -779,7 +780,11 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
             TopAppBar(
                 title = { Text(if (editing == null) uiStr(R.string.l_ed_new_container) else state.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Outlined.ArrowBack, null) } },
-                actions = { GlossaryButton() }
+                actions = {
+                    CompositionLocalProvider(LocalSettingsPaneBounds provides settingsPaneBounds) {
+                        GlossaryButton()
+                    }
+                }
             )
         },
         bottomBar = {
@@ -798,7 +803,6 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
         }
     ) { padding ->
         if (landscape) {
-            var settingsPaneBounds by remember { mutableStateOf<Rect?>(null) }
             Row(
                 Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp)

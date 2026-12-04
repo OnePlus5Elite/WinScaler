@@ -655,6 +655,7 @@ internal fun ShortcutEditorV2(fragment: Fragment, shortcut: Shortcut, close: () 
     var category by remember { mutableStateOf("General") }
     val categories = editorCategories
     val landscape = rememberEditorLandscape()
+    var settingsPaneBounds by remember(landscape) { mutableStateOf<Rect?>(null) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -662,12 +663,15 @@ internal fun ShortcutEditorV2(fragment: Fragment, shortcut: Shortcut, close: () 
             TopAppBar(
                 title = { Text(state.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = ::closeEditor) { Icon(Icons.Outlined.ArrowBack, null) } },
-                actions = { GlossaryButton() }
+                actions = {
+                    CompositionLocalProvider(LocalSettingsPaneBounds provides settingsPaneBounds) {
+                        GlossaryButton()
+                    }
+                }
             )
         }
     ) { padding ->
         if (landscape) {
-            var settingsPaneBounds by remember { mutableStateOf<Rect?>(null) }
             Row(
                 Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp)

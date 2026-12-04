@@ -116,6 +116,7 @@ fun MotionSheet(
     containerColor: Color = BottomSheetDefaults.ContainerColor,
     dragHandle: (@Composable () -> Unit)? = { BottomSheetDefaults.DragHandle() },
     header: (@Composable () -> Unit)? = null,
+    showCloseButtonInBottomSheet: Boolean = false,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     // Drawn inside the current window, over its content, instead of in a window of its own: a new
@@ -138,7 +139,8 @@ fun MotionSheet(
                 LaunchedEffect(w) { w.setDimAmount(0f); w.setWindowAnimations(0) }
             }
             KeepDialogFullscreen()
-            SheetBody(onDismissRequest, { closer.value = it }, SheetLook(containerColor, dragHandle), header = header, content = content)
+            SheetBody(onDismissRequest, { closer.value = it }, SheetLook(containerColor, dragHandle),
+                header = header, showCloseButtonInBottomSheet = showCloseButtonInBottomSheet, content = content)
         }
         return
     }
@@ -157,7 +159,8 @@ fun MotionSheet(
             containerColor = containerColor,
             dragHandle = dragHandle,
             side = sideBounds != null,
-            header = if (header != null) ({ latestHeader.value?.invoke() }) else null
+            header = if (header != null) ({ latestHeader.value?.invoke() }) else null,
+            showCloseButtonInBottomSheet = showCloseButtonInBottomSheet
         ) { sheet ->
             latestContent.value(this, sheet)
         }
@@ -173,11 +176,13 @@ internal fun MotionSheetContent(
     dismissEnabled: Boolean = true,
     side: Boolean = false,
     header: (@Composable () -> Unit)? = null,
+    showCloseButtonInBottomSheet: Boolean = false,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     var close by remember { mutableStateOf<(() -> Unit)?>(null) }
     BackHandler { if (dismissEnabled) close?.invoke() ?: onDismissRequest() }
-    SheetBody(onDismissRequest, { close = it }, SheetLook(containerColor, dragHandle), dismissEnabled, side, header, content)
+    SheetBody(onDismissRequest, { close = it }, SheetLook(containerColor, dragHandle),
+        dismissEnabled, side, header, showCloseButtonInBottomSheet, content)
 }
 
 /**
@@ -232,6 +237,7 @@ fun InWindowOverlay(root: ViewGroup, bounds: IntRect? = null, content: @Composab
 private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) -> Unit, look: SheetLook,
                       dismissEnabled: Boolean = true, side: Boolean = false,
                       header: (@Composable () -> Unit)? = null,
+                      showCloseButtonInBottomSheet: Boolean = false,
                       content: @Composable ColumnScope.(MotionSheetScope) -> Unit) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -358,14 +364,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
         ) {
             Column(Modifier.fillMaxWidth()) {
                 // The handle: drag the sheet from here at any time.
-                if (side) {
-                    Row(Modifier.fillMaxWidth().padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.weight(1f)) { header?.invoke() }
-                        IconButton(onClick = sheetScope::close, enabled = dismissEnabled) {
-                            Icon(Icons.Outlined.Close, uiStr(R.string.l_qm_close))
-                        }
-                    }
-                } else Box(
+                if (!side) Box(
                     Modifier.fillMaxWidth().pointerInput(dismissEnabled) {
                         if (!dismissEnabled) return@pointerInput
                         val tracker = VelocityTracker()
@@ -383,10 +382,15 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                     },
                     contentAlignment = Alignment.Center
                 ) { look.dragHandle?.invoke() ?: Spacer(Modifier.height(16.dp)) }
-                if (!side && header != null) {
-                    header()
-                    Spacer(Modifier.height(8.dp))
-                }
+                if (side || showCloseButtonInBottomSheet) {
+                    Row(Modifier.fillMaxWidth().padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { header?.invoke() }
+                        IconButton(onClick = sheetScope::close, enabled = dismissEnabled) {
+                            Icon(Icons.Outlined.Close, uiStr(R.string.l_qm_close))
+                        }
+                    }
+                } else header?.invoke()
+                if (!side && header != null) Spacer(Modifier.height(8.dp))
                 content(sheetScope)
             }
         }

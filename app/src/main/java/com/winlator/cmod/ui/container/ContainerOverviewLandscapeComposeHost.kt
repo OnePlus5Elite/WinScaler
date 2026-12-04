@@ -3,6 +3,7 @@ package com.winlator.cmod.ui.container
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
 import com.winlator.cmod.ui.components.GlossaryButton
+import com.winlator.cmod.ui.components.LocalSettingsPaneBounds
 import android.content.Context
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -40,6 +41,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,8 +49,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.text.font.FontWeight
@@ -82,6 +87,7 @@ private fun LandscapeContainerOverview(model: ContainerOverviewModel, callbacks:
         )
     }
     var selected by remember { mutableStateOf(ContainerOverviewComposeHost.SECTION_SYSTEM) }
+    var settingsPaneBounds by remember { mutableStateOf<Rect?>(null) }
     val active = sections.firstOrNull { it.id == selected } ?: sections.first()
 
     Scaffold(
@@ -130,10 +136,16 @@ private fun LandscapeContainerOverview(model: ContainerOverviewModel, callbacks:
                             Text(active.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
                             if (active.subtitle.isNotBlank()) Text(active.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        GlossaryButton()
+                        CompositionLocalProvider(LocalSettingsPaneBounds provides settingsPaneBounds) {
+                            GlossaryButton()
+                        }
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .58f))
-                    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    LazyColumn(
+                        Modifier.fillMaxSize().onGloballyPositioned { settingsPaneBounds = it.boundsInWindow() },
+                        contentPadding = PaddingValues(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                         item(key = selected) {
                             when (selected) {
                                 ContainerOverviewComposeHost.SECTION_SYSTEM -> ContainerSystemInline(model.containerId, callbacks)

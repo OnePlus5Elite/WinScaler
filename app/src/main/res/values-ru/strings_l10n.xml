@@ -326,7 +326,8 @@
     <string name="l_lbl_screen_size">Разрешение экрана</string>
     <string name="l_lbl_custom_resolution">Своё разрешение</string>
     <string name="l_lbl_display_backend">Дисплей</string>
-    <string name="l_lbl_color_order_bgra_swap_red_blue">Порядок цветов (BGRA = поменять красный / синий)</string>
+    <string name="l_lbl_color_order">Порядок цветов</string>
+    <string name="l_hint_color_order">Поменять местами красный/синий</string>
     <string name="l_lbl_swap_red_blue_channels">Поменять красный и синий</string>
     <string name="l_lbl_bypass_x11">В обход X11</string>
     <string name="l_lbl_performance_mode">Режим производительности</string>

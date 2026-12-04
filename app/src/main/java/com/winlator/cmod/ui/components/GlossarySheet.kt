@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Search
@@ -238,7 +237,7 @@ object Glossary {
                 "Рендерер", "Renderer"),
             e("Color order (RGBA / BGRA)", "Auto uses BGRA for X11 games on Mali or with the system GPU driver. Choose RGBA or BGRA manually if a game's red and blue channels look swapped.",
                 "В режиме «Авто» игры через X11 используют BGRA на Mali или с системным драйвером GPU. Выберите RGBA или BGRA вручную, если красный и синий в игре перепутаны.",
-                "Порядок цветов", "Color order (BGRA = swap red / blue)", "Swap red/blue channels"),
+                "Порядок цветов", "Color order", "Swap red/blue channels"),
             e("Texture Filter", "How the game's picture is scaled to the screen: Bilinear (smooth), Nearest (sharp pixels, for pixel art), Snapdragon Super Resolution and AMD FSR (sharper upscaling from a low resolution), Lanczos (sharp, a bit heavier).",
                 "Как картинка игры масштабируется на экран: Bilinear (мягко), Nearest (чёткие пиксели, для пиксель-арта), Snapdragon Super Resolution и AMD FSR (чёткое масштабирование с низкого разрешения), Lanczos (резко, чуть тяжелее).",
                 "Фильтр текстур", "Texture Filter"),
@@ -374,37 +373,33 @@ fun GlossarySheet(onDismiss: () -> Unit, focus: GlossaryEntry? = null) {
         }
     }
 
-    MotionSheet(onDismissRequest = onDismiss) { _ ->
-        KeepDialogFullscreen()
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        if (ru) "Справочник по настройкам" else "What is all this?",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        if (ru) "Простыми словами о том, что делает каждая настройка."
-                        else "Plain-language explanations of the settings.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = cs.onSurfaceVariant
-                    )
-                }
-                IconButton(onClick = onDismiss) { Icon(Icons.Outlined.Close, null) }
-            }
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                label = { Text(if (ru) "Поиск" else "Search terms") },
-                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-                singleLine = true,
-                shape = RoundedCornerShape(10.dp),
-                modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp)
+    MotionSheet(onDismissRequest = onDismiss, showCloseButtonInBottomSheet = true, header = {
+        Column(Modifier.padding(start = 16.dp)) {
+            Text(
+                if (ru) "Справочник по настройкам" else "What is all this?",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                if (ru) "Простыми словами о том, что делает каждая настройка."
+                else "Plain-language explanations of the settings.",
+                style = MaterialTheme.typography.bodySmall,
+                color = cs.onSurfaceVariant
             )
         }
+    }) { _ ->
+        KeepDialogFullscreen()
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            label = { Text(if (ru) "Поиск" else "Search terms") },
+            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+            singleLine = true,
+            shape = RoundedCornerShape(10.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp)
+        )
         LazyColumn(
-            modifier = Modifier.fillMaxWidth().navigationBarsPadding(),
+            modifier = Modifier.weight(1f, fill = false).fillMaxWidth().navigationBarsPadding(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
