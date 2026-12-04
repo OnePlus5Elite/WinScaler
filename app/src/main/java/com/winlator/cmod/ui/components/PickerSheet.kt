@@ -250,7 +250,8 @@ internal fun ChoiceList(
     compactOptions: Boolean = false,
     twoColumns: Boolean = false,
     emptyMessage: String? = null,
-    captionStyle: TextStyle? = null
+    captionStyle: TextStyle? = null,
+    optionBorder: BorderStroke? = null
 ) {
     val scheme = MaterialTheme.colorScheme
     // Consecutive options of one group -> one block; ungrouped options are blocks of one.
@@ -323,7 +324,8 @@ internal fun ChoiceList(
                             selected = selected,
                             onClick = { pick(option) },
                             compact = compactOptions,
-                            captionStyle = captionStyle
+                            captionStyle = captionStyle,
+                            border = optionBorder
                         )
                     }
                     if (row.size == 1) Spacer(Modifier.weight(1f))
@@ -345,6 +347,7 @@ internal fun ChoiceList(
                     selected = selected,
                     compact = compactOptions,
                     captionStyle = captionStyle,
+                    border = optionBorder,
                     more = rest.size,
                     moreInstalled = rest.count { it.installed },
                     expanded = isOpen,
@@ -358,7 +361,7 @@ internal fun ChoiceList(
                 Box(Modifier.animateItem(Motion.expand(), Motion.expand(), Motion.exitTween(MotionKind.EXPAND)).padding(start = 18.dp)) {
                     ChoiceRow(
                         option = option, selected = selected, compact = compactOptions,
-                        onClick = { pick(option) }, captionStyle = captionStyle
+                        onClick = { pick(option) }, captionStyle = captionStyle, border = optionBorder
                     )
                 }
             }
@@ -374,6 +377,7 @@ private fun ChoiceRow(
     onClick: () -> Unit,
     compact: Boolean,
     captionStyle: TextStyle?,
+    border: BorderStroke?,
     more: Int = 0,
     moreInstalled: Int = 0,
     expanded: Boolean = false,
@@ -388,7 +392,7 @@ private fun ChoiceRow(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         color = if (isSelected) scheme.secondaryContainer else scheme.surface,
-        border = scheme.selectionTileBorder(isSelected)
+        border = border ?: scheme.selectionTileBorder(isSelected)
     ) {
         Row(
             Modifier.padding(start = 12.dp, end = if (onToggle != null) 2.dp else 12.dp,

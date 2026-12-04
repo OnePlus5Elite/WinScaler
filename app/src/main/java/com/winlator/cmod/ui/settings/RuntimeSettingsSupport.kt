@@ -485,12 +485,12 @@ private fun settingChoiceSelected(label: String, selected: String): String =
     if (label == "Graphics Driver" && selected.equals("wrapper", ignoreCase = true)) "Zink" else selected
 
 @Composable
-internal fun SettingsCard(content: @Composable () -> Unit) {
+internal fun SettingsCard(border: BorderStroke? = null, content: @Composable () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .72f))
+        border = border ?: BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .72f))
     ) {
         Column { content() }
     }

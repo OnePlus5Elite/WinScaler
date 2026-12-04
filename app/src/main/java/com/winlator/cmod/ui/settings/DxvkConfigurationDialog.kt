@@ -6,6 +6,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,6 +29,7 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
@@ -48,7 +50,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -144,21 +145,15 @@ internal fun DxvkConfigurationSetting(
     }
     if (open) {
         val draft = remember { DxvkConfigDraft(config, dxvkVersion, vkd3dVersion) }
-        val colors = MaterialTheme.colorScheme
-        val dialogColors = if (colors.surface.luminance() < colors.onSurface.luminance()) {
-            colors.copy(outlineVariant = lerp(colors.outlineVariant, colors.onSurface, 0.55f))
-        } else colors
-        MaterialTheme(colorScheme = dialogColors) {
-            DxvkConfigurationDialog(
-                draft, catalog, installing, installRuntime, useVersionRules,
-                onDismiss = { open = false },
-                onApply = {
-                    val updated = draft.applyTo(config)
-                    if (updated != config) onApply(updated)
-                    open = false
-                }
-            )
-        }
+        DxvkConfigurationDialog(
+            draft, catalog, installing, installRuntime, useVersionRules,
+            onDismiss = { open = false },
+            onApply = {
+                val updated = draft.applyTo(config)
+                if (updated != config) onApply(updated)
+                open = false
+            }
+        )
     }
 }
 
@@ -183,30 +178,49 @@ private fun DxvkConfigurationDialog(
     val dxvkCatalog = catalog?.dxvk?.withCompletedInstalls(completedInstalls[DxComponent.DXVK].orEmpty())
     val vkd3dCatalog = catalog?.vkd3d?.withCompletedInstalls(completedInstalls[DxComponent.VKD3D].orEmpty())
     val currentDxvkCatalog by rememberUpdatedState(dxvkCatalog)
-    val chooseDxvk = { version: String -> draft.selectDxvk(version, useVersionRules) }
-    val chooseVkd3d = { version: String -> draft.selectVkd3d(version, currentDxvkCatalog, useVersionRules) }
+
+    fun recordInstall(component: DxComponent, requested: String, installed: String) {
+        val completed = completedInstalls[component].orEmpty() + (requested to installed)
+        completedInstalls = completedInstalls + (component to completed)
+    }
+
+    fun selectVersion(component: DxComponent, version: String) {
+        when (component) {
+            DxComponent.DXVK -> draft.selectDxvk(version, useVersionRules)
+            DxComponent.VKD3D -> draft.selectVkd3d(version, currentDxvkCatalog, useVersionRules)
+        }
+        expandedComponents = expandedComponents - component
+    }
+
     val activeDownloads = installing.filter { it.startsWith("DXVK:") || it.startsWith("VKD3D:") }
     val (importingDxvk, importDxvk) = rememberRuntimeFileImporter(DxComponent.DXVK.key) { version ->
-        val completed = completedInstalls[DxComponent.DXVK].orEmpty() + (version to version)
-        completedInstalls = completedInstalls + (DxComponent.DXVK to completed)
-        chooseDxvk(version)
-        expandedComponents = expandedComponents - DxComponent.DXVK
+        recordInstall(DxComponent.DXVK, version, version)
+        selectVersion(DxComponent.DXVK, version)
     }
-    val installingComponent = importingDxvk || activeDownloads.isNotEmpty()
+    val (importingVkd3d, importVkd3d) = rememberRuntimeFileImporter(DxComponent.VKD3D.key) { version ->
+        recordInstall(DxComponent.VKD3D, version, version)
+        selectVersion(DxComponent.VKD3D, version)
+    }
+    val importing = importingDxvk || importingVkd3d
+    val installingComponent = importing || activeDownloads.isNotEmpty()
     val context = LocalContext.current
     val showMaliTweaks = useVersionRules && remember(context) { !GPUInformation.isAdrenoGPU(context) }
     val component = tab
     val expanded = component in expandedComponents
     val selected = if (component == DxComponent.DXVK) draft.dxvkVersion else draft.vkd3dVersion
-    val choose = if (component == DxComponent.DXVK) chooseDxvk else chooseVkd3d
     val versions = if (component == DxComponent.DXVK) {
         dxvkCatalog?.let { if (useVersionRules) filterDxvkForVkd3d(it, draft.vkd3dVersion) else it }
     } else vkd3dCatalog
 
     val landscape = rememberEditorLandscape()
+    val scheme = MaterialTheme.colorScheme
+    val tabColors = SegmentedButtonDefaults.colors()
+    val cardBorder = if (scheme.surface.luminance() < scheme.onSurface.luminance()) {
+        SegmentedButtonDefaults.borderStroke(tabColors.activeBorderColor)
+    } else null
     MotionSheet(
         onDismissRequest = onDismiss,
-        dismissEnabled = !importingDxvk,
+        dismissEnabled = !importing,
         fillWindowWidth = true,
         showCloseButtonInSideSheet = false,
         header = {
@@ -224,7 +238,7 @@ private fun DxvkConfigurationDialog(
                     overflow = TextOverflow.Ellipsis
                 )
                 if (landscape) {
-                    DxvkConfigurationActions(onDismiss, onApply, importingDxvk, installingComponent)
+                    DxvkConfigurationActions(onDismiss, onApply, importing, installingComponent)
                 }
             }
         }
@@ -239,6 +253,7 @@ private fun DxvkConfigurationDialog(
                         selected = tab == component,
                         onClick = { tab = component },
                         shape = SegmentedButtonDefaults.itemShape(index, DxComponent.entries.size, dxvkControlShape),
+                        colors = tabColors,
                         label = { Text(component.key) }
                     )
                 }
@@ -258,18 +273,17 @@ private fun DxvkConfigurationDialog(
                         onToggle = {
                             expandedComponents = if (expanded) expandedComponents - component else expandedComponents + component
                         },
-                        onImport = importDxvk.takeIf { component == DxComponent.DXVK },
+                        onImport = if (component == DxComponent.DXVK) importDxvk else importVkd3d,
                         importEnabled = !installingComponent,
-                        importing = importingDxvk,
+                        importing = if (component == DxComponent.DXVK) importingDxvk else importingVkd3d,
+                        border = cardBorder,
                         onPick = { option ->
-                            if (importingDxvk) return@InlineVersionPicker
+                            if (importing) return@InlineVersionPicker
                             if (option.installed) {
-                                choose(option.value)
-                                expandedComponents = expandedComponents - component
+                                selectVersion(component, option.value)
                             } else if (!installingComponent && option.value !in completedInstalls[component].orEmpty()) {
                                 installRuntime(component.key, option.value) { installed ->
-                                    val completed = completedInstalls[component].orEmpty() + (option.value to installed)
-                                    completedInstalls = completedInstalls + (component to completed)
+                                    recordInstall(component, option.value, installed)
                                 }
                             }
                         }
@@ -278,11 +292,11 @@ private fun DxvkConfigurationDialog(
                 activeDownloads.filter { !expanded || !it.startsWith("${component.key}:") }.forEach { key ->
                     DownloadProgress(key, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                 }
-                if (tab == DxComponent.DXVK) DxvkOptions(draft, useVersionRules, showMaliTweaks)
-                else Vkd3dOptions(draft, useVersionRules)
+                if (tab == DxComponent.DXVK) DxvkOptions(draft, useVersionRules, showMaliTweaks, cardBorder)
+                else Vkd3dOptions(draft, useVersionRules, cardBorder)
             }
             if (!landscape) {
-                DxvkConfigurationActions(onDismiss, onApply, importingDxvk, installingComponent, Modifier.align(Alignment.End))
+                DxvkConfigurationActions(onDismiss, onApply, importing, installingComponent, Modifier.align(Alignment.End))
             }
         }
     }
@@ -320,9 +334,10 @@ private fun InlineVersionPicker(
     expanded: Boolean,
     listState: LazyListState,
     onToggle: () -> Unit,
-    onImport: (() -> Unit)?,
+    onImport: () -> Unit,
     importEnabled: Boolean,
     importing: Boolean,
+    border: BorderStroke?,
     onPick: (ChoiceOption) -> Unit
 ) {
     val arrowTurn by animateFloatAsState(
@@ -330,7 +345,7 @@ private fun InlineVersionPicker(
         animationSpec = if (expanded) Motion.tween(MotionKind.VAR_LIST) else Motion.exitTween(MotionKind.VAR_LIST),
         label = "version-list-arrow"
     )
-    SettingsCard {
+    SettingsCard(border = border) {
         ListItem(
             headlineContent = {
                 Text(
@@ -341,17 +356,20 @@ private fun InlineVersionPicker(
                     overflow = TextOverflow.Ellipsis
                 )
             },
-            leadingContent = if (onImport != null) {
-                {
-                    OutlinedIconButton(onClick = onImport, enabled = importEnabled, shape = dxvkControlShape) {
-                        if (importing) {
-                            CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-                        } else {
-                            Icon(Icons.Outlined.FileOpen, contentDescription = uiStr(R.string.l_wrp_install_from_file))
-                        }
+            leadingContent = {
+                OutlinedIconButton(
+                    onClick = onImport,
+                    enabled = importEnabled,
+                    shape = dxvkControlShape,
+                    border = border?.takeIf { importEnabled } ?: IconButtonDefaults.outlinedIconButtonBorder(importEnabled)
+                ) {
+                    if (importing) {
+                        CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                    } else {
+                        Icon(Icons.Outlined.FileOpen, contentDescription = uiStr(R.string.l_wrp_install_from_file))
                     }
                 }
-            } else null,
+            },
             trailingContent = {
                 Icon(Icons.Outlined.KeyboardArrowDown, null, Modifier.graphicsLayer { rotationZ = arrowTurn })
             },
@@ -375,13 +393,16 @@ private fun InlineVersionPicker(
             val context = LocalContext.current
             val installedLabel = uiStr(R.string.l_pre_installed)
             val options = remember(context, selected, catalog, installing, component, installedLabel) {
-                catalog?.let { runtimeVersionOptions(context, selected, it, installing, component.key) }
+                val choices = catalog?.let { runtimeVersionOptions(context, selected, it, installing, component.key) }
                     .orEmpty()
                     .map { option ->
                         if (option.installed && (component != DxComponent.VKD3D || isVkd3dEnabled(option.value))) {
                             option.copy(subtitle = listOfNotNull(option.subtitle, installedLabel).joinToString(" · "))
                         } else option
                     }
+                if (component == DxComponent.VKD3D) {
+                    choices.sortedBy { it.value.equals("None", ignoreCase = true) }
+                } else choices
             }
             // Bound the lazy list independently of the sheet's outer scroll on short displays.
             val maxHeight = minOf(220.dp, LocalConfiguration.current.screenHeightDp.dp * 0.42f)
@@ -396,7 +417,8 @@ private fun InlineVersionPicker(
                     contentPadding = PaddingValues(6.dp),
                     compactOptions = true,
                     emptyMessage = uiStr(R.string.l_dx_no_downloads),
-                    captionStyle = MaterialTheme.typography.bodySmall
+                    captionStyle = MaterialTheme.typography.bodySmall,
+                    optionBorder = border
                 )
             }
         }
@@ -404,9 +426,9 @@ private fun InlineVersionPicker(
 }
 
 @Composable
-private fun DxvkOptions(draft: DxvkConfigDraft, useVersionRules: Boolean, showMaliTweaks: Boolean) {
+private fun DxvkOptions(draft: DxvkConfigDraft, useVersionRules: Boolean, showMaliTweaks: Boolean, border: BorderStroke?) {
     val asyncMode = dxvkAsyncMode(draft.dxvkVersion)
-    SettingsCard {
+    SettingsCard(border = border) {
         if (!useVersionRules || asyncMode != DxvkAsyncMode.NONE) {
             SettingToggle("Async", draft["async"] == "1") { draft["async"] = if (it) "1" else "0" }
             SettingsDivider()
@@ -426,9 +448,9 @@ private fun DxvkOptions(draft: DxvkConfigDraft, useVersionRules: Boolean, showMa
 }
 
 @Composable
-private fun Vkd3dOptions(draft: DxvkConfigDraft, useVersionRules: Boolean) {
+private fun Vkd3dOptions(draft: DxvkConfigDraft, useVersionRules: Boolean, border: BorderStroke?) {
     val level = draft["vkd3dLevel"].ifBlank { "12_1" }
-    SettingsCard {
+    SettingsCard(border = border) {
         SettingChoice("VKD3D Feature Level", level, if (useVersionRules) vkd3dLevels else vkd3dLevels.take(3)) {
             draft["vkd3dLevel"] = it
         }
