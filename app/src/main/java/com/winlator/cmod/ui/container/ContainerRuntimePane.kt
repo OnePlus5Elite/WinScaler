@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -22,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -30,6 +32,7 @@ import com.winlator.cmod.box64.Box64PresetManager
 import com.winlator.cmod.container.ContainerManager
 import com.winlator.cmod.core.StringUtils
 import com.winlator.cmod.fexcore.FEXCorePresetManager
+import com.winlator.cmod.ui.components.LocalSettingsPaneBounds
 import com.winlator.cmod.ui.settings.DriverOption
 import com.winlator.cmod.ui.settings.DxvkConfigurationSetting
 import com.winlator.cmod.ui.settings.SettingChoice
@@ -53,7 +56,8 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun ContainerRuntimePane(
     containerId: Int,
-    section: String
+    section: String,
+    settingsPaneBounds: Rect? = null
 ) {
     val context = LocalContext.current
     val container = remember(containerId) { ContainerManager(context).getContainerById(containerId) } ?: return
@@ -236,15 +240,17 @@ internal fun ContainerRuntimePane(
                 SettingChoice("DX Wrapper", shownWrapper, wrapperEntries) { wrapper = StringUtils.parseIdentifier(it); container.setDXWrapper(wrapper); container.saveData() }
                 if (wrapper.contains("dxvk", true)) {
                     SettingsDivider()
-                    DxvkConfigurationSetting(
-                        wrapperConfig, dxvkVersion, vkd3dVersion, catalog, installing, ::installRuntime,
-                        onApply = { updated ->
-                            wrapperConfig = updated
-                            container.setDXWrapperConfig(updated)
-                            container.saveData()
-                        },
-                        useVersionRules = false
-                    )
+                    CompositionLocalProvider(LocalSettingsPaneBounds provides settingsPaneBounds) {
+                        DxvkConfigurationSetting(
+                            wrapperConfig, dxvkVersion, vkd3dVersion, catalog, installing, ::installRuntime,
+                            onApply = { updated ->
+                                wrapperConfig = updated
+                                container.setDXWrapperConfig(updated)
+                                container.saveData()
+                            },
+                            useVersionRules = false
+                        )
+                    }
                     SettingsDivider(); SettingChoice("DDraw Wrapper", ddrawWrapper, listOf("wined3d", "cnc-ddraw", "dd7to9", "d7vk", "none")) { ddrawWrapper = it; saveWrapper("ddrawrapper", it) }
                 } else {
                     SettingsDivider(); SettingToggle("CSMT", csmt) { csmt = it; saveWrapper("csmt", if (it) "3" else "0") }

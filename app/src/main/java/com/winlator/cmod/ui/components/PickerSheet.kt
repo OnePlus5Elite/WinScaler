@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -248,7 +249,8 @@ internal fun ChoiceList(
     actions: List<PickerAction> = emptyList(),
     compactOptions: Boolean = false,
     twoColumns: Boolean = false,
-    emptyMessage: String? = null
+    emptyMessage: String? = null,
+    captionStyle: TextStyle? = null
 ) {
     val scheme = MaterialTheme.colorScheme
     // Consecutive options of one group -> one block; ungrouped options are blocks of one.
@@ -307,7 +309,7 @@ internal fun ChoiceList(
         }
         if (options.isEmpty() && emptyMessage != null) {
             item(key = "choice-empty") {
-                Text(emptyMessage, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant,
+                Text(emptyMessage, style = captionStyle ?: MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant,
                     modifier = Modifier.padding(vertical = 12.dp))
             }
         }
@@ -320,7 +322,8 @@ internal fun ChoiceList(
                             option = option,
                             selected = selected,
                             onClick = { pick(option) },
-                            compact = compactOptions
+                            compact = compactOptions,
+                            captionStyle = captionStyle
                         )
                     }
                     if (row.size == 1) Spacer(Modifier.weight(1f))
@@ -341,6 +344,7 @@ internal fun ChoiceList(
                     option = head,
                     selected = selected,
                     compact = compactOptions,
+                    captionStyle = captionStyle,
                     more = rest.size,
                     moreInstalled = rest.count { it.installed },
                     expanded = isOpen,
@@ -354,7 +358,7 @@ internal fun ChoiceList(
                 Box(Modifier.animateItem(Motion.expand(), Motion.expand(), Motion.exitTween(MotionKind.EXPAND)).padding(start = 18.dp)) {
                     ChoiceRow(
                         option = option, selected = selected, compact = compactOptions,
-                        onClick = { pick(option) }
+                        onClick = { pick(option) }, captionStyle = captionStyle
                     )
                 }
             }
@@ -369,6 +373,7 @@ private fun ChoiceRow(
     selected: String,
     onClick: () -> Unit,
     compact: Boolean,
+    captionStyle: TextStyle?,
     more: Int = 0,
     moreInstalled: Int = 0,
     expanded: Boolean = false,
@@ -376,7 +381,7 @@ private fun ChoiceRow(
 ) {
     val scheme = MaterialTheme.colorScheme
     val typography = MaterialTheme.typography
-    val labelStyle = if (compact) typography.labelSmall else typography.labelMedium
+    val labelStyle = captionStyle ?: if (compact) typography.labelSmall else typography.labelMedium
     val isSelected = option.installed && option.value.equals(selected, ignoreCase = true)
     Surface(
         onClick = onClick,
