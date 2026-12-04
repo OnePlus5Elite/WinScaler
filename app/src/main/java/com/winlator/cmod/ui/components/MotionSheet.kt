@@ -109,6 +109,8 @@ interface MotionSheetScope {
  * Dragging (handle, or the content once its list is at the top) follows the finger 1:1; on release
  * it closes past 40 % of its height or on a downward flick, otherwise it returns. A drag can
  * interrupt opening. Dismissal runs to completion. Back and a tap on the dim close it.
+ *
+ * @param dragFromContent lets scrolling gestures at the content edge drag the bottom sheet.
  */
 @Composable
 fun MotionSheet(
@@ -120,6 +122,7 @@ fun MotionSheet(
     dismissEnabled: Boolean = true,
     fillWindowWidth: Boolean = false,
     showCloseButtonInSideSheet: Boolean = true,
+    dragFromContent: Boolean = true,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     // Drawn inside the current window, over its content, instead of in a window of its own: a new
@@ -144,7 +147,8 @@ fun MotionSheet(
             KeepDialogFullscreen()
             SheetBody(onDismissRequest, { closer.value = it }, SheetLook(containerColor, dragHandle),
                 dismissEnabled = dismissEnabled, header = header,
-                showCloseButtonInBottomSheet = showCloseButtonInBottomSheet, fillWindowWidth = fillWindowWidth, content = content)
+                showCloseButtonInBottomSheet = showCloseButtonInBottomSheet, fillWindowWidth = fillWindowWidth,
+                dragFromContent = dragFromContent, content = content)
         }
         return
     }
@@ -167,7 +171,8 @@ fun MotionSheet(
             header = if (header != null) ({ latestHeader.value?.invoke() }) else null,
             showCloseButtonInBottomSheet = showCloseButtonInBottomSheet,
             fillWindowWidth = fillWindowWidth,
-            showCloseButtonInSideSheet = showCloseButtonInSideSheet
+            showCloseButtonInSideSheet = showCloseButtonInSideSheet,
+            dragFromContent = dragFromContent
         ) { sheet ->
             latestContent.value(this, sheet)
         }
@@ -186,6 +191,7 @@ internal fun MotionSheetContent(
     showCloseButtonInBottomSheet: Boolean = false,
     fillWindowWidth: Boolean = false,
     showCloseButtonInSideSheet: Boolean = true,
+    dragFromContent: Boolean = true,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     var close by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -198,6 +204,7 @@ internal fun MotionSheetContent(
         showCloseButtonInBottomSheet = showCloseButtonInBottomSheet,
         fillWindowWidth = fillWindowWidth,
         showCloseButtonInSideSheet = showCloseButtonInSideSheet,
+        dragFromContent = dragFromContent,
         content = content
     )
 }
@@ -257,6 +264,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                       showCloseButtonInBottomSheet: Boolean = false,
                       fillWindowWidth: Boolean = false,
                       showCloseButtonInSideSheet: Boolean = true,
+                      dragFromContent: Boolean = true,
                       content: @Composable ColumnScope.(MotionSheetScope) -> Unit) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -384,7 +392,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                     else translationY = offset.coerceAtLeast(0f)
                     alpha = if (large) fraction else 1f
                 }
-                .then(if (side) Modifier else Modifier.nestedScroll(nested)),
+                .then(if (!side && dragFromContent) Modifier.nestedScroll(nested) else Modifier),
             shape = if (side) RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp)
                     else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
             color = look.containerColor,
