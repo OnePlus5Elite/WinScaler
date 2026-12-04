@@ -1,6 +1,5 @@
 package com.winlator.cmod.ui.settings
 
-import android.content.SharedPreferences
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,15 +19,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -36,7 +30,6 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.preference.PreferenceManager
 import com.winlator.cmod.R
 import com.winlator.cmod.perf.CpuTopology
 import com.winlator.cmod.perf.CpuTopology.CoreClass
@@ -51,20 +44,18 @@ import com.winlator.cmod.ui.uiStr
 @Composable
 internal fun CpuSelectorRow(title: String, selected: List<Boolean>, onChange: (List<Boolean>) -> Unit) {
     val groups = rememberCoreGroups(selected.size)
-    val (splitThree, setSplitThree) = rememberThreeCoreLayout()
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 9.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(L10nDict.t(title), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (groups.values.any { it.size == 3 }) ThreeCoreLayoutButton(splitThree, setSplitThree)
             GlossaryHelpIcon(title)
         }
-        LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             items(groups.entries.toList(), key = { it.key.name }) { (type, indices) ->
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(uiStr(type.label()), style = MaterialTheme.typography.labelMedium,
+                    Text(uiStr(type.label()), Modifier.padding(start = 4.dp), style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    CpuCoreRows(indices, splitThree, selected, onChange)
+                    CpuCoreRows(indices, selected, onChange)
                 }
             }
         }
@@ -80,19 +71,17 @@ internal fun CpuAffinitySheet(
     onApply: (() -> Unit)? = null
 ) {
     val groups = rememberCoreGroups(selected.size)
-    val (splitThree, setSplitThree) = rememberThreeCoreLayout()
     MotionSheet(onDismissRequest = onDismiss) { sheet ->
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 6.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-            if (groups.values.any { it.size == 3 }) ThreeCoreLayoutButton(splitThree, setSplitThree)
-        }
+        Text(
+            title, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 6.dp),
+            style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+            maxLines = 3, overflow = TextOverflow.Ellipsis
+        )
         Column(
             Modifier.weight(1f, fill = false).fillMaxWidth().padding(horizontal = 16.dp)
                 .then(if (onApply == null) Modifier.navigationBarsPadding() else Modifier)
                 .verticalScroll(rememberScrollState()).padding(bottom = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             groups.forEach { (type, indices) ->
                 val typeName = uiStr(type.label())
@@ -103,7 +92,7 @@ internal fun CpuAffinitySheet(
                 }
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(typeName, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                        Text(typeName, Modifier.weight(1f).padding(start = 4.dp), style = MaterialTheme.typography.titleSmall)
                         TriStateCheckbox(
                             state = groupState,
                             onClick = {
@@ -114,7 +103,7 @@ internal fun CpuAffinitySheet(
                             modifier = Modifier.height(32.dp).semantics { contentDescription = typeName }
                         )
                     }
-                    CpuCoreRows(indices, splitThree, selected, onChange, Modifier.horizontalScroll(rememberScrollState()))
+                    CpuCoreRows(indices, selected, onChange, Modifier.horizontalScroll(rememberScrollState()))
                 }
             }
         }
@@ -130,45 +119,16 @@ internal fun CpuAffinitySheet(
     }
 }
 
-private const val SPLIT_THREE_CORES = "affinity_split_three_cores"
-
-@Composable
-private fun rememberThreeCoreLayout(): Pair<Boolean, (Boolean) -> Unit> {
-    val context = LocalContext.current
-    val preferences = remember(context) { PreferenceManager.getDefaultSharedPreferences(context) }
-    var split by remember(preferences) { mutableStateOf(preferences.getBoolean(SPLIT_THREE_CORES, true)) }
-    DisposableEffect(preferences) {
-        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == SPLIT_THREE_CORES) split = preferences.getBoolean(SPLIT_THREE_CORES, true)
-        }
-        preferences.registerOnSharedPreferenceChangeListener(listener)
-        onDispose { preferences.unregisterOnSharedPreferenceChangeListener(listener) }
-    }
-    return split to { value: Boolean -> preferences.edit().putBoolean(SPLIT_THREE_CORES, value).apply() }
-}
-
-@Composable
-private fun ThreeCoreLayoutButton(split: Boolean, onChange: (Boolean) -> Unit) {
-    val label = uiStr(if (split) R.string.affinity_three_cores_two_rows else R.string.affinity_three_cores_one_row)
-    TextButton(onClick = { onChange(!split) }) {
-        Text(label, style = MaterialTheme.typography.labelMedium)
-    }
-}
-
-private fun coreRows(indices: List<Int>, splitThree: Boolean): List<List<Int>> =
-    if (indices.size <= 2 || (indices.size == 3 && !splitThree)) listOf(indices)
-    else indices.chunked((indices.size + 1) / 2)
-
 @Composable
 private fun CpuCoreRows(
     indices: List<Int>,
-    splitThree: Boolean,
     selected: List<Boolean>,
     onChange: (List<Boolean>) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val coresPerRow = (indices.size + 1) / 2
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        coreRows(indices, splitThree).forEach { row ->
+        indices.chunked(coresPerRow.coerceAtLeast(2)).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 row.forEach { index -> CpuTile(index, selected, onChange) }
             }
