@@ -107,8 +107,8 @@ interface MotionSheetScope {
  * never drift apart.
  *
  * Dragging (handle, or the content once its list is at the top) follows the finger 1:1; on release
- * it closes past 40 % of its height or on a downward flick, otherwise it returns. An opening or
- * closing sheet can be caught by the finger. Back and a tap on the dim close it.
+ * it closes past 40 % of its height or on a downward flick, otherwise it returns. A drag can
+ * interrupt opening. Dismissal runs to completion. Back and a tap on the dim close it.
  */
 @Composable
 fun MotionSheet(
@@ -279,9 +279,13 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
     // A function, not a value: the remembered close / fling handlers must see the measured height.
     fun travel() = if (extentPx > 0) minOf(extentPx.toFloat(), refPx) else refPx
     val large = extentPx > refPx
-    fun runTo(target: Float, then: (() -> Unit)? = null) {
+    fun runTo(target: Float, waitForWindow: Boolean = false, then: (() -> Unit)? = null) {
         job?.cancel()
         job = scope.launch {
+            if (waitForWindow) {
+                withFrameNanos { }
+                withFrameNanos { }
+            }
             val from = offset.coerceAtMost(extentPx.toFloat())
             val c = Motion.curve(MotionKind.SHEET)
             // The full way takes the tuned length; what is left after a drag, its share of it.
@@ -297,6 +301,11 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
             override fun close() {
                 if (closing || !canDismiss) return
                 closing = true
+                if (extentPx == 0) {
+                    job?.cancel()
+                    onDismiss()
+                    return
+                }
                 // Back the way it came: as far as it rose (further if it was dragged further).
                 runTo(maxOf(offset, travel())) {
                     if (canDismiss) onDismiss() else {
@@ -308,6 +317,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
         }
     }
     fun settle(velocity: Float) {
+        if (closing) return
         if (canDismiss && (velocity > flickPx || offset > travel() * 0.4f)) sheetScope.close() else runTo(0f)
     }
 
@@ -315,9 +325,9 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
     // the first frames are spent on that and on composing the list.
     LaunchedEffect(extentPx > 0) {
         if (extentPx > 0 && !closing) {
-            withFrameNanos { }; withFrameNanos { }
             offset = minOf(extentPx.toFloat(), refPx)
-            runTo(0f)
+            // Closing and dragging must be able to cancel the deferred opening too.
+            runTo(0f, waitForWindow = true)
         }
     }
     LaunchedEffect(sheetScope) { registerClose { sheetScope.close() } }
@@ -326,7 +336,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
     val nested = remember {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (canDismiss && available.y < 0 && offset > 0f) {
+                if (canDismiss && !closing && available.y < 0 && offset > 0f) {
                     job?.cancel()
                     val used = maxOf(available.y, -offset)
                     offset += used
@@ -335,7 +345,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                 return Offset.Zero
             }
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (canDismiss && source == NestedScrollSource.UserInput && available.y > 0f) {
+                if (canDismiss && !closing && source == NestedScrollSource.UserInput && available.y > 0f) {
                     job?.cancel()
                     offset += available.y
                     return Offset(0f, available.y)
@@ -343,7 +353,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                 return Offset.Zero
             }
             override suspend fun onPreFling(available: Velocity): Velocity {
-                if (offset > 0.5f) { settle(available.y); return available }
+                if (canDismiss && !closing && offset > 0.5f) { settle(available.y); return available }
                 return Velocity.Zero
             }
         }
@@ -384,15 +394,22 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
             Column(Modifier.fillMaxWidth()) {
                 // The handle: drag the sheet from here at any time.
                 if (!side) Box(
-                    Modifier.fillMaxWidth().pointerInput(dismissEnabled) {
-                        if (!dismissEnabled) return@pointerInput
+                    Modifier.fillMaxWidth().pointerInput(dismissEnabled, closing) {
+                        if (!dismissEnabled || closing) return@pointerInput
                         val tracker = VelocityTracker()
                         var total = 0f
                         detectVerticalDragGestures(
-                            onDragStart = { job?.cancel(); tracker.resetTracking(); total = offset },
+                            onDragStart = {
+                                if (canDismiss && !closing) {
+                                    job?.cancel()
+                                    tracker.resetTracking()
+                                    total = offset
+                                }
+                            },
                             onDragEnd = { settle(tracker.calculateVelocity().y) },
                             onDragCancel = { settle(0f) }
                         ) { change, amount ->
+                            if (!canDismiss || closing) return@detectVerticalDragGestures
                             change.consume()
                             total = (total + amount).coerceAtLeast(0f)
                             tracker.addPosition(change.uptimeMillis, Offset(0f, total))

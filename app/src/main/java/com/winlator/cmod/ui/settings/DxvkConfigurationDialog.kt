@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FileOpen
@@ -31,6 +32,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -45,7 +47,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
@@ -108,6 +109,8 @@ private enum class DxComponent(val key: String) {
     DXVK("DXVK"),
     VKD3D("VKD3D")
 }
+
+private val dxvkControlShape = RoundedCornerShape(10.dp)
 
 private val vkd3dLevels = listOf("12_0", "12_1", "12_2", "11_1", "11_0", "10_1", "10_0", "9_3", "9_2", "9_1")
 
@@ -231,11 +234,11 @@ private fun DxvkConfigurationDialog(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                DxComponent.entries.forEach { component ->
+                DxComponent.entries.forEachIndexed { index, component ->
                     SegmentedButton(
                         selected = tab == component,
                         onClick = { tab = component },
-                        shape = RectangleShape,
+                        shape = SegmentedButtonDefaults.itemShape(index, DxComponent.entries.size, dxvkControlShape),
                         label = { Text(component.key) }
                     )
                 }
@@ -340,7 +343,7 @@ private fun InlineVersionPicker(
             },
             leadingContent = if (onImport != null) {
                 {
-                    OutlinedIconButton(onClick = onImport, enabled = importEnabled, shape = RectangleShape) {
+                    OutlinedIconButton(onClick = onImport, enabled = importEnabled, shape = dxvkControlShape) {
                         if (importing) {
                             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                         } else {
