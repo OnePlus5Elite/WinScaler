@@ -12,11 +12,15 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -50,10 +54,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.winlator.cmod.components.Component
@@ -69,6 +77,7 @@ import com.winlator.cmod.components.GameImports
 import com.winlator.cmod.components.OfflineComponentInstaller
 import com.winlator.cmod.components.PrefixInstalledDetector
 import com.winlator.cmod.container.Container
+import com.winlator.cmod.ui.settings.rememberEditorLandscape
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -89,7 +98,9 @@ import java.nio.file.Files
  */
 object WindowsComponentsDialog {
     @JvmStatic
-    fun show(context: Context, container: Container) = open(context, container, null, emptyList())
+    @JvmOverloads
+    fun show(context: Context, container: Container, paneBounds: Rect? = null) =
+        open(context, container, null, emptyList(), paneBounds)
 
     /**
      * After a game is added: looks for the components it needs that the container lacks and, when
@@ -143,15 +154,44 @@ object WindowsComponentsDialog {
     private fun installedNames(context: Context, container: Container): Set<String> =
         ComponentInstallRecords.verified(context, container) + PrefixInstalledDetector.detect(container)
 
-    private fun open(context: Context, container: Container, exe: File?, recs: List<DependencyDetector.Recommendation>) {
+    private fun open(
+        context: Context,
+        container: Container,
+        exe: File?,
+        recs: List<DependencyDetector.Recommendation>,
+        paneBounds: Rect? = null
+    ) {
         val dialog = ComponentDialog(context)
         val host = generateSequence(context) { (it as? ContextWrapper)?.baseContext }
             .filterIsInstance<LifecycleOwner>().firstOrNull() ?: dialog
         dialog.showEdgeToEdge(transparentBackground = true) {
             val current by activeInstall.collectAsState()
-            MotionSheetContent(onDismissRequest = dialog::dismiss, dismissEnabled = current?.containerId != container.id) { sheet ->
-                ComponentsScreen(container, exe, recs, host.lifecycle, current, sheet::close)
+            val landscape = rememberEditorLandscape()
+            val sheetContent: @Composable () -> Unit = {
+                MotionSheetContent(
+                    onDismissRequest = dialog::dismiss,
+                    dismissEnabled = current?.containerId != container.id,
+                    side = landscape,
+                    showCloseButtonInSideSheet = false
+                ) { sheet ->
+                    ComponentsScreen(container, exe, recs, host.lifecycle, current, landscape, sheet::close)
+                }
             }
+            if (landscape) {
+                BoxWithConstraints(Modifier.fillMaxSize().imePadding()) {
+                    val density = LocalDensity.current
+                    val width = with(density) {
+                        if (paneBounds == null) maxWidth * 0.68f
+                        else if (LocalLayoutDirection.current == LayoutDirection.Ltr) maxWidth - paneBounds.left.toDp()
+                        else paneBounds.right.toDp()
+                    }.coerceIn(maxWidth * 0.5f, maxWidth)
+                    val top = paneBounds?.let { with(density) { it.top.toDp() } } ?: 12.dp
+                    Box(
+                        Modifier.align(Alignment.TopEnd).width(width).fillMaxHeight()
+                            .padding(top = top.coerceIn(0.dp, maxHeight / 3f), bottom = 8.dp)
+                    ) { sheetContent() }
+                }
+            } else sheetContent()
         }
     }
 }
@@ -168,7 +208,7 @@ private val activeInstall = MutableStateFlow<InstallJob?>(null)
 
 @Composable
 private fun ComponentsScreen(container: Container, exe: File?, recs: List<DependencyDetector.Recommendation>,
-                             lifecycle: Lifecycle, current: InstallJob?, close: () -> Unit) {
+                             lifecycle: Lifecycle, current: InstallJob?, landscape: Boolean, close: () -> Unit) {
     val context = LocalContext.current
     val app = context.applicationContext
     val scope = rememberCoroutineScope()
@@ -302,7 +342,10 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
     }
 
     Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = if (landscape) 4.dp else 0.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Column(Modifier.weight(1f)) {
                 Text(if (exe != null) uiStr(R.string.l_wc_components_this_game_needs) else uiStr(R.string.l_lib_windows_components),
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)

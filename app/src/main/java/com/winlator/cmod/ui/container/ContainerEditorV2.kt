@@ -1263,10 +1263,10 @@ private fun ContainerCategoryV2(
             }
             CodecsCard(s.decoder, s.softwareDecoding, { s.decoder = it }, { s.softwareDecoding = it })
             s.editing?.let { editing ->
-                val ctx = androidx.compose.ui.platform.LocalContext.current
+                val paneBounds = LocalSettingsPaneBounds.current
                 SettingsCard {
                     androidx.compose.material3.TextButton(
-                        onClick = { com.winlator.cmod.ui.components.WindowsComponentsDialog.show(ctx, editing) },
+                        onClick = { com.winlator.cmod.ui.components.WindowsComponentsDialog.show(context, editing, paneBounds) },
                         modifier = Modifier.fillMaxWidth().padding(4.dp),
                         colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
                             contentColor = MaterialTheme.colorScheme.onSurface
