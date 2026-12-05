@@ -48,11 +48,9 @@ public abstract class ImageFsInstaller {
         }
     }
 
-    public static boolean installWineArchive(final Context context, String version, File archiveFile) {
-        File rootDir = ImageFs.find(context).getRootDir();
-        File outFile = new File(rootDir, "opt/" + version);
-        FileUtils.delete(outFile);
-        outFile.mkdirs();
+    public static boolean extractWineArchive(File archiveFile, File outFile) {
+        if (outFile.exists() && !FileUtils.delete(outFile)) return false;
+        if (!outFile.mkdirs()) return false;
         boolean success = TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, archiveFile, outFile);
         if (!success) success = TarCompressorUtils.extract(TarCompressorUtils.Type.XZ, archiveFile, outFile);
         if (!success) FileUtils.delete(outFile);

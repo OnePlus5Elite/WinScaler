@@ -87,6 +87,7 @@ public class OnboardingActivity extends AppCompatActivity {
     private static final int REQUEST_LOCAL_COMPONENT = 822;
     private static final int REQUEST_ALL_FILES = 823;
     private static final int REQUEST_LOCAL_DRIVER = 824;
+    private static final ExecutorService BUNDLED_RUNTIME_IO = Executors.newSingleThreadExecutor();
 
     private final OkHttpClient http = new OkHttpClient();
     private final ExecutorService io = Executors.newSingleThreadExecutor();
@@ -251,7 +252,7 @@ public class OnboardingActivity extends AppCompatActivity {
         installBusy = true;
         composeController.setInstallBusy(BUNDLED_RUNTIME_ID, true);
         composeController.updateInstallProgress("Preparing " + BUNDLED_RUNTIME_NAME, 0);
-        io.execute(() -> {
+        BUNDLED_RUNTIME_IO.execute(() -> {
             boolean installed = false;
             boolean cancelled = false;
             ProtonPackageManager.PackageInfo packageInfo = ProtonPackageManager.getPackage(DEFAULT_INITIAL_RUNTIME_IDENTIFIER);
@@ -259,13 +260,16 @@ public class OnboardingActivity extends AppCompatActivity {
             String key = "cmp:" + BUNDLED_RUNTIME_ID;
             DownloadTracker.beginComponent(this, key, BUNDLED_RUNTIME_NAME);
             try {
-                if (packageInfo != null && ProtonPackageManager.downloadPackage(packageInfo, archive, key)) {
-                    DownloadTracker.installing(key);
+                if (isDefaultInitialRuntimeInstalled()) {
+                    installed = true;
+                } else if (packageInfo != null && ProtonPackageManager.downloadPackage(packageInfo, archive, key)) {
                     postInstallProgress("Installing " + BUNDLED_RUNTIME_NAME, 72);
                     installed = ProtonPackageManager.installPackage(this, DEFAULT_INITIAL_RUNTIME_IDENTIFIER, archive);
                 }
             } catch (DownloadTracker.CancelledException error) {
                 cancelled = true;
+            } catch (RuntimeException error) {
+                android.util.Log.e("OnboardingActivity", "Unable to install " + BUNDLED_RUNTIME_NAME, error);
             } finally {
                 archive.delete();
                 DownloadTracker.finish(key);
@@ -273,11 +277,15 @@ public class OnboardingActivity extends AppCompatActivity {
             final boolean installSucceeded = installed;
             final boolean wasCancelled = cancelled;
             runOnUiThread(() -> {
+                if (isDestroyed()) return;
                 installBusy = false;
                 composeController.setInstallBusy(null, false);
                 refreshBundledRuntimeState();
                 syncComposeCatalog();
-                if (!installSucceeded && !wasCancelled) Toast.makeText(this, "Unable to install " + BUNDLED_RUNTIME_NAME + ".", Toast.LENGTH_LONG).show();
+                if (!installSucceeded && !wasCancelled) {
+                    Toast.makeText(this, UiStrings.get(R.string.l_ed_unable_to_install_1_s, BUNDLED_RUNTIME_NAME),
+                            Toast.LENGTH_LONG).show();
+                }
             });
         });
     }
@@ -567,7 +575,6 @@ public class OnboardingActivity extends AppCompatActivity {
             try {
                 boolean downloaded = ProtonPackageManager.downloadPackage(packageInfo, archive, key);
                 if (downloaded) {
-                    DownloadTracker.installing(key);
                     postInstallProgress(UiStrings.get(R.string.l_dl_installing), 72);
                     installed = ProtonPackageManager.installPackage(this, packageInfo.identifier, archive);
                 }

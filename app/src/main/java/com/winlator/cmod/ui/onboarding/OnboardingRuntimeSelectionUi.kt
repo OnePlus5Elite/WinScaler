@@ -48,11 +48,12 @@ private val bundledRuntimeName = ProtonPackageManager.getPackage(ProtonPackageMa
 internal fun OnboardingRuntimeSelectionScreen(
     components: List<OnboardingComponent>,
     bundledInstalled: Boolean,
+    fallbackInstalled: Boolean,
     preparing: Boolean,
     onBack: () -> Unit,
     onContinue: (String) -> Unit
 ) {
-    val runtimes = remember(components, bundledInstalled) {
+    val runtimes = remember(components, bundledInstalled, fallbackInstalled) {
         buildList {
             if (bundledInstalled) {
                 add(
@@ -78,14 +79,26 @@ internal fun OnboardingRuntimeSelectionScreen(
                 }
                 .distinctBy { it.runtimeIdentifier }
                 .forEach(::add)
+            if (fallbackInstalled) {
+                val fallback = checkNotNull(ProtonPackageManager.getPackage(ProtonPackageManager.DEFAULT_IDENTIFIER))
+                add(
+                    OnboardingComponent(
+                        id = "bundled:${fallback.identifier}",
+                        type = "Proton",
+                        name = fallback.title,
+                        installed = true,
+                        recommended = false,
+                        removable = false,
+                        runtimeIdentifier = fallback.identifier,
+                        bundled = true
+                    )
+                )
+            }
         }
     }
-    var selected by rememberSaveable(runtimes) {
-        mutableStateOf(
-            runtimes.firstOrNull { it.runtimeIdentifier == ProtonPackageManager.DEFAULT_INITIAL_IDENTIFIER }?.runtimeIdentifier
-                ?: runtimes.firstOrNull()?.runtimeIdentifier.orEmpty()
-        )
-    }
+    var requested by rememberSaveable { mutableStateOf("") }
+    val selected = runtimes.firstOrNull { it.runtimeIdentifier == requested }?.runtimeIdentifier
+        ?: runtimes.firstOrNull()?.runtimeIdentifier.orEmpty()
 
     Column(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -114,7 +127,7 @@ internal fun OnboardingRuntimeSelectionScreen(
             items(runtimes, key = { it.runtimeIdentifier ?: it.id }) { runtime ->
                 val id = runtime.runtimeIdentifier.orEmpty()
                 Surface(
-                    onClick = { if (!preparing) selected = id },
+                    onClick = { if (!preparing) requested = id },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
                     color = if (selected == id) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,

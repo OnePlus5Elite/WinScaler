@@ -94,9 +94,23 @@ public abstract class ProtonPackageManager {
     }
 
     public static boolean isInstalled(Context context, String identifier) {
-        File installDir = getInstallDir(context, identifier);
+        return hasRuntimeFiles(getInstallDir(context, identifier), identifier);
+    }
+
+    private static boolean hasRuntimeFiles(File installDir, String identifier) {
+        if (DEFAULT_INITIAL_IDENTIFIER.equals(identifier)) {
+            return hasFile(installDir, "bin/wine")
+                    && hasFile(installDir, "lib/wine/aarch64-windows/ntdll.dll")
+                    && hasFile(installDir, "lib/wine/i386-windows/ntdll.dll")
+                    && hasFile(installDir, "prefixPack.txz");
+        }
         File[] files = installDir.listFiles();
         return installDir.isDirectory() && files != null && files.length > 0;
+    }
+
+    private static boolean hasFile(File directory, String path) {
+        File file = new File(directory, path);
+        return file.isFile() && file.length() > 0;
     }
 
     public static List<String> getInstalledIdentifiers(Context context) {
@@ -108,7 +122,8 @@ public abstract class ProtonPackageManager {
 
     /**
      * Download with progress, pause / resume and cancel through {@link DownloadTracker} under [key]:
-     * each part goes to its own file (resumable with HTTP Range), then they're joined.
+     * each part goes to its own file (resumable with HTTP Range). Single-part packages
+     * are renamed in place after verification.
      */
     public static boolean downloadPackage(PackageInfo packageInfo, File output, String key) throws DownloadTracker.CancelledException {
         if (packageInfo == null || output == null || packageInfo.partSizes == null || packageInfo.partSizes.length == 0)
@@ -124,7 +139,10 @@ public abstract class ProtonPackageManager {
                         : RELEASE_BASE_URL + packageInfo.fileName + "." + String.format("%02d", i);
                 File part = new File(output.getPath() + ".part" + i);
                 parts.add(part);
-                if (!DownloadTracker.download(key, address, part, true, base, totalSize, packageInfo.partSizes[i])) return false;
+                if (!DownloadTracker.download(key, address, part, true, base, totalSize, packageInfo.partSizes[i])) {
+                    Log.e(TAG, "Download failed for " + packageInfo.fileName + " part " + i);
+                    return false;
+                }
                 if (packageInfo.partSizes[i] > 0 && part.length() != packageInfo.partSizes[i]) {
                     Log.e(TAG, "Size mismatch for " + packageInfo.fileName + " part " + i);
                     part.delete();
@@ -132,7 +150,15 @@ public abstract class ProtonPackageManager {
                 }
                 base += part.length();
             }
+            DownloadTracker.installing(key);
             FileUtils.delete(output);
+            if (parts.size() == 1) {
+                File part = parts.get(0);
+                if (!verifyArchive(packageInfo, part)) return false;
+                if (part.renameTo(output)) return true;
+                Log.e(TAG, "Unable to finalize download for " + packageInfo.identifier);
+                return false;
+            }
             try (FileOutputStream out = new FileOutputStream(output)) {
                 byte[] buf = new byte[256 * 1024];
                 for (File part : parts) {
@@ -151,9 +177,13 @@ public abstract class ProtonPackageManager {
             FileUtils.delete(output);
             return false;
         }
-        if (packageInfo.sha256 != null && !packageInfo.sha256.isEmpty() && !verifySha256(output, packageInfo.sha256)) {
+        return verifyArchive(packageInfo, output);
+    }
+
+    private static boolean verifyArchive(PackageInfo packageInfo, File archive) {
+        if (packageInfo.sha256 != null && !packageInfo.sha256.isEmpty() && !verifySha256(archive, packageInfo.sha256)) {
             Log.e(TAG, "SHA-256 mismatch for " + packageInfo.identifier);
-            FileUtils.delete(output);
+            FileUtils.delete(archive);
             return false;
         }
         return true;
@@ -247,13 +277,22 @@ public abstract class ProtonPackageManager {
         }
     }
 
-    public static boolean installPackage(Context context, String identifier, File archiveFile) {
-        boolean installed = ImageFsInstaller.installWineArchive(context, identifier, archiveFile);
-        if (!installed || !isInstalled(context, identifier)) {
-            deletePackage(context, identifier);
+    public static synchronized boolean installPackage(Context context, String identifier, File archiveFile) {
+        File installDir = getInstallDir(context, identifier);
+        if (DEFAULT_INITIAL_IDENTIFIER.equals(identifier) && hasRuntimeFiles(installDir, identifier)) return true;
+        File staging = new File(installDir.getParentFile(), "." + identifier + ".install");
+        try {
+            if (!ImageFsInstaller.extractWineArchive(archiveFile, staging) || !hasRuntimeFiles(staging, identifier)) {
+                Log.e(TAG, "Unable to unpack a complete runtime for " + identifier);
+                return false;
+            }
+            if (installDir.exists() && !FileUtils.delete(installDir)) return false;
+            if (staging.renameTo(installDir)) return true;
+            Log.e(TAG, "Unable to publish installed runtime " + identifier);
             return false;
+        } finally {
+            if (staging.exists()) FileUtils.delete(staging);
         }
-        return true;
     }
 
     public static void deletePackage(Context context, String identifier) {

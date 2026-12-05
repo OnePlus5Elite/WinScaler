@@ -139,18 +139,21 @@ public class ContainerManager {
         return id;
     }
 
-    private Container createContainer(JSONObject data, ContentsManager contentsManager) {
+    private synchronized Container createContainer(JSONObject data, ContentsManager contentsManager) {
+        File containerDir = null;
+        boolean saved = false;
         try {
             int id = findNextContainerId();
             data.put("id", id);
             // Container ids are reused: the components record of an old container must not carry over.
             com.winlator.cmod.components.ComponentInstallRecords.reset(context, id);
 
-            File containerDir = new File(homeDir, ImageFs.USER+"-"+id);
-            if (!containerDir.mkdirs()) {
-                Log.e("ContainerManager", "Unable to create container directory: " + containerDir);
+            File target = new File(homeDir, ImageFs.USER+"-"+id);
+            if (!target.mkdirs()) {
+                Log.e("ContainerManager", "Unable to create container directory: " + target);
                 return null;
             }
+            containerDir = target;
 
             Container container = new Container(id, this);
             container.setRootDir(containerDir);
@@ -159,23 +162,23 @@ public class ContainerManager {
             container.setWineVersion(data.getString("wineVersion"));
 
             if (!extractContainerPatternFile(container, container.getWineVersion(), contentsManager, containerDir, null)) {
-                FileUtils.delete(containerDir);
+                Log.e("ContainerManager", "Unable to prepare prefix for " + container.getWineVersion());
                 return null;
             }
 
-//            // Extract the selected graphics driver files
-//            String driverVersion = container.getGraphicsDriverVersion();
-//            if (!extractGraphicsDriverFiles(driverVersion, containerDir, null)) {
-//                FileUtils.delete(containerDir);
-//                return null;
-//            }
-
             container.saveData();
+            if (new JSONObject(FileUtils.readString(container.getConfigFile())).getInt("id") != id) {
+                Log.e("ContainerManager", "Unable to save container " + id);
+                return null;
+            }
             maxContainerId = Math.max(maxContainerId, id);
             containers.add(container);
+            saved = true;
             return container;
-        } catch (JSONException e) {
-            e.printStackTrace();
+        } catch (JSONException | RuntimeException e) {
+            Log.e("ContainerManager", "Unable to create container for " + data.optString("wineVersion"), e);
+        } finally {
+            if (!saved && containerDir != null) FileUtils.delete(containerDir);
         }
         return null;
     }
@@ -312,6 +315,7 @@ public class ContainerManager {
                 extractCommonDlls(wineInfo, "i386-windows", "syswow64", containerDir, onExtractFileListener);
             }
             catch (JSONException e) {
+                Log.e("ContainerManager", "Unable to prepare Wine files for " + wineVersion, e);
                 return false;
             }
         }

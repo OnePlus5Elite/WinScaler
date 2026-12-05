@@ -57,6 +57,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.winlator.cmod.core.ProtonPackageManager
+import com.winlator.cmod.ui.components.DownloadProgress
 
 private val bundledRuntimeId = "bundled:${ProtonPackageManager.DEFAULT_INITIAL_IDENTIFIER}"
 private val bundledRuntimeName = ProtonPackageManager.getPackage(ProtonPackageManager.DEFAULT_INITIAL_IDENTIFIER)?.title
@@ -152,6 +153,7 @@ internal fun OnboardingComponentsScreen(
     installingLabel: String?,
     installingProgress: Int,
     managerMode: Boolean,
+    fallbackInstalled: Boolean,
     onBack: () -> Unit,
     onContinue: () -> Unit,
     cb: OnboardingCallbacks
@@ -174,7 +176,7 @@ internal fun OnboardingComponentsScreen(
             }
         }
     }
-    val hasInstalledRuntime = bundledInstalled.value || all.any {
+    val hasInstalledRuntime = fallbackInstalled || bundledInstalled.value || all.any {
         it.installed && (it.type == "Wine" || it.type == "Proton") && !it.runtimeIdentifier.isNullOrBlank()
     }
     val showBundled = category == "Recommended" || category == "Wine & Proton"
@@ -463,33 +465,36 @@ private fun CoreComponentCard(
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
-        Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.InsertDriveFile, null, modifier = Modifier.size(28.dp))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(bundledRuntimeName, fontWeight = FontWeight.SemiBold)
-                val status = when {
-                    busy -> uiStr(R.string.l_ob_working)
-                    installed && inUse -> uiStr(R.string.l_ob_bundled_installed_in_use)
-                    installed -> uiStr(R.string.l_ob_bundled_installed)
-                    !ready.value -> uiStr(R.string.l_ob_bundled_installing_1_s, progress.value)
-                    else -> uiStr(R.string.l_ob_bundled_not_installed)
+        Column(Modifier.padding(13.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.InsertDriveFile, null, modifier = Modifier.size(28.dp))
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(bundledRuntimeName, fontWeight = FontWeight.SemiBold)
+                    val status = when {
+                        busy -> uiStr(R.string.l_ob_working)
+                        installed && inUse -> uiStr(R.string.l_ob_bundled_installed_in_use)
+                        installed -> uiStr(R.string.l_ob_bundled_installed)
+                        !ready.value -> uiStr(R.string.l_ob_bundled_installing_1_s, progress.value)
+                        else -> uiStr(R.string.l_ob_bundled_not_installed)
+                    }
+                    Text(status, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 }
-                Text(status, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                when {
+                    busy || (!ready.value && !installed) -> CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
+                    installed -> OutlinedButton(onClick = onRemove, enabled = !locked && !inUse) {
+                        Icon(Icons.Outlined.DeleteOutline, null)
+                        Spacer(Modifier.width(5.dp))
+                        Text(if (inUse) uiStr(R.string.l_ob_in_use) else uiStr(R.string.l_set_delete))
+                    }
+                    else -> OutlinedButton(onClick = onInstall, enabled = !locked) {
+                        Icon(Icons.Outlined.Download, null)
+                        Spacer(Modifier.width(5.dp))
+                        Text(uiStr(R.string.l_ob_install))
+                    }
+                }
             }
-            when {
-                busy || (!ready.value && !installed) -> CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
-                installed -> OutlinedButton(onClick = onRemove, enabled = !locked && !inUse) {
-                    Icon(Icons.Outlined.DeleteOutline, null)
-                    Spacer(Modifier.width(5.dp))
-                    Text(if (inUse) uiStr(R.string.l_ob_in_use) else uiStr(R.string.l_set_delete))
-                }
-                else -> OutlinedButton(onClick = onInstall, enabled = !locked) {
-                    Icon(Icons.Outlined.Download, null)
-                    Spacer(Modifier.width(5.dp))
-                    Text(uiStr(R.string.l_ob_install))
-                }
-            }
+            if (busy) DownloadProgress("cmp:$bundledRuntimeId", Modifier.padding(top = 8.dp))
         }
     }
 }
