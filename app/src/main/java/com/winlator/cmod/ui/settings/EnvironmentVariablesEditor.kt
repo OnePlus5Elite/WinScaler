@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -483,15 +484,25 @@ private fun AddEnvironmentVariableDialog(
         MotionSheet(
             onDismissRequest = onDismiss,
             showCloseButtonInSideSheet = false,
-            header = {
-                Text(title, Modifier.padding(horizontal = 16.dp, vertical = 10.dp), style = MaterialTheme.typography.titleMedium)
-            }
+            minimumSideHeightForInput = 200.dp
         ) {
-            Column(Modifier.fillMaxHeight().imePadding().padding(horizontal = 16.dp)) {
-                SequentialScrollColumn(Modifier.weight(1f, fill = false)) { form() }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    cancel()
-                    confirm()
+            BoxWithConstraints(Modifier.fillMaxHeight().imePadding().padding(horizontal = 16.dp)) {
+                val compact = maxHeight < 160.dp
+                val actions: @Composable () -> Unit = {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        cancel()
+                        confirm()
+                    }
+                }
+                Column {
+                    if (!compact) {
+                        Text(title, Modifier.padding(vertical = 10.dp), style = MaterialTheme.typography.titleMedium)
+                    }
+                    SequentialScrollColumn(Modifier.weight(1f, fill = false)) {
+                        form()
+                        if (compact) actions()
+                    }
+                    if (!compact) actions()
                 }
             }
         }

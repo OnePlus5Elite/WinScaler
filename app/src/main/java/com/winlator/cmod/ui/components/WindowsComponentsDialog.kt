@@ -186,9 +186,10 @@ object WindowsComponentsDialog {
                         else paneBounds.right.toDp()
                     }.coerceIn(maxWidth * 0.5f, maxWidth)
                     val top = paneBounds?.let { with(density) { it.top.toDp() } } ?: 12.dp
+                    val topLimit = (maxHeight - 132.dp).coerceAtLeast(0.dp)
                     Box(
                         Modifier.align(Alignment.TopEnd).width(width).fillMaxHeight()
-                            .padding(top = top.coerceIn(0.dp, maxHeight / 3f), bottom = 8.dp)
+                            .padding(top = top.coerceIn(0.dp, topLimit), bottom = if (maxHeight < 132.dp) 0.dp else 8.dp)
                     ) { sheetContent() }
                 }
             } else sheetContent()
@@ -341,17 +342,28 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
         }
     }
 
+    val search: @Composable (Modifier) -> Unit = { modifier ->
+        OutlinedTextField(
+            query, { query = it }, modifier, singleLine = true,
+            leadingIcon = { Icon(Icons.Outlined.Search, null) },
+            placeholder = { Text("vcredist, dotnet, d3dx9, physx…", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        )
+    }
+
     Column(Modifier.fillMaxWidth()) {
         Row(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = if (landscape) 4.dp else 0.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = if (landscape) Arrangement.spacedBy(8.dp) else Arrangement.Start
         ) {
             Column(Modifier.weight(1f)) {
                 Text(if (exe != null) uiStr(R.string.l_wc_components_this_game_needs) else uiStr(R.string.l_lib_windows_components),
-                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                    maxLines = if (landscape) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis)
                 Text(container.name + (exe?.let { " · " + it.name } ?: ""), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            if (landscape) search(Modifier.weight(1.3f))
             IconButton(enabled = job == null, onClick = close) { Icon(Icons.Outlined.Close, uiStr(R.string.l_qm_close)) }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(.5f))
@@ -419,10 +431,7 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
                 Text(uiStr(R.string.l_wc_installed_straight_into_this_container_without),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            item {
-                OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true,
-                    leadingIcon = { Icon(Icons.Outlined.Search, null) }, placeholder = { Text("vcredist, dotnet, d3dx9, physx…") })
-            }
+            if (!landscape) item { search(Modifier.fillMaxWidth()) }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SelectionFilterChip(selected = !onlyInstalled, onClick = { onlyInstalled = false }, label = { Text(uiStr(R.string.l_lib_all)) })

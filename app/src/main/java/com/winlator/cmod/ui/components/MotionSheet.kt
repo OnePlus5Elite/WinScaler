@@ -1,9 +1,12 @@
 package com.winlator.cmod.ui.components
 
 import android.content.res.Configuration
+import android.graphics.Rect as AndroidRect
+import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.view.Gravity
+import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.CubicBezierEasing
@@ -17,6 +20,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -40,6 +44,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.rememberCompositionContext
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
@@ -70,6 +75,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -111,6 +117,7 @@ interface MotionSheetScope {
  * flick. Back and a tap on the dim close it.
  *
  * @param swipeDismissAtTop checks whether the sheet content is at its upper boundary.
+ * @param minimumSideHeightForInput lets a side sheet extend upwards when the keyboard leaves little room.
  */
 @Composable
 fun MotionSheet(
@@ -123,6 +130,7 @@ fun MotionSheet(
     fillWindowWidth: Boolean = false,
     showCloseButtonInSideSheet: Boolean = true,
     swipeDismissAtTop: (() -> Boolean)? = null,
+    minimumSideHeightForInput: Dp? = null,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     // Drawn inside the current window, over its content, instead of in a window of its own: a new
@@ -152,14 +160,38 @@ fun MotionSheet(
         }
         return
     }
-    val sideBounds = paneBounds?.let { bounds ->
+    val density = LocalDensity.current
+    val imeBottom = if (minimumSideHeightForInput != null) WindowInsets.ime.getBottom(density) else 0
+    val minimumInputHeight = minimumSideHeightForInput?.let { with(density) { it.roundToPx() } }
+    var lastVisiblePane by remember(root) { mutableStateOf<Rect?>(null) }
+    SideEffect {
+        if (minimumInputHeight != null && paneBounds != null && paneBounds.width > 0 && paneBounds.height > 0) {
+            lastVisiblePane = paneBounds
+        }
+    }
+    val visiblePane = if (minimumInputHeight != null && paneBounds == Rect.Zero) lastVisiblePane else paneBounds
+    val sideBounds = visiblePane?.let { bounds ->
         val location = IntArray(2)
         root.getLocationInWindow(location)
         val left = if (rtl) 0 else (bounds.left.roundToInt() - location[0]).coerceIn(0, root.width)
         val right = if (rtl) (bounds.right.roundToInt() - location[0]).coerceIn(0, root.width) else root.width
-        val top = (bounds.top.roundToInt() - location[1]).coerceIn(0, root.height)
-        val bottom = (bounds.bottom.roundToInt() - location[1]).coerceIn(top, root.height)
-        IntRect(left, top, right, bottom).takeIf { it.width > 0 && it.height > 0 }
+        val paneTop = (bounds.top.roundToInt() - location[1]).coerceIn(0, root.height)
+        val paneBottom = (bounds.bottom.roundToInt() - location[1]).coerceIn(paneTop, root.height)
+        val bottom = if (minimumInputHeight != null && imeBottom > 0) {
+            val visible = AndroidRect()
+            val screenLocation = IntArray(2)
+            root.getWindowVisibleDisplayFrame(visible)
+            root.getLocationOnScreen(screenLocation)
+            val windowBottom = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                root.context.getSystemService(WindowManager::class.java)?.currentWindowMetrics?.bounds?.bottom
+            } else null
+            val keyboardTop = minOf(visible.bottom, windowBottom?.minus(imeBottom) ?: visible.bottom)
+            minOf(paneBottom, (keyboardTop - screenLocation[1]).coerceIn(0, root.height))
+        } else paneBottom
+        val top = if (minimumInputHeight != null) {
+            minOf(paneTop, (bottom - minimumInputHeight).coerceAtLeast(0))
+        } else paneTop
+        IntRect(left, top, right, bottom).takeIf { it.width > 0 && (it.height > 0 || minimumInputHeight != null) }
     }
     InWindowOverlay(root, bounds = sideBounds) {
         MotionSheetContent(
@@ -172,7 +204,8 @@ fun MotionSheet(
             showCloseButtonInBottomSheet = showCloseButtonInBottomSheet,
             fillWindowWidth = fillWindowWidth,
             showCloseButtonInSideSheet = showCloseButtonInSideSheet,
-            swipeDismissAtTop = swipeDismissAtTop
+            swipeDismissAtTop = swipeDismissAtTop,
+            consumeImeInsets = sideBounds != null && minimumSideHeightForInput != null && imeBottom > 0
         ) { sheet ->
             latestContent.value(this, sheet)
         }
@@ -192,6 +225,7 @@ internal fun MotionSheetContent(
     fillWindowWidth: Boolean = false,
     showCloseButtonInSideSheet: Boolean = true,
     swipeDismissAtTop: (() -> Boolean)? = null,
+    consumeImeInsets: Boolean = false,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     var close by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -205,6 +239,7 @@ internal fun MotionSheetContent(
         fillWindowWidth = fillWindowWidth,
         showCloseButtonInSideSheet = showCloseButtonInSideSheet,
         swipeDismissAtTop = swipeDismissAtTop,
+        consumeImeInsets = consumeImeInsets,
         content = content
     )
 }
@@ -236,24 +271,47 @@ fun rememberOverlayRoot(): ViewGroup? {
 fun InWindowOverlay(root: ViewGroup, bounds: IntRect? = null, content: @Composable () -> Unit) {
     val parent = rememberCompositionContext()
     val latest = rememberUpdatedState(content)
-    DisposableEffect(root, bounds) {
-        val topZ = root.children.maxOfOrNull { it.z } ?: 0f
-        val overlay = ComposeView(root.context).apply {
-            // Material navigation can have elevation, so insertion order alone is insufficient.
+    val overlay = remember(root, parent) {
+        ComposeView(root.context).apply {
             setParentCompositionContext(parent)
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             setContent { latest.value() }
         }
+    }
+    DisposableEffect(root, overlay) {
+        val topZ = root.children.maxOfOrNull { it.z } ?: 0f
         // The frame has no touch target outside the settings pane.
-        val host = if (bounds != null) FrameLayout(root.context).apply {
-            addView(overlay, FrameLayout.LayoutParams(bounds.width, bounds.height, Gravity.TOP or Gravity.LEFT).apply {
-                leftMargin = bounds.left
-                topMargin = bounds.top
+        val host = FrameLayout(root.context).apply {
+            addView(overlay, FrameLayout.LayoutParams(
+                bounds?.width ?: ViewGroup.LayoutParams.MATCH_PARENT,
+                bounds?.height ?: ViewGroup.LayoutParams.MATCH_PARENT,
+                Gravity.TOP or Gravity.LEFT
+            ).apply {
+                leftMargin = bounds?.left ?: 0
+                topMargin = bounds?.top ?: 0
             })
-        } else overlay
+        }
         host.translationZ = topZ + host.resources.displayMetrics.density
         root.addView(host, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        onDispose { root.removeView(host) }
+        onDispose {
+            root.removeView(host)
+            host.removeView(overlay)
+        }
+    }
+    SideEffect {
+        // Resizing for the IME must keep the same ComposeView and its focused text field.
+        val params = overlay.layoutParams as FrameLayout.LayoutParams
+        val width = bounds?.width ?: ViewGroup.LayoutParams.MATCH_PARENT
+        val height = bounds?.height ?: ViewGroup.LayoutParams.MATCH_PARENT
+        val left = bounds?.left ?: 0
+        val top = bounds?.top ?: 0
+        if (params.width != width || params.height != height || params.leftMargin != left || params.topMargin != top) {
+            params.width = width
+            params.height = height
+            params.leftMargin = left
+            params.topMargin = top
+            overlay.layoutParams = params
+        }
     }
 }
 
@@ -265,6 +323,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                       fillWindowWidth: Boolean = false,
                       showCloseButtonInSideSheet: Boolean = true,
                       swipeDismissAtTop: (() -> Boolean)? = null,
+                      consumeImeInsets: Boolean = false,
                       content: @Composable ColumnScope.(MotionSheetScope) -> Unit) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -387,6 +446,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                 // it appears, and a bottom padding that vanished mid-slide made it drop ~48 dp and
                 // look as if it stopped short and then moved on.
                 .consumeWindowInsets(WindowInsets.systemBars)
+                .then(if (consumeImeInsets) Modifier.consumeWindowInsets(WindowInsets.ime) else Modifier)
                 .onSizeChanged { extentPx = if (side) it.width else it.height }
                 .graphicsLayer {
                     if (side) translationX = endDirection * offset.coerceAtLeast(0f)
