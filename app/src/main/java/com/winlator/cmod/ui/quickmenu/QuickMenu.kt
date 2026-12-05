@@ -324,7 +324,7 @@ private fun SwitchRow(title: String, subtitle: String? = null, checked: Boolean,
 private fun <T> Chips(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit) {
     val scheme = MaterialTheme.colorScheme
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(options, key = { it.second }) { (value, label) ->
+        items(options, key = { it.first }) { (value, label) ->
             val on = value == selected
             Surface(
                 onClick = { onSelect(value) },
