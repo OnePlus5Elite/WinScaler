@@ -1053,6 +1053,37 @@ private fun ContainerCategoryV2(
                     s.renderer = it
                     if (it == "EGL" && s.filterMode > 1) s.filterMode = 0
                 }
+                SettingsDivider()
+                SettingChoice("GPU Name", s.gpuName, gpuNames) { s.gpuName = it; s.graphics("gpuName", it) }
+                SettingsDivider()
+                SettingChoice("Max Device Memory", s.maxMemory, listOf("0", "512", "1024", "2048", "4096", "8192", "12288", "16384")) {
+                    s.maxMemory = it; s.graphics("maxDeviceMemory", it)
+                }
+                BcnConfigurationSetting(context, s.graphicsConfig) { s.graphicsConfig = it }
+            }
+            EditorAdvancedCard {
+                ColorOrderSetting(s.surfaceFormat) { s.surfaceFormat = it }
+                if (s.renderer != "DisplayX") {
+                    SettingsDivider()
+                    val filters = if (s.renderer == "EGL") listOf("Bilinear", "Nearest neighbor")
+                    else listOf(
+                        "Bilinear",
+                        "Nearest neighbor",
+                        "Snapdragon Super Resolution",
+                        "AMD FidelityFX Super Resolution",
+                        "Lanczos 2 (16-tap)"
+                    )
+                    SettingChoice("Texture Filter", filters.getOrElse(s.filterMode) { filters.first() }, filters) {
+                        s.filterMode = filters.indexOf(it).coerceAtLeast(0)
+                    }
+                }
+                catalog?.let { c ->
+                    SettingsDivider()
+                    SettingMappedChoice("Renderer Driver", s.rendererDriver, c.rendererDrivers) {
+                        s.rendererDriver = it
+                        s.rendererDriverFollowsVulkan = it.equals(s.driverVersion, true)
+                    }
+                }
                 when (s.renderer) {
                     "Vulkan" -> {
                         SettingsDivider()
@@ -1067,57 +1098,6 @@ private fun ContainerCategoryV2(
                             graphicsEntries.firstOrNull { StringUtils.parseIdentifier(it).equals(s.graphicsDriver, true) } ?: s.graphicsDriver,
                             graphicsEntries
                         ) { s.selectGraphicsDriver(StringUtils.parseIdentifier(it)) }
-                    }
-                }
-                SettingsDivider()
-                SettingChoice("GPU Name", s.gpuName, gpuNames) { s.gpuName = it; s.graphics("gpuName", it) }
-                SettingsDivider()
-                SettingChoice("Max Device Memory", s.maxMemory, listOf("0", "512", "1024", "2048", "4096", "8192", "12288", "16384")) {
-                    s.maxMemory = it; s.graphics("maxDeviceMemory", it)
-                }
-                BcnConfigurationSetting(context, s.graphicsConfig) { s.graphicsConfig = it }
-            }
-            AdrenoUpscalerCard(
-                context = context,
-                mode = s.upscalerMode,
-                backend = s.upscalerBackend,
-                power = s.upscalerPower,
-                npuSync = s.upscalerNpuSync,
-                sharpness = s.upscalerSharpness,
-                onPower = { s.upscalerPower = it },
-                onNpuSync = { s.upscalerNpuSync = it },
-                onMode = { s.upscalerMode = it },
-                onBackend = { s.upscalerBackend = it },
-                onSharpness = { s.upscalerSharpness = it }
-            )
-            EditorAdvancedCard {
-                ColorOrderSetting(s.surfaceFormat) { s.surfaceFormat = it }
-                SettingsDivider()
-                if (s.renderer == "DisplayX") {
-                    SettingToggle("Bypass X11", s.trueDisplayX) { s.trueDisplayX = it }
-                    SettingsDivider()
-                    SettingToggle("Performance mode", s.displayXPerformanceMode) { s.displayXPerformanceMode = it }
-                    SettingsDivider()
-                    SettingToggle("Present at refresh rate", s.displayXPresentAtRefreshRate) { s.displayXPresentAtRefreshRate = it }
-                    SettingsDivider()
-                } else {
-                    val filters = if (s.renderer == "EGL") listOf("Bilinear", "Nearest neighbor")
-                    else listOf(
-                        "Bilinear",
-                        "Nearest neighbor",
-                        "Snapdragon Super Resolution",
-                        "AMD FidelityFX Super Resolution",
-                        "Lanczos 2 (16-tap)"
-                    )
-                    SettingChoice("Texture Filter", filters.getOrElse(s.filterMode) { filters.first() }, filters) {
-                        s.filterMode = filters.indexOf(it).coerceAtLeast(0)
-                    }
-                    SettingsDivider()
-                }
-                if (isTurnipDriver(s.driverVersion)) {
-                    SettingsDivider()
-                    SettingChoice("Rendering Mode", turnipRenderingMode(s.envVars), turnipRenderingModes) {
-                        s.setEnvironment(withTurnipRenderingMode(s.envVars, it))
                     }
                 }
                 SettingsDivider()
@@ -1139,7 +1119,40 @@ private fun ContainerCategoryV2(
                 SettingChoice("Resource Type", s.resourceType, listOf("auto", "dmabuf", "ahb", "opaque")) {
                     s.resourceType = it; s.graphics("resourceType", it)
                 }
+                if (s.renderer != "EGL") {
+                    SettingsDivider()
+                    SettingChoice("Present Mode", s.rendererPresentMode, listOf("fifo", "mailbox")) {
+                        s.rendererPresentMode = it
+                    }
+                }
+                if (isTurnipDriver(s.driverVersion)) {
+                    SettingsDivider()
+                    SettingChoice("Rendering Mode", turnipRenderingMode(s.envVars), turnipRenderingModes) {
+                        s.setEnvironment(withTurnipRenderingMode(s.envVars, it))
+                    }
+                }
+                if (s.renderer == "DisplayX") {
+                    SettingsDivider()
+                    SettingToggle("Bypass X11", s.trueDisplayX) { s.trueDisplayX = it }
+                    SettingsDivider()
+                    SettingToggle("Performance mode", s.displayXPerformanceMode) { s.displayXPerformanceMode = it }
+                    SettingsDivider()
+                    SettingToggle("Present at refresh rate", s.displayXPresentAtRefreshRate) { s.displayXPresentAtRefreshRate = it }
+                }
             }
+            AdrenoUpscalerCard(
+                context = context,
+                mode = s.upscalerMode,
+                backend = s.upscalerBackend,
+                power = s.upscalerPower,
+                npuSync = s.upscalerNpuSync,
+                sharpness = s.upscalerSharpness,
+                onPower = { s.upscalerPower = it },
+                onNpuSync = { s.upscalerNpuSync = it },
+                onMode = { s.upscalerMode = it },
+                onBackend = { s.upscalerBackend = it },
+                onSharpness = { s.upscalerSharpness = it }
+            )
         }
 
         "Compatibility" -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1158,6 +1171,16 @@ private fun ContainerCategoryV2(
                         s.wrapperConfig, s.dxvkVersion, s.vkd3dVersion, catalog, installing, installRuntime,
                         onApply = { s.wrapperConfig = it }
                     )
+                }
+                SettingsDivider()
+                SettingWrapperChoice(readConfig(s.graphicsConfig, "wrapper", ';')) { s.graphics("wrapper", it) }
+                if (s.wrapper.contains("dxvk", true)) {
+                    SettingsDivider()
+                    SettingChoice("DDraw Wrapper", s.ddrawWrapper, listOf("none", "wined3d", "cnc-ddraw", "dd7to9", "d7vk")) {
+                        s.ddrawWrapper = it; s.wrapperValue("ddrawrapper", it)
+                    }
+                } else {
+                    WineD3dAdvancedSettings(s.wrapperConfig, s::wrapperValue)
                 }
             }
             SettingsCard {
@@ -1183,30 +1206,6 @@ private fun ContainerCategoryV2(
                     }
                     SettingsDivider()
                     SettingPresetChoice(if (arm64) "WOWBox64 Preset" else "Box64 Preset", PresetKind.BOX64, s.boxPreset, "container-${s.editing?.id ?: "new"}") { s.boxPreset = it }
-                }
-            }
-            EditorAdvancedCard {
-                catalog?.let { c ->
-                    SettingMappedChoice("Renderer Driver", s.rendererDriver, c.rendererDrivers) {
-                        s.rendererDriver = it
-                        s.rendererDriverFollowsVulkan = it.equals(s.driverVersion, true)
-                    }
-                    SettingsDivider()
-                }
-                if (s.renderer != "EGL") {
-                    SettingChoice("Present Mode", s.rendererPresentMode, listOf("fifo", "mailbox")) {
-                        s.rendererPresentMode = it
-                    }
-                    SettingsDivider()
-                }
-                SettingWrapperChoice(readConfig(s.graphicsConfig, "wrapper", ';')) { s.graphics("wrapper", it) }
-                if (s.wrapper.contains("dxvk", true)) {
-                    SettingsDivider()
-                    SettingChoice("DDraw Wrapper", s.ddrawWrapper, listOf("none", "wined3d", "cnc-ddraw", "dd7to9", "d7vk")) {
-                        s.ddrawWrapper = it; s.wrapperValue("ddrawrapper", it)
-                    }
-                } else {
-                    WineD3dAdvancedSettings(s.wrapperConfig, s::wrapperValue)
                 }
             }
         }
