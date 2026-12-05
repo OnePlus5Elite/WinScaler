@@ -8,11 +8,30 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.activity.ComponentDialog
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -60,6 +79,63 @@ internal fun ComponentDialog.showEdgeToEdge(transparentBackground: Boolean = fal
         }
     }
     show()
+}
+
+/** Keeps the input panel in a stable window while the editor behind it resizes. */
+@Composable
+internal fun LandscapeInputSheet(
+    onDismissRequest: () -> Unit,
+    minimumHeight: Dp,
+    header: (@Composable () -> Unit)? = null,
+    showCloseButton: Boolean = true,
+    content: @Composable ColumnScope.(MotionSheetScope) -> Unit
+) {
+    val context = LocalContext.current
+    val currentBounds = LocalSettingsPaneBounds.current
+    val anchor = remember(context) { currentBounds?.takeIf { it.width > 0 && it.height > 0 } }
+    val latestHeader = rememberUpdatedState(header)
+    val latestContent = rememberUpdatedState(content)
+    val latestDismiss = rememberUpdatedState(onDismissRequest)
+
+    DisposableEffect(context) {
+        val dialog = ComponentDialog(context)
+        dialog.setOnDismissListener { latestDismiss.value() }
+        dialog.showEdgeToEdge(transparentBackground = true) {
+            LandscapeSheetPane(anchor, minimumHeight) {
+                val sheetHeader = latestHeader.value
+                MotionSheetContent(
+                    onDismissRequest = dialog::dismiss,
+                    side = true,
+                    header = sheetHeader,
+                    showCloseButtonInSideSheet = showCloseButton
+                ) { scope ->
+                    latestContent.value(this, scope)
+                }
+            }
+        }
+        onDispose {
+            dialog.setOnDismissListener(null)
+            dialog.dismiss()
+        }
+    }
+}
+
+@Composable
+internal fun LandscapeSheetPane(paneBounds: Rect?, minimumHeight: Dp, content: @Composable () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize().imePadding()) {
+        val density = LocalDensity.current
+        val width = with(density) {
+            if (paneBounds == null) maxWidth * 0.68f
+            else if (LocalLayoutDirection.current == LayoutDirection.Ltr) maxWidth - paneBounds.left.toDp()
+            else paneBounds.right.toDp()
+        }.coerceIn(maxWidth * 0.5f, maxWidth)
+        val top = paneBounds?.let { with(density) { it.top.toDp() } } ?: 12.dp
+        val topLimit = (maxHeight - minimumHeight).coerceAtLeast(0.dp)
+        Box(
+            Modifier.align(Alignment.TopEnd).width(width).fillMaxHeight()
+                .padding(top = top.coerceIn(0.dp, topLimit), bottom = 8.dp)
+        ) { content() }
+    }
 }
 
 /**

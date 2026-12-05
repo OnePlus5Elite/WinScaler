@@ -13,12 +13,10 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -58,12 +56,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.winlator.cmod.components.Component
@@ -179,20 +174,7 @@ object WindowsComponentsDialog {
                 }
             }
             if (landscape) {
-                BoxWithConstraints(Modifier.fillMaxSize().imePadding()) {
-                    val density = LocalDensity.current
-                    val width = with(density) {
-                        if (paneBounds == null) maxWidth * 0.68f
-                        else if (LocalLayoutDirection.current == LayoutDirection.Ltr) maxWidth - paneBounds.left.toDp()
-                        else paneBounds.right.toDp()
-                    }.coerceIn(maxWidth * 0.5f, maxWidth)
-                    val top = paneBounds?.let { with(density) { it.top.toDp() } } ?: 12.dp
-                    val topLimit = (maxHeight - 132.dp).coerceAtLeast(0.dp)
-                    Box(
-                        Modifier.align(Alignment.TopEnd).width(width).fillMaxHeight()
-                            .padding(top = top.coerceIn(0.dp, topLimit), bottom = 8.dp)
-                    ) { sheetContent() }
-                }
+                LandscapeSheetPane(paneBounds, 132.dp, sheetContent)
             } else Box(Modifier.fillMaxSize().imePadding()) { sheetContent() }
         }
     }

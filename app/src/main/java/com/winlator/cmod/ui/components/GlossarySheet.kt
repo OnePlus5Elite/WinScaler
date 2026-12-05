@@ -1,9 +1,11 @@
 package com.winlator.cmod.ui.components
 
+import android.content.res.Configuration
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /**
@@ -374,22 +377,9 @@ fun GlossarySheet(onDismiss: () -> Unit, focus: GlossaryEntry? = null) {
         }
     }
 
-    MotionSheet(onDismissRequest = onDismiss, showCloseButtonInBottomSheet = true, header = {
-        Column(Modifier.padding(start = 16.dp).offset(y = 5.dp)) {
-            Text(
-                if (ru) "Справочник по настройкам" else "What is all this?",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                if (ru) "Простыми словами о том, что делает каждая настройка."
-                else "Plain-language explanations of the settings.",
-                style = MaterialTheme.typography.bodySmall,
-                color = cs.onSurfaceVariant
-            )
-        }
-    }) { _ ->
-        KeepDialogFullscreen()
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val title = if (ru) "Справочник по настройкам" else "What is all this?"
+    val search: @Composable (Modifier) -> Unit = { modifier ->
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
@@ -397,8 +387,10 @@ fun GlossarySheet(onDismiss: () -> Unit, focus: GlossaryEntry? = null) {
             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
             singleLine = true,
             shape = RoundedCornerShape(10.dp),
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp)
+            modifier = modifier
         )
+    }
+    val results: @Composable ColumnScope.() -> Unit = {
         LazyColumn(
             modifier = Modifier.weight(1f, fill = false).fillMaxWidth().navigationBarsPadding(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 24.dp),
@@ -432,6 +424,45 @@ fun GlossarySheet(onDismiss: () -> Unit, focus: GlossaryEntry? = null) {
                     )
                 }
             }
+        }
+    }
+    if (landscape) {
+        LandscapeInputSheet(
+            onDismissRequest = onDismiss,
+            minimumHeight = 132.dp,
+            header = {
+                Row(
+                    Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        title,
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    search(Modifier.weight(1f))
+                }
+            }
+        ) { results() }
+    } else {
+        MotionSheet(onDismissRequest = onDismiss, showCloseButtonInBottomSheet = true, header = {
+            Column(Modifier.padding(start = 16.dp).offset(y = 5.dp)) {
+                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(
+                    if (ru) "Простыми словами о том, что делает каждая настройка."
+                    else "Plain-language explanations of the settings.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = cs.onSurfaceVariant
+                )
+            }
+        }) {
+            KeepDialogFullscreen()
+            search(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp))
+            results()
         }
     }
 }

@@ -4,7 +4,7 @@ import com.winlator.cmod.ui.L10nDict
 import com.winlator.cmod.ui.Motion
 import com.winlator.cmod.ui.MotionKind
 import com.winlator.cmod.ui.components.MotionDialog
-import com.winlator.cmod.ui.components.MotionSheet
+import com.winlator.cmod.ui.components.LandscapeInputSheet
 import com.winlator.cmod.ui.components.ChoiceOption
 import com.winlator.cmod.ui.components.ChoiceSheet
 import com.winlator.cmod.ui.components.SequentialScrollColumn
@@ -14,6 +14,7 @@ import com.winlator.cmod.R
 import com.winlator.cmod.fexcore.FEXCorePresetManager
 import com.winlator.cmod.fexcore.FexDiskCache
 import android.content.Context
+import android.content.res.Configuration
 import android.view.Gravity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -366,8 +367,11 @@ private fun AddEnvironmentVariableDialog(
         ?.options?.takeIf { it.isNotEmpty() }
         ?.let { uiStr(R.string.env_add_options, it.joinToString(", ")) }
 
-    val landscape = rememberEditorLandscape()
-    val suggestionHeight = if (landscape) minOf(140.dp, LocalConfiguration.current.screenHeightDp.dp / 3f) else 220.dp
+    val configuration = LocalConfiguration.current
+    val landscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val suggestionHeight = remember(landscape) {
+        if (landscape) minOf(140.dp, configuration.screenHeightDp.dp / 3f) else 220.dp
+    }
     val title = uiStr(R.string.l_lbl_add_environment_variable)
     val confirm: @Composable () -> Unit = {
         TextButton(
@@ -479,10 +483,10 @@ private fun AddEnvironmentVariableDialog(
     }
 
     if (landscape) {
-        MotionSheet(
+        LandscapeInputSheet(
             onDismissRequest = onDismiss,
-            showCloseButtonInSideSheet = false,
-            minimumSideHeightForInput = 200.dp
+            minimumHeight = 200.dp,
+            showCloseButton = false
         ) {
             SequentialScrollColumn(Modifier.fillMaxHeight().padding(horizontal = 16.dp)) {
                 Text(title, Modifier.padding(vertical = 10.dp), style = MaterialTheme.typography.titleMedium)
