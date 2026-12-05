@@ -11,7 +11,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -22,7 +21,6 @@ import com.winlator.cmod.contents.ContentsManager
 import com.winlator.cmod.core.DefaultVersion
 import com.winlator.cmod.core.GpuProfileManager
 import com.winlator.cmod.core.WineInfo
-import com.winlator.cmod.core.WineRuntimeGuard
 import com.winlator.cmod.fexcore.FEXCorePreset
 import com.winlator.cmod.ui.applyAppFullscreen
 import com.winlator.cmod.ui.AppWindowMode
@@ -266,9 +264,6 @@ private fun OnboardingFlow(
     }
 
     val runtimeReady = ready.value && hasInstalledRuntime
-    val fallbackInstalled = remember(activity, ready.value, managerMode) {
-        !managerMode && ready.value && WineRuntimeGuard.isBundledMainInstalled(activity)
-    }
 
     // First launch only: the components screen is a waiting room while the bundled
     // runtime installs, and moves on by itself once a Wine/Proton is ready.
@@ -314,14 +309,13 @@ private fun OnboardingFlow(
             installingLabel = installingLabel.value,
             installingProgress = installingProgress.value,
             managerMode = managerMode,
-            fallbackInstalled = fallbackInstalled,
             onBack = {
                 if (managerMode) cb.onCloseComponents()
                 else page = OnboardingPage.Gpu
             },
             onContinue = {
                 if (managerMode) cb.onCloseComponents()
-                else if (runtimeReady || fallbackInstalled) page = OnboardingPage.Runtime
+                else if (runtimeReady) page = OnboardingPage.Runtime
             },
             cb = cb
         )
@@ -329,11 +323,10 @@ private fun OnboardingFlow(
         OnboardingPage.Runtime -> OnboardingRuntimeSelectionScreen(
             components = components.value,
             bundledInstalled = bundledInstalled.value,
-            fallbackInstalled = fallbackInstalled,
             preparing = containerPreparing.value,
             onBack = { page = if (runtimeReady) OnboardingPage.Gpu else OnboardingPage.Components },
             onContinue = { runtime ->
-                if ((runtimeReady || fallbackInstalled) && !containerPreparing.value) {
+                if (runtimeReady && !containerPreparing.value) {
                     cb.onRuntimeSelected(runtime)
                     prepareInitialContainer(activity, runtime, containerPreparing, containerReady)
                 }

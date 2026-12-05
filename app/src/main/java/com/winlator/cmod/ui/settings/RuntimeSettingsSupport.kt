@@ -83,7 +83,6 @@ import com.winlator.cmod.core.DefaultVersion
 import com.winlator.cmod.core.GPUInformation
 import com.winlator.cmod.core.ProtonPackageManager
 import com.winlator.cmod.core.WineInfo
-import com.winlator.cmod.core.WineRuntimeGuard
 import com.winlator.cmod.core.WineThemeManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -170,7 +169,7 @@ internal suspend fun loadWineRuntimeOptions(context: Context, allowNetwork: Bool
         }
     }
 
-    ProtonPackageManager.getPackages().forEach { packageInfo ->
+    ProtonPackageManager.getPackages(context).forEach { packageInfo ->
         val installed = ProtonPackageManager.isInstalled(context, packageInfo.identifier)
         val existing = out[packageInfo.identifier]
         if (existing?.installed != true) {
@@ -185,15 +184,6 @@ internal suspend fun loadWineRuntimeOptions(context: Context, allowNetwork: Bool
     }
 
     val mainId = WineInfo.MAIN_WINE_VERSION.identifier()
-    if (WineRuntimeGuard.isBundledMainInstalled(context) && out[mainId] == null) {
-        out[mainId] = WineRuntimeOption(
-            id = mainId,
-            label = ProtonPackageManager.getPackage(mainId)?.title ?: mainId,
-            type = ContentProfile.ContentType.CONTENT_TYPE_PROTON.toString(),
-            version = WineInfo.MAIN_WINE_VERSION.fullVersion(),
-            installed = true
-        )
-    }
 
     out.values.sortedWith(
         compareByDescending<WineRuntimeOption> { it.id == WineInfo.MAIN_WINE_VERSION.identifier() }
@@ -206,6 +196,18 @@ internal suspend fun loadWineRuntimeOptions(context: Context, allowNetwork: Bool
 internal suspend fun installWineRuntimeComponent(context: Context, option: WineRuntimeOption): String? {
     if (option.installed) return option.id
     val key = "wine:${option.id}"
+
+    if (option.id == ProtonPackageManager.DEFAULT_IDENTIFIER) {
+        return withContext(Dispatchers.IO) {
+            DownloadTracker.beginComponent(context, key, option.label)
+            DownloadTracker.installing(key)
+            try {
+                option.id.takeIf { ProtonPackageManager.installBundledPackage(context) }
+            } finally {
+                DownloadTracker.finish(key)
+            }
+        }
+    }
 
     ProtonPackageManager.getPackage(option.id)?.let { packageInfo ->
         val archive = File(context.cacheDir, "winz-proton-${packageInfo.fileName}")

@@ -1436,7 +1436,7 @@ public class ContainerDetailFragment extends Fragment implements DXVKConfigDialo
         titleView.setTypeface(null, android.graphics.Typeface.BOLD);
         titleView.setPadding(dp(2), 0, 0, dp(4));
         list.addView(titleView, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        for (ProtonPackageManager.PackageInfo packageInfo : ProtonPackageManager.getPackages()) {
+        for (ProtonPackageManager.PackageInfo packageInfo : ProtonPackageManager.getPackages(context)) {
             boolean installed = ProtonPackageManager.isInstalled(context, packageInfo.identifier);
             addReleaseProtonRow(list, sWineVersion, packageInfo, installed, () -> {
                 if (installed && isEditMode()) {
@@ -1555,11 +1555,17 @@ public class ContainerDetailFragment extends Fragment implements DXVKConfigDialo
             return;
         }
         DownloadProgressDialog dialog = new DownloadProgressDialog(getActivity());
-        dialog.show(R.string.downloading_proton);
+        boolean bundled = ProtonPackageManager.DEFAULT_IDENTIFIER.equals(packageInfo.identifier);
+        dialog.show(bundled ? R.string.installing_wine_files : R.string.downloading_proton);
         CONTENT_IO_EXECUTOR.execute(() -> {
-            File output = new File(getContext().getCacheDir(), packageInfo.identifier + ".tar.zst");
-            boolean downloaded = ProtonPackageManager.downloadPackage(packageInfo, output, progress -> requireActivity().runOnUiThread(() -> dialog.setProgress(progress)));
-            boolean installed = downloaded && ProtonPackageManager.installPackage(getContext(), packageInfo.identifier, output);
+            boolean installed;
+            if (bundled) {
+                installed = ProtonPackageManager.installBundledPackage(context);
+            } else {
+                File output = new File(getContext().getCacheDir(), packageInfo.identifier + ".tar.zst");
+                boolean downloaded = ProtonPackageManager.downloadPackage(packageInfo, output, progress -> requireActivity().runOnUiThread(() -> dialog.setProgress(progress)));
+                installed = downloaded && ProtonPackageManager.installPackage(getContext(), packageInfo.identifier, output);
+            }
             requireActivity().runOnUiThread(() -> {
                 dialog.closeOnUiThread();
                 if (installed) {
@@ -1575,11 +1581,10 @@ public class ContainerDetailFragment extends Fragment implements DXVKConfigDialo
             AppUtils.showToast(getContext(), R.string.no_protons_to_delete);
             return;
         }
-        for (Container existingContainer : manager.getContainers()) {
-            if (selected.equals(existingContainer.getWineVersion())) {
-                ContentDialog.alert(getContext(), String.format(getString(R.string.unable_to_remove_content_since_container_using), existingContainer.getName()), null);
-                return;
-            }
+        String containerUsing = com.winlator.cmod.core.WineRuntimeGuard.getContainerUsing(context, selected);
+        if (containerUsing != null) {
+            ContentDialog.alert(getContext(), String.format(getString(R.string.unable_to_remove_content_since_container_using), containerUsing), null);
+            return;
         }
         ContentDialog.confirm(getContext(), R.string.do_you_want_to_remove_this_content, () -> {
             ContentProfile profile = contentsManager.getProfileByEntryName(selected);

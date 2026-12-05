@@ -17,7 +17,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class WineInfo implements Parcelable {
-    public static final WineInfo MAIN_WINE_VERSION = new WineInfo("proton", "9.0", "arm64ec");
+    public static final WineInfo MAIN_WINE_VERSION = new WineInfo("proton", "11.0", "1", "arm64ec", null);
     private static final Pattern pattern = Pattern.compile("^(wine|proton)\\-([0-9\\.]+)\\-?([0-9\\.]+)?\\-(x86|x86_64|arm64ec)$");
     public final String version;
     public final String type;
@@ -121,7 +121,7 @@ public class WineInfo implements Parcelable {
 
         Log.d("WineInfo", "Creating WineInfo from identifier " + identifier);
 
-        if (identifier.equals(MAIN_WINE_VERSION.identifier())) return new WineInfo(MAIN_WINE_VERSION.type, MAIN_WINE_VERSION.version, MAIN_WINE_VERSION.arch, imageFs.getRootDir().getPath() + "/opt/" + MAIN_WINE_VERSION.identifier());
+        if (identifier.equals(MAIN_WINE_VERSION.identifier())) return fromBundledRuntime(context, imageFs);
 
         ContentProfile wineProfile = contentsManager.getProfileByEntryName(identifier);
 
@@ -154,7 +154,14 @@ public class WineInfo implements Parcelable {
 
             return new WineInfo(matcher.group(1), matcher.group(2), matcher.group(3), matcher.group(4), path);
         }
-        else return new WineInfo(MAIN_WINE_VERSION.type, MAIN_WINE_VERSION.version, MAIN_WINE_VERSION.arch, imageFs.getRootDir().getPath() + "/opt/" + MAIN_WINE_VERSION.identifier());
+        else return fromBundledRuntime(context, imageFs);
+    }
+
+    private static WineInfo fromBundledRuntime(Context context, ImageFs imageFs) {
+        WineInfo main = MAIN_WINE_VERSION;
+        String path = ProtonPackageManager.isInstalled(context, main.identifier())
+                ? new File(imageFs.getRootDir(), "opt/" + main.identifier()).getPath() : "";
+        return new WineInfo(main.type, main.version, main.subversion, main.arch, path);
     }
 
     private static final Pattern loosePattern = Pattern.compile("(\\d+(?:\\.\\d+)+|\\d+)(?:-(\\d+(?:\\.\\d+)*))?");
@@ -178,10 +185,6 @@ public class WineInfo implements Parcelable {
             subversion = m.group(2);
         }
         return new WineInfo(type, version, subversion, arch, path);
-    }
-
-    public static boolean isMainWineVersion(String wineVersion) {
-        return wineVersion == null ||wineVersion.equals(MAIN_WINE_VERSION.identifier());
     }
 
     /** Resolves an installed runtime without falling back to the bundled version. */

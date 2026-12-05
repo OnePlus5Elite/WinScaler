@@ -504,7 +504,7 @@ public class Container {
             data.put("primaryController", primaryController);
             data.put("controllerMapping", controllerMapping);
             data.put("exclusiveXInput", exclusiveXInput);
-            if (!WineInfo.isMainWineVersion(wineVersion)) data.put("wineVersion", wineVersion);
+            data.put("wineVersion", wineVersion);
             FileUtils.writeString(getConfigFile(), data.toString());
         }
         catch (JSONException e) {}
@@ -512,7 +512,8 @@ public class Container {
 
 
     public void loadData(JSONObject data) throws JSONException {
-        wineVersion = WineInfo.MAIN_WINE_VERSION.identifier();
+        // Older containers omitted the field when they used the bundled Proton 9.
+        wineVersion = com.winlator.cmod.core.ProtonPackageManager.LEGACY_DEFAULT_IDENTIFIER;
         dxwrapperConfig = "";
         checkObsoleteOrMissingProperties(data);
 

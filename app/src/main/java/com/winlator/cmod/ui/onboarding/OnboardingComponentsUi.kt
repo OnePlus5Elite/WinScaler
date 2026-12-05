@@ -59,8 +59,8 @@ import androidx.compose.ui.unit.dp
 import com.winlator.cmod.core.ProtonPackageManager
 import com.winlator.cmod.ui.components.DownloadProgress
 
-private val bundledRuntimeId = "bundled:${ProtonPackageManager.DEFAULT_INITIAL_IDENTIFIER}"
-private val bundledRuntimeName = ProtonPackageManager.getPackage(ProtonPackageManager.DEFAULT_INITIAL_IDENTIFIER)?.title
+private val bundledRuntimeId = "bundled:${ProtonPackageManager.DEFAULT_IDENTIFIER}"
+private val bundledRuntimeName = ProtonPackageManager.getPackage(ProtonPackageManager.DEFAULT_IDENTIFIER)?.title
     ?: "Proton 11.0-1 arm64ec"
 
 private val componentCategories = listOf(
@@ -153,7 +153,6 @@ internal fun OnboardingComponentsScreen(
     installingLabel: String?,
     installingProgress: Int,
     managerMode: Boolean,
-    fallbackInstalled: Boolean,
     onBack: () -> Unit,
     onContinue: () -> Unit,
     cb: OnboardingCallbacks
@@ -176,7 +175,7 @@ internal fun OnboardingComponentsScreen(
             }
         }
     }
-    val hasInstalledRuntime = fallbackInstalled || bundledInstalled.value || all.any {
+    val hasInstalledRuntime = bundledInstalled.value || all.any {
         it.installed && (it.type == "Wine" || it.type == "Proton") && !it.runtimeIdentifier.isNullOrBlank()
     }
     val showBundled = category == "Recommended" || category == "Wine & Proton"

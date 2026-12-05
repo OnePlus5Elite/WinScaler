@@ -14,6 +14,7 @@ import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Predicate;
 
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -22,8 +23,8 @@ import okhttp3.ResponseBody;
 
 public abstract class ProtonPackageManager {
     private static final String TAG = "ProtonPackageManager";
-    public static final String DEFAULT_INITIAL_IDENTIFIER = "proton-11.0-1-arm64ec";
-    public static final String DEFAULT_IDENTIFIER = "proton-9.0-arm64ec";
+    public static final String DEFAULT_IDENTIFIER = "proton-11.0-1-arm64ec";
+    public static final String LEGACY_DEFAULT_IDENTIFIER = "proton-9.0-arm64ec";
     private static final String RELEASE_BASE_URL = "https://github.com/Other-backup/winlator-imagefs/releases/download/protons-zst-latest/";
     private static final String RELEASE_D_BASE_URL = "https://github.com/Other-backup/winlator-imagefs-v2/releases/download/d/";
     private static final OkHttpClient HTTP = new OkHttpClient();
@@ -56,7 +57,7 @@ public abstract class ProtonPackageManager {
     }
 
     private static final List<PackageInfo> PACKAGES = Arrays.asList(
-            new PackageInfo("proton-9.0-arm64ec", "Proton 9 arm64ec", "proton-wine-9.0-arm64ec.tar.zst",
+            new PackageInfo(LEGACY_DEFAULT_IDENTIFIER, "Proton 9 arm64ec", "proton-wine-9.0-arm64ec.tar.zst",
                     new long[]{129997755L}, RELEASE_D_BASE_URL + "proton-wine-9.0-arm64ec.tar.zst",
                     "1d6e5f5585421e7ef2a1378028915bb3d2128766593d53c896b808b8ca66fe6c"),
             new PackageInfo("proton-10.0-5-arm64ec", "Proton 10.0-5 arm64ec", "proton-wine-10.0-5-arm64ec.tar.zst",
@@ -68,15 +69,19 @@ public abstract class ProtonPackageManager {
             new PackageInfo("proton-10.0-5-x86_64", "Proton 10.0-5 x86_64", "proton-10.0-5-x86_64.wcp",
                     new long[]{72882772L}, RELEASE_D_BASE_URL + "proton-10.0-5-x86_64.wcp",
                     "2a5759e48b5f856d36eedac3e5159054629260a792fcf9c167140e02c06d8f0c"),
-            new PackageInfo("proton-11.0-1-arm64ec", "Proton 11.0-1 arm64ec", "proton-wine-11.0-1-arm64ec.wcp.xz",
+            new PackageInfo(DEFAULT_IDENTIFIER, "Proton 11.0-1 arm64ec", "proton-wine-11.0-1-arm64ec.wcp.xz",
                     new long[]{127896076L}, RELEASE_D_BASE_URL + "proton-wine-11.0-1-arm64ec.wcp.xz",
                     "a360f849f0ce3a808dacec854f25a641735a62ecc0eca8e09b7b7f7ff44041ff"),
             new PackageInfo("proton-10-arm64ec", "Proton 10 arm64ec (Legacy)", "proton-10-arm64ec.tar.zst",
                     new long[]{52428800L, 52428800L, 52428800L, 52428800L, 7195940L})
     );
 
-    public static List<PackageInfo> getPackages() {
-        return new ArrayList<>(PACKAGES);
+    public static List<PackageInfo> getPackages(Context context) {
+        List<PackageInfo> packages = new ArrayList<>(PACKAGES);
+        if (!isInstalled(context, LEGACY_DEFAULT_IDENTIFIER)) {
+            packages.removeIf(info -> LEGACY_DEFAULT_IDENTIFIER.equals(info.identifier));
+        }
+        return packages;
     }
 
     public static PackageInfo getPackage(String identifier) {
@@ -98,11 +103,12 @@ public abstract class ProtonPackageManager {
     }
 
     private static boolean hasRuntimeFiles(File installDir, String identifier) {
-        if (DEFAULT_INITIAL_IDENTIFIER.equals(identifier)) {
+        if (DEFAULT_IDENTIFIER.equals(identifier)) {
             return hasFile(installDir, "bin/wine")
                     && hasFile(installDir, "lib/wine/aarch64-windows/ntdll.dll")
                     && hasFile(installDir, "lib/wine/i386-windows/ntdll.dll")
-                    && hasFile(installDir, "prefixPack.txz");
+                    && hasFile(installDir, "prefixPack.txz")
+                    && hasFile(installDir, "profile.json");
         }
         File[] files = installDir.listFiles();
         return installDir.isDirectory() && files != null && files.length > 0;
@@ -277,18 +283,31 @@ public abstract class ProtonPackageManager {
         }
     }
 
-    public static synchronized boolean installPackage(Context context, String identifier, File archiveFile) {
+    public static boolean installBundledPackage(Context context) {
+        return installPackage(context, DEFAULT_IDENTIFIER, staging ->
+                TarCompressorUtils.extract(TarCompressorUtils.Type.XZ, context, DEFAULT_IDENTIFIER + ".txz", staging));
+    }
+
+    public static boolean installPackage(Context context, String identifier, File archiveFile) {
+        return installPackage(context, identifier, staging -> ImageFsInstaller.extractWineArchive(archiveFile, staging));
+    }
+
+    private static synchronized boolean installPackage(Context context, String identifier, Predicate<File> extract) {
         File installDir = getInstallDir(context, identifier);
-        if (DEFAULT_INITIAL_IDENTIFIER.equals(identifier) && hasRuntimeFiles(installDir, identifier)) return true;
+        if (DEFAULT_IDENTIFIER.equals(identifier) && hasRuntimeFiles(installDir, identifier)) return true;
         File staging = new File(installDir.getParentFile(), "." + identifier + ".install");
         try {
-            if (!ImageFsInstaller.extractWineArchive(archiveFile, staging) || !hasRuntimeFiles(staging, identifier)) {
+            if ((staging.exists() && !FileUtils.delete(staging))
+                    || !staging.mkdirs() || !extract.test(staging) || !hasRuntimeFiles(staging, identifier)) {
                 Log.e(TAG, "Unable to unpack a complete runtime for " + identifier);
                 return false;
             }
             if (installDir.exists() && !FileUtils.delete(installDir)) return false;
             if (staging.renameTo(installDir)) return true;
             Log.e(TAG, "Unable to publish installed runtime " + identifier);
+            return false;
+        } catch (RuntimeException error) {
+            Log.e(TAG, "Unable to install runtime " + identifier, error);
             return false;
         } finally {
             if (staging.exists()) FileUtils.delete(staging);

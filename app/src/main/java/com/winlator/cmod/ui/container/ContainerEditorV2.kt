@@ -475,7 +475,7 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
 
     LaunchedEffect(editing?.id, runtimeOptions, revision) {
         if (editing != null || state.runtime.isNotBlank()) return@LaunchedEffect
-        val proton11 = runtimeOptions.firstOrNull { it.id.equals(ProtonPackageManager.DEFAULT_INITIAL_IDENTIFIER, true) }
+        val proton11 = runtimeOptions.firstOrNull { it.id.equals(ProtonPackageManager.DEFAULT_IDENTIFIER, true) }
             ?: run {
                 state.runtime = runtimeOptions.firstOrNull { it.installed }?.id.orEmpty()
                 return@LaunchedEffect

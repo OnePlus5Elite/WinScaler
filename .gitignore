@@ -9,6 +9,7 @@
 .cxx
 app/src/main/assets/imagefs.txz
 app/src/main/assets/proton-9.0-arm64ec.txz
+app/src/main/assets/proton-11.0-1-arm64ec.txz
 app/src/main/assets/proton-9.0-x86_64.txz
 app/src/main/assets/audio/alsa-oboe.tzst
 app/src/main/assets/audio/alsa-oboe.version

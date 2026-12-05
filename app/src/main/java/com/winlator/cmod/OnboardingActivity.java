@@ -76,7 +76,7 @@ public class OnboardingActivity extends AppCompatActivity {
     public static final String EXTRA_AUTO_INSTALL_VERSION_CODE = "auto_install_version_code";
 
     private static final String PREF_INITIAL_WINE = "winz_initial_wine_version";
-    public static final String DEFAULT_INITIAL_RUNTIME_IDENTIFIER = ProtonPackageManager.DEFAULT_INITIAL_IDENTIFIER;
+    public static final String DEFAULT_INITIAL_RUNTIME_IDENTIFIER = ProtonPackageManager.DEFAULT_IDENTIFIER;
     private static final String BUNDLED_RUNTIME_ID = "bundled:" + DEFAULT_INITIAL_RUNTIME_IDENTIFIER;
     private static final String BUNDLED_RUNTIME_NAME =
             ProtonPackageManager.getPackage(DEFAULT_INITIAL_RUNTIME_IDENTIFIER) != null
@@ -254,35 +254,24 @@ public class OnboardingActivity extends AppCompatActivity {
         composeController.updateInstallProgress("Preparing " + BUNDLED_RUNTIME_NAME, 0);
         BUNDLED_RUNTIME_IO.execute(() -> {
             boolean installed = false;
-            boolean cancelled = false;
-            ProtonPackageManager.PackageInfo packageInfo = ProtonPackageManager.getPackage(DEFAULT_INITIAL_RUNTIME_IDENTIFIER);
-            File archive = new File(getCacheDir(), DEFAULT_INITIAL_RUNTIME_IDENTIFIER + ".pkg");
             String key = "cmp:" + BUNDLED_RUNTIME_ID;
             DownloadTracker.beginComponent(this, key, BUNDLED_RUNTIME_NAME);
             try {
-                if (isDefaultInitialRuntimeInstalled()) {
-                    installed = true;
-                } else if (packageInfo != null && ProtonPackageManager.downloadPackage(packageInfo, archive, key)) {
-                    postInstallProgress("Installing " + BUNDLED_RUNTIME_NAME, 72);
-                    installed = ProtonPackageManager.installPackage(this, DEFAULT_INITIAL_RUNTIME_IDENTIFIER, archive);
-                }
-            } catch (DownloadTracker.CancelledException error) {
-                cancelled = true;
+                DownloadTracker.installing(key);
+                installed = ProtonPackageManager.installBundledPackage(this);
             } catch (RuntimeException error) {
                 android.util.Log.e("OnboardingActivity", "Unable to install " + BUNDLED_RUNTIME_NAME, error);
             } finally {
-                archive.delete();
                 DownloadTracker.finish(key);
             }
             final boolean installSucceeded = installed;
-            final boolean wasCancelled = cancelled;
             runOnUiThread(() -> {
                 if (isDestroyed()) return;
                 installBusy = false;
                 composeController.setInstallBusy(null, false);
                 refreshBundledRuntimeState();
                 syncComposeCatalog();
-                if (!installSucceeded && !wasCancelled) {
+                if (!installSucceeded) {
                     Toast.makeText(this, UiStrings.get(R.string.l_ed_unable_to_install_1_s, BUNDLED_RUNTIME_NAME),
                             Toast.LENGTH_LONG).show();
                 }
@@ -391,9 +380,8 @@ public class OnboardingActivity extends AppCompatActivity {
             }
         }
 
-        for (ProtonPackageManager.PackageInfo packageInfo : ProtonPackageManager.getPackages()) {
-            if (ProtonPackageManager.DEFAULT_IDENTIFIER.equals(packageInfo.identifier)
-                    || DEFAULT_INITIAL_RUNTIME_IDENTIFIER.equals(packageInfo.identifier)) continue;
+        for (ProtonPackageManager.PackageInfo packageInfo : ProtonPackageManager.getPackages(this)) {
+            if (DEFAULT_INITIAL_RUNTIME_IDENTIFIER.equals(packageInfo.identifier)) continue;
             ComponentItem item = new ComponentItem();
             item.packageInfo = packageInfo;
             item.type = "Proton";

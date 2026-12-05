@@ -47,11 +47,10 @@ tasks.register("downloadImageFS") {
 
 tasks.register("downloadProton") {
     def assetDir = new File(project.rootDir, ["app","src","main","assets"].join(File.separator))
-    File protonARM64EC = new File(assetDir, "proton-9.0-arm64ec.tar.zst")
-    File staleProtonARM64EC = new File(assetDir, "proton-10.0-5-arm64ec.tar.zst")
-    String protonURL = "https://github.com/Other-backup/winlator-imagefs-v2/releases/download/d/proton-wine-9.0-arm64ec.tar.zst"
-    String protonSHA256 = "1d6e5f5585421e7ef2a1378028915bb3d2128766593d53c896b808b8ca66fe6c"
-    long protonSize = 129997755L
+    File protonARM64EC = new File(assetDir, "proton-11.0-1-arm64ec.txz")
+    String protonURL = "https://github.com/Other-backup/winlator-imagefs-v2/releases/download/d/proton-wine-11.0-1-arm64ec.wcp.xz"
+    String protonSHA256 = "a360f849f0ce3a808dacec854f25a641735a62ecc0eca8e09b7b7f7ff44041ff"
+    long protonSize = 127896076L
 
     def fileSHA256 = { File file ->
         MessageDigest digest = MessageDigest.getInstance("SHA-256")
@@ -64,14 +63,17 @@ tasks.register("downloadProton") {
     }
 
     doLast {
-        if (staleProtonARM64EC.exists()) staleProtonARM64EC.delete()
+        ["proton-9.0-arm64ec.tar.zst", "proton-9.0-arm64ec.txz", "proton-10.0-5-arm64ec.tar.zst"].each { name ->
+            File staleAsset = new File(assetDir, name)
+            if (staleAsset.exists() && !staleAsset.delete()) throw new GradleException("Unable to remove stale asset " + name)
+        }
 
         boolean valid = protonARM64EC.isFile()
                 && protonARM64EC.length() == protonSize
                 && fileSHA256(protonARM64EC).equalsIgnoreCase(protonSHA256)
         if (!valid) {
             if (protonARM64EC.exists()) protonARM64EC.delete()
-            println("Proton 9 ARM64EC was not present or failed validation, downloading...\n")
+            println("Proton 11 ARM64EC was not present or failed validation, downloading...\n")
             new URL(protonURL).withInputStream { input ->
                 protonARM64EC.withOutputStream { output -> output << input }
             }
@@ -80,7 +82,7 @@ tasks.register("downloadProton") {
                     && fileSHA256(protonARM64EC).equalsIgnoreCase(protonSHA256)
             if (!valid) {
                 protonARM64EC.delete()
-                throw new GradleException("Downloaded Proton 9 ARM64EC archive failed size/SHA-256 validation")
+                throw new GradleException("Downloaded Proton 11 ARM64EC archive failed size/SHA-256 validation")
             }
         }
     }

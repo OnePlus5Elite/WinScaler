@@ -40,20 +40,19 @@ import androidx.compose.ui.unit.dp
 import com.winlator.cmod.core.ProtonPackageManager
 import com.winlator.cmod.ui.components.selectionTileBorder
 
-private val bundledRuntimeId = "bundled:${ProtonPackageManager.DEFAULT_INITIAL_IDENTIFIER}"
-private val bundledRuntimeName = ProtonPackageManager.getPackage(ProtonPackageManager.DEFAULT_INITIAL_IDENTIFIER)?.title
+private val bundledRuntimeId = "bundled:${ProtonPackageManager.DEFAULT_IDENTIFIER}"
+private val bundledRuntimeName = ProtonPackageManager.getPackage(ProtonPackageManager.DEFAULT_IDENTIFIER)?.title
     ?: "Proton 11.0-1 arm64ec"
 
 @Composable
 internal fun OnboardingRuntimeSelectionScreen(
     components: List<OnboardingComponent>,
     bundledInstalled: Boolean,
-    fallbackInstalled: Boolean,
     preparing: Boolean,
     onBack: () -> Unit,
     onContinue: (String) -> Unit
 ) {
-    val runtimes = remember(components, bundledInstalled, fallbackInstalled) {
+    val runtimes = remember(components, bundledInstalled) {
         buildList {
             if (bundledInstalled) {
                 add(
@@ -64,7 +63,7 @@ internal fun OnboardingRuntimeSelectionScreen(
                         installed = true,
                         recommended = true,
                         removable = true,
-                        runtimeIdentifier = ProtonPackageManager.DEFAULT_INITIAL_IDENTIFIER,
+                        runtimeIdentifier = ProtonPackageManager.DEFAULT_IDENTIFIER,
                         bundled = true
                     )
                 )
@@ -73,27 +72,9 @@ internal fun OnboardingRuntimeSelectionScreen(
                 .asSequence()
                 .filter { it.installed && (it.type == "Wine" || it.type == "Proton") }
                 .filter { !it.runtimeIdentifier.isNullOrBlank() }
-                .filterNot {
-                    it.runtimeIdentifier == ProtonPackageManager.DEFAULT_IDENTIFIER ||
-                            it.runtimeIdentifier == ProtonPackageManager.DEFAULT_INITIAL_IDENTIFIER
-                }
+                .filterNot { it.runtimeIdentifier == ProtonPackageManager.DEFAULT_IDENTIFIER }
                 .distinctBy { it.runtimeIdentifier }
                 .forEach(::add)
-            if (fallbackInstalled) {
-                val fallback = checkNotNull(ProtonPackageManager.getPackage(ProtonPackageManager.DEFAULT_IDENTIFIER))
-                add(
-                    OnboardingComponent(
-                        id = "bundled:${fallback.identifier}",
-                        type = "Proton",
-                        name = fallback.title,
-                        installed = true,
-                        recommended = false,
-                        removable = false,
-                        runtimeIdentifier = fallback.identifier,
-                        bundled = true
-                    )
-                )
-            }
         }
     }
     var requested by rememberSaveable { mutableStateOf("") }

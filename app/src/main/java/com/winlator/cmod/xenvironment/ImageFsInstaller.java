@@ -15,6 +15,7 @@ import com.winlator.cmod.core.AppUtils;
 import com.winlator.cmod.core.DownloadProgressDialog;
 import com.winlator.cmod.core.FileUtils;
 import com.winlator.cmod.core.PreloaderDialog;
+import com.winlator.cmod.core.ProtonPackageManager;
 import com.winlator.cmod.core.TarCompressorUtils;
 import com.winlator.cmod.core.WineInfo;
 
@@ -49,36 +50,9 @@ public abstract class ImageFsInstaller {
     }
 
     public static boolean extractWineArchive(File archiveFile, File outFile) {
-        if (outFile.exists() && !FileUtils.delete(outFile)) return false;
-        if (!outFile.mkdirs()) return false;
         boolean success = TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, archiveFile, outFile);
         if (!success) success = TarCompressorUtils.extract(TarCompressorUtils.Type.XZ, archiveFile, outFile);
-        if (!success) FileUtils.delete(outFile);
         return success;
-    }
-
-    public static void installWineFromAssets(final DownloadProgressDialog dialog, final AppCompatActivity activity) {
-        String[] versions = activity.getResources().getStringArray(R.array.wine_entries);
-        File rootDir = ImageFs.find(activity).getRootDir();
-        final byte compressionRatio = 22;
-
-        if (dialog != null) activity.runOnUiThread(() -> dialog.setMessage(R.string.installing_wine_files));
-
-        for (String version : versions) {
-            File outFile = new File(rootDir, "opt/" + version);
-            outFile.mkdirs();
-            final long contentLength = (long)(FileUtils.getSize(activity, version + ".tar.zst") * (100.0f / compressionRatio));
-            AtomicLong totalSizeRef = new AtomicLong();
-
-            TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, activity, version + ".tar.zst", outFile, (file, size) -> {
-                if (size > 0) {
-                    long totalSize = totalSizeRef.addAndGet(size);
-                    final int progress = (int)(((float)totalSize / contentLength) * 100);
-                    if (dialog != null) activity.runOnUiThread(() -> dialog.setProgress(progress));
-                }
-                return file;
-            });
-         }
     }
 
     public static void installDriversFromAssets(final DownloadProgressDialog dialog, final AppCompatActivity activity) {
@@ -128,7 +102,10 @@ public abstract class ImageFsInstaller {
             });
 
             if (success) {
-                installWineFromAssets(dialog, activity);
+                activity.runOnUiThread(() -> dialog.setMessage(R.string.installing_wine_files));
+                if (!ProtonPackageManager.installBundledPackage(activity)) {
+                    AppUtils.showToast(activity, R.string.unable_to_install_proton);
+                }
                 installDriversFromAssets(dialog, activity);
                 imageFs.createImgVersionFile(LATEST_VERSION);
                 FileUtils.symlink("libSDL2-2.0.so", new File(imageFs.getLibDir(), "libSDL2-2.0.so.0").getAbsolutePath());
@@ -178,7 +155,6 @@ public abstract class ImageFsInstaller {
                     });
 
             if (success) {
-                installWineFromAssets(null, activity);
                 if (listener != null) activity.runOnUiThread(() -> listener.onProgress(88));
                 installDriversFromAssets(null, activity);
                 if (listener != null) activity.runOnUiThread(() -> listener.onProgress(96));
@@ -204,8 +180,24 @@ public abstract class ImageFsInstaller {
         if (!imageFs.isValid() || imageFs.getVersion() < LATEST_VERSION) {
             installFromAssets(activity, callback);
             return true;
-        }    
-        
+        }
+        if (!ProtonPackageManager.isInstalled(activity, ProtonPackageManager.DEFAULT_IDENTIFIER)) {
+            PreloaderDialog dialog = new PreloaderDialog(activity);
+            dialog.show(R.string.installing_wine_files);
+            new Thread(() -> {
+                try {
+                    if (!ProtonPackageManager.installBundledPackage(activity)) {
+                        AppUtils.showToast(activity, R.string.unable_to_install_proton);
+                    }
+                } finally {
+                    activity.runOnUiThread(() -> {
+                        dialog.close();
+                        if (callback != null && !activity.isDestroyed()) callback.call();
+                    });
+                }
+            }, "BundledProton").start();
+            return true;
+        }
         return false;
     }
 
@@ -213,7 +205,8 @@ public abstract class ImageFsInstaller {
         File[] files = optDir.listFiles();
         if (files != null) {
             for (File file : files) {
-                if (file.getName().equals("installed-wine")) continue;
+                String name = file.getName();
+                if (name.equals("installed-wine") || name.equals(ProtonPackageManager.LEGACY_DEFAULT_IDENTIFIER)) continue;
                 FileUtils.delete(file);
             }
         }
@@ -227,6 +220,10 @@ public abstract class ImageFsInstaller {
                     if (file.isDirectory()) {
                         String name = file.getName();
                         if (name.equals("home")) {
+                            continue;
+                        }
+                        if (name.equals("opt")) {
+                            clearOptDir(file);
                             continue;
                         }
                     }
