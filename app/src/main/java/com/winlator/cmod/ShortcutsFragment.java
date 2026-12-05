@@ -482,7 +482,7 @@ public class ShortcutsFragment extends Fragment {
                     (autoIcon.exists() ? autoIcon.getPath() : null);
 
             items.add(new LibraryItem(
-                    shortcut.file.getPath(),
+                    shortcut.getRecordId(),
                     shortcut.file.getPath(),
                     com.winlator.cmod.store.GameMetadata.displayName(requireContext(), shortcut),
                     shortcut.container != null ? shortcut.container.getName() : "",
