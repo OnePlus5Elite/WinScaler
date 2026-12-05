@@ -111,6 +111,7 @@ import com.winlator.cmod.ui.settings.CpuSelectorRow
 import com.winlator.cmod.ui.settings.DriverOption
 import com.winlator.cmod.ui.settings.DxvkConfigurationSetting
 import com.winlator.cmod.ui.settings.EnvironmentVariablesEditor
+import com.winlator.cmod.ui.settings.GameFolderDllPreference
 import com.winlator.cmod.ui.settings.SettingChoice
 import com.winlator.cmod.ui.settings.SettingDriverChoice
 import com.winlator.cmod.ui.settings.SettingWrapperChoice
@@ -1208,6 +1209,14 @@ private fun ContainerCategoryV2(
                     SettingPresetChoice(if (arm64) "WOWBox64 Preset" else "Box64 Preset", PresetKind.BOX64, s.boxPreset, "container-${s.editing?.id ?: "new"}") { s.boxPreset = it }
                 }
             }
+            SettingsCard {
+                SettingToggle("Sync CPU Topology", s.syncCpu) { s.syncCpu = it }
+                SettingsDivider()
+                CpuSelectorRow("Processor Affinity", s.cpu64) { values -> values.forEachIndexed { index, checked -> s.cpu64[index] = checked } }
+                SettingsDivider()
+                CpuSelectorRow("Processor Affinity (32-bit apps)", s.cpu32) { values -> values.forEachIndexed { index, checked -> s.cpu32[index] = checked } }
+            }
+            GameFolderDllPreference(s.envVars, onChanged = s::setEnvironment)
         }
 
         "Input" -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1216,16 +1225,10 @@ private fun ContainerCategoryV2(
                 if (s.padApi == com.winlator.cmod.session.GamepadApi.PC)
                     com.winlator.cmod.ui.settings.PcStickSpeedSetting(s.pcSpeed) { s.pcSpeed = it }
             }
-            SettingsCard {
-                SettingToggle("Sync CPU Topology", s.syncCpu) { s.syncCpu = it }
-                if (GPUInformation.isAdrenoGPU(context)) {
-                    SettingsDivider()
+            if (GPUInformation.isAdrenoGPU(context)) {
+                SettingsCard {
                     SettingToggle("Force SSBS (CPU speed fix, arm64ec)", s.forceSsbs) { s.forceSsbs = it }
                 }
-                SettingsDivider()
-                CpuSelectorRow("Processor Affinity", s.cpu64) { values -> values.forEachIndexed { index, checked -> s.cpu64[index] = checked } }
-                SettingsDivider()
-                CpuSelectorRow("Processor Affinity (32-bit apps)", s.cpu32) { values -> values.forEachIndexed { index, checked -> s.cpu32[index] = checked } }
             }
         }
 

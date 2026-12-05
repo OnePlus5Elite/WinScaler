@@ -387,6 +387,9 @@
     <string name="l_lbl_disable_mouse">Отключить мышь</string>
     <string name="l_lbl_simulated_touchscreen">Эмуляция сенсорного экрана</string>
     <string name="l_lbl_sync_cpu_topology">Топология процессора</string>
+    <string name="l_lbl_prefer_game_dlls">Предпочитать DLL из папки игры</string>
+    <string name="l_hint_prefer_game_dlls">Сначала использовать поддерживаемые DLL из папки игры. Игровая xinput1_3.dll может мешать работе геймпада.</string>
+    <string name="l_ed_prefer_game_dlls_partial">Для части DLL сначала используется нативная версия.</string>
     <string name="l_lbl_force_ssbs_cpu_speed_fix_arm64ec">Force SSBS (ускорение CPU, arm64ec)</string>
     <string name="l_lbl_processor_affinity">Привязка к ядрам</string>
     <string name="l_lbl_processor_affinity_32_bit_apps">Привязка к ядрам (32-битные приложения)</string>

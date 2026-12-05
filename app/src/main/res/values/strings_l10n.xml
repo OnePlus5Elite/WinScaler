@@ -387,6 +387,9 @@
     <string name="l_lbl_disable_mouse">Disable Mouse</string>
     <string name="l_lbl_simulated_touchscreen">Simulated Touchscreen</string>
     <string name="l_lbl_sync_cpu_topology">Sync CPU Topology</string>
+    <string name="l_lbl_prefer_game_dlls">Prefer game-folder DLLs</string>
+    <string name="l_hint_prefer_game_dlls">Use supported DLLs from the game folder first. A game-provided xinput1_3.dll can interfere with controllers.</string>
+    <string name="l_ed_prefer_game_dlls_partial">Some DLLs are set to native first.</string>
     <string name="l_lbl_force_ssbs_cpu_speed_fix_arm64ec">Force SSBS (CPU speed fix, arm64ec)</string>
     <string name="l_lbl_processor_affinity">Processor Affinity</string>
     <string name="l_lbl_processor_affinity_32_bit_apps">Processor Affinity (32-bit apps)</string>

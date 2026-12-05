@@ -30,6 +30,7 @@ internal object SettingHints {
         "Game Hook / GPU Spoof" to R.string.l_upscale_hint_hook,
         "NVIDIA RTX 2060 / DLSS Spoofing" to R.string.l_upscale_hint_rtx,
         "Run programs as administrator" to R.string.l_hint_run_admin,
+        "Prefer game-folder DLLs" to R.string.l_hint_prefer_game_dlls,
     )
 
     /** Shown with their English name when the app is in another language. */

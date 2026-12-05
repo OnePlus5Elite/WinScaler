@@ -66,6 +66,7 @@ object L10nDict {
         "BCn quality" to R.string.l_lbl_bcn_quality,
         "BCN Emulation Cache" to R.string.l_lbl_bcn_emulation_cache,
         "DX Wrapper" to R.string.l_lbl_dx_wrapper,
+        "Prefer game-folder DLLs" to R.string.l_lbl_prefer_game_dlls,
         "DXVK Version" to R.string.l_lbl_dxvk_version,
         "VKD3D Version" to R.string.l_lbl_vkd3d_version,
         "VKD3D Feature Level" to R.string.l_lbl_vkd3d_feature_level,

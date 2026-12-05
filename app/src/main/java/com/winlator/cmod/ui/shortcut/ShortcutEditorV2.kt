@@ -115,6 +115,7 @@ import com.winlator.cmod.ui.settings.CpuSelectorRow
 import com.winlator.cmod.ui.settings.DriverOption
 import com.winlator.cmod.ui.settings.DxvkConfigurationSetting
 import com.winlator.cmod.ui.settings.EnvironmentVariablesEditor
+import com.winlator.cmod.ui.settings.GameFolderDllPreference
 import com.winlator.cmod.ui.settings.SettingChoice
 import com.winlator.cmod.ui.settings.SettingWineRuntimeChoice
 import com.winlator.cmod.ui.settings.SettingDriverChoice
@@ -971,6 +972,14 @@ private fun ShortcutCategoryV2(
                         s.saveRenderer()
                     }
                 }
+                catalog?.let { c ->
+                    SettingsDivider()
+                    SettingMappedChoice("Renderer Driver", s.rendererDriver, c.rendererDrivers) {
+                        s.rendererDriver = it
+                        s.rendererDriverFollowsVulkan = it.equals(s.driverVersion, true)
+                        s.saveRenderer()
+                    }
+                }
                 if (isTurnipDriver(s.driverVersion)) {
                     SettingsDivider()
                     SettingChoice("Rendering Mode", turnipRenderingMode(s.envVars, s.container.envVars), turnipRenderingModes) {
@@ -992,6 +1001,13 @@ private fun ShortcutCategoryV2(
                 SettingToggle("Disable Present Wait", s.disablePresentWait) { s.disablePresentWait = it; s.graphics("disablePresentWait", if (it) "1" else "0") }
                 SettingsDivider()
                 SettingChoice("Resource Type", s.resourceType, listOf("auto", "dmabuf", "ahb", "opaque")) { s.resourceType = it; s.graphics("resourceType", it) }
+                if (s.renderer == "Vulkan") {
+                    SettingsDivider()
+                    SettingChoice("Present Mode", s.presentMode, listOf("fifo", "mailbox")) {
+                        s.presentMode = it
+                        s.saveRenderer()
+                    }
+                }
             }
         }
 
@@ -1045,22 +1061,16 @@ private fun ShortcutCategoryV2(
                     SettingPresetChoice(if (s.arm64) "WOWBox64 Preset" else "Box64 Preset", PresetKind.BOX64, s.boxPreset, "game-${s.shortcut.name}") { s.boxPreset = it; s.extra("box64Preset", it) }
                 }
             }
+            SettingsCard {
+                SettingToggle("Sync CPU Topology", s.syncCpu) { s.syncCpu = it; s.saveCpu() }
+                SettingsDivider()
+                CpuSelectorRow("Processor Affinity", s.cpu) { values ->
+                    values.forEachIndexed { index, checked -> s.cpu[index] = checked }
+                    s.saveCpu()
+                }
+            }
+            GameFolderDllPreference(s.envVars, s.container.envVars, s.shortcut, s::setEnvironment)
             EditorAdvancedCard {
-                catalog?.let { c ->
-                    SettingMappedChoice("Renderer Driver", s.rendererDriver, c.rendererDrivers) {
-                        s.rendererDriver = it
-                        s.rendererDriverFollowsVulkan = it.equals(s.driverVersion, true)
-                        s.saveRenderer()
-                    }
-                    SettingsDivider()
-                }
-                if (s.renderer == "Vulkan") {
-                    SettingChoice("Present Mode", s.presentMode, listOf("fifo", "mailbox")) {
-                        s.presentMode = it
-                        s.saveRenderer()
-                    }
-                    SettingsDivider()
-                }
                 SettingWrapperChoice(readConfig(s.graphicsConfig, "wrapper", ';')) { s.graphics("wrapper", it) }
                 if (s.wrapper.contains("dxvk", true)) {
                     SettingsDivider()
@@ -1089,19 +1099,12 @@ private fun ShortcutCategoryV2(
                 SettingsDivider()
                 SettingToggle("Simulated Touchscreen", s.simulatedTouch) { s.simulatedTouch = it; s.extra("simTouchScreen", if (it) "1" else "0") }
             }
-            SettingsCard {
-                SettingToggle("Sync CPU Topology", s.syncCpu) { s.syncCpu = it; s.saveCpu() }
-                if (GPUInformation.isAdrenoGPU(context)) {
-                    SettingsDivider()
+            if (GPUInformation.isAdrenoGPU(context)) {
+                SettingsCard {
                     SettingToggle("Force SSBS (CPU speed fix, arm64ec)", s.forceSsbs) {
                         s.forceSsbs = it
                         s.extra("forceSsbs", if (it) "1" else "0")
                     }
-                }
-                SettingsDivider()
-                CpuSelectorRow("Processor Affinity", s.cpu) { values ->
-                    values.forEachIndexed { index, checked -> s.cpu[index] = checked }
-                    s.saveCpu()
                 }
             }
         }
