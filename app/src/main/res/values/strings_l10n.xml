@@ -783,6 +783,7 @@
     <string name="l_dl_installing">Installing…</string>
     <string name="l_dl_connecting">Connecting…</string>
     <string name="l_env_no_environment_variables_added">No environment variables added.</string>
+    <string name="l_env_remove_variable">Remove variable %1$s?</string>
     <string name="l_env_select_values">Select values</string>
     <string name="l_fg_found_1_s_lossless_dll_2">Found %1$s/Lossless.dll · %2$s</string>
     <string name="l_fg_ready_shaders">Ready · shaders: </string>

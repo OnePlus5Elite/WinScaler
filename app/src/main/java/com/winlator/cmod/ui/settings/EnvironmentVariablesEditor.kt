@@ -36,7 +36,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
@@ -55,9 +54,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -140,6 +141,7 @@ fun EnvironmentVariablesEditor(
         mutableStateListOf<EditableEnvVariable>().apply { addAll(parseEnvironmentVariables(value)) }
     }
     var addOpen by remember { mutableStateOf(false) }
+    var pendingRemoval by rememberSaveable { mutableStateOf<String?>(null) }
 
     fun commit() = onChanged(serializeEnvironmentVariables(rows))
 
@@ -166,12 +168,7 @@ fun EnvironmentVariablesEditor(
                             }
                             commit()
                         },
-                        onRemove = if (index in rows.indices) ({
-                            if (index in rows.indices) {
-                                rows.removeAt(index)
-                                commit()
-                            }
-                        }) else null
+                        onNameClick = if (index in rows.indices) ({ pendingRemoval = row.name }) else null
                     )
                     if (index != visibleRows.lastIndex) SettingsDivider()
                 }
@@ -191,6 +188,26 @@ fun EnvironmentVariablesEditor(
         }
     }
 
+    pendingRemoval?.let { name ->
+        AlertDialog(
+            onDismissRequest = { pendingRemoval = null },
+            title = { Text(uiStr(R.string.l_env_remove_variable, name)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    val index = rows.indexOfFirst { it.name == name }
+                    if (index >= 0) {
+                        rows.removeAt(index)
+                        commit()
+                    }
+                    pendingRemoval = null
+                }) { Text(uiStr(R.string.l_ctr_remove)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingRemoval = null }) { Text(uiStr(R.string.l_qm_cancel)) }
+            }
+        )
+    }
+
     if (addOpen) {
         AddEnvironmentVariableDialog(
             existing = visibleRows.map { it.name }.toSet(),
@@ -208,22 +225,18 @@ fun EnvironmentVariablesEditor(
 private fun EnvironmentVariableRow(
     row: EditableEnvVariable,
     onValue: (String) -> Unit,
-    onRemove: (() -> Unit)?
+    onNameClick: (() -> Unit)?
 ) {
     val spec = environmentVariableSpec(row)
     Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
         Row(
-            Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp),
+            Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(row.name, modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+            val nameAction = if (onNameClick != null) Modifier.clickable(role = Role.Button, onClick = onNameClick) else Modifier
+            Text(row.name, modifier = Modifier.weight(1f).then(nameAction), fontWeight = FontWeight.SemiBold)
             if (spec.kind == EnvValueKind.CHECKBOX) {
                 EnvironmentVariableSwitch(row.name, row.value, spec.options, onValue)
-            }
-            if (onRemove != null) {
-                IconButton(onClick = onRemove) { Icon(Icons.Outlined.DeleteOutline, uiStr(R.string.l_ctr_remove)) }
-            } else {
-                Spacer(Modifier.size(12.dp))
             }
         }
         when (spec.kind) {

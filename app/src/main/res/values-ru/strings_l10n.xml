@@ -783,6 +783,7 @@
     <string name="l_dl_installing">Установка…</string>
     <string name="l_dl_connecting">Подключение…</string>
     <string name="l_env_no_environment_variables_added">Переменные окружения не добавлены.</string>
+    <string name="l_env_remove_variable">Удалить переменную %1$s?</string>
     <string name="l_env_select_values">Выберите значения</string>
     <string name="l_fg_found_1_s_lossless_dll_2">Найден %1$s/Lossless.dll · %2$s</string>
     <string name="l_fg_ready_shaders">Готов · шейдеры: </string>
