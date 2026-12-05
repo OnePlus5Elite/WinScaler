@@ -29,7 +29,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -37,7 +36,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -486,23 +484,12 @@ private fun AddEnvironmentVariableDialog(
             showCloseButtonInSideSheet = false,
             minimumSideHeightForInput = 200.dp
         ) {
-            BoxWithConstraints(Modifier.fillMaxHeight().imePadding().padding(horizontal = 16.dp)) {
-                val compact = maxHeight < 160.dp
-                val actions: @Composable () -> Unit = {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        cancel()
-                        confirm()
-                    }
-                }
-                Column {
-                    if (!compact) {
-                        Text(title, Modifier.padding(vertical = 10.dp), style = MaterialTheme.typography.titleMedium)
-                    }
-                    SequentialScrollColumn(Modifier.weight(1f, fill = false)) {
-                        form()
-                        if (compact) actions()
-                    }
-                    if (!compact) actions()
+            SequentialScrollColumn(Modifier.fillMaxHeight().padding(horizontal = 16.dp)) {
+                Text(title, Modifier.padding(vertical = 10.dp), style = MaterialTheme.typography.titleMedium)
+                form()
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    cancel()
+                    confirm()
                 }
             }
         }

@@ -66,13 +66,17 @@ public final class AppWindowMode {
     }
 
     public static void installContentInsets(View content, boolean extendIntoLandscapeCutout) {
+        installContentInsets(content, extendIntoLandscapeCutout, true);
+    }
+
+    public static void installContentInsets(View content, boolean extendIntoLandscapeCutout, boolean handleIme) {
         ViewCompat.setOnApplyWindowInsetsListener(content, new OnApplyWindowInsetsListener() {
             private Insets lastImeInsets = Insets.NONE;
 
             @Override
             public WindowInsetsCompat onApplyWindowInsets(View view, WindowInsetsCompat insets) {
                 // The shade can take focus without changing the app window or its keyboard.
-                if (view.hasWindowFocus()) lastImeInsets = insets.getInsets(WindowInsetsCompat.Type.ime());
+                if (handleIme && view.hasWindowFocus()) lastImeInsets = insets.getInsets(WindowInsetsCompat.Type.ime());
                 Insets navigation = isFullscreen(view.getContext()) ? Insets.NONE
                         : insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.navigationBars());
                 Insets cutout = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.displayCutout());
@@ -90,7 +94,7 @@ public final class AppWindowMode {
                         | WindowInsetsCompat.Type.displayCutout();
                 return new WindowInsetsCompat.Builder(insets)
                         .setDisplayCutout(null)
-                        .setInsets(handled | WindowInsetsCompat.Type.ime(), Insets.NONE)
+                        .setInsets(handleIme ? handled | WindowInsetsCompat.Type.ime() : handled, Insets.NONE)
                         .setInsetsIgnoringVisibility(handled, Insets.NONE)
                         .build();
             }

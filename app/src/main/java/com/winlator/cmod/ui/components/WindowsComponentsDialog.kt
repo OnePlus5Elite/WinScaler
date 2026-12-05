@@ -6,6 +6,7 @@ import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.res.Configuration
 import android.widget.Toast
 import androidx.activity.ComponentDialog
 import androidx.compose.foundation.BorderStroke
@@ -55,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -77,7 +79,6 @@ import com.winlator.cmod.components.GameImports
 import com.winlator.cmod.components.OfflineComponentInstaller
 import com.winlator.cmod.components.PrefixInstalledDetector
 import com.winlator.cmod.container.Container
-import com.winlator.cmod.ui.settings.rememberEditorLandscape
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -166,7 +167,7 @@ object WindowsComponentsDialog {
             .filterIsInstance<LifecycleOwner>().firstOrNull() ?: dialog
         dialog.showEdgeToEdge(transparentBackground = true) {
             val current by activeInstall.collectAsState()
-            val landscape = rememberEditorLandscape()
+            val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
             val sheetContent: @Composable () -> Unit = {
                 MotionSheetContent(
                     onDismissRequest = dialog::dismiss,
@@ -189,10 +190,10 @@ object WindowsComponentsDialog {
                     val topLimit = (maxHeight - 132.dp).coerceAtLeast(0.dp)
                     Box(
                         Modifier.align(Alignment.TopEnd).width(width).fillMaxHeight()
-                            .padding(top = top.coerceIn(0.dp, topLimit), bottom = if (maxHeight < 132.dp) 0.dp else 8.dp)
+                            .padding(top = top.coerceIn(0.dp, topLimit), bottom = 8.dp)
                     ) { sheetContent() }
                 }
-            } else sheetContent()
+            } else Box(Modifier.fillMaxSize().imePadding()) { sheetContent() }
         }
     }
 }

@@ -49,7 +49,8 @@ internal fun ComponentDialog.showEdgeToEdge(transparentBackground: Boolean = fal
         },
         FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     )
-    AppWindowMode.installContentInsets(root, true)
+    // The Compose panel uses the animated IME inset itself.
+    AppWindowMode.installContentInsets(root, true, false)
     setContentView(root)
     dialogWindow.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
     dialogWindow.decorView.viewTreeObserver.addOnWindowFocusChangeListener { hasFocus ->
