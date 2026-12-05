@@ -21,6 +21,7 @@ import java.util.UUID;
 
 public class Shortcut {
     public static final String WINE_VERSION = "wineVersion";
+    public static final String RECORD_ID = "recordId";
     public final Container container;
     public final String name;
     public final String desktopName;
@@ -147,6 +148,58 @@ public class Shortcut {
 
     public String getExtra(String name) { return getExtra(name, ""); }
 
+    public String getRecordId() { return getExtra(RECORD_ID); }
+
+    /**
+     * Persists the library record ID without rewriting or normalizing the rest of the desktop file.
+     */
+    public boolean setRecordId(String recordId) {
+        if (recordId == null || recordId.isEmpty() || !file.getName().endsWith(".desktop")) return false;
+
+        ArrayList<String> lines = FileUtils.readLines(file);
+        ArrayList<String> updated = new ArrayList<>(lines.size() + 2);
+        String section = "";
+        boolean recordWritten = false;
+        boolean extraSectionFound = false;
+
+        for (String line : lines) {
+            String trimmed = line.trim();
+            if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+                if (section.equals("Extra Data") && !recordWritten) {
+                    updated.add(RECORD_ID + "=" + recordId);
+                    recordWritten = true;
+                }
+                section = trimmed.substring(1, trimmed.length() - 1);
+                if (section.equals("Extra Data")) extraSectionFound = true;
+                updated.add(line);
+                continue;
+            }
+
+            if (section.equals("Extra Data") && trimmed.startsWith(RECORD_ID + "=")) {
+                if (!recordWritten) {
+                    updated.add(RECORD_ID + "=" + recordId);
+                    recordWritten = true;
+                }
+                continue;
+            }
+            updated.add(line);
+        }
+
+        if (section.equals("Extra Data") && !recordWritten) {
+            updated.add(RECORD_ID + "=" + recordId);
+            recordWritten = true;
+        }
+        if (!extraSectionFound) {
+            if (!updated.isEmpty() && !updated.get(updated.size() - 1).isEmpty()) updated.add("");
+            updated.add("[Extra Data]");
+            updated.add(RECORD_ID + "=" + recordId);
+        }
+
+        if (!FileUtils.writeString(file, String.join("\n", updated) + "\n")) return false;
+        putExtra(RECORD_ID, recordId);
+        return true;
+    }
+
     public String getWineVersion() {
         String version = getExtra(WINE_VERSION);
         return version.isEmpty() ? container.getWineVersion() : version;
@@ -176,28 +229,63 @@ public class Shortcut {
     }
 
     public void saveData() {
-        String content = "[Desktop Entry]\n";
-        for (String line : FileUtils.readLines(file)) {
-            if (line.contains("[Extra Data]")) break;
-            if (!line.contains("[Desktop Entry]") && !line.isEmpty()) content += line + "\n";
-        }
+        if (!file.getName().endsWith(".desktop")) return;
 
-        if (extraData.length() > 0) {
-            content += "\n[Extra Data]\n";
-            Iterator<String> keys = extraData.keys();
-            while (keys.hasNext()) {
-                String key = keys.next();
-                try {
-                    content += key + "=" + extraData.getString(key) + "\n";
-                } catch (JSONException e) {}
+        ArrayList<String> lines = FileUtils.readLines(file);
+        ArrayList<String> updated = new ArrayList<>(lines.size() + extraData.length() + 2);
+        String section = "";
+        java.util.HashSet<String> writtenKeys = new java.util.HashSet<>();
+        boolean extraSectionFound = false;
+
+        for (String line : lines) {
+            String trimmed = line.trim();
+            if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+                if (section.equals("Extra Data")) appendMissingExtraData(updated, writtenKeys);
+                section = trimmed.substring(1, trimmed.length() - 1);
+                if (section.equals("Extra Data")) extraSectionFound = true;
+                updated.add(line);
+                continue;
             }
+
+            if (section.equals("Extra Data")) {
+                int separator = line.indexOf('=');
+                if (separator > 0) {
+                    String key = line.substring(0, separator).trim();
+                    if (extraData.has(key)) {
+                        if (writtenKeys.add(key)) {
+                            try {
+                                updated.add(key + "=" + extraData.getString(key));
+                            } catch (JSONException e) {
+                                updated.add(line);
+                            }
+                        }
+                        continue;
+                    }
+                    continue;
+                }
+            }
+            updated.add(line);
         }
 
-        if (!file.getName().endsWith(".desktop")) {
-            return;
+        if (section.equals("Extra Data")) appendMissingExtraData(updated, writtenKeys);
+        else if (!extraSectionFound && extraData.length() > 0) {
+            if (!updated.isEmpty() && !updated.get(updated.size() - 1).isEmpty()) updated.add("");
+            updated.add("[Extra Data]");
+            appendMissingExtraData(updated, writtenKeys);
         }
 
-        FileUtils.writeString(file, content);
+        FileUtils.writeString(file, String.join("\n", updated) + "\n");
+    }
+
+    private void appendMissingExtraData(ArrayList<String> lines, java.util.Set<String> writtenKeys) {
+        Iterator<String> keys = extraData.keys();
+        while (keys.hasNext()) {
+            String key = keys.next();
+            if (!writtenKeys.add(key)) continue;
+            try {
+                lines.add(key + "=" + extraData.getString(key));
+            } catch (JSONException ignored) {}
+        }
     }
 
     /**

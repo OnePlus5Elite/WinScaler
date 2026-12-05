@@ -23,6 +23,9 @@ import org.json.JSONObject;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.Executors;
 
 public class ContainerManager {
@@ -233,11 +236,17 @@ public class ContainerManager {
 
     public ArrayList<Shortcut> loadShortcuts() {
         ArrayList<Shortcut> shortcuts = new ArrayList<>();
-        for (Container container : containers) {
+        ArrayList<Container> orderedContainers = new ArrayList<>(containers);
+        orderedContainers.sort(Comparator.comparingInt(container -> container.id));
+        for (Container container : orderedContainers) {
             loadContainerShortcuts(container, shortcuts);
         }
 
-        shortcuts.sort(Comparator.comparing(a -> a.name));
+        shortcuts.sort(Comparator.comparing((Shortcut shortcut) -> shortcut.file.getAbsolutePath()));
+        migrateShortcutRecordIds(shortcuts);
+        for (Shortcut shortcut : shortcuts) shortcut.pinWineVersion();
+        shortcuts.sort(Comparator.comparing((Shortcut shortcut) -> shortcut.name)
+                .thenComparing(shortcut -> shortcut.file.getAbsolutePath()));
         return shortcuts;
     }
 
@@ -248,10 +257,37 @@ public class ContainerManager {
             if (!desktop.isFile()) MSLink.createDesktopFile(link, context);
         }
         File[] files = container.getDesktopDir().listFiles((dir, name) -> name.endsWith(".desktop"));
+        if (files != null) {
+            java.util.Arrays.sort(files, Comparator.comparing(File::getAbsolutePath));
+        }
         if (files != null) for (File file : files) {
             Shortcut shortcut = new Shortcut(container, file);
-            shortcut.pinWineVersion();
             shortcuts.add(shortcut);
+        }
+    }
+
+    private void migrateShortcutRecordIds(ArrayList<Shortcut> shortcuts) {
+        Set<String> usedIds = new HashSet<>();
+        for (Shortcut shortcut : shortcuts) {
+            String recordId = shortcut.getRecordId();
+            if (isCanonicalUuid(recordId) && usedIds.add(recordId.toLowerCase(java.util.Locale.ROOT))) continue;
+
+            String newId;
+            do {
+                newId = UUID.randomUUID().toString();
+            } while (!usedIds.add(newId));
+            if (!shortcut.setRecordId(newId)) {
+                Log.e("ContainerManager", "Unable to persist recordId for " + shortcut.file.getAbsolutePath());
+            }
+        }
+    }
+
+    private boolean isCanonicalUuid(String value) {
+        if (value == null) return false;
+        try {
+            return UUID.fromString(value).toString().equalsIgnoreCase(value);
+        } catch (IllegalArgumentException e) {
+            return false;
         }
     }
 
