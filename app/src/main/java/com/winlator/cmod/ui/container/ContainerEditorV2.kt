@@ -127,6 +127,7 @@ import com.winlator.cmod.ui.settings.WineRuntimeOption
 import com.winlator.cmod.ui.settings.cleanContainerEnvironment
 import com.winlator.cmod.ui.settings.envPut
 import com.winlator.cmod.ui.settings.envValue
+import com.winlator.cmod.ui.settings.fexDiskCacheDefault
 import com.winlator.cmod.ui.settings.installAdrenoDriver
 import com.winlator.cmod.ui.settings.installRuntimeComponent
 import com.winlator.cmod.ui.settings.installWineRuntimeComponent
@@ -1247,7 +1248,11 @@ private fun ContainerCategoryV2(
                 SettingsDivider()
                 SettingSyncChoice(s.envVars) { s.setEnvironment(it) }
             }
-            EnvironmentVariablesEditor(cleanContainerEnvironment(s.envVars, keepTurnipDebug = true), onChanged = { s.setEnvironment(it) })
+            EnvironmentVariablesEditor(
+                cleanContainerEnvironment(s.envVars, keepTurnipDebug = true),
+                onChanged = s::setEnvironment,
+                fexDiskCacheDefault = fexDiskCacheDefault(context, s.fexVersion.takeIf { arm64 }, s.fexPreset)
+            )
             SettingsCard {
                 containerComponentRowsV2.forEachIndexed { index, (key, label) ->
                     val entries = listOf("Builtin (Wine)", "Native (Windows)")

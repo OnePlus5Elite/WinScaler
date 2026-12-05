@@ -27,6 +27,7 @@ import com.winlator.cmod.core.WineInfo;
 import com.winlator.cmod.fexcore.FEXCoreManager;
 import com.winlator.cmod.fexcore.FEXCorePreset;
 import com.winlator.cmod.fexcore.FEXCorePresetManager;
+import com.winlator.cmod.fexcore.FexDiskCache;
 import com.winlator.cmod.xconnector.UnixSocketConfig;
 import com.winlator.cmod.xenvironment.EnvironmentComponent;
 import com.winlator.cmod.xenvironment.ImageFs;
@@ -163,7 +164,7 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
         }
     }
 
-    private void extractEmulatorsDlls() {;
+    private String extractEmulatorsDlls() {
         Context context = environment.getContext();
         File rootDir = environment.getImageFs().getRootDir();
         File system32dir = new File(rootDir + "/home/xuser/.wine/drive_c/windows/system32");
@@ -217,6 +218,7 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
                 && (!"2611-unixlibs".equals(container.getExtra("fexcoreBundledRevision"))
                 || !new File(unixlibDir, "libarm64ecfex.so").isFile()
                 || !new File(unixlibDir, "libwow64fex.so").isFile());
+        boolean fexcoreReady = true;
         if (!fexcoreVersion.equals(container.getExtra("fexcoreVersion")) || fexcoreFilesMissing || bundledUnixlibsMissing) {
             if (fexcoreFilesMissing) {
                 Log.w("GuestProgramLauncherComponent",
@@ -234,6 +236,7 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
                 containerDataChanged = true;
             } else {
                 Log.e("GuestProgramLauncherComponent", "Unable to apply FEXCore version " + fexcoreVersion);
+                fexcoreReady = false;
             }
         }
         // The FEX unixlib slot (usr/lib/wine/aarch64-unix) is shared by every container, and Proton
@@ -249,6 +252,7 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
             }
         }
         if (containerDataChanged) container.saveData();
+        return fexcoreReady ? fexcoreVersion : "";
     }
 
     /** Whether an installed FEXCore package brings its own unixlib (.so) besides the DLLs. */
@@ -270,12 +274,13 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
     @Override
     public void start() {
         synchronized (lock) {
+            String fexcoreVersion = "";
             if (wineInfo.isArm64EC())
-                extractEmulatorsDlls();
+                fexcoreVersion = extractEmulatorsDlls();
             else
                 extractBox64Files();
             checkDependencies();
-            pid = execGuestProgram();
+            pid = execGuestProgram(fexcoreVersion);
         }
     }
 
@@ -457,7 +462,7 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
     private String waylandRuntimeDir = null;
     public void setWaylandRuntimeDir(String dir) { this.waylandRuntimeDir = dir; }
 
-    private int execGuestProgram() {
+    private int execGuestProgram(String fexcoreVersion) {
         Context context = environment.getContext();
         ImageFs imageFs = environment.getImageFs();
         File rootDir = imageFs.getRootDir();
@@ -649,6 +654,9 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
         
         if (this.envVars != null) {
             execEnvVars.putAll(this.envVars);
+        }
+        if (FexDiskCache.supports(fexcoreVersion) && !execEnvVars.has(FexDiskCache.VARIABLE)) {
+            execEnvVars.put(FexDiskCache.VARIABLE, FexDiskCache.DEFAULT_VALUE);
         }
         prepareGtaClock(execEnvVars, nativeLibDir, imageFs);
         Log.d("GuestLauncher", "Final LD_PRELOAD: " + execEnvVars.get("LD_PRELOAD"));

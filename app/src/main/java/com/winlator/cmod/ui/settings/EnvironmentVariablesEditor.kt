@@ -5,6 +5,9 @@ import com.winlator.cmod.ui.MotionKind
 import com.winlator.cmod.ui.components.MotionDialog
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
+import com.winlator.cmod.fexcore.FEXCorePresetManager
+import com.winlator.cmod.fexcore.FexDiskCache
+import android.content.Context
 import android.view.Gravity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -43,6 +46,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
@@ -54,6 +58,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -67,6 +73,8 @@ data class EnvVariableSpec(
 
 data class EditableEnvVariable(val name: String, val value: String)
 
+private const val VKD3D_SHADER_MODEL = "VKD3D_SHADER_MODEL"
+
 val knownEnvironmentVariables = listOf(
     EnvVariableSpec("ZINK_DESCRIPTORS", EnvValueKind.SELECT, listOf("auto", "lazy", "cached", "notemplates")),
     EnvVariableSpec("ZINK_DEBUG", EnvValueKind.MULTI, listOf("nir", "spirv", "tgsi", "validation", "sync", "compact", "noreorder")),
@@ -78,7 +86,8 @@ val knownEnvironmentVariables = listOf(
     EnvVariableSpec("DXVK_HUD", EnvValueKind.MULTI, listOf("scale=0.5", "scale=0.7", "opacity=0.5", "opacity=0.7", "devinfo", "fps", "frametimes", "submissions", "drawcalls", "pipelines", "descriptors", "memory", "gpuload", "version", "api", "cs", "compiler", "samplers")),
     EnvVariableSpec("DXVK_DISABLE_TIMELINE_SEMAPHORES", EnvValueKind.CHECKBOX, listOf("0", "1")),
     EnvVariableSpec("MESA_EXTENSION_MAX_YEAR", EnvValueKind.TEXT),
-    EnvVariableSpec("VKD3D_SHADER_MODEL", EnvValueKind.TEXT),
+    EnvVariableSpec(VKD3D_SHADER_MODEL, EnvValueKind.SELECT, listOf("5_1") + (0..9).map { "6_$it" }),
+    EnvVariableSpec(FexDiskCache.VARIABLE, EnvValueKind.CHECKBOX, listOf("0", "1")),
     EnvVariableSpec("WRAPPER_BLIT", EnvValueKind.TEXT),
     EnvVariableSpec("FD_DEV_FEATURES", EnvValueKind.TEXT),
     EnvVariableSpec("IR3_SHADER_DEBUG", EnvValueKind.MULTI, listOf("nouboopt", "nopreamble", "noearlypreamble", "nofp16", "nocache", "spillall", "fullsync", "fullnop", "nodescprefetch", "expandrpt", "noaliastex", "noaliasrt")),
@@ -91,6 +100,22 @@ val knownEnvironmentVariables = listOf(
     EnvVariableSpec("WINE_LARGE_ADDRESS_AWARE", EnvValueKind.CHECKBOX, listOf("0", "1")),
     EnvVariableSpec("WINEDLLOVERRIDES", EnvValueKind.TEXT)
 )
+
+private fun environmentVariableSpec(row: EditableEnvVariable): EnvVariableSpec =
+    knownEnvironmentVariables.firstOrNull { it.name == row.name }
+        ?: when (row.value.lowercase()) {
+            "0", "1" -> EnvVariableSpec(row.name, EnvValueKind.CHECKBOX, listOf("0", "1"))
+            "true", "false" -> EnvVariableSpec(row.name, EnvValueKind.CHECKBOX, listOf("false", "true"))
+            else -> EnvVariableSpec(row.name, EnvValueKind.TEXT)
+        }
+
+internal fun fexDiskCacheDefault(context: Context, version: String?, preset: String, inherited: String = ""): String? {
+    if (!FexDiskCache.supports(version)) return null
+    val key = FexDiskCache.VARIABLE
+    envValue(inherited, key)?.let { return it }
+    val presetEnvironment = FEXCorePresetManager.getEnvVars(context, preset)
+    return if (presetEnvironment.has(key)) presetEnvironment.get(key) else FexDiskCache.DEFAULT_VALUE
+}
 
 fun parseEnvironmentVariables(raw: String): List<EditableEnvVariable> {
     if (raw.isBlank()) return emptyList()
@@ -108,7 +133,8 @@ fun serializeEnvironmentVariables(rows: List<EditableEnvVariable>): String = row
 fun EnvironmentVariablesEditor(
     value: String,
     onChanged: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    fexDiskCacheDefault: String? = null
 ) {
     val rows = remember(value) {
         mutableStateListOf<EditableEnvVariable>().apply { addAll(parseEnvironmentVariables(value)) }
@@ -117,32 +143,37 @@ fun EnvironmentVariablesEditor(
 
     fun commit() = onChanged(serializeEnvironmentVariables(rows))
 
+    val defaultRow = fexDiskCacheDefault?.takeIf { rows.none { row -> row.name == FexDiskCache.VARIABLE } }
+        ?.let { EditableEnvVariable(FexDiskCache.VARIABLE, it) }
+    val visibleRows = rows + listOfNotNull(defaultRow)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SettingsCard {
-            if (rows.isEmpty()) {
+            if (visibleRows.isEmpty()) {
                 Text(
                     uiStr(R.string.l_env_no_environment_variables_added),
                     modifier = Modifier.padding(14.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
-                rows.forEachIndexed { index, row ->
+                visibleRows.forEachIndexed { index, row ->
                     EnvironmentVariableRow(
                         row = row,
                         onValue = { newValue ->
                             if (index in rows.indices) {
                                 rows[index] = row.copy(value = newValue)
-                                commit()
+                            } else {
+                                rows.add(row.copy(value = newValue))
                             }
+                            commit()
                         },
-                        onRemove = {
+                        onRemove = if (index in rows.indices) ({
                             if (index in rows.indices) {
                                 rows.removeAt(index)
                                 commit()
                             }
-                        }
+                        }) else null
                     )
-                    if (index != rows.lastIndex) SettingsDivider()
+                    if (index != visibleRows.lastIndex) SettingsDivider()
                 }
             }
             SettingsDivider()
@@ -162,7 +193,7 @@ fun EnvironmentVariablesEditor(
 
     if (addOpen) {
         AddEnvironmentVariableDialog(
-            existing = rows.map { it.name }.toSet(),
+            existing = visibleRows.map { it.name }.toSet(),
             onDismiss = { addOpen = false },
             onAdd = { name, initial ->
                 rows.add(EditableEnvVariable(name, initial))
@@ -177,31 +208,29 @@ fun EnvironmentVariablesEditor(
 private fun EnvironmentVariableRow(
     row: EditableEnvVariable,
     onValue: (String) -> Unit,
-    onRemove: () -> Unit
+    onRemove: (() -> Unit)?
 ) {
-    val spec = knownEnvironmentVariables.firstOrNull { it.name == row.name }
-        ?: EnvVariableSpec(row.name, EnvValueKind.TEXT)
+    val spec = environmentVariableSpec(row)
     Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
         Row(
             Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(row.name, modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-            IconButton(onClick = onRemove) { Icon(Icons.Outlined.DeleteOutline, uiStr(R.string.l_ctr_remove)) }
+            if (spec.kind == EnvValueKind.CHECKBOX) {
+                EnvironmentVariableSwitch(row.name, row.value, spec.options, onValue)
+            }
+            if (onRemove != null) {
+                IconButton(onClick = onRemove) { Icon(Icons.Outlined.DeleteOutline, uiStr(R.string.l_ctr_remove)) }
+            } else {
+                Spacer(Modifier.size(12.dp))
+            }
         }
         when (spec.kind) {
-            EnvValueKind.CHECKBOX -> {
-                val off = spec.options.getOrElse(0) { "0" }
-                val on = spec.options.getOrElse(1) { "1" }
-                SettingToggle(
-                    label = if (row.value == on) on else off,
-                    checked = row.value == on,
-                    onChanged = { onValue(if (it) on else off) }
-                )
-            }
+            EnvValueKind.CHECKBOX -> Unit
             EnvValueKind.SELECT -> SettingChoice(
                 label = "Value",
-                selected = row.value.ifBlank { spec.options.firstOrNull().orEmpty() },
+                selected = row.value.ifBlank { uiStr(R.string.l_ed_choose) },
                 entries = spec.options
             ) { onValue(it) }
             EnvValueKind.MULTI -> MultiEnvironmentChoice(spec.options, row.value, onValue)
@@ -209,6 +238,16 @@ private fun EnvironmentVariableRow(
             EnvValueKind.TEXT -> SettingText("Value", row.value, onChanged = onValue)
         }
     }
+}
+
+@Composable
+private fun EnvironmentVariableSwitch(name: String, value: String, options: List<String>, onValue: (String) -> Unit) {
+    val (off, on) = options
+    Switch(
+        checked = value.equals(on, ignoreCase = true),
+        onCheckedChange = { onValue(if (it) on else off) },
+        modifier = Modifier.semantics { contentDescription = name }
+    )
 }
 
 @Composable
@@ -279,10 +318,13 @@ private fun AddEnvironmentVariableDialog(
     val cleanName = name.trim().replace(" ", "").substringBefore('=')
     val duplicate = cleanName.isNotEmpty() && cleanName in existing
     val spec = knownEnvironmentVariables.firstOrNull { it.name == cleanName }
+    val shaderModels = spec?.takeIf { it.name == VKD3D_SHADER_MODEL }?.options
     val suggestions = knownEnvironmentVariables
-        .filter { it.name !in existing && (cleanName.isEmpty() || it.name.contains(cleanName, ignoreCase = true)) }
-    val canAdd = cleanName.isNotEmpty() && !duplicate
-    val optionsHint = spec?.options?.takeIf { it.isNotEmpty() }
+        .filter { it.name != FexDiskCache.VARIABLE && it.name !in existing && it.name.contains(cleanName, ignoreCase = true) }
+    val canAdd = cleanName.isNotEmpty() && !duplicate &&
+        (shaderModels == null || value in shaderModels)
+    val optionsHint = spec?.takeUnless { it.kind == EnvValueKind.CHECKBOX || it.name == VKD3D_SHADER_MODEL }
+        ?.options?.takeIf { it.isNotEmpty() }
         ?.let { uiStr(R.string.env_add_options, it.joinToString(", ")) }
 
     MotionDialog(
@@ -296,11 +338,13 @@ private fun AddEnvironmentVariableDialog(
                 enabled = canAdd,
                 onClick = {
                     val typed = value.trim().replace(" ", "")
-                    val initial = typed.ifEmpty {
-                        when (spec?.kind) {
-                            EnvValueKind.CHECKBOX, EnvValueKind.SELECT -> spec.options.firstOrNull().orEmpty()
-                            else -> ""
+                    val initial = when (spec?.kind) {
+                        EnvValueKind.CHECKBOX -> {
+                            val (off, on) = spec.options
+                            if (typed.equals(on, ignoreCase = true)) on else off
                         }
+                        EnvValueKind.SELECT -> typed.ifEmpty { spec.options.firstOrNull().orEmpty() }
+                        else -> typed
                     }
                     onAdd(cleanName, initial)
                 }
@@ -374,15 +418,30 @@ private fun AddEnvironmentVariableDialog(
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                OutlinedTextField(
-                    value = value,
-                    onValueChange = { value = it },
-                    label = { Text(uiStr(R.string.l_lbl_value)) },
-                    singleLine = true,
-                    supportingText = if (optionsHint != null) ({ Text(optionsHint) }) else null,
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
+                when {
+                    spec?.kind == EnvValueKind.CHECKBOX -> Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(uiStr(R.string.l_lbl_value), Modifier.weight(1f))
+                        EnvironmentVariableSwitch(cleanName, value, spec.options) { value = it }
+                    }
+                    shaderModels != null -> SettingChoice(
+                        label = "Value",
+                        selected = value.takeIf { it in shaderModels } ?: uiStr(R.string.l_ed_choose),
+                        entries = shaderModels,
+                        inline = true
+                    ) { value = it }
+                    else -> OutlinedTextField(
+                        value = value,
+                        onValueChange = { value = it },
+                        label = { Text(uiStr(R.string.l_lbl_value)) },
+                        singleLine = true,
+                        supportingText = if (optionsHint != null) ({ Text(optionsHint) }) else null,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
     }
 }

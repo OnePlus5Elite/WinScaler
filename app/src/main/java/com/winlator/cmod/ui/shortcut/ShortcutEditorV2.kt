@@ -130,6 +130,7 @@ import com.winlator.cmod.ui.settings.SettingsDivider
 import com.winlator.cmod.ui.settings.WineRuntimeOption
 import com.winlator.cmod.ui.settings.envPut
 import com.winlator.cmod.ui.settings.envValue
+import com.winlator.cmod.ui.settings.fexDiskCacheDefault
 import com.winlator.cmod.ui.settings.installAdrenoDriver
 import com.winlator.cmod.ui.settings.installRuntimeComponent
 import com.winlator.cmod.ui.settings.installWineRuntimeComponent
@@ -1138,7 +1139,11 @@ private fun ShortcutCategoryV2(
             ExecArgumentsEditorV2(s.execArgs) {
                 s.execArgs = it; s.extra("execArgs", it.ifBlank { null })
             }
-            EnvironmentVariablesEditor(s.envVars, onChanged = { s.setEnvironment(it) })
+            EnvironmentVariablesEditor(
+                s.envVars,
+                onChanged = s::setEnvironment,
+                fexDiskCacheDefault = fexDiskCacheDefault(context, s.fexVersion.takeIf { s.arm64 }, s.fexPreset, s.container.envVars)
+            )
             ProgramDllOverridesCard(s.shortcut)
             SettingsCard {
                 shortcutComponentRowsV2.forEachIndexed { index, (key, label) ->
