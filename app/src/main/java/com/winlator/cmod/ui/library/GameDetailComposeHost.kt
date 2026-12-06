@@ -95,6 +95,7 @@ interface GameDetailCallbacks {
     fun onRemove()
     fun onPresets() {}
     fun onComponents() {}
+    fun onInstallOptiScaler() {}
 }
 
 /**
@@ -204,7 +205,10 @@ private fun LandscapeDetail(title: String, subtitle: String, artwork: Bitmap?, f
                     }
                     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TileAction(Icons.Outlined.Extension, uiStr(R.string.l_gd_components), Modifier.weight(1f), callbacks::onComponents)
+                        TileAction(Icons.Outlined.Extension, uiStr(R.string.l_os_install), Modifier.weight(1f), callbacks::onInstallOptiScaler)
                         TileAction(Icons.Outlined.Folder, uiStr(R.string.l_lib_game_folder), Modifier.weight(1f), callbacks::onGameFolder)
+                    }
+                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TileAction(Icons.Outlined.DeleteOutline, uiStr(R.string.l_ctr_remove), Modifier.weight(1f), callbacks::onRemove, true)
                     }
                 }
@@ -236,6 +240,7 @@ private fun PortraitDetail(title: String, subtitle: String, artwork: Bitmap?, fa
             DetailAction(Icons.Outlined.Dns, uiStr(R.string.l_lib_enter_container), callbacks::onArguments)
             DetailAction(Icons.Outlined.Public, uiStr(R.string.l_lib_community_presets), callbacks::onPresets)
             DetailAction(Icons.Outlined.Extension, uiStr(R.string.l_lib_windows_components), callbacks::onComponents)
+            DetailAction(Icons.Outlined.Extension, uiStr(R.string.l_os_install), callbacks::onInstallOptiScaler)
             DetailAction(Icons.Outlined.Folder, uiStr(R.string.l_lib_game_folder), callbacks::onGameFolder)
             DetailAction(Icons.Outlined.DeleteOutline, uiStr(R.string.l_ctr_remove), callbacks::onRemove, true)
             Spacer(Modifier.height(bottomNavigationContentInset()))

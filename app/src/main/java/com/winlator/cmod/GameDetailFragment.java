@@ -126,6 +126,11 @@ public class GameDetailFragment extends Fragment {
                     }
 
                     @Override
+                    public void onInstallOptiScaler() {
+                        OptiScalerUi.showInstallDialog(GameDetailFragment.this, shortcut);
+                    }
+
+                    @Override
                     public void onRemove() {
                         android.content.Context ctx = requireContext();
                         com.winlator.cmod.store.ShortcutRemoval.ask(ctx, shortcut, () -> {

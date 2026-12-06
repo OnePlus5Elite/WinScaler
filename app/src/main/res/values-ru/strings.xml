@@ -424,4 +424,37 @@
     <string name="chord_add">+ Сочетание кнопок</string>
     <string name="chord_press_first">Нажмите кнопку, которую нужно держать</string>
     <string name="chord_press_second">Теперь нажмите кнопку, которая сработает вместе с %1$s</string>
+
+    <!-- OptiScaler -->
+    <string name="l_os_title">OptiScaler</string>
+    <string name="l_os_download">Скачать OptiScaler</string>
+    <string name="l_os_download_desc">Скачать релиз OptiScaler v0.9.5 с GitHub</string>
+    <string name="l_os_open_release">Открыть страницу релиза</string>
+    <string name="l_os_pick_package">Выбрать скачанный архив</string>
+    <string name="l_os_package">Пакет: %1$s</string>
+    <string name="l_os_no_package">Пакет не выбран (скачайте или выберите архив .zip)</string>
+    <string name="l_os_howto_title">Как установить</string>
+    <string name="l_os_howto">1. Добавьте .exe игры в библиотеку.\n2. Скачайте OptiScaler (кнопка выше) и при необходимости выберите скачанный архив.\n3. В карточке игры откройте меню и нажмите «Установить OptiScaler».\n4. Выберите режим установки (автоматически или вручную).\n5. Запустите игру через контейнер и настройте OptiScaler в игре.</string>
+    <string name="l_os_install">Установить OptiScaler</string>
+    <string name="l_os_install_title">Установка OptiScaler</string>
+    <string name="l_os_install_mode">Выберите способ установки для «%1$s»</string>
+    <string name="l_os_mode_auto">Автоматически</string>
+    <string name="l_os_mode_manual">Вручную</string>
+    <string name="l_os_no_exe">Не найден .exe игры. Проверьте путь к ярлыку.</string>
+    <string name="l_os_no_folder">Не удалось найти папку игры.</string>
+    <string name="l_os_already_installed">OptiScaler уже установлен в папке игры. Что сделать?</string>
+    <string name="l_os_reinstall">Переустановить</string>
+    <string name="l_os_remove">Удалить</string>
+    <string name="l_os_remove_done">Файлы OptiScaler удалены</string>
+    <string name="l_os_remove_failed">Не удалось удалить некоторые файлы OptiScaler</string>
+    <string name="l_os_installing">Установка OptiScaler…</string>
+    <string name="l_os_installed">OptiScaler установлен в: %1$s</string>
+    <string name="l_os_install_failed">Ошибка установки: %1$s</string>
+    <string name="l_os_manual_title">Ручная установка</string>
+    <string name="l_os_manual_msg">Скопируйте файлы OptiScaler в папку игры:\n\n%1$s\n\nОткройте эту папку в файловом менеджере, распакуйте туда архив OptiScaler (dxgi.dll, OptiScaler.ini и др.), затем нажмите «Готово».</string>
+    <string name="l_os_open_folder">Открыть папку</string>
+    <string name="l_os_done">Готово</string>
+    <string name="l_os_pick_archive_title">Выберите архив OptiScaler (.zip)</string>
+    <string name="l_os_no_archive">Сначала скачайте OptiScaler и выберите скачанный архив (.zip или .7z).</string>
+    <string name="l_os_bad_archive">Не удалось прочитать архив. Выберите корректный архив OptiScaler (.zip/.7z).</string>
 </resources>

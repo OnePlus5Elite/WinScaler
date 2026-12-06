@@ -37,6 +37,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FileUpload
@@ -601,6 +602,15 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
             ) {
                 close()
                 cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_PRESETS)
+            }
+            LibraryActionTileCompat(
+                Icons.Outlined.Extension,
+                uiStr(R.string.l_os_install),
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                horizontal = landscape
+            ) {
+                close()
+                cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_INSTALL_OPTISCALER)
             }
             LibraryActionTileCompat(
                 Icons.Outlined.DeleteOutline,

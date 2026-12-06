@@ -631,6 +631,9 @@ public class ShortcutsFragment extends Fragment {
         else if (LibraryComposeHost.ACTION_RUN_ADMIN.equals(action)) {
             runFromShortcut(shortcut, true);
         }
+        else if (LibraryComposeHost.ACTION_INSTALL_OPTISCALER.equals(action)) {
+            OptiScalerUi.showInstallDialog(this, shortcut);
+        }
         else if (LibraryComposeHost.ACTION_REMOVE.equals(action)) {
             com.winlator.cmod.store.ShortcutRemoval.ask(context, shortcut, () -> {
                 disableShortcutOnScreen(context, shortcut);

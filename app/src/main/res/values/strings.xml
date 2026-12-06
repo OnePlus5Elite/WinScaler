@@ -705,4 +705,37 @@ E.g. <b>META</b> for <i>META key</i>, \n
     <string name="chord_add">+ Button chord</string>
     <string name="chord_press_first">Press the button to hold</string>
     <string name="chord_press_second">Now press the button that works together with %1$s</string>
+
+    <!-- OptiScaler -->
+    <string name="l_os_title">OptiScaler</string>
+    <string name="l_os_download">Download OptiScaler</string>
+    <string name="l_os_download_desc">Download OptiScaler v0.9.5 release from GitHub</string>
+    <string name="l_os_open_release">Open release page</string>
+    <string name="l_os_pick_package">Select downloaded archive</string>
+    <string name="l_os_package">Package: %1$s</string>
+    <string name="l_os_no_package">No package selected (download or pick a .zip archive)</string>
+    <string name="l_os_howto_title">How to install</string>
+    <string name="l_os_howto">1. Add the game .exe to the library.\n2. Download OptiScaler (button above) and select the downloaded archive if needed.\n3. Open the game menu and tap "Install OptiScaler".\n4. Choose installation mode (automatic or manual).\n5. Launch the game through the container and configure OptiScaler in-game.</string>
+    <string name="l_os_install">Install OptiScaler</string>
+    <string name="l_os_install_title">OptiScaler installation</string>
+    <string name="l_os_install_mode">Choose installation mode for "%1$s"</string>
+    <string name="l_os_mode_auto">Automatic</string>
+    <string name="l_os_mode_manual">Manual</string>
+    <string name="l_os_no_exe">Game .exe not found. Check the shortcut path.</string>
+    <string name="l_os_no_folder">Could not find the game folder.</string>
+    <string name="l_os_already_installed">OptiScaler is already installed in the game folder. What to do?</string>
+    <string name="l_os_reinstall">Reinstall</string>
+    <string name="l_os_remove">Remove</string>
+    <string name="l_os_remove_done">OptiScaler files removed</string>
+    <string name="l_os_remove_failed">Failed to remove some OptiScaler files</string>
+    <string name="l_os_installing">Installing OptiScaler…</string>
+    <string name="l_os_installed">OptiScaler installed to: %1$s</string>
+    <string name="l_os_install_failed">Install failed: %1$s</string>
+    <string name="l_os_manual_title">Manual installation</string>
+    <string name="l_os_manual_msg">Copy OptiScaler files into the game folder:\n\n%1$s\n\nOpen this folder in the file manager, extract the OptiScaler archive there (dxgi.dll, OptiScaler.ini, etc.), then tap "Done".</string>
+    <string name="l_os_open_folder">Open folder</string>
+    <string name="l_os_done">Done</string>
+    <string name="l_os_pick_archive_title">Select OptiScaler archive (.zip)</string>
+    <string name="l_os_no_archive">Download OptiScaler first and select the downloaded archive (.zip or .7z).</string>
+    <string name="l_os_bad_archive">Could not read the archive. Select a valid OptiScaler .zip/.7z archive.</string>
 </resources>

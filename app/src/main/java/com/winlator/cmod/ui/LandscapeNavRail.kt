@@ -64,7 +64,7 @@ object LandscapeNavRail {
     @Composable
     private fun Rail(activity: MainActivity) {
         val tabs = buildList {
-            add(Tab(R.id.main_menu_stores, R.drawable.ui_nav_store, R.string.l_st_stores))
+            add(Tab(R.id.main_menu_optiscaler, R.drawable.ic_optiscaler, R.string.l_os_title))
             add(Tab(R.id.main_menu_shortcuts, R.drawable.ui_nav_home, R.string.library))
             add(Tab(R.id.main_menu_containers, R.drawable.ui_nav_grid, R.string.containers))
             add(Tab(R.id.main_menu_settings, R.drawable.ui_nav_settings, R.string.settings))
