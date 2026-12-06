@@ -786,6 +786,7 @@ private fun ShortcutCategoryV2(
                     Text(uiStr(R.string.l_lib_enter_container))
                 }
             }
+            OptiScalerCard(s.shortcut)
             SettingsCard {
                 // 0 off, 2 YurNLator HUD, 3 MangoHud, 4 Bannerlator styles (the classic HUD, 1, opens the YurNLator one).
                 val hudOff = uiStr(R.string.l_hud_mode_off)
@@ -1145,7 +1146,6 @@ private fun ShortcutCategoryV2(
                 fexDiskCacheDefault = fexDiskCacheDefault(context, s.fexVersion.takeIf { s.arm64 }, s.fexPreset, s.container.envVars)
             )
             ProgramDllOverridesCard(s.shortcut)
-            OptiScalerCard(s.shortcut)
             SettingsCard {
                 shortcutComponentRowsV2.forEachIndexed { index, (key, label) ->
                     val entries = listOf("Builtin (Wine)", "Native (Windows)")

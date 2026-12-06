@@ -52,6 +52,7 @@ import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ExitToApp
+import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Input
 import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.ListAlt
@@ -62,6 +63,7 @@ import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.QueryStats
 import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Vibration
 import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material3.AlertDialog
@@ -136,6 +138,7 @@ object QuickMenuHost {
 }
 
 private enum class Section(val titleRes: Int, val icon: ImageVector) {
+    OPTISCALER(R.string.l_os_title, Icons.Outlined.Tune),
     HUD(R.string.l_qm_performance_hud, Icons.Outlined.QueryStats),
     PERF(R.string.l_qm_performance, Icons.Outlined.Speed),
     SCREEN(R.string.l_qm_screen_effects, Icons.Outlined.AutoFixHigh),
@@ -192,6 +195,7 @@ private fun QuickMenu(bridge: QuickMenuBridge, opened: Int) {
                     }
                     Box(Modifier.fillMaxSize().padding(end = 14.dp)) {
                         when (section) {
+                            Section.OPTISCALER -> OptiScalerSection(bridge)
                             Section.HUD -> HudSection(bridge, opened)
                             Section.PERF -> PerformanceSection(bridge, opened)
                             Section.SCREEN -> ScreenSection(bridge, opened)
@@ -916,7 +920,6 @@ private fun ControlsSection(bridge: QuickMenuBridge, opened: Int) {
         GyroCard(bridge, opened)
         Card {
             ActionRow(Icons.Outlined.Keyboard, uiStr(R.string.l_qm_show_keyboard)) { bridge.showKeyboard(); bridge.close() }
-            ActionRow(Icons.Outlined.Input, uiStr(R.string.l_os_insert), uiStr(R.string.l_os_insert_desc)) { bridge.sendInsert(); bridge.close() }
             ActionRow(Icons.Outlined.Vibration, uiStr(R.string.l_qm_gamepad_vibration)) { bridge.vibrationSettings() }
         }
     }
@@ -953,6 +956,39 @@ private fun GamepadApiCard(bridge: QuickMenuBridge, opened: Int) {
                 bridge.setPcMouseSpeed(speed, false)
             },
             onCommit = { bridge.setPcMouseSpeed(speed, true) })
+    }
+}
+
+@Composable
+private fun OptiScalerSection(bridge: QuickMenuBridge) {
+    var help by remember { mutableStateOf(false) }
+    SectionPage(uiStr(R.string.l_os_title)) {
+        Card {
+            ActionRow(Icons.Outlined.Input, uiStr(R.string.l_os_open_menu), uiStr(R.string.l_os_open_menu_desc)) {
+                bridge.sendInsert(); bridge.close()
+            }
+        }
+        Card {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(uiStr(R.string.l_os_help_insert_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                IconButton(onClick = { help = true }) {
+                    Icon(Icons.Outlined.HelpOutline, uiStr(R.string.l_os_help_title), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Text(uiStr(R.string.l_os_help_insert), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Card {
+            Text(uiStr(R.string.l_os_help_use_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+            Text(uiStr(R.string.l_os_help_use), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    if (help) {
+        AlertDialog(
+            onDismissRequest = { help = false },
+            title = { Text(uiStr(R.string.l_os_help_title)) },
+            text = { Text(uiStr(R.string.l_os_help_use), style = MaterialTheme.typography.bodyMedium) },
+            confirmButton = { TextButton(onClick = { help = false }) { Text(uiStr(android.R.string.ok)) } }
+        )
     }
 }
 

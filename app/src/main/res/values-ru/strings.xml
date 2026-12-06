@@ -469,4 +469,16 @@
     <string name="l_os_not_supported">Игра не в официальном списке. OptiScaler может работать, если игра поддерживает DLSS/FSR/XeSS, но возможны проблемы.</string>
     <string name="l_os_checking">Проверка совместимости…</string>
     <string name="l_os_restore_failed">Не удалось восстановить оригинальные файлы игры. Проверьте папку игры.</string>
+    <string name="l_os_help_title">OptiScaler</string>
+    <string name="l_os_help_use_title">Использовать OptiScaler</string>
+    <string name="l_os_help_use">Если переключатель включён, перед запуском игры приложение готовит OptiScaler: сохраняет файлы, которые будут перезаписаны, в папку [папка_игры]_Orig, копирует файлы OptiScaler в папку игры и переименовывает OptiScaler.dll в свободную proxy-DLL (dxgi.dll, winmm.dll и т.д.).\n\nПриложение добавляет в окружение игры WINEDLLOVERRIDES=dxgi=n,b (или winmm=n,b, если dxgi занят), чтобы Wine загрузил proxy-DLL OptiScaler из папки игры вместо системной библиотеки.\n\nПосле обычного выхода из игры файлы OptiScaler удаляются, а оригиналы восстанавливаются из _Orig. Если приложение или игра упали, восстановление выполняется при следующем запуске приложения.\n\nБезопасный режим работает для чистой папки игры. Если OptiScaler уже установлен постоянно, приложение сохранит эту установку и не создаст _Orig.</string>
+    <string name="l_os_help_compat_title">Совместимость</string>
+    <string name="l_os_help_compat">Статус проверяется по локальному списку из официальной Wiki OptiScaler (Compatibility List).
+
+Зелёная метка: игра официально протестирована.
+Жёлтая метка: игры нет в официальном списке. OptiScaler может работать, если игра поддерживает DLSS, FSR или XeSS, но возможны проблемы.</string>
+    <string name="l_os_help_insert_title">Клавиша Insert</string>
+    <string name="l_os_help_insert">OptiScaler открывает внутриигровое меню клавишей Insert. Эта кнопка отправляет VK_INSERT в запущенную игру, чтобы открыть меню OptiScaler без физической клавиатуры.</string>
+    <string name="l_os_open_menu">Открыть меню OptiScaler</string>
+    <string name="l_os_open_menu_desc">Отправляет Insert в запущенную игру</string>
 </resources>
