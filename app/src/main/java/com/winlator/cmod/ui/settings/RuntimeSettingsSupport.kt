@@ -43,18 +43,25 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,6 +73,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -100,6 +108,8 @@ import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.CloudDownload
 import kotlinx.coroutines.launch
 import com.winlator.cmod.core.MaliCompat
+import com.winlator.cmod.core.OptiScalerRuntimeCompat
+import com.winlator.cmod.core.OptiScalerRuntimeStatus
 import com.winlator.cmod.core.DownloadTracker
 
 internal data class VersionCatalog(val all: List<String>, val installed: Set<String>)
@@ -127,6 +137,32 @@ internal data class SettingsCatalog(
     val drivers: List<DriverOption>,
     val rendererDrivers: Map<String, String>
 )
+
+private data class RuntimeStatusVisual(
+    val icon: ImageVector,
+    val tint: Color,
+    val label: Int,
+    val description: Int
+)
+
+private fun runtimeStatusVisual(status: OptiScalerRuntimeStatus): RuntimeStatusVisual = when (status) {
+    OptiScalerRuntimeStatus.VERIFIED -> RuntimeStatusVisual(
+        Icons.Outlined.CheckCircle, Color(0xFF4CAF50),
+        R.string.l_rt_status_verified, R.string.l_rt_status_verified_desc
+    )
+    OptiScalerRuntimeStatus.PLAYABLE -> RuntimeStatusVisual(
+        Icons.Outlined.WarningAmber, Color(0xFFFFB300),
+        R.string.l_rt_status_playable, R.string.l_rt_status_playable_desc
+    )
+    OptiScalerRuntimeStatus.UNSUPPORTED -> RuntimeStatusVisual(
+        Icons.Outlined.Block, Color(0xFFE53935),
+        R.string.l_rt_status_unsupported, R.string.l_rt_status_unsupported_desc
+    )
+    OptiScalerRuntimeStatus.UNKNOWN -> RuntimeStatusVisual(
+        Icons.AutoMirrored.Outlined.HelpOutline, Color(0xFF9E9E9E),
+        R.string.l_rt_status_unknown, R.string.l_rt_status_unknown_desc
+    )
+}
 
 /**
  * Adds the downloadable component list to [manager].
@@ -649,6 +685,7 @@ internal fun SettingWineRuntimeChoice(
     onSelected: (String) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
+    var statusHelp by remember { mutableStateOf(false) }
     val selectedOption = options.firstOrNull { it.id == selectedId }
     // A newer build of the same Proton / Wine line (installed or downloadable), Bannerlator-style.
     val update = remember(options, selectedId) {
@@ -690,16 +727,20 @@ internal fun SettingWineRuntimeChoice(
         val context = LocalContext.current
         val filterForMali = MaliCompat.active(context)
         val fitting = options.filter { !filterForMali || it.id == selectedId || MaliCompat.fits(context, it.type, it.label) }
+        val sheetTitle = L10nDict.t(label)
         ChoiceSheet(
-            title = L10nDict.t(label),
+            title = sheetTitle,
             // One row per Proton / Wine family (newest build), older builds behind the arrow.
             options = VersionGroups.arrange(fitting, { it.type }, { it.label }, { it.installed }).flatMap { (family, members) ->
                 members.map { o ->
+                    val visual = runtimeStatusVisual(OptiScalerRuntimeCompat.status(context, o.label))
                     ChoiceOption(
                         o.id, o.label,
                         if (o.id == update?.id) uiStr(R.string.l_rt_1_s_newer_build_of_your, o.type) else o.type,
                         installed = o.installed, busy = "wine:${o.id}" in installing,
-                        group = family, downloadKey = "wine:${o.id}"
+                        group = family, downloadKey = "wine:${o.id}",
+                        statusIcon = visual.icon, statusTint = visual.tint,
+                        statusDescription = uiStr(visual.label)
                     )
                 }
             },
@@ -708,9 +749,74 @@ internal fun SettingWineRuntimeChoice(
                 val o = options.first { it.id == picked.value }
                 if (o.installed) onSelected(o.id) else onInstall(o)
             },
-            onDismiss = { expanded = false }
+            onDismiss = { expanded = false },
+            header = {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        sheetTitle,
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    IconButton(onClick = { statusHelp = true }) {
+                        Icon(
+                            Icons.AutoMirrored.Outlined.HelpOutline,
+                            uiStr(R.string.l_rt_status_help_title),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
         )
+        if (statusHelp) RuntimeStatusLegendDialog { statusHelp = false }
     }
+}
+
+@Composable
+private fun RuntimeStatusLegendDialog(onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(uiStr(R.string.l_rt_status_help_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                listOf(
+                    OptiScalerRuntimeStatus.VERIFIED,
+                    OptiScalerRuntimeStatus.PLAYABLE,
+                    OptiScalerRuntimeStatus.UNSUPPORTED,
+                    OptiScalerRuntimeStatus.UNKNOWN
+                ).forEach { status ->
+                    val visual = runtimeStatusVisual(status)
+                    Row(verticalAlignment = Alignment.Top) {
+                        Icon(
+                            visual.icon,
+                            uiStr(visual.label),
+                            Modifier.size(20.dp),
+                            tint = visual.tint
+                        )
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                uiStr(visual.label),
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                uiStr(visual.description),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(uiStr(android.R.string.ok)) }
+        }
+    )
 }
 
 @Composable

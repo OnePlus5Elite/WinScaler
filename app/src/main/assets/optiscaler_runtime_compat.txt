@@ -1,0 +1,5 @@
+cachyos|11|10
+geproton|11|10
+droiddeck|11|10
+proton|11|10
+wine|11|10

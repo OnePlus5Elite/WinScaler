@@ -40,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
@@ -198,7 +199,11 @@ data class ChoiceOption(
     val busy: Boolean = false,
     val group: String? = null,
     /** DownloadTracker key: shows the progress bar with pause / cancel while [busy]. */
-    val downloadKey: String? = null
+    val downloadKey: String? = null,
+    /** Optional compatibility badge shown after the title. */
+    val statusIcon: ImageVector? = null,
+    val statusTint: Color? = null,
+    val statusDescription: String? = null
 )
 
 /** Installed choices close the picker. Downloads use the same list and stay in the picker. */
@@ -422,14 +427,26 @@ private fun ChoiceRow(
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(
-                    option.title,
-                    style = if (compact) typography.bodyMedium else typography.bodyLarge,
-                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                    color = if (option.installed) scheme.onSurface else scheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        option.title,
+                        modifier = Modifier.weight(1f),
+                        style = if (compact) typography.bodyMedium else typography.bodyLarge,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                        color = if (option.installed) scheme.onSurface else scheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (option.statusIcon != null) {
+                        Spacer(Modifier.width(6.dp))
+                        Icon(
+                            option.statusIcon,
+                            option.statusDescription,
+                            Modifier.size(18.dp),
+                            tint = option.statusTint ?: scheme.onSurfaceVariant
+                        )
+                    }
+                }
                 val tracked = option.busy && option.downloadKey != null &&
                     com.winlator.cmod.core.DownloadTracker.states[option.downloadKey] != null
                 val sub = when {

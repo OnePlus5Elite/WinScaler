@@ -481,4 +481,13 @@
     <string name="l_os_help_insert">OptiScaler открывает внутриигровое меню клавишей Insert. Эта кнопка отправляет VK_INSERT в запущенную игру, чтобы открыть меню OptiScaler без физической клавиатуры.</string>
     <string name="l_os_open_menu">Открыть меню OptiScaler</string>
     <string name="l_os_open_menu_desc">Отправляет Insert в запущенную игру</string>
+    <string name="l_rt_status_help_title">Совместимость OptiScaler</string>
+    <string name="l_rt_status_verified">Проверено</string>
+    <string name="l_rt_status_verified_desc">Рекомендуется: CachyOS, GE-Proton 11+ и другие сборки Proton/Wine 11+. OptiScaler работает без дополнительных патчей совместимости.</string>
+    <string name="l_rt_status_playable">Играбельно</string>
+    <string name="l_rt_status_playable_desc">Proton или Wine 10. OptiScaler может работать, но некоторым играм нужны дополнительные настройки или патчи.</string>
+    <string name="l_rt_status_unsupported">Не поддерживается</string>
+    <string name="l_rt_status_unsupported_desc">Proton или Wine 9 и старше. Нужных патчей нет, поэтому OptiScaler, скорее всего, не заработает.</string>
+    <string name="l_rt_status_unknown">Неизвестно</string>
+    <string name="l_rt_status_unknown_desc">Этой версии нет в локальном списке совместимости, поэтому совместимость неизвестна.</string>
 </resources>

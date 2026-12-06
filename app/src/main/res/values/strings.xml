@@ -762,4 +762,13 @@ Yellow mark: the game is not in the official list. OptiScaler may still work if 
     <string name="l_os_help_insert">OptiScaler opens its in-game menu with the Insert key. This button sends VK_INSERT into the running game, so you can open the OptiScaler overlay without a physical keyboard.</string>
     <string name="l_os_open_menu">Open OptiScaler menu</string>
     <string name="l_os_open_menu_desc">Sends Insert to the running game</string>
+    <string name="l_rt_status_help_title">OptiScaler compatibility</string>
+    <string name="l_rt_status_verified">Verified</string>
+    <string name="l_rt_status_verified_desc">Recommended: CachyOS, GE-Proton 11+ and other Proton/Wine 11+ builds. OptiScaler works without extra compatibility patches.</string>
+    <string name="l_rt_status_playable">Playable</string>
+    <string name="l_rt_status_playable_desc">Proton or Wine 10. OptiScaler can work, but some games may need extra settings or patches.</string>
+    <string name="l_rt_status_unsupported">Unsupported</string>
+    <string name="l_rt_status_unsupported_desc">Proton or Wine 9 and older. The required patches are missing, so OptiScaler will probably not work.</string>
+    <string name="l_rt_status_unknown">Unknown</string>
+    <string name="l_rt_status_unknown_desc">This runtime is not in the local compatibility list, so compatibility is unknown.</string>
 </resources>
