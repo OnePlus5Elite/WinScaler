@@ -961,33 +961,39 @@ private fun GamepadApiCard(bridge: QuickMenuBridge, opened: Int) {
 
 @Composable
 private fun OptiScalerSection(bridge: QuickMenuBridge) {
-    var help by remember { mutableStateOf(false) }
+    var help by remember { mutableStateOf<Int?>(null) }
     SectionPage(uiStr(R.string.l_os_title)) {
         Card {
-            ActionRow(Icons.Outlined.Input, uiStr(R.string.l_os_open_menu), uiStr(R.string.l_os_open_menu_desc)) {
-                bridge.sendInsert(); bridge.close()
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    ActionRow(Icons.Outlined.Input, uiStr(R.string.l_os_open_menu), uiStr(R.string.l_os_open_menu_desc)) {
+                        bridge.sendInsert(); bridge.close()
+                    }
+                }
+                IconButton(onClick = { help = 1 }) {
+                    Icon(Icons.Outlined.HelpOutline, uiStr(R.string.l_os_help_title), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
         Card {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(uiStr(R.string.l_os_help_insert_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-                IconButton(onClick = { help = true }) {
+                Text(uiStr(R.string.l_os_help_use_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                IconButton(onClick = { help = 2 }) {
                     Icon(Icons.Outlined.HelpOutline, uiStr(R.string.l_os_help_title), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Text(uiStr(R.string.l_os_help_insert), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Card {
-            Text(uiStr(R.string.l_os_help_use_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
             Text(uiStr(R.string.l_os_help_use), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
-    if (help) {
+    val h = help
+    if (h != null) {
+        val (title, body) = if (h == 1) R.string.l_os_help_insert_title to R.string.l_os_help_insert
+        else R.string.l_os_help_use_title to R.string.l_os_help_use
         AlertDialog(
-            onDismissRequest = { help = false },
-            title = { Text(uiStr(R.string.l_os_help_title)) },
-            text = { Text(uiStr(R.string.l_os_help_use), style = MaterialTheme.typography.bodyMedium) },
-            confirmButton = { TextButton(onClick = { help = false }) { Text(uiStr(android.R.string.ok)) } }
+            onDismissRequest = { help = null },
+            title = { Text(uiStr(title)) },
+            text = { Text(uiStr(body), style = MaterialTheme.typography.bodyMedium) },
+            confirmButton = { TextButton(onClick = { help = null }) { Text(uiStr(android.R.string.ok)) } }
         )
     }
 }
