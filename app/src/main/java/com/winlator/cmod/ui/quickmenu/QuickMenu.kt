@@ -52,6 +52,7 @@ import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ExitToApp
+import androidx.compose.material.icons.outlined.Input
 import androidx.compose.material.icons.outlined.Keyboard
 import androidx.compose.material.icons.outlined.ListAlt
 import androidx.compose.material.icons.outlined.MoreVert
@@ -915,6 +916,7 @@ private fun ControlsSection(bridge: QuickMenuBridge, opened: Int) {
         GyroCard(bridge, opened)
         Card {
             ActionRow(Icons.Outlined.Keyboard, uiStr(R.string.l_qm_show_keyboard)) { bridge.showKeyboard(); bridge.close() }
+            ActionRow(Icons.Outlined.Input, uiStr(R.string.l_os_insert), uiStr(R.string.l_os_insert_desc)) { bridge.sendInsert(); bridge.close() }
             ActionRow(Icons.Outlined.Vibration, uiStr(R.string.l_qm_gamepad_vibration)) { bridge.vibrationSettings() }
         }
     }

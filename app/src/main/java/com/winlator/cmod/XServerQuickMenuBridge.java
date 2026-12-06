@@ -132,6 +132,7 @@ import com.winlator.cmod.xserver.Property;
 import com.winlator.cmod.xserver.ScreenInfo;
 import com.winlator.cmod.xserver.Window;
 import com.winlator.cmod.xserver.WindowManager;
+import com.winlator.cmod.xserver.XKeycode;
 import com.winlator.cmod.xserver.XServer;
 import com.winlator.cmod.xserver.extensions.RandrExtension;
 import org.json.JSONArray;
@@ -563,6 +564,18 @@ final class XServerQuickMenuBridge implements QuickMenuBridge, OnGetProcessInfoL
     }
 
     @Override public void showKeyboard() { AppUtils.showKeyboard(a); }
+
+    @Override public void sendInsert() {
+        final XServer xServer = a.xServer;
+        if (xServer == null) return;
+        a.drawerLayout.closeDrawers();
+        xServer.injectKeyPress(XKeycode.KEY_INSERT);
+        if (a.xServerView != null) {
+            a.xServerView.postDelayed(() -> xServer.injectKeyRelease(XKeycode.KEY_INSERT), 40);
+        } else {
+            xServer.injectKeyRelease(XKeycode.KEY_INSERT);
+        }
+    }
 
     // Gamepad API (XInput / DirectInput), see GamepadApi.
     private Boolean padDinput;

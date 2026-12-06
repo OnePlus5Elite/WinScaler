@@ -135,6 +135,8 @@ interface QuickMenuBridge {
     fun gyro(): QmGyro
     fun setGyro(gyro: QmGyro)
     fun showKeyboard()
+    /** Presses Insert in the game (VK_INSERT); OptiScaler's overlay opens on it. */
+    fun sendInsert() {}
     /** GamepadApi mode of this game: "auto", "xinput" or "both". */
     fun gamepadApi(): String = "auto"
     /** The DirectInput pad is shown in the running game. */
