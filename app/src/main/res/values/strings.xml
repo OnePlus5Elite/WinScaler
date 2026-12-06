@@ -715,7 +715,7 @@ E.g. <b>META</b> for <i>META key</i>, \n
     <string name="l_os_package">Package: %1$s</string>
     <string name="l_os_no_package">No package selected (download or pick a .7z / .zip archive)</string>
     <string name="l_os_howto_title">How to install</string>
-    <string name="l_os_howto">1. Add the game .exe to the library.\n2. Download OptiScaler (button above); the release is a .7z archive, and the app unpacks it automatically.\n3. Open the game menu and tap "Install OptiScaler".\n4. Choose automatic mode: the .7z archive is extracted into the game folder without any external archiver.\n5. Launch the game through the container.\n6. In the game, press the Insert key or tap "Insert (OptiScaler)" in the side menu to open the OptiScaler settings.</string>
+    <string name="l_os_howto">1. Add the game .exe to the library.\n2. Download OptiScaler (button above); the release is a .7z archive, and the app unpacks it automatically.\n3. Open the game menu and tap "Install OptiScaler".\n4. Choose automatic mode: the app extracts the .7z and renames OptiScaler.dll to dxgi.dll (or to winmm.dll if dxgi.dll is already used by the game or ReShade).\n5. Launch the game through the container.\n6. In the game, press Insert or tap "Insert (OptiScaler)" in the side menu to open the OptiScaler settings.\n7. Manual install: extract the archive into the game folder, run setup_windows.bat and choose dxgi.dll (or winmm.dll if dxgi.dll is busy).</string>
     <string name="l_os_install">Install OptiScaler</string>
     <string name="l_os_install_title">OptiScaler installation</string>
     <string name="l_os_install_mode">Choose installation mode for "%1$s"</string>
@@ -732,7 +732,7 @@ E.g. <b>META</b> for <i>META key</i>, \n
     <string name="l_os_installed">OptiScaler installed to: %1$s</string>
     <string name="l_os_install_failed">Install failed: %1$s</string>
     <string name="l_os_manual_title">Manual installation</string>
-    <string name="l_os_manual_msg">Copy OptiScaler files into the game folder:\n\n%1$s\n\nOpen this folder in the file manager, extract the OptiScaler .7z/.zip archive there (dxgi.dll, OptiScaler.ini, etc.), then tap "Done".</string>
+    <string name="l_os_manual_msg">Copy OptiScaler files into the game folder:\n\n%1$s\n\nOpen this folder in the file manager and extract the OptiScaler .7z/.zip archive there. Then run setup_windows.bat and choose dxgi.dll (or winmm.dll if dxgi.dll is already busy), otherwise the game will not load OptiScaler.</string>
     <string name="l_os_open_folder">Open folder</string>
     <string name="l_os_done">Done</string>
     <string name="l_os_pick_archive_title">Select OptiScaler archive (.7z)</string>
@@ -740,4 +740,8 @@ E.g. <b>META</b> for <i>META key</i>, \n
     <string name="l_os_bad_archive">Could not read the archive. Select a valid OptiScaler .zip/.7z archive.</string>
     <string name="l_os_insert">Insert (OptiScaler)</string>
     <string name="l_os_insert_desc">Sends VK_INSERT to the game to open the OptiScaler menu</string>
+    <string name="l_os_loader">Loader: %1$s</string>
+    <string name="l_os_no_free_dll">Could not configure OptiScaler: dxgi.dll and the other proxy DLLs are already in use. Remove the conflicting DLL or install OptiScaler manually.</string>
+    <string name="l_os_missing_dll">The archive does not contain OptiScaler.dll. Download the official release again.</string>
+    <string name="l_os_rename_failed">Could not rename OptiScaler.dll. Check write access to the game folder.</string>
 </resources>

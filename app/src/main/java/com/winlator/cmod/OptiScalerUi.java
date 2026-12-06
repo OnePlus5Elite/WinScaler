@@ -81,9 +81,14 @@ public class OptiScalerUi {
                 fragment.requireActivity().runOnUiThread(() -> {
                     preloader.close();
                     String shown = OptiScalerManager.displayFolder(context, folder);
+                    String loader = OptiScalerManager.getInstalledLoader(folder);
+                    String message = context.getString(R.string.l_os_installed, shown);
+                    if (loader != null) {
+                        message += "\n" + context.getString(R.string.l_os_loader, loader);
+                    }
                     new AlertDialog.Builder(context)
                             .setTitle(R.string.l_os_install_title)
-                            .setMessage(context.getString(R.string.l_os_installed, shown))
+                            .setMessage(message)
                             .setPositiveButton(R.string.l_os_done, null)
                             .show();
                 });
@@ -98,6 +103,12 @@ public class OptiScalerUi {
                         msg = context.getString(R.string.l_os_bad_archive);
                     } else if (e instanceof IllegalStateException && "NO_7Z".equals(e.getMessage())) {
                         msg = context.getString(R.string.l_os_bad_archive);
+                    } else if (e instanceof IllegalStateException && "MISSING_DLL".equals(e.getMessage())) {
+                        msg = context.getString(R.string.l_os_missing_dll);
+                    } else if (e instanceof IllegalStateException && "NO_FREE_DLL".equals(e.getMessage())) {
+                        msg = context.getString(R.string.l_os_no_free_dll);
+                    } else if (e instanceof IllegalStateException && "RENAME_FAILED".equals(e.getMessage())) {
+                        msg = context.getString(R.string.l_os_rename_failed);
                     } else {
                         msg = context.getString(R.string.l_os_install_failed, e != null ? String.valueOf(e.getMessage()) : "");
                     }

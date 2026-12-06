@@ -434,7 +434,7 @@
     <string name="l_os_package">Пакет: %1$s</string>
     <string name="l_os_no_package">Пакет не выбран (скачайте или выберите архив .7z / .zip)</string>
     <string name="l_os_howto_title">Как установить</string>
-    <string name="l_os_howto">1. Добавьте .exe игры в библиотеку.\n2. Скачайте OptiScaler (кнопка выше); релиз распространяется в .7z, и приложение распаковывает его автоматически.\n3. В карточке игры откройте меню и нажмите «Установить OptiScaler».\n4. Выберите автоматический режим: архив .7z распакуется в папку игры без сторонних архиваторов.\n5. Запустите игру через контейнер.\n6. В игре нажмите клавишу Insert или кнопку «Insert (OptiScaler)» в боковом меню, чтобы открыть настройки OptiScaler.</string>
+    <string name="l_os_howto">1. Добавьте .exe игры в библиотеку.\n2. Скачайте OptiScaler (кнопка выше); релиз распространяется в .7z, и приложение распаковывает его автоматически.\n3. В карточке игры откройте меню и нажмите «Установить OptiScaler».\n4. Выберите автоматический режим: приложение распакует .7z и само переименует OptiScaler.dll в dxgi.dll (или в winmm.dll, если dxgi.dll уже занят игрой или ReShade).\n5. Запустите игру через контейнер.\n6. В игре нажмите Insert или кнопку «Insert (OptiScaler)» в боковом меню, чтобы открыть настройки OptiScaler.\n7. При ручной установке распакуйте архив в папку игры, запустите setup_windows.bat и выберите dxgi.dll (или winmm.dll, если dxgi.dll занят).</string>
     <string name="l_os_install">Установить OptiScaler</string>
     <string name="l_os_install_title">Установка OptiScaler</string>
     <string name="l_os_install_mode">Выберите способ установки для «%1$s»</string>
@@ -451,7 +451,7 @@
     <string name="l_os_installed">OptiScaler установлен в: %1$s</string>
     <string name="l_os_install_failed">Ошибка установки: %1$s</string>
     <string name="l_os_manual_title">Ручная установка</string>
-    <string name="l_os_manual_msg">Скопируйте файлы OptiScaler в папку игры:\n\n%1$s\n\nОткройте эту папку в файловом менеджере, распакуйте туда архив OptiScaler .7z/.zip (dxgi.dll, OptiScaler.ini и др.), затем нажмите «Готово».</string>
+    <string name="l_os_manual_msg">Скопируйте файлы OptiScaler в папку игры:\n\n%1$s\n\nОткройте эту папку в файловом менеджере и распакуйте туда архив OptiScaler .7z/.zip. Затем обязательно запустите setup_windows.bat и выберите dxgi.dll (или winmm.dll, если dxgi.dll уже занят), иначе игра не загрузит OptiScaler.</string>
     <string name="l_os_open_folder">Открыть папку</string>
     <string name="l_os_done">Готово</string>
     <string name="l_os_pick_archive_title">Выберите архив OptiScaler (.7z)</string>
@@ -459,4 +459,8 @@
     <string name="l_os_bad_archive">Не удалось прочитать архив. Выберите корректный архив OptiScaler (.zip/.7z).</string>
     <string name="l_os_insert">Insert (OptiScaler)</string>
     <string name="l_os_insert_desc">Отправляет VK_INSERT в игру, чтобы открыть меню OptiScaler</string>
+    <string name="l_os_loader">Загрузчик: %1$s</string>
+    <string name="l_os_no_free_dll">Не удалось настроить OptiScaler: dxgi.dll и другие proxy-DLL уже заняты. Удалите конфликтующий файл или установите OptiScaler вручную.</string>
+    <string name="l_os_missing_dll">В архиве нет OptiScaler.dll. Скачайте официальный релиз заново.</string>
+    <string name="l_os_rename_failed">Не удалось переименовать OptiScaler.dll. Проверьте доступ на запись в папку игры.</string>
 </resources>

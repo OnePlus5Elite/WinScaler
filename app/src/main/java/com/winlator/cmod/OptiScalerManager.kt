@@ -18,16 +18,23 @@ object OptiScalerManager {
     private const val PREFS = "optiscaler_prefs"
     private const val KEY_PACKAGE_URI = "package_uri"
     private const val KEY_PACKAGE_NAME = "package_name"
+    private const val MANIFEST = ".optiscaler_loader"
 
     private val MARKERS = listOf("OptiScaler.ini", "OptiScaler.log")
+    private val LOADER_CANDIDATES = listOf(
+        "dxgi.dll", "winmm.dll", "version.dll", "dbghelp.dll",
+        "d3d12.dll", "wininet.dll", "winhttp.dll"
+    )
     private val KNOWN_FILES = listOf(
         "OptiScaler.ini", "OptiScaler.log", "OptiScaler.dll", "OptiScaler.asi",
-        "dxgi.dll", "d3d12.dll", "winmm.dll", "dbghelp.dll", "version.dll",
-        "wininet.dll", "winhttp.dll", "nvngx.dll", "libxess.dll", "libxess_dx11.dll",
-        "amd_fidelityfx_dx12.dll", "amd_fidelityfx_vk.dll", "amd_fidelityfx_upscaler_dx12.dll",
-        "nvapi64.dll", "fakenvapi.ini", "dlssg_to_fsr3_amd_is_better.dll",
+        "fakenvapi.dll", "fakenvapi.ini", "fakenvapi.log",
+        "nvngx.dll", "libxess.dll", "libxess_dx11.dll", "libxess_fg.dll", "libxell.dll",
+        "amd_fidelityfx_dx12.dll", "amd_fidelityfx_vk.dll",
+        "amd_fidelityfx_framegeneration_dx12.dll", "amd_fidelityfx_framegeneration_vk.dll",
+        "amd_fidelityfx_upscaler_dx12.dll", "amd_fidelityfx_upscaler_vk.dll",
+        "nvapi64.dll", "dlssg_to_fsr3_amd_is_better.dll",
         "dlssg_to_fsr3.ini", "xess.dll", "XeSS.dll"
-    )
+    ) + LOADER_CANDIDATES
     private val KNOWN_DIRS = listOf("D3D12_Optiscaler", "DlssOverrides", "Licenses", "plugins")
 
     data class GameTarget(val exe: File, val folder: File)
@@ -51,6 +58,7 @@ object OptiScalerManager {
     fun isInstalled(folder: File): Boolean {
         if (!folder.isDirectory) return false
         if (MARKERS.any { File(folder, it).isFile }) return true
+        if (File(folder, MANIFEST).isFile) return true
         // Heuristic: nvngx.dll together with another OptiScaler-known dll
         val hasNvngx = File(folder, "nvngx.dll").isFile
         val hasDxgi = File(folder, "dxgi.dll").isFile
@@ -61,7 +69,11 @@ object OptiScalerManager {
     @JvmStatic
     fun installedFiles(folder: File): List<File> {
         val out = ArrayList<File>()
+        val loader = readLoader(folder)
         for (name in KNOWN_FILES) {
+            // Once the manifest exists, only remove the loader we installed. A pre-existing
+            // dxgi.dll (ReShade, a game or the TLOU hook) must survive uninstalling OptiScaler.
+            if (loader != null && name in LOADER_CANDIDATES && name != loader) continue
             val f = File(folder, name)
             if (f.exists()) out.add(f)
         }
@@ -74,6 +86,8 @@ object OptiScalerManager {
             val n = f.name.lowercase(Locale.ROOT)
             if (n.startsWith("optiscaler") && f.isFile && !out.contains(f)) out.add(f)
         }
+        val manifest = File(folder, MANIFEST)
+        if (manifest.isFile) out.add(manifest)
         return out
     }
 
@@ -81,8 +95,12 @@ object OptiScalerManager {
     fun remove(folder: File): Boolean {
         var ok = true
         for (f in installedFiles(folder)) {
+            if (f.name == MANIFEST) continue
             ok = deleteRecursivelyCompat(f) && ok
         }
+        // Keep the manifest when a file could not be removed, so a retry still knows which
+        // loader is ours and does not delete a pre-existing dxgi.dll by mistake.
+        if (ok) ok = deleteRecursivelyCompat(File(folder, MANIFEST))
         return ok
     }
 
@@ -119,12 +137,67 @@ object OptiScalerManager {
     fun installAuto(context: Context, gameFolder: File): File {
         val uri = getPackageUri(context) ?: throw IllegalStateException("NO_PACKAGE")
         val name = (getPackageName(context) ?: uri.lastPathSegment ?: "").lowercase(Locale.ROOT)
+        val loadersBefore = LOADER_CANDIDATES.associateWith { File(gameFolder, it).isFile }
         when {
             name.endsWith(".zip") -> installZip(context, uri, gameFolder)
             name.endsWith(".7z") -> install7z(context, uri, gameFolder)
             else -> throw IllegalArgumentException("BAD_ARCHIVE")
         }
+        configureLoader(gameFolder, loadersBefore)
         return gameFolder
+    }
+
+    /**
+     * Replaces the interactive setup_windows.bat: renames OptiScaler.dll to a DLL the game loads.
+     * dxgi.dll is the default, but if it already belongs to the game/ReShade/TLOU hook we fall back to
+     * winmm.dll and then to the other proxy names setup_windows.bat supports.
+     */
+    private fun configureLoader(folder: File, loadersBefore: Map<String, Boolean>) {
+        val source = File(folder, "OptiScaler.dll")
+        val previousLoader = readLoader(folder)
+
+        if (!source.isFile) {
+            // Some packages already ship a ready proxy DLL instead of OptiScaler.dll.
+            val ready = LOADER_CANDIDATES.firstOrNull {
+                File(folder, it).isFile && loadersBefore[it] != true
+            } ?: previousLoader?.takeIf { File(folder, it).isFile }
+            if (ready != null) {
+                writeLoader(folder, ready)
+                return
+            }
+            throw IllegalStateException("MISSING_DLL")
+        }
+
+        val target = LOADER_CANDIDATES.firstOrNull { name ->
+            val occupiedBefore = loadersBefore[name] == true
+            !occupiedBefore || name == previousLoader
+        } ?: throw IllegalStateException("NO_FREE_DLL")
+
+        val dest = File(folder, target)
+        if (dest.exists() && !dest.delete()) throw IllegalStateException("RENAME_FAILED")
+        if (!source.renameTo(dest)) {
+            source.inputStream().use { input ->
+                FileOutputStream(dest).use { output -> input.copyTo(output) }
+            }
+            source.delete()
+        }
+        if (!dest.isFile) throw IllegalStateException("RENAME_FAILED")
+        writeLoader(folder, target)
+        Log.i(TAG, "OptiScaler configured as $target in ${folder.absolutePath}")
+    }
+
+    @JvmStatic
+    fun getInstalledLoader(folder: File): String? = readLoader(folder)
+
+    private fun readLoader(folder: File): String? {
+        val file = File(folder, MANIFEST)
+        if (!file.isFile) return null
+        return runCatching { file.readText(Charsets.UTF_8).trim() }.getOrNull()
+            ?.takeIf { it in LOADER_CANDIDATES }
+    }
+
+    private fun writeLoader(folder: File, loader: String) {
+        File(folder, MANIFEST).writeText(loader + "\n", Charsets.UTF_8)
     }
 
     private fun installZip(context: Context, uri: Uri, gameFolder: File) {
