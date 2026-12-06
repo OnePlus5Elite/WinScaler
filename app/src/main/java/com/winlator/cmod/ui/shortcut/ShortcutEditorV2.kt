@@ -1145,6 +1145,7 @@ private fun ShortcutCategoryV2(
                 fexDiskCacheDefault = fexDiskCacheDefault(context, s.fexVersion.takeIf { s.arm64 }, s.fexPreset, s.container.envVars)
             )
             ProgramDllOverridesCard(s.shortcut)
+            OptiScalerCard(s.shortcut)
             SettingsCard {
                 shortcutComponentRowsV2.forEachIndexed { index, (key, label) ->
                     val entries = listOf("Builtin (Wine)", "Native (Windows)")

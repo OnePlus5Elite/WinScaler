@@ -139,6 +139,8 @@ final class GameLifecycle {
                 // Wine is stopped, its files are written: copy the saves to Download/YurNLator/Saves.
                 if (a.container != null)
                     com.winlator.cmod.core.SaveBackup.backupAsync(a.container, com.winlator.cmod.core.SaveBackup.Reason.SESSION);
+                try { com.winlator.cmod.OptiScalerManager.restoreForShortcut(a.shortcut); }
+                catch (Throwable t) { android.util.Log.w("OptiScaler", "restore after exit", t); }
                 // A game from the Steam library: changed saves up to Steam Cloud, earned achievements to the profile.
                 try { com.winlator.cmod.store.epic.EpicSync.afterExitAsync(a, a.container, a.shortcut); }
                 catch (Throwable t) { android.util.Log.w("EpicSync", "after exit", t); }

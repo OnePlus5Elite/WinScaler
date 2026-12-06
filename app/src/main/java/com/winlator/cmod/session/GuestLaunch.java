@@ -112,6 +112,7 @@ public final class GuestLaunch {
         // Game-specific fixes in the game's own files (TLOU's address-space reservation).
         GameFixes.apply(context, container, shortcut, envVars, log);
         LaunchEnv.user(envVars, container, shortcut);
+        com.winlator.cmod.OptiScalerManager.applyEnv(envVars, shortcut);
         OpenGLEnv.apply(envVars, graphicsDriver, container, shortcut);
         LaunchEnv.defaults(envVars, container, shortcut, cpuTopology);
     }

@@ -206,6 +206,12 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 menuItemId = selectedMenuItemId;
             } else {
                 List<Shortcut> shortcuts = containerManager.loadShortcuts();
+                if (shortcuts != null && !shortcuts.isEmpty()) {
+                    new Thread(() -> {
+                        try { OptiScalerManager.recoverAll(shortcuts); }
+                        catch (Throwable t) { Log.w("OptiScaler", "recovery", t); }
+                    }, "OptiScalerRecovery").start();
+                }
                 menuItemId = (shortcuts != null && !shortcuts.isEmpty())
                         ? R.id.main_menu_shortcuts
                         : R.id.main_menu_containers;

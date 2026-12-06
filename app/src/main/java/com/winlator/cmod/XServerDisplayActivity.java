@@ -270,6 +270,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 catch (Throwable t) { android.util.Log.w("UbisoftGames", "before launch", t); }
                 try { com.winlator.cmod.session.ProgramDllOverrides.beforeLaunch(container, shortcut); }
                 catch (Throwable t) { android.util.Log.w("ProgramDllOverrides", "before launch", t); }
+                try { com.winlator.cmod.OptiScalerManager.prepareForLaunch(this, shortcut); }
+                catch (Throwable t) { android.util.Log.w("OptiScaler", "before launch", t); }
                 try { com.winlator.cmod.session.GameLanguage.beforeLaunch(container, shortcut); }
                 catch (Throwable t) { android.util.Log.w("GameLanguage", "before launch", t); }
                 try { com.winlator.cmod.store.epic.EpicLaunch.beforeLaunch(this, shortcut); }
