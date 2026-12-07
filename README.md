@@ -39,7 +39,7 @@ Each variant is the same app under a different package name and installs separat
 
 | Variant | Package |
 |---|---|
-| `standard` | `com.yurnayt.yurnlator` |
+| `standard` | `com.winlator.winscaler` |
 | `antutu` | `com.antutu.ABenchMark` |
 | `antutuAlt` | `com.antutu.benchmark.full` |
 | `ludashi` | `com.ludashi.benchmark` |

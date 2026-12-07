@@ -172,7 +172,7 @@ android {
     // To add a variant: one line in the table below.
     //   flavor name     package name (applicationId)       label suffix
     def spoofs = [
-        standard   : ["com.yurnayt.yurnlator",          ""],
+        standard   : ["com.winlator.winscaler",          ""],
         antutu     : ["com.antutu.ABenchMark",          " AnTuTu"],
         antutuAlt  : ["com.antutu.benchmark.full",      " AnTuTu Alt"],
         ludashi    : ["com.ludashi.benchmark",          " Ludashi"],

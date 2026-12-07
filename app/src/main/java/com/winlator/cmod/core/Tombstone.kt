@@ -49,7 +49,7 @@ object Tombstone {
     private fun line(i: Int, f: Frame) = "#%02d pc %08x  %s%s".format(i, f.relPc, f.file.substringAfterLast("/").ifEmpty { "?" },
         if (f.fn.isNotEmpty()) " (${f.fn}+${f.off})" else "")
 
-    private fun ours(f: Frame) = f.file.contains("/data/app/") || f.file.contains("com.yurnayt")
+    private fun ours(f: Frame) = f.file.contains("/data/app/") || f.file.contains("com.yurnayt") || f.file.contains("com.winlator.winscaler")
 
     /** Library paths in the crashing thread's backtrace (null when [raw] isn't a tombstone). */
     fun crashingFiles(raw: ByteArray): List<String>? = runCatching {

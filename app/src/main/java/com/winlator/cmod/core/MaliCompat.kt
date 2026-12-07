@@ -77,8 +77,11 @@ object MaliCompat {
      * layer doesn't. Used at launch and shown in the editors.
      */
     @JvmStatic
-    fun forcesLegacyBcn(context: Context, wrapperId: String?): Boolean =
-        context.packageName != "com.yurnayt.yurnlator" && wrapperId != null &&
+    fun forcesLegacyBcn(context: Context, wrapperId: String?): Boolean {
+        val pkg = context.packageName
+        val isStandard = pkg == "com.winlator.winscaler" || pkg == "com.yurnayt.yurnlator"
+        return !isStandard && wrapperId != null &&
             wrapperId.startsWith("mali-wrapper") &&
             !wrapperId.startsWith("mali-wrapper-gamenative")
+    }
 }
