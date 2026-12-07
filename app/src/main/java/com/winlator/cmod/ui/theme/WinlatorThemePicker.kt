@@ -188,7 +188,73 @@ fun WinlatorThemePreferenceCard(modifier: Modifier = Modifier) {
                 TintPalette(current)
                 Spacer(Modifier.size(8.dp))
                 AccentPalette(current)
+                Spacer(Modifier.size(16.dp))
+                GlassPalette(context)
             }
+        }
+    }
+}
+
+@Composable
+private fun GlassPalette(context: android.content.Context) {
+    var glassEnabled by remember { mutableStateOf(com.winlator.cmod.ui.glass.GlassPrefs.isEnabled(context)) }
+    var glassSimple by remember { mutableStateOf(com.winlator.cmod.ui.glass.GlassPrefs.isSimple(context)) }
+    Text(uiStr(R.string.l_thm_liquid_glass), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+    Text(
+        uiStr(R.string.l_thm_liquid_glass_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 2.dp, bottom = 10.dp)
+    )
+    GlassToggleRow(
+        title = uiStr(R.string.l_thm_liquid_glass),
+        subtitle = null,
+        checked = glassEnabled,
+        onCheckedChange = {
+            glassEnabled = it
+            com.winlator.cmod.ui.glass.GlassPrefs.setEnabled(context, it)
+        }
+    )
+    Spacer(Modifier.size(8.dp))
+    GlassToggleRow(
+        title = uiStr(R.string.l_thm_glass_simple),
+        subtitle = uiStr(R.string.l_thm_glass_simple_hint),
+        checked = glassSimple,
+        enabled = glassEnabled,
+        onCheckedChange = {
+            glassSimple = it
+            com.winlator.cmod.ui.glass.GlassPrefs.setSimple(context, it)
+        }
+    )
+}
+
+@Composable
+private fun GlassToggleRow(
+    title: String,
+    subtitle: String?,
+    checked: Boolean,
+    enabled: Boolean = true,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    val alpha = if (enabled) 1f else 0.45f
+    Surface(
+        onClick = { if (enabled) onCheckedChange(!checked) },
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.34f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f))
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
+                if (subtitle != null) {
+                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha), modifier = Modifier.padding(top = 2.dp))
+                }
+            }
+            androidx.compose.material3.Switch(checked = checked, onCheckedChange = { if (enabled) onCheckedChange(it) }, enabled = enabled)
         }
     }
 }

@@ -110,6 +110,8 @@ internal fun LibraryRoot(
 ) {
     var filterName by rememberSaveable { mutableStateOf(LibraryFilter.All.name) }
     val filter = LibraryFilter.valueOf(filterName)
+    val glassEnabled = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
+    val glassSimple = com.winlator.cmod.ui.glass.GlassPrefs.simple()
     // Every game's cover and background read ahead into memory: switching grid / list / the
     // landscape artwork view then shows them at once instead of each popping in a moment later.
     LaunchedEffect(items) {
@@ -183,7 +185,8 @@ internal fun LibraryRoot(
         return
     }
 
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    val rootBg = if (glassEnabled) Modifier.fillMaxSize() else Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+    Box(rootBg) {
     // Landscape: header and chips in the same place as over the artwork (26 dp in, 12 dp down), so
     // switching between the two views doesn't move them.
     Column(Modifier.fillMaxSize().then(if (landscape) Modifier.padding(start = 26.dp, end = 26.dp, top = 12.dp) else Modifier.padding(horizontal = 14.dp))) {
@@ -261,12 +264,26 @@ internal fun LibraryRoot(
 
 @Composable
 private fun AddGamesFab(activity: MainActivity?, modifier: Modifier) {
-    FloatingActionButton(
-        onClick = { activity?.navigateToMainDestination(R.id.main_menu_file_manager) },
-        modifier = modifier.padding(bottom = bottomNavigationContentInset()).padding(18.dp),
-        containerColor = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary
-    ) { Icon(Icons.Outlined.Add, uiStr(R.string.l_lib_add_games)) }
+    val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
+    val simple = com.winlator.cmod.ui.glass.GlassPrefs.simple()
+    if (glass) {
+        com.winlator.cmod.ui.glass.GlassFab(
+            icon = Icons.Outlined.Add,
+            contentDescription = uiStr(R.string.l_lib_add_games),
+            onClick = { activity?.navigateToMainDestination(R.id.main_menu_file_manager) },
+            modifier = modifier.padding(bottom = bottomNavigationContentInset()).padding(18.dp),
+            enabled = true,
+            simple = simple,
+            tint = MaterialTheme.colorScheme.primary
+        )
+    } else {
+        FloatingActionButton(
+            onClick = { activity?.navigateToMainDestination(R.id.main_menu_file_manager) },
+            modifier = modifier.padding(bottom = bottomNavigationContentInset()).padding(18.dp),
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary
+        ) { Icon(Icons.Outlined.Add, uiStr(R.string.l_lib_add_games)) }
+    }
 }
 
 @Composable
@@ -365,6 +382,16 @@ private fun filterLabel(f: LibraryFilter): String = when (f) {
 
 @Composable
 private fun LibraryFilterChip(label: String, selected: Boolean, onArtwork: Boolean = false, click: () -> Unit) {
+    val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
+    val simple = com.winlator.cmod.ui.glass.GlassPrefs.simple()
+    if (glass && !onArtwork) {
+        com.winlator.cmod.ui.glass.GlassChip(
+            label = label,
+            selected = selected,
+            onClick = click
+        )
+        return
+    }
     // Over the game's artwork (landscape) the theme's colours can be dark on dark (white theme):
     // white text on a dimmed glass, the selected one white with dark text, in every theme.
     Surface(
@@ -399,28 +426,27 @@ private fun LibraryFilterChip(label: String, selected: Boolean, onArtwork: Boole
 @Composable
 internal fun CompactArtworkCard(item: LibraryItem, cb: LibraryCallbacks) {
     RequestArtworkCompat(item, cb)
-    Surface(
-        modifier = Modifier.fillMaxWidth().height(92.dp).combinedClickable(
-            onClick = { cb.onOpen(item.shortcutPath) },
-            onLongClick = { cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_SETTINGS) }
-        ),
-        shape = RoundedCornerShape(15.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
+    val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
+    val simple = com.winlator.cmod.ui.glass.GlassPrefs.simple()
+    val shape = RoundedCornerShape(15.dp)
+    val cardMod = Modifier.fillMaxWidth().height(92.dp).combinedClickable(
+        onClick = { cb.onOpen(item.shortcutPath) },
+        onLongClick = { cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_SETTINGS) }
+    )
+    val content: @Composable () -> Unit = {
         Box {
             ArtworkCompat(
                 item.bannerPath ?: item.coverPath ?: item.iconPath,
                 item.fallbackIcon,
-                Modifier.fillMaxSize().alpha(.52f)
+                Modifier.fillMaxSize().alpha(if (glass) .42f else .52f)
             )
             Box(
                 Modifier.fillMaxSize().background(
                     Brush.horizontalGradient(
                         listOf(
-                            MaterialTheme.colorScheme.surface.copy(.38f),
-                            MaterialTheme.colorScheme.surface.copy(.82f),
-                            MaterialTheme.colorScheme.surface.copy(.96f)
+                            Color.Black.copy(alpha = if (glass) .18f else .30f),
+                            MaterialTheme.colorScheme.surface.copy(if (glass) .35f else .82f),
+                            MaterialTheme.colorScheme.surface.copy(if (glass) .55f else .96f)
                         )
                     )
                 )
@@ -436,7 +462,7 @@ internal fun CompactArtworkCard(item: LibraryItem, cb: LibraryCallbacks) {
                 }
                 Spacer(Modifier.width(13.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(item.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(item.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface)
                     Text(item.containerName, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
                 PlayCompat(item, cb, false)
@@ -444,21 +470,25 @@ internal fun CompactArtworkCard(item: LibraryItem, cb: LibraryCallbacks) {
             }
         }
     }
+    if (glass) {
+        com.winlator.cmod.ui.glass.GlassSurface(modifier = cardMod, shape = shape, enabled = true, simple = simple, strong = false) { content() }
+    } else {
+        Surface(modifier = cardMod, shape = shape, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) { content() }
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun CoverArtworkCard(item: LibraryItem, cb: LibraryCallbacks) {
     RequestArtworkCompat(item, cb)
-    Surface(
-        modifier = Modifier.fillMaxWidth().combinedClickable(
-            onClick = { cb.onOpen(item.shortcutPath) },
-            onLongClick = { cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_SETTINGS) }
-        ),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
+    val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
+    val simple = com.winlator.cmod.ui.glass.GlassPrefs.simple()
+    val shape = RoundedCornerShape(16.dp)
+    val cardMod = Modifier.fillMaxWidth().combinedClickable(
+        onClick = { cb.onOpen(item.shortcutPath) },
+        onLongClick = { cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_SETTINGS) }
+    )
+    val content: @Composable () -> Unit = {
         Box(Modifier.aspectRatio(.72f)) {
             ArtworkCompat(item.coverPath ?: item.bannerPath ?: item.iconPath, item.fallbackIcon, Modifier.fillMaxSize())
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent, Color.Black.copy(.92f)))))
@@ -470,6 +500,11 @@ internal fun CoverArtworkCard(item: LibraryItem, cb: LibraryCallbacks) {
             Box(Modifier.align(Alignment.TopEnd)) { MenuButtonCompat(item, cb, true) }
             Box(Modifier.align(Alignment.BottomEnd).padding(9.dp)) { PlayCompat(item, cb, true) }
         }
+    }
+    if (glass) {
+        com.winlator.cmod.ui.glass.GlassSurface(modifier = cardMod, shape = shape, enabled = true, simple = simple, strong = false) { content() }
+    } else {
+        Surface(modifier = cardMod, shape = shape, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) { content() }
     }
 }
 
@@ -496,6 +531,24 @@ private fun ArtworkCompat(path: String?, fallback: Bitmap?, modifier: Modifier) 
 
 @Composable
 private fun PlayCompat(item: LibraryItem, cb: LibraryCallbacks, overlay: Boolean) {
+    val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
+    val simple = com.winlator.cmod.ui.glass.GlassPrefs.simple()
+    if (glass) {
+        com.winlator.cmod.ui.glass.GlassSurface(
+            modifier = Modifier.size(42.dp),
+            shape = CircleShape,
+            enabled = true,
+            simple = simple,
+            strong = true,
+            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+            onClick = { cb.onRun(item.shortcutPath) }
+        ) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.PlayArrow, uiStr(R.string.l_lib_play), tint = Color.White)
+            }
+        }
+        return
+    }
     Surface(
         onClick = { cb.onRun(item.shortcutPath) },
         modifier = Modifier.size(42.dp),

@@ -772,4 +772,8 @@ Yellow mark: the game is not in the official list. OptiScaler may still work if 
     <string name="l_rt_status_unsupported_desc">Proton or Wine 9 and older. The required patches are missing, so OptiScaler will probably not work.</string>
     <string name="l_rt_status_unknown">Unknown</string>
     <string name="l_rt_status_unknown_desc">This runtime is not in the local compatibility list, so compatibility is unknown.</string>
+    <string name="l_thm_liquid_glass">Liquid Glass</string>
+    <string name="l_thm_liquid_glass_hint">Translucent glass surfaces for the library and navigation. Visual only.</string>
+    <string name="l_thm_glass_simple">Simplified glass</string>
+    <string name="l_thm_glass_simple_hint">Lighter blur without refraction. Use if glass effects feel slow.</string>
 </resources>

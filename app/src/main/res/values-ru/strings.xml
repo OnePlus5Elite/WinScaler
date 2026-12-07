@@ -491,4 +491,8 @@
     <string name="l_rt_status_unsupported_desc">Proton или Wine 9 и старше. Нужных патчей нет, поэтому OptiScaler, скорее всего, не заработает.</string>
     <string name="l_rt_status_unknown">Неизвестно</string>
     <string name="l_rt_status_unknown_desc">Этой версии нет в локальном списке совместимости, поэтому совместимость неизвестна.</string>
+    <string name="l_thm_liquid_glass">Liquid Glass</string>
+    <string name="l_thm_liquid_glass_hint">Полупрозрачные стеклянные поверхности для библиотеки и навигации. Только визуал.</string>
+    <string name="l_thm_glass_simple">Упрощённое стекло</string>
+    <string name="l_thm_glass_simple_hint">Лёгкое размытие без преломления. Включите, если эффекты стекла тормозят.</string>
 </resources>

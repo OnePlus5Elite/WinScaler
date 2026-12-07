@@ -120,13 +120,26 @@ object LibraryComposeHost {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 WinZTheme {
-                    LibraryRootWithoutEmptyDescription(
-                        items.value,
-                        grid.value,
-                        query.value,
-                        selectedShortcutPath,
-                        callbacks
-                    )
+                    val glassOn = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
+                    if (glassOn) {
+                        com.winlator.cmod.ui.glass.GlassScene {
+                            LibraryRootWithoutEmptyDescription(
+                                items.value,
+                                grid.value,
+                                query.value,
+                                selectedShortcutPath,
+                                callbacks
+                            )
+                        }
+                    } else {
+                        LibraryRootWithoutEmptyDescription(
+                            items.value,
+                            grid.value,
+                            query.value,
+                            selectedShortcutPath,
+                            callbacks
+                        )
+                    }
                 }
             }
         }

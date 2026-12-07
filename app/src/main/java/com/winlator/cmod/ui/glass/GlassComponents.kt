@@ -1,0 +1,129 @@
+package com.winlator.cmod.ui.glass
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+@Composable
+fun GlassCard(
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(GlassTokens.cardRadius),
+    enabled: Boolean = GlassPrefs.enabled(),
+    simple: Boolean = GlassPrefs.simple(),
+    strong: Boolean = false,
+    onClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit
+) {
+    GlassSurface(
+        modifier = modifier,
+        shape = shape,
+        enabled = enabled,
+        simple = simple,
+        strong = strong,
+        onClick = onClick
+    ) {
+        Box(Modifier.padding(0.dp)) { content() }
+    }
+}
+
+@Composable
+fun GlassButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = GlassPrefs.enabled(),
+    simple: Boolean = GlassPrefs.simple(),
+    shape: Shape = RoundedCornerShape(GlassTokens.smallRadius),
+    strong: Boolean = true,
+    content: @Composable RowScope.() -> Unit
+) {
+    GlassSurface(
+        modifier = modifier,
+        shape = shape,
+        enabled = enabled,
+        simple = simple,
+        strong = strong,
+        tint = Color.White,
+        onClick = onClick
+    ) {
+        Row(
+            Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+            content = content
+        )
+    }
+}
+
+@Composable
+fun GlassChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = GlassPrefs.enabled(),
+    simple: Boolean = GlassPrefs.simple()
+) {
+    val shape = RoundedCornerShape(GlassTokens.chipRadius)
+    GlassSurface(
+        modifier = modifier,
+        shape = shape,
+        enabled = enabled,
+        simple = simple,
+        strong = selected,
+        tint = if (selected) Color.White else Color.White,
+        onClick = onClick
+    ) {
+        Box(Modifier.padding(horizontal = 15.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                color = Color.White.copy(alpha = if (selected) 1f else 0.78f),
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+fun GlassFab(
+    icon: ImageVector,
+    contentDescription: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    size: Dp = 56.dp,
+    enabled: Boolean = GlassPrefs.enabled(),
+    simple: Boolean = GlassPrefs.simple(),
+    tint: Color = MaterialTheme.colorScheme.primary
+) {
+    GlassSurface(
+        modifier = modifier.size(size),
+        shape = CircleShape,
+        enabled = enabled,
+        simple = simple,
+        strong = true,
+        tint = tint.copy(alpha = 0.28f),
+        onClick = onClick
+    ) {
+        Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = contentDescription, tint = Color.White, modifier = Modifier.size(24.dp))
+        }
+    }
+}
