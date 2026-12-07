@@ -714,6 +714,7 @@ E.g. <b>META</b> for <i>META key</i>, \n
     <string name="l_os_pick_package">Select downloaded .7z / .zip archive</string>
     <string name="l_os_package">Package: %1$s</string>
     <string name="l_os_no_package">No package selected (download or pick a .7z / .zip archive)</string>
+    <string name="l_os_section_install">Installation</string>
     <string name="l_os_howto_title">How to install</string>
     <string name="l_os_howto">1. Add the game .exe to the library.\n2. Download OptiScaler (button above); the release is a .7z archive, and the app unpacks it automatically.\n3. Open the game settings and enable "Use OptiScaler". You can also install it now with "Install OptiScaler"; that is a permanent install.\n4. Before launch the safe mode saves the files it will overwrite to the [game folder]_Orig folder, copies OptiScaler and renames OptiScaler.dll to dxgi.dll (or winmm.dll if dxgi.dll is already used).\n5. The app adds WINEDLLOVERRIDES=dxgi=n,b (or winmm=n,b) to the launch environment.\n6. After a normal game exit the OptiScaler files are removed and the originals are restored. After a crash or kill, the restore runs on the next app start.\n7. In the game, press Insert or tap "Insert (OptiScaler)" in the side menu to open the OptiScaler settings.\n8. Manual install: extract the archive into the game folder, run setup_windows.bat and choose dxgi.dll (or winmm.dll if dxgi.dll is busy). Manual install does not create _Orig and does not set WINEDLLOVERRIDES.</string>
     <string name="l_os_install">Install OptiScaler</string>
