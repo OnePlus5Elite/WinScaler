@@ -35,7 +35,8 @@ import java.util.Locale
  */
 object ComponentUndo {
     private const val TAG = "ComponentUndo"
-    private const val DIR = ".yurnlator-component-undo"
+    private const val DIR = ".winscaler-component-undo"
+    private const val OLD_DIR = ".yurnlator-component-undo"
     private const val JOURNAL = "journal.json"
     private const val SESSION = "session"
     private val BUILTIN_MARKS = listOf("Wine builtin DLL", "Wine placeholder DLL")
@@ -62,7 +63,7 @@ object ComponentUndo {
         val files = journal.optJSONObject("files") ?: return null
         val wine = File(root, ".wine")
         val present = files.keys().asSequence().any { path ->
-            if (path.startsWith("drive_c/YurNLator/Components/", true)) return@any false
+            if (path.startsWith("drive_c/WinScaler/Components/", true)) return@any false
             val stamped = files.optJSONObject(path) ?: return@any false
             val file = File(wine, path)
             file.isFile && !Files.isSymbolicLink(file.toPath()) && file.length() == stamped.optLong("size", -1L) &&

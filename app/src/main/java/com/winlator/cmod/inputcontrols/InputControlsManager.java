@@ -95,7 +95,7 @@ public class InputControlsManager {
     }
 
     /**
-     * YurNLator presets (ids 100+: FPS, Racing…) added in an update reach existing users once;
+     * WinScaler presets (ids 100+: FPS, Racing…) added in an update reach existing users once;
      * one the user deleted later doesn't come back.
      */
     private void addNewBuiltinProfiles(File profilesDir) {

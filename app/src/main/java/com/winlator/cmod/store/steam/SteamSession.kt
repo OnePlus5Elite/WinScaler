@@ -41,7 +41,7 @@ import java.util.concurrent.Executors
  * the Steam mobile app) or by account name + password with a Steam Guard code / confirmation.
  *
  * Only a refresh token and the account name are kept (private app preferences), never the password.
- * Written for YurNLator after Bannerlator's JavaSteam path (GPL-3.0), much reduced.
+ * Written for WinScaler after Bannerlator's JavaSteam path (GPL-3.0), much reduced.
  */
 object SteamSession {
     private const val TAG = "YurnSteam"
@@ -295,7 +295,7 @@ object SteamSession {
     }
 
     private fun details(): AuthSessionDetails = AuthSessionDetails().apply {
-        deviceFriendlyName = "YurNLator (${Build.MODEL})"
+        deviceFriendlyName = "WinScaler (${Build.MODEL})"
         clientOSType = EOSType.AndroidUnknown
         persistentSession = true
     }

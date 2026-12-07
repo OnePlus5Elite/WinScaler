@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 /**
- * YurNLator base, part 4: Windows components (Builtin = Wine's DLLs, Native = Microsoft's) and the
+ * WinScaler base, part 4: Windows components (Builtin = Wine's DLLs, Native = Microsoft's) and the
  * audio driver in the prefix, moved out of the game screen.
  *
  * Components are compared by name with what the prefix had, not position by position: the old code

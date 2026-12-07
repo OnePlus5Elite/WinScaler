@@ -167,7 +167,7 @@ static_assert(offsetof(WindowPushConstantsStretch,cosR) == 48, "cosR offset must
 static_assert(offsetof(WindowPushConstantsFSR1,   cosR) == 48, "cosR offset must match window_vert.txt layout(offset=48)");
 static_assert(sizeof(WindowPushConstantsFSR1) == sizeof(WindowPushConstantsSGSR), "FSR1 push constants must fit the shared pipeline layout range");
 static_assert(offsetof(WindowPushConstantsPostFX, cosR) == 48, "cosR offset must match window_vert.txt layout(offset=48)");
-// YurNLator screen effects: brightness / contrast / gamma at the same offset in every layout (shaders: offset 56).
+// WinScaler screen effects: brightness / contrast / gamma at the same offset in every layout (shaders: offset 56).
 static_assert(offsetof(WindowPushConstants, brightness) == 56 && offsetof(WindowPushConstantsSGSR, brightness) == 56 &&
               offsetof(WindowPushConstantsStretch, brightness) == 56 && offsetof(WindowPushConstantsFSR1, brightness) == 56 &&
               offsetof(WindowPushConstantsPostFX, brightness) == 56, "color adjust offset must be 56");
@@ -492,7 +492,7 @@ public:
                                VkPipelineStageFlags srcS, VkPipelineStageFlags dstS);
     VkShaderModule  makeShader(const uint32_t* code, size_t sz);
 
-    // ===== YurNLator frame generation (win-fg, Bannerlator, MIT) =====
+    // ===== WinScaler frame generation (win-fg, Bannerlator, MIT) =====
     // When armed, the scene is composited into fgComposite instead of the swapchain image; on
     // each new game frame win-fg synthesises 1-3 frames between the previous and this one, and
     // they are presented first, spaced over the measured frame interval, then the real frame.

@@ -105,7 +105,7 @@ __attribute__((constructor)) static void fakeclock_init(void)
     int64_t expected = 0;
     if (atomic_compare_exchange_strong_explicit(activation_epoch, &expected, now.tv_sec,
                                                  memory_order_relaxed, memory_order_relaxed)) {
-        static const char message[] = "[YurNLator] GTA V wall clock activated in the running Wine session\n";
+        static const char message[] = "[WinScaler] GTA V wall clock activated in the running Wine session\n";
         write(STDERR_FILENO, message, sizeof(message) - 1);
     }
 }

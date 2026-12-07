@@ -48,7 +48,7 @@ internal fun ClassicCoreStatusCard(readyState: State<Boolean>, progressState: St
             }
             Spacer(Modifier.size(14.dp))
             Text(
-                if (ready) uiStr(R.string.l_ob_yurnlator_core_is_ready) else uiStr(R.string.l_ob_preparing_yurnlator_core_in_the_background),
+                if (ready) uiStr(R.string.l_ob_winscaler_core_is_ready) else uiStr(R.string.l_ob_preparing_winscaler_core_in_the_background),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

@@ -182,10 +182,14 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         setNavigationViewItemTextColor(navigationView, Color.WHITE);
 
         File winlatorDir = new File(SettingsFragment.DEFAULT_WINLATOR_PATH);
-        // The storage folder is "YurNLator". An existing "Winlator" folder is left alone: it may
-        // belong to another Winlator installed next to this one (moving it lost that app's files).
-        if (!winlatorDir.exists())
+        File oldWinScalerDir = new File(Environment.getExternalStorageDirectory(), "WinScaler");
+        if (!winlatorDir.exists() && oldWinScalerDir.isDirectory()) {
+            if (!oldWinScalerDir.renameTo(winlatorDir)) {
+                winlatorDir.mkdirs();
+            }
+        } else if (!winlatorDir.exists()) {
             winlatorDir.mkdirs();
+        }
 
         containerManager = new ContainerManager(this);
 

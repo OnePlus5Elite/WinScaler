@@ -10,7 +10,7 @@ import com.winlator.cmod.container.Shortcut;
 import java.io.File;
 
 /**
- * YurNLator base, part 10: what the game screen was opened for, from its intent: the container
+ * WinScaler base, part 10: what the game screen was opened for, from its intent: the container
  * (its id, else the one the game's .desktop file names), the game's shortcut and its name.
  * Moved out of the game screen's onCreate.
  */

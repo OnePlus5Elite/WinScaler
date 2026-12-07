@@ -14,7 +14,7 @@ import com.winlator.cmod.winhandler.WinHandler;
 import java.util.function.Supplier;
 
 /**
- * YurNLator base, part 10: the on-screen controls of a game session: showing a controls profile,
+ * WinScaler base, part 10: the on-screen controls of a game session: showing a controls profile,
  * hiding it (the touchpad back to plain mouse), and hiding the controls after 5 s without a touch
  * (Settings › touchscreen timeout; off in this build, the controls stay visible).
  */
@@ -194,7 +194,7 @@ public final class TouchControls {
     }
 
     /**
-     * YurNLator base, part 13: the game screen's touch views, made here (were in setupUI). The
+     * WinScaler base, part 13: the game screen's touch views, made here (were in setupUI). The
      * controls start hidden; [onFourFingers] opens the menu; [capturedPointer] (null: off) gets an
      * external mouse while the pointer is captured.
      */

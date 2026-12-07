@@ -1,4 +1,4 @@
-# YurNLator
+# WinScaler
 
 Windows games and apps on Android (Wine + Box64 / FEXCore), with one clean interface,
 automatic Adreno / Mali setup and package-name variants.

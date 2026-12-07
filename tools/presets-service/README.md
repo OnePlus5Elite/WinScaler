@@ -13,7 +13,7 @@ What lives where:
 
 1. **GitHub token.** GitHub → Settings → Developer settings → Personal access tokens →
    Fine-grained tokens → Generate new token. Repository access: *Only select repositories* →
-   `YurNLator`. Permissions → Repository → **Issues: Read and write**. Nothing else. Copy the token.
+   `WinScaler`. Permissions → Repository → **Issues: Read and write**. Nothing else. Copy the token.
 2. **Worker.** dash.cloudflare.com → Workers & Pages → Create → Worker → name `yurnlator-presets` →
    Deploy. Then *Edit code*, replace everything with `worker.js` from this folder → Deploy.
 3. **Database.** Storage & Databases → D1 → Create database → name `yurnlator-presets`.

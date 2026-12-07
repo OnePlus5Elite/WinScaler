@@ -17,7 +17,7 @@ import com.winlator.cmod.widget.SeekBar;
 import java.util.ArrayList;
 
 /**
- * YurNLator base, part 11: the sidebar's on-screen controls panel: the controls profile, show /
+ * WinScaler base, part 11: the sidebar's on-screen controls panel: the controls profile, show /
  * hide, auto-hide, haptics, opacity, and the button to the controls editor.
  */
 public final class SidebarInputPanel {

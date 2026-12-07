@@ -20,7 +20,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * YurNLator base: the DirectX wrapper DLLs in the prefix (DXVK, VKD3D, d8vk, ddraw wrappers,
+ * WinScaler base: the DirectX wrapper DLLs in the prefix (DXVK, VKD3D, d8vk, ddraw wrappers,
  * or Wine's own for WineD3D). Moved out of the game screen; it also checks the files themselves,
  * not only the container's record of what was installed.
  *

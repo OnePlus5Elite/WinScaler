@@ -231,7 +231,7 @@ object SevenZip {
         val firstBin = if (freeArc) firstFreeArcVolume(installer) else null
         val route = when {
             !freeArc -> InnoRoute.INNOEXTRACT
-            false -> InnoRoute.FREEARC_NATIVE // unarc isn't bundled in YurNLator
+            false -> InnoRoute.FREEARC_NATIVE // unarc isn't bundled in WinScaler
             else -> InnoRoute.CONTAINER_ONLY
         }
         return InnoClassification(

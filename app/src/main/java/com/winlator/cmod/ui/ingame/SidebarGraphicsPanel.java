@@ -19,7 +19,7 @@ import com.winlator.cmod.widget.VulkanXServerView;
 import com.winlator.cmod.widget.XServerRendererView;
 
 /**
- * YurNLator base, part 13: the sidebar's rendering panel: FPS limit, upscaler (SGSR / FSR),
+ * WinScaler base, part 13: the sidebar's rendering panel: FPS limit, upscaler (SGSR / FSR),
  * sharpness, post effects, and saving them as the container's graphics preset.
  */
 public final class SidebarGraphicsPanel {

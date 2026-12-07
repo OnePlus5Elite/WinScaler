@@ -27,7 +27,7 @@ object Goldberg {
     private const val CATALOG = "https://raw.githubusercontent.com/The412Banner/winlator-contents/main/goldberg.json"
     private const val FALLBACK_URL = "https://github.com/The412Banner/winlator-contents/releases/download/goldberg-v2/goldberg.tzst"
     private const val FALLBACK_MD5 = "4D916BBF5207F3E01D88A102B2A465DE"
-    private const val MARK = "; YurNLator"
+    private const val MARK = "; WinScaler"
 
     private val INTERFACE_PREFIXES = listOf(
         "SteamClient", "SteamGameServerStats", "SteamGameServer", "SteamUserStats",

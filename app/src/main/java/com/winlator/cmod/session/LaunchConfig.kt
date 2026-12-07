@@ -4,7 +4,7 @@ import com.winlator.cmod.container.Container
 import com.winlator.cmod.container.Shortcut
 
 /**
- * YurNLator base, part 1: everything a game launch needs, resolved once.
+ * WinScaler base, part 1: everything a game launch needs, resolved once.
  *
  * Each setting comes from the game's shortcut when it has its own value, otherwise from the
  * container. Before this, the game screen (XServerDisplayActivity, 3600 lines) looked up

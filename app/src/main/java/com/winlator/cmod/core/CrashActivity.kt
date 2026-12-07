@@ -32,7 +32,7 @@ class CrashActivity : Activity() {
         val pad = (16 * resources.displayMetrics.density).toInt()
 
         val title = TextView(this).apply {
-            setText(if (ru) "YurNLator аварийно закрылся" else "YurNLator crashed")
+            setText(if (ru) "WinScaler аварийно закрылся" else "WinScaler crashed")
             textSize = 20f
             setTextColor(Color.WHITE)
             setTypeface(typeface, Typeface.BOLD)
@@ -60,7 +60,7 @@ class CrashActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             addView(button(if (ru) "Копировать" else "Copy") {
                 (getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-                    .setPrimaryClip(ClipData.newPlainText("YurNLator crash", text))
+                    .setPrimaryClip(ClipData.newPlainText("WinScaler crash", text))
                 Toast.makeText(this@CrashActivity, if (ru) "Скопировано" else "Copied", Toast.LENGTH_SHORT).show()
             })
             addView(button(if (ru) "Поделиться" else "Share") {

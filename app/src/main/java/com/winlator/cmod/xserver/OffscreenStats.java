@@ -24,7 +24,7 @@ public final class OffscreenStats {
             d = copyAreaDirectHidden.getAndSet(0), e = getImageDirect.getAndSet(0), f = getImagePlain.getAndSet(0),
             g = putImageWindow.getAndSet(0);
         if (a + b + c + d + e + f == 0) return null;
-        return "[YurNLator] x11 offscreen: presents " + a + " (cpu copy " + b + "), copyArea direct " + c
+        return "[WinScaler] x11 offscreen: presents " + a + " (cpu copy " + b + "), copyArea direct " + c
                 + " (to hidden " + d + "), getImage direct " + e + " / plain " + f + ", putImage to windows " + g;
     }
 }

@@ -21,7 +21,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * YurNLator base, part 12: the game's own process: the launcher component (what Wine starts, the
+ * WinScaler base, part 12: the game's own process: the launcher component (what Wine starts, the
  * container's drives, the Box64 / FEXCore presets, the Wayland runtime folder) and the environment
  * the launch adds (the game's fixes, the user's variables, OpenGL and the defaults). Moved out of
  * the game screen's setupXEnvironment.
@@ -42,7 +42,7 @@ public final class GuestLaunch {
             if (isGtaVLauncher(program)) {
                 long offsetSeconds = gtaStartEpoch() - Instant.now().getEpochSecond();
                 overrides.put(GuestProgramLauncherComponent.GTA_CLOCK_OFFSET_ENV, offsetSeconds);
-                log.accept("[YurNLator] GTA V wall clock starts on 2026-11-18 and advances normally");
+                log.accept("[WinScaler] GTA V wall clock starts on 2026-11-18 and advances normally");
             } else if (shortcut == null || program.endsWith(".bat") || program.endsWith(".cmd") || program.endsWith(".lnk")) {
                 overrides.put(GuestProgramLauncherComponent.GTA_CLOCK_START_ENV, gtaStartEpoch());
             }
@@ -59,27 +59,27 @@ public final class GuestLaunch {
         // starts shows why (wrong folder, mangled path...).
         String ver = "";
         try { ver = " " + context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName; } catch (Exception ignored) {}
-        log.accept("[YurNLator" + ver + "] launch: " + guestExecutable);
-        if (shortcut != null) log.accept("[YurNLator] shortcut path: " + shortcut.path);
-        log.accept("[YurNLator] Wine / Proton: " + runtime);
-        log.accept("[YurNLator] gamepad: " + lc.getPadApi() + (lc.isUnityGame() ? ", Unity game" : "")
+        log.accept("[WinScaler" + ver + "] launch: " + guestExecutable);
+        if (shortcut != null) log.accept("[WinScaler] shortcut path: " + shortcut.path);
+        log.accept("[WinScaler] Wine / Proton: " + runtime);
+        log.accept("[WinScaler] gamepad: " + lc.getPadApi() + (lc.isUnityGame() ? ", Unity game" : "")
                 + (GamepadApi.PC.equals(lc.getPadApi()) ? " -> PC (keyboard + mouse)" : " -> XInput" + (GamepadApi.dinputShown(lc) ? " + DirectInput" : " only")));
         // What actually runs the x86 code and with which settings: launched from the file manager
         // there is no shortcut, so only the container's emulator / preset / variables apply.
         try {
-            log.accept("[YurNLator] " + emulatorLine(context, container, shortcut, wineInfo, lc));
+            log.accept("[WinScaler] " + emulatorLine(context, container, shortcut, wineInfo, lc));
             String cv = container.getEnvVars() != null ? container.getEnvVars().trim() : "";
-            log.accept("[YurNLator] container variables: " + (cv.isEmpty() ? "none" : cv));
+            log.accept("[WinScaler] container variables: " + (cv.isEmpty() ? "none" : cv));
             if (shortcut != null) {
                 String sv = shortcut.getExtra("envVars").trim();
-                log.accept("[YurNLator] shortcut variables: " + (sv.isEmpty() ? "none" : sv));
+                log.accept("[WinScaler] shortcut variables: " + (sv.isEmpty() ? "none" : sv));
                 // Per-program DLL choices (game settings -> Expert: DLL for single programs).
                 StringBuilder dov = new StringBuilder();
                 for (ProgramDllOverrides.Entry e : ProgramDllOverrides.read(shortcut)) {
                     if (dov.length() > 0) dov.append(", ");
                     dov.append(e.getExe()).append(": ").append(e.getDll()).append('=').append(e.getMode().isEmpty() ? "disabled" : e.getMode());
                 }
-                log.accept("[YurNLator] program DLL overrides: " + (dov.length() == 0 ? "none" : dov));
+                log.accept("[WinScaler] program DLL overrides: " + (dov.length() == 0 ? "none" : dov));
             }
         } catch (Throwable t) { android.util.Log.w("GuestLaunch", "emulator line", t); }
 

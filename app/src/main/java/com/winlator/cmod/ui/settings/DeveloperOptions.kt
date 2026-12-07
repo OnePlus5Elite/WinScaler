@@ -71,7 +71,7 @@ import java.util.concurrent.TimeUnit
 /**
  * Hidden developer options: unlocked by tapping the version row in Settings five times.
  * For now: saving GPU drivers from every driver author to the phone's storage
- * (Download/YurNLator/drivers), for tools that load custom drivers themselves (a modded 3DMark…).
+ * (Download/WinScaler/drivers), for tools that load custom drivers themselves (a modded 3DMark…).
  */
 object DeveloperOptions {
     private const val KEY = "yurn_developer_options"
@@ -93,9 +93,9 @@ object DeveloperOptions {
     fun setBundleFinder(context: Context, on: Boolean) =
         PreferenceManager.getDefaultSharedPreferences(context).edit().putBoolean(KEY_BUNDLES, on).apply()
 
-    const val FOLDER = "Download/YurNLator/drivers"
+    const val FOLDER = "Download/WinScaler/drivers"
 
-    /** Streams [url] into Download/YurNLator/drivers/[name]; progress 0..1 (-1 = unknown size). Null on success, else why not. */
+    /** Streams [url] into Download/WinScaler/drivers/[name]; progress 0..1 (-1 = unknown size). Null on success, else why not. */
     fun saveDriver(context: Context, url: String, name: String, progress: (Float) -> Unit): String? {
         val client = OkHttpClient.Builder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
         return try {
@@ -140,7 +140,7 @@ object DeveloperOptions {
             val out = context.contentResolver.openOutputStream(uri) ?: return null
             out to "$FOLDER/$safe"
         } else {
-            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "YurNLator/drivers").apply { mkdirs() }
+            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "WinScaler/drivers").apply { mkdirs() }
             File(dir, safe).outputStream() to "$FOLDER/$safe"
         }
     }

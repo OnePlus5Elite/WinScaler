@@ -5,7 +5,7 @@ import android.util.Log;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Auto-fit for in-game resolution changes (YurNLator).
+ * Auto-fit for in-game resolution changes (WinScaler).
  *
  * Wine runs in a virtual desktop the size of the container screen. When a game switches to a
  * smaller display mode (960x544, 1024x768, 1280x720 on a 1920x1080 container…), Wine shrinks the

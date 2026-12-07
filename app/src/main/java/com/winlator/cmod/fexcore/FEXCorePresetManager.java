@@ -65,7 +65,7 @@ public class FEXCorePresetManager {
             envVars.put("FEX_DISABLEL2CACHE", "0");
         }
         else if (id.equals(FEXCorePreset.EXTREME)) {
-            // YurNLator: maximum speed, no TSO emulation, no self-modifying code checks.
+            // WinScaler: maximum speed, no TSO emulation, no self-modifying code checks.
             envVars.put("FEX_TSOENABLED", "0");
             envVars.put("FEX_VECTORTSOENABLED", "0");
             envVars.put("FEX_HALFBARRIERTSOENABLED", "0");

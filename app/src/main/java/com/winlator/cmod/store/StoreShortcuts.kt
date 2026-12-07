@@ -85,10 +85,10 @@ object StoreShortcuts {
         return exe
     }
 
-    /** The game's store picture as its library cover (YurNLator/covers/<name>.png). */
+    /** The game's store picture as its library cover (WinScaler/covers/<name>.png). */
     fun saveCover(title: String, bytes: ByteArray) {
         runCatching {
-            val dir = File(Environment.getExternalStorageDirectory(), "YurNLator/covers").apply { mkdirs() }
+            val dir = File(Environment.getExternalStorageDirectory(), "WinScaler/covers").apply { mkdirs() }
             File(dir, name(title) + ".png").writeBytes(bytes)
         }
     }

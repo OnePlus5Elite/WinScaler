@@ -428,7 +428,7 @@ public class ShortcutsFragment extends Fragment {
     }
 
     private File getImagesDir(boolean isCover) {
-        File targetDir = new File(Environment.getExternalStorageDirectory(), isCover ? "YurNLator/covers" : "YurNLator/icons");
+        File targetDir = new File(SettingsFragment.DEFAULT_WINLATOR_PATH, isCover ? "covers" : "icons");
         if (!targetDir.exists()) targetDir.mkdirs();
         
         File nomedia = new File(targetDir, ".nomedia");
@@ -439,7 +439,7 @@ public class ShortcutsFragment extends Fragment {
     }
 
     private File getBannerDir() {
-        File targetDir = new File(Environment.getExternalStorageDirectory(), "YurNLator/banners");
+        File targetDir = new File(SettingsFragment.DEFAULT_WINLATOR_PATH, "banners");
         if (!targetDir.exists()) targetDir.mkdirs();
         File nomedia = new File(targetDir, ".nomedia");
         if (!nomedia.exists()) {

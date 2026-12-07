@@ -20,7 +20,7 @@ import java.util.UUID
 /** Starts installers that need Wine in the selected container and records their actual exit status. */
 object ComponentExecInstaller {
     private const val EXTRA_TOKEN = "component_setup_token"
-    private const val SETUP_DIRECTORY = "YurNLator-Setup-"
+    private const val SETUP_DIRECTORY = "WinScaler-Setup-"
     private const val ACCESS_RUNTIME = "art2k7min"
     // Archived Microsoft installer, matching the Access 2007 Runtime recipe in Winetricks.
     private const val ACCESS_SOURCE = "https://web.archive.org/web/20171024190041id_/http://download.microsoft.com/download/D/2/A/D2A2FC8B-0447-491C-A5EF-E8AA3A74FB98/AccessRuntime.exe"

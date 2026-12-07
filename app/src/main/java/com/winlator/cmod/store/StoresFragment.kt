@@ -403,7 +403,7 @@ internal object StoreIcons {
             var best: Pair<ByteArray, Bitmap>? = null
             for (u in urls[store].orEmpty()) {
                 val bytes = runCatching {
-                    StoreNet.client.newCall(Request.Builder().url(u).header("User-Agent", "YurNLator/1.0 (Android; github.com/YurNayt/YurNLator)").build())
+                    StoreNet.client.newCall(Request.Builder().url(u).header("User-Agent", "WinScaler/1.0 (Android; github.com/YurNayt/YurNLator)").build())
                         .execute().use { r -> if (r.isSuccessful) r.body?.bytes() else null }
                 }.getOrNull() ?: continue
                 val b = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: continue

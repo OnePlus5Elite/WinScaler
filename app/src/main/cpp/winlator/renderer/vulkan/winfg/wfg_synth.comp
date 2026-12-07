@@ -1,7 +1,7 @@
 #version 450
 // ─────────────────────────────────────────────────────────────────────────────
 // win-fg — interpolated-frame synthesis (models 3 & 4 back end).
-// From github.com/The412Banner/win-fg (MIT, v0.3.0), with YurNLator's static-overlay keep.
+// From github.com/The412Banner/win-fg (MIT, v0.3.0), with WinScaler's static-overlay keep.
 //
 // CLEAN-ROOM STATEMENT
 // Written from first principles for win-fg. It does NOT use, reference, or
@@ -182,7 +182,7 @@ void main() {
 
     vec3 outc = mix(crossfade, warped, trust);
 
-    // ── Static overlay keep (YurNLator) ───────────────────────────────────────
+    // ── Static overlay keep (WinScaler) ───────────────────────────────────────
     // A pixel that is the same in prev and curr while the flow here says the scene moves is
     // drawn ON TOP of the scene: a pause / game menu, HUD, subtitles. Warping it with the scene
     // under it mixed the menu with the game; keep it as the real frame shows it.

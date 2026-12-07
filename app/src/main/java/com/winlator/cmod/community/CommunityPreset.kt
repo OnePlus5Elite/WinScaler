@@ -13,7 +13,7 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 
 /**
- * A game's settings, shared with other YurNLator users (community presets).
+ * A game's settings, shared with other WinScaler users (community presets).
  *
  * A preset is the game's effective shortcut settings (the shortcut's own value, else the
  * container's) plus what they need: the DXVK / VKD3D / Box64 / FEXCore versions, the GPU driver
@@ -96,7 +96,7 @@ data class CommunityPreset(
     val hardware: String get() = listOf(gpu, soc).filter { it.isNotBlank() }.distinct().joinToString(" · ")
 
     companion object {
-        const val FORMAT = "yurnlator-preset"
+        const val FORMAT = "winscaler-preset"
 
         /** Settings that are the game's (portable), read from the shortcut, falling back to the container. */
         private val CONTAINER_BACKED = listOf(

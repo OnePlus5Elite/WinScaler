@@ -30,7 +30,7 @@ object PerfRootApplier {
      * carry it) even though the toggle is no longer root-only. See [applyGpuMaxClockLock].
      */
     const val KEY_GPU_CLOCK_LOCK = "rootGpuMaxClockLock"
-    // YurNLator: no "disable thermal throttling" toggle (whoever wants it does it for every app themselves).
+    // WinScaler: no "disable thermal throttling" toggle (whoever wants it does it for every app themselves).
     const val KEY_FAN_MAX = "rootFanMax"
 
     /**

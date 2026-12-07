@@ -46,13 +46,13 @@ internal fun ClassicWinlatorWelcome(
         ) {
             Spacer(Modifier.weight(.62f))
             Image(
-                painterResource(R.drawable.yurn_launcher_art),
-                "YurNLator",
+                painterResource(R.drawable.winscaler_launcher_art),
+                "WinScaler",
                 Modifier.size(146.dp)
             )
             Spacer(Modifier.height(22.dp))
             Text(
-                uiStr(R.string.l_ob_welcome_to_yurnlator),
+                uiStr(R.string.l_ob_welcome_to_winscaler),
                 style = MaterialTheme.typography.displaySmall.copy(fontSize = 28.sp),
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
@@ -75,7 +75,7 @@ internal fun ClassicWinlatorWelcome(
             ClassicWelcomeCard(
                 Icons.Outlined.SkipNext,
                 uiStr(R.string.l_ob_skip),
-                uiStr(R.string.l_ob_use_the_components_bundled_with_yurnlator),
+                uiStr(R.string.l_ob_use_the_components_bundled_with_winscaler),
                 skip
             )
             Spacer(Modifier.height(12.dp))

@@ -93,7 +93,7 @@ public class FpsCounter {
     }
 
     /**
-     * YurNLator: [n] frames counted elsewhere over the last [windowMs] (paths that don't report each
+     * WinScaler: [n] frames counted elsewhere over the last [windowMs] (paths that don't report each
      * frame here, e.g. a game presenting through DRI3 / VKD3D): spread evenly, so FPS and averages
      * are right; the lows can't see the unevenness inside the window.
      */

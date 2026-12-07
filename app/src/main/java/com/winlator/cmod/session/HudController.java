@@ -16,7 +16,7 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 /**
- * YurNLator base, part 11: the game's performance HUD. Its style is 0 off, 2 YurNLator, 4
+ * WinScaler base, part 11: the game's performance HUD. Its style is 0 off, 2 WinScaler, 4
  * Bannerlator's styles (drawn next to ours, which keeps counting) or 3 MangoHud (in the game itself,
  * only when the session started with it). Saved per game when the game has its own value, else per
  * container; the quick menu and the sidebar switch it through [apply]. Moved out of the game screen.
@@ -87,7 +87,7 @@ public final class HudController {
         boolean writeLog = host.mangoHudLog();
         mangoHudLaunched = mode == MANGOHUD || host.mangoHudPreload();
         if (mangoHudLaunched) MangoHud.prepareLaunch(envVars, root, writeLog && mode == MANGOHUD, mode == MANGOHUD);
-        if (log != null) log.accept("[YurNLator] HUD style " + mode
+        if (log != null) log.accept("[WinScaler] HUD style " + mode
                 + (mangoHudLaunched ? ": MangoHud " + (mode == MANGOHUD ? "on" : "loaded hidden") + ", config " + MangoHud.configFile(root)
                    + (writeLog ? ", log to " + MangoHud.logFolder() : "") : ""));
     }

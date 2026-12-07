@@ -129,7 +129,7 @@ public class WineInfo implements Parcelable {
             // Entry names are "<Type>-<verName>-<verCode>": drop the verCode (any length).
             int lastDash = identifier.lastIndexOf('-');
             identifier = (lastDash > 0 ? identifier.substring(0, lastDash) : identifier).toLowerCase();
-            // YurNLator: names from other catalogs ("Proton-11.0-2-arm64ec (v16)", "GE-Proton-11.0-9-…")
+            // WinScaler: names from other catalogs ("Proton-11.0-2-arm64ec (v16)", "GE-Proton-11.0-9-…")
             // don't match the strict pattern below; before, they silently fell back to the
             // built-in Proton 9. An installed package always runs from its own folder.
             if (!pattern.matcher(identifier).find()) {

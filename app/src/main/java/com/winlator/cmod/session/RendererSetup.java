@@ -16,7 +16,7 @@ import com.winlator.cmod.xserver.Drawable;
 import com.winlator.cmod.xserver.XServer;
 
 /**
- * YurNLator base, part 8: which view puts the X server's picture on screen, made and configured
+ * WinScaler base, part 8: which view puts the X server's picture on screen, made and configured
  * from the game's settings (else the container's): DisplayX ("Bypass X11"), the EGL renderer
  * ("Native"), or the Vulkan renderer with its driver, present mode and filter. Moved out of the
  * game screen's setupUI.

@@ -13,8 +13,8 @@ import kotlinx.coroutines.async
 import java.io.File
 
 /**
- * App updates from the GitHub releases of YurNLator. Stable: the latest published release
- * (v1.0.0, v1.1.0…); test builds: the rolling "dev" release of YurNLator_test_build. The APK of the same variant as
+ * App updates from the GitHub releases of WinScaler. Stable: the latest published release
+ * (v1.0.0, v1.1.0…); test builds: the rolling "dev" release of WinScaler_test_build. The APK of the same variant as
  * the installed one is downloaded (standard, antutu…: each is its own app), with pause /
  * resume / cancel through [DownloadTracker], and handed to Android's package installer.
  */
@@ -98,9 +98,9 @@ object AppUpdater {
         val (code, body) = get("https://api.github.com/repos/$DEV_REPO/releases/tags/dev")
         if (code !in 200..299) return Check.Failed("HTTP $code")
         val release = JSONObject(body)
-        // YurNLator-dev-230-abc1234.apk (standard) / YurNLator-dev-230-abc1234-ludashi2.apk
-        val re = if (flavor == "standard") Regex("""YurNLator-dev-(\d+)-[0-9a-f]+\.apk""")
-                 else Regex("""YurNLator-dev-(\d+)-[0-9a-f]+-${Regex.escape(flavor)}\.apk""")
+        // WinScaler-dev-230-abc1234.apk (standard) / WinScaler-dev-230-abc1234-ludashi2.apk
+        val re = if (flavor == "standard") Regex("""WinScaler-dev-(\d+)-[0-9a-f]+\.apk""")
+                 else Regex("""WinScaler-dev-(\d+)-[0-9a-f]+-${Regex.escape(flavor)}\.apk""")
         val best = assets(release).mapNotNull { a -> re.matchEntire(a.optString("name"))?.let { it.groupValues[1].toLong() to a } }
             .maxByOrNull { it.first } ?: return Check.Failed(
                 if (flavor != "standard" && flavor != "ludashi2") "test builds: standard and Ludashi 2 only" else "no $flavor APK")

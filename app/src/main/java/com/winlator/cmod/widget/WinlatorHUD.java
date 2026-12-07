@@ -44,7 +44,7 @@ public class WinlatorHUD extends View {
     private static final String KEY_VERT = "hud_vertical";
     public static final String KEY_DUAL_CELL = "hud_dual_cell_correction";
 
-    /** Power ×2 for two-cell batteries (YurNLator, Bannerlator and benchmark power readings). */
+    /** Power ×2 for two-cell batteries (WinScaler, Bannerlator and benchmark power readings). */
     public static boolean dualCell(Context context) {
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_DUAL_CELL, false);
     }

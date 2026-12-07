@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- UI texts moved out of the Kotlin code (YurNLator localization). -->
+<!-- UI texts moved out of the Kotlin code (WinScaler localization). -->
 <resources>
     <string name="l_dx_configuration">Конфигурация</string>
     <string name="l_dx_download_version">Загрузить новую версию</string>
@@ -18,7 +18,7 @@
     <string name="l_hud_lows">1%/0.1%</string>
     <string name="l_hud_ram">ОЗУ</string>
     <string name="l_hud_mode_off">Выключен</string>
-    <string name="l_hud_mode_yurnlator">YurNLator</string>
+    <string name="l_hud_mode_winscaler">WinScaler</string>
     <string name="l_hud_mode_bannerlator">Bannerlator</string>
     <string name="l_hud_mode_mangohud">MangoHud</string>
     <string name="l_qm_bannerlator_s_hud_styles_tap_the">Стили HUD из Bannerlator: нажмите на HUD, чтобы переключить на следующий (Fusion Full, Tiles, Pill, Minimal, Mega, GameHub, GameNative). Перетащите, чтобы переместить, долгое нажатие закрепляет. С точными датчиками частоты и температуры точные (Настройки › HUD производительности).</string>
@@ -49,7 +49,7 @@
     <string name="l_qm_mangohud_is_drawn_inside_the_game" formatted="false">MangoHud рисуется внутри игры: FPS, 1% / 0.1% минимумы, график времени кадра и RAM; с точными датчиками ещё и строки CPU и GPU (Настройки › HUD производительности, root или ADB). Отнимает у игры немного кадров.</string>
     <string name="l_qm_mangohud_loads_with_the_game_restart">MangoHud загружается вместе с игрой: перезапустите игру, чтобы его увидеть (или включите «Держать MangoHud наготове» в настройках игры или контейнера, чтобы включать его в любой момент).</string>
     <string name="l_qm_write_a_log">Писать лог</string>
-    <string name="l_qm_mangohud_csv_in_download_yurnlator_mangohud">CSV MangoHud в Download/YurNLator/MangoHud, со следующего запуска</string>
+    <string name="l_qm_mangohud_csv_in_download_winscaler_mangohud">CSV MangoHud в Download/WinScaler/MangoHud, со следующего запуска</string>
     <string name="l_qm_fps_limit">Ограничение FPS</string>
     <string name="l_qm_off_the_game_runs_as_fast">Выключено: игра работает так быстро, как может</string>
     <string name="l_qm_custom">Своё</string>
@@ -74,7 +74,7 @@
     <string name="l_qm_power_profile">Профиль питания</string>
     <string name="l_qm_stock">Стандартный</string>
     <string name="l_qm_balanced">Сбалансированный</string>
-    <string name="l_qm_android_decides_everything_as_without_yurnlator">Всё решает Android, как без YurNLator.</string>
+    <string name="l_qm_android_decides_everything_as_without_winscaler">Всё решает Android, как без WinScaler.</string>
     <string name="l_qm_sustained_performance_mode_only_steadier_clocks">Только режим стабильной производительности: ровнее частоты, меньше троттлинга.</string>
     <string name="l_qm_everything_below_on_root_items_too">Всё ниже включено (и пункты root, если root выдан).</string>
     <string name="l_qm_custom_your_own_mix_of_the">Свой: ваш набор переключателей ниже.</string>
@@ -229,7 +229,7 @@
     <string name="l_set_performance_hud">HUD производительности</string>
     <string name="l_set_frame_generation">Генерация кадров</string>
     <string name="l_set_path_settings">Пути</string>
-    <string name="l_set_yurnlator_folder">Папка YurNLator</string>
+    <string name="l_set_winscaler_folder">Папка WinScaler</string>
     <string name="l_set_shortcut_export_path">Папка экспорта ярлыков</string>
     <string name="l_set_big_picture_mode">Режим Big Picture</string>
     <string name="l_set_enable_big_picture_mode_on_app">Открывать Big Picture при запуске</string>
@@ -578,7 +578,7 @@
     <string name="l_pre_offline_nocopy">Библиотека недоступна. Проверьте подключение и нажмите «Обновить».</string>
     <string name="l_pre_anonymous">аноним</string>
     <string name="l_pre_couldn_t_reach_the_library_showing">Библиотека недоступна — показана сохранённая копия.</string>
-    <string name="l_pre_everyone_with_yurnlator_will_be_able">Все пользователи YurNLator смогут применить ваши настройки для %1$s. Входят: графический драйвер, DXVK / VKD3D, Box64 / FEXCore, рендерер, генерация кадров, звук, ввод и переменные окружения (пароли и токены удаляются). Не входят: ваши файлы, управление, обложки и список ядер CPU.</string>
+    <string name="l_pre_everyone_with_winscaler_will_be_able">Все пользователи WinScaler смогут применить ваши настройки для %1$s. Входят: графический драйвер, DXVK / VKD3D, Box64 / FEXCore, рендерер, генерация кадров, звук, ввод и переменные окружения (пароли и токены удаляются). Не входят: ваши файлы, управление, обложки и список ядер CPU.</string>
     <string name="l_pre_include_launch_arguments_1_s">Добавить аргументы запуска: %1$s</string>
     <string name="l_pre_publishing_uses_github_github_com_1">Публикация идёт через GitHub (github.com/%1$s): если браузер попросит, войдите и нажмите Submit. Удалить пресет потом можно только с этого телефона.</string>
     <string name="l_pre_shown_as_1_s_the_name">Подпись: «%1$s» — имя из «Поделиться настройками».</string>
@@ -590,7 +590,7 @@
     <string name="l_pre_you"> (вы)</string>
     <string name="l_pre_no_browser_to_open_the_link">Нет браузера, чтобы открыть ссылку</string>
     <string name="l_pre_share_preset">Поделиться пресетом</string>
-    <string name="l_pre_that_file_isn_t_a_yurnlator">Этот файл не пресет YurNLator</string>
+    <string name="l_pre_that_file_isn_t_a_winscaler">Этот файл не пресет WinScaler</string>
     <string name="l_pre_share_my_settings">Поделиться настройками</string>
     <string name="l_pre_preset">Пресет</string>
     <string name="l_pre_import_file">Импорт файла</string>
@@ -719,18 +719,18 @@
     <string name="l_ob_preparing_environment">Подготовка среды</string>
     <string name="l_ob_choose_your_theme">Выберите тему</string>
     <string name="l_ob_pick_the_look_you_prefer_you">Выберите оформление. Потом его можно поменять в настройках.</string>
-    <string name="l_ob_welcome_to_yurnlator">Добро пожаловать в YurNLator</string>
+    <string name="l_ob_welcome_to_winscaler">Добро пожаловать в WinScaler</string>
     <string name="l_ob_your_lightweight_pc_emulator_for_android">Лёгкий эмулятор ПК для Android.</string>
     <string name="l_ob_get_started">Начать</string>
     <string name="l_ob_skip">Пропустить</string>
-    <string name="l_ob_use_the_components_bundled_with_yurnlator">Использовать встроенные в YurNLator компоненты и настроить всё позже.</string>
-    <string name="l_ob_yurnlator_core_is_ready">Ядро YurNLator готово</string>
-    <string name="l_ob_preparing_yurnlator_core_in_the_background">Ядро YurNLator готовится в фоне</string>
+    <string name="l_ob_use_the_components_bundled_with_winscaler">Использовать встроенные в WinScaler компоненты и настроить всё позже.</string>
+    <string name="l_ob_winscaler_core_is_ready">Ядро WinScaler готово</string>
+    <string name="l_ob_preparing_winscaler_core_in_the_background">Ядро WinScaler готовится в фоне</string>
     <string name="l_ob_your_graphics_chip">Ваш видеочип</string>
     <string name="l_ob_we_picked_settings_that_suit_your">Мы подобрали настройки под ваш GPU. Профиль можно поменять потом в настройках.</string>
     <string name="l_ob_permissions">Разрешения</string>
     <string name="l_ob_grant_permissions">Выдать разрешения</string>
-    <string name="l_ob_yurnlator_needs_storage_and_notification_access">YurNLator нужен доступ к памяти и уведомлениям, чтобы управлять играми и не прерывать сессии.</string>
+    <string name="l_ob_winscaler_needs_storage_and_notification_access">WinScaler нужен доступ к памяти и уведомлениям, чтобы управлять играми и не прерывать сессии.</string>
     <string name="l_ob_the_selected_wine_proton_layer_is">Выбранный слой Wine/Proton больше не установлен.</string>
     <string name="l_ob_unable_to_create_the_first_container">Не удалось создать первый контейнер.</string>
     <string name="l_ob_unable_to_prepare_the_first_container">Не удалось подготовить первый контейнер.</string>
@@ -743,7 +743,7 @@
     <string name="l_gpu_doesn_t_match_your_gpu_games">Не подходит к вашему GPU — игры могут не работать</string>
     <string name="l_gpu_applies_to_containers_you_create_from">Действует для новых контейнеров. Существующие сохраняют свои настройки.</string>
     <string name="l_thm_appearance">Оформление</string>
-    <string name="l_thm_choose_the_yurnlator_theme_changes_are">Выберите тему YurNLator. Изменения применяются сразу.</string>
+    <string name="l_thm_choose_the_winscaler_theme_changes_are">Выберите тему WinScaler. Изменения применяются сразу.</string>
     <string name="l_lbl_installed">Установленные</string>
     <string name="l_lbl_my_files">Мои файлы</string>
     <string name="l_lbl_download_and_manage_drivers_and_runtimes">Скачивание драйверов и сред выполнения и управление ими.</string>
@@ -807,7 +807,7 @@
     <string name="l_hs_asking_for_root">Запрашиваю root…</string>
     <string name="l_hs_root_wasn_t_granted_no_su">Root не выдан (нет su или менеджер root отказал).</string>
     <string name="l_hs_shizuku_isn_t_running_install_shizuku">Shizuku не запущен. Установите Shizuku, запустите его (беспроводная отладка или adb) и снова выберите ADB.</string>
-    <string name="l_hs_allow_yurnlator_in_shizuku_s_dialog">Разрешите YurNLator в окне Shizuku…</string>
+    <string name="l_hs_allow_winscaler_in_shizuku_s_dialog">Разрешите WinScaler в окне Shizuku…</string>
     <string name="l_hs_shizuku_permission_was_denied">В разрешении Shizuku отказано.</string>
     <string name="l_hs_precise_sensors">Точные датчики</string>
     <string name="l_hs_test">Проверить</string>
@@ -906,7 +906,7 @@
     <string name="l_sc_shortcut_added_successfully_broadcast">Ярлык добавлен!</string>
     <string name="l_sc_failed_to_add_shortcut_via_broadcast">Не удалось добавить ярлык.</string>
     <string name="l_crash_saved_1_s">Сохранено: %1$s\n\n</string>
-    <string name="l_crash_yurnlator_closed_unexpectedly_last_time">В прошлый раз YurNLator закрылся неожиданно</string>
+    <string name="l_crash_winscaler_closed_unexpectedly_last_time">В прошлый раз WinScaler закрылся неожиданно</string>
     <string name="l_crash_share">Поделиться</string>
     <string name="l_crash_send_the_crash_report">Отправить отчёт о сбое</string>
     <string name="l_cs_1_s_and_its_container_files">%1$s и файлы контейнера будут удалены.</string>
@@ -977,7 +977,7 @@
     <string name="l_upd_downloading">Скачивание обновления…</string>
     <string name="l_upd_download_failed">Загрузка прервана или не удалась.</string>
     <string name="l_upd_ready">Скачано. Установите:</string>
-    <string name="l_upd_need_permission">Android попросит разрешить YurNLator устанавливать приложения (один раз).</string>
+    <string name="l_upd_need_permission">Android попросит разрешить WinScaler устанавливать приложения (один раз).</string>
     <string name="l_upd_allow">Разрешить</string>
     <string name="l_upd_install">Установить</string>
     <string name="l_hud_dual_cell">Двухъячеечный аккумулятор</string>
@@ -1024,7 +1024,7 @@
     <string name="l_frq_v_ceiling">ЦПУ ≤ %1$s ГГц</string>
     <string name="l_frq_bench_need_root">Для подбора частот нужен root у этого приложения (каждый вариант APK, обычный или Ludashi 2, получает root отдельно).</string>
     <string name="l_bench_cpu_by_cycles">ЦПУ %1$s ГГц по циклам (cpufreq показывает %2$s ГГц)</string>
-    <string name="l_xs_bionic_wine">Этот Wine / Proton собран под bionic (для Bannerlator) и не запускается в YurNLator. Выберите другой в настройках контейнера.</string>
+    <string name="l_xs_bionic_wine">Этот Wine / Proton собран под bionic (для Bannerlator) и не запускается в WinScaler. Выберите другой в настройках контейнера.</string>
     <string name="l_sv_title">Сохранения</string>
     <string name="l_sv_r_session">после игры</string>
     <string name="l_sv_r_proton">перед сменой Proton</string>
@@ -1193,7 +1193,7 @@
     <string name="l_dov_exe">Программа (exe)</string>
     <string name="l_dov_dll">Библиотека (DLL)</string>
     <string name="l_dov_add">Добавить</string>
-    <string name="l_pre_not_preset_nor_icp">Это не пресет YurNLator и не раскладка управления (.icp)</string>
+    <string name="l_pre_not_preset_nor_icp">Это не пресет WinScaler и не раскладка управления (.icp)</string>
     <string name="l_pre_not_icp">Это не файл раскладки (.icp)</string>
     <string name="l_pre_chip_controls">Раскладки</string>
     <string name="l_pre_card_with_controls">+ раскладка: %1$s</string>

@@ -206,7 +206,7 @@ public class AdrenotoolsManager {
      * a local file, a content:// pick from the file manager, or a downloaded file.
      * Works offline. Returns the installed driver id, or "" when the archive is not a driver.
      *
-     * YurNLator changes vs. upstream: the temp folder is fully cleaned first (a failed
+     * WinScaler changes vs. upstream: the temp folder is fully cleaned first (a failed
      * install no longer leaks files into the next one), archives with the driver inside
      * a subfolder are accepted, entries can't escape the temp folder (zip-slip), and
      * installing a driver that is already present returns its id instead of failing.

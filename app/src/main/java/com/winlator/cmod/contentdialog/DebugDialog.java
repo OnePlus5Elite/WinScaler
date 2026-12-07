@@ -48,7 +48,7 @@ public class DebugDialog extends ContentDialog implements Callback<String> {
             String text = logView.getText(900_000);
             android.content.ClipboardManager cm = (android.content.ClipboardManager)context.getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null && !text.isEmpty()) {
-                cm.setPrimaryClip(android.content.ClipData.newPlainText("YurNLator log", text));
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("WinScaler log", text));
                 android.widget.Toast.makeText(context, com.winlator.cmod.ui.UiStrings.get(R.string.l_log_copied, logView.getLineCount()), android.widget.Toast.LENGTH_SHORT).show();
             }
         });

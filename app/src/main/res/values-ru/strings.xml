@@ -313,7 +313,7 @@
     <string name="enable_xinput_and_dinput_same_time">Некоторые игры поддерживают оба API. Если включить XInput и DInput одновременно, управление может работать неправильно — так бывает в The Binding of Isaac и серии Resident Evil.</string>
     <string name="warning_gamepad_mouse_mix">Внимание: смешивание назначений геймпада и мыши на одном контроллере может вести себя непредсказуемо. Лучше использовать только кнопки геймпада или только мышь/клавиатуру.</string>
     <string name="help_file_provider"><![CDATA[
-        <i><b>File Provider</b></i> открывает доступ к внутренним данным YurNLator через файловый менеджер Android.<br/><br/>
+        <i><b>File Provider</b></i> открывает доступ к внутренним данным WinScaler через файловый менеджер Android.<br/><br/>
     ]]></string>
     <string name="proton_options">Параметры Proton</string>
     <string name="primary_controller">Основной контроллер</string>

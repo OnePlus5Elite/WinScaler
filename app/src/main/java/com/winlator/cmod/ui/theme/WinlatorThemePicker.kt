@@ -173,7 +173,7 @@ fun WinlatorThemePreferenceCard(modifier: Modifier = Modifier) {
             ) {
                 Text(uiStr(R.string.l_thm_appearance), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
                 Text(
-                    uiStr(R.string.l_thm_choose_the_yurnlator_theme_changes_are),
+                    uiStr(R.string.l_thm_choose_the_winscaler_theme_changes_are),
                     modifier = Modifier.padding(top = 4.dp, bottom = 14.dp),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

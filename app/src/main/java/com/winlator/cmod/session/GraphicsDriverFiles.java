@@ -12,7 +12,7 @@ import com.winlator.cmod.core.TarCompressorUtils;
 import java.io.File;
 
 /**
- * YurNLator base, part 5: the graphics files in the image a launch needs, moved out of the game
+ * WinScaler base, part 5: the graphics files in the image a launch needs, moved out of the game
  * screen. Each piece is extracted only when it changed (a marker file or the container's record):
  *  - the common graphics runtime (paired Vulkan wrapper, layers, extra libs);
  *  - the Vulkan wrapper the container / game chose ("wrapper=" in the driver config);

@@ -226,7 +226,7 @@ public class ContainerManager {
 
 
     private void removeContainer(Container container) {
-        // Its saves stay in Download/YurNLator/Saves.
+        // Its saves stay in Download/WinScaler/Saves.
         com.winlator.cmod.core.SaveBackup.backup(container, com.winlator.cmod.core.SaveBackup.Reason.REMOVE);
         if (FileUtils.delete(container.getRootDir())) {
             containers.remove(container);
@@ -360,7 +360,7 @@ public class ContainerManager {
     }
 
     /**
-     * YurNLator: switch an existing container to another Wine / Proton build.
+     * WinScaler: switch an existing container to another Wine / Proton build.
      * Games, saves, settings and the registry stay; Wine's own DLLs in system32 / syswow64
      * are replaced with the new build's (like Bannerlator's "Update layer"). The registry
      * files are copied to *.reg.before-switch first, so the old state can be restored.
@@ -370,7 +370,7 @@ public class ContainerManager {
         if (wineInfo.path == null || wineInfo.path.isEmpty()) return false;
         // Legacy shortcuts keep the previous default even if the library has not been opened yet.
         loadContainerShortcuts(container, new ArrayList<>());
-        // The saves first, outside the container (Download/YurNLator/Saves).
+        // The saves first, outside the container (Download/WinScaler/Saves).
         com.winlator.cmod.core.SaveBackup.backup(container, com.winlator.cmod.core.SaveBackup.Reason.PROTON);
         File containerDir = container.getRootDir();
         File wineDir = new File(containerDir, ".wine");

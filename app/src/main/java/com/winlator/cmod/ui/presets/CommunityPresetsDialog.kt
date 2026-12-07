@@ -480,7 +480,7 @@ private fun PresetDetail(
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { shareText(context, "YurNLator preset: ${p.game}", PresetHub.exportText(p)) }) {
+            TextButton(onClick = { shareText(context, "WinScaler preset: ${p.game}", PresetHub.exportText(p)) }) {
                 Icon(Icons.Outlined.Share, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(uiStr(R.string.l_pre_send))
             }
             if (mine && entry != null) TextButton(enabled = busy == null, onClick = {
@@ -576,7 +576,7 @@ private fun ShareForm(shortcut: Shortcut, fileControls: JSONObject?, fileControl
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(uiStr(R.string.l_pre_everyone_with_yurnlator_will_be_able, shortcut.name),
+        Text(uiStr(R.string.l_pre_everyone_with_winscaler_will_be_able, shortcut.name),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(title, { title = it.take(80) }, Modifier.fillMaxWidth(), singleLine = true,
             label = { Text(uiStr(R.string.l_pre_preset_name)) }, placeholder = { Text(uiStr(R.string.l_pre_e_g_stable_60_fps_medium)) })
@@ -640,7 +640,7 @@ private fun ShareForm(shortcut: Shortcut, fileControls: JSONObject?, fileControl
             OutlinedButton(enabled = !busy && canShare, onClick = {
                 scope.launch {
                     val b = build(); built = b
-                    shareText(context, "YurNLator preset: ${shortcut.name}", PresetHub.exportText(b.first))
+                    shareText(context, "WinScaler preset: ${shortcut.name}", PresetHub.exportText(b.first))
                 }
             }) { Icon(Icons.Outlined.Share, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(uiStr(R.string.l_pre_send)) }
         }

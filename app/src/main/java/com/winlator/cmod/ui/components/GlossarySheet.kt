@@ -46,7 +46,7 @@ import androidx.compose.ui.unit.dp
 /**
  * "What is all this?": plain-language explanations of the container / game settings, in
  * English and Russian (picked by the app language). Ported from Bannerlator's glossary and
- * rewritten for YurNLator's own settings.
+ * rewritten for WinScaler's own settings.
  *
  * [labels] are the setting labels (as written in the editors) that show a "?" next to them
  * and open the sheet on this entry.
@@ -268,8 +268,8 @@ object Glossary {
                 "Частота обновления"),
         )),
         GlossarySection("HUD & performance", "HUD и производительность", listOf(
-            e("Performance HUD", "The on-screen stats overlay: YurNLator (compact, with CPU/GPU load, clocks, temperature, power), Bannerlator styles, or MangoHud (inside the game, via Vulkan). Can be switched in the in-game menu.",
-                "Экранная статистика: YurNLator (компактный, с нагрузкой и частотами CPU/GPU, температурой, потреблением), стили Bannerlator или MangoHud (внутри игры, через Vulkan). Переключается в игровом меню.",
+            e("Performance HUD", "The on-screen stats overlay: WinScaler (compact, with CPU/GPU load, clocks, temperature, power), Bannerlator styles, or MangoHud (inside the game, via Vulkan). Can be switched in the in-game menu.",
+                "Экранная статистика: WinScaler (компактный, с нагрузкой и частотами CPU/GPU, температурой, потреблением), стили Bannerlator или MangoHud (внутри игры, через Vulkan). Переключается в игровом меню.",
                 "HUD производительности", "Performance HUD"),
             e("Keep MangoHud ready", "Loads MangoHud hidden with the game, so the in-game menu can show it any time. Costs a little performance even while hidden.",
                 "Загружает MangoHud скрыто вместе с игрой, чтобы его можно было в любой момент показать из игрового меню. Немного отнимает производительность даже скрытым.",

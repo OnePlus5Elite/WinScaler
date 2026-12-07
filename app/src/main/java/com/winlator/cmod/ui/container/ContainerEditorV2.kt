@@ -690,7 +690,7 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
         }
     }
 
-    // YurNLator: an existing container can switch Wine / Proton too (asks first).
+    // WinScaler: an existing container can switch Wine / Proton too (asks first).
     val runtimeChoices = runtimeOptions
     var pendingRuntime by remember { mutableStateOf<String?>(null) }
     var switchingRuntime by remember { mutableStateOf(false) }
@@ -894,15 +894,15 @@ private fun ContainerCategoryV2(
                 SettingWineRuntimeChoice("Wine / Proton", s.runtime, runtimes, installing, installWine) { s.runtime = it }
             }
             SettingsCard {
-                // 0 off, 2 YurNLator HUD, 3 MangoHud, 4 Bannerlator styles (the classic HUD, 1, opens the YurNLator one).
+                // 0 off, 2 WinScaler HUD, 3 MangoHud, 4 Bannerlator styles (the classic HUD, 1, opens the WinScaler one).
                 val hudOff = uiStr(R.string.l_hud_mode_off)
-                val hudYurNLator = uiStr(R.string.l_hud_mode_yurnlator)
+                val hudWinScaler = uiStr(R.string.l_hud_mode_winscaler)
                 val hudBannerlator = uiStr(R.string.l_hud_mode_bannerlator)
                 val hudMangoHud = uiStr(R.string.l_hud_mode_mangohud)
-                val hudEntries = listOf(hudOff, hudYurNLator, hudBannerlator, hudMangoHud)
-                val hudLabel = when (s.hudMode) { 0 -> hudOff; 3 -> hudMangoHud; 4 -> hudBannerlator; else -> hudYurNLator }
+                val hudEntries = listOf(hudOff, hudWinScaler, hudBannerlator, hudMangoHud)
+                val hudLabel = when (s.hudMode) { 0 -> hudOff; 3 -> hudMangoHud; 4 -> hudBannerlator; else -> hudWinScaler }
                 SettingChoice("Performance HUD", hudLabel, hudEntries) {
-                    s.hudMode = when (it) { hudMangoHud -> 3; hudBannerlator -> 4; hudYurNLator -> 2; else -> 0 }
+                    s.hudMode = when (it) { hudMangoHud -> 3; hudBannerlator -> 4; hudWinScaler -> 2; else -> 0 }
                 }
                 if (s.hudMode == 2) {
                     SettingsDivider()

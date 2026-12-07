@@ -1,4 +1,4 @@
-// YurNLator: frame generation in the host renderer, with win-fg (Bannerlator's clean-room
+// WinScaler: frame generation in the host renderer, with win-fg (Bannerlator's clean-room
 // engine, MIT - see winfg/LICENSE.win-fg and winfg/NOTICE_FIDELITYFX_OPTICALFLOW.md).
 //
 // Why here and not as a Vulkan layer in the game: generated frames presented by the game travel

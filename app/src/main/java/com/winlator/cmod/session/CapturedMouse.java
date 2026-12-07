@@ -9,7 +9,7 @@ import com.winlator.cmod.xserver.Pointer;
 import com.winlator.cmod.xserver.XServer;
 
 /**
- * YurNLator base, part 7: a captured (physical) mouse. Buttons, movement and the wheel go to the
+ * WinScaler base, part 7: a captured (physical) mouse. Buttons, movement and the wheel go to the
  * game either as relative input through winhandler (games that read raw mouse deltas) or as X
  * pointer events.
  */

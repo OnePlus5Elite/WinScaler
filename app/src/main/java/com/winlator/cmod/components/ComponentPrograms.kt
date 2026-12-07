@@ -26,27 +26,27 @@ internal object ComponentPrograms {
         if (named.values.any { it.visibleProgram() }) return
 
         val id = component.name.replace(Regex("[^A-Za-z0-9._-]"), "_")
-        val note = File(drive, "YurNLator/Components/$id.txt")
+        val note = File(drive, "WinScaler/Components/$id.txt")
         beforeWrite(note)
         note.parentFile?.mkdirs()
         val temp = File.createTempFile("component-", ".txt", note.parentFile)
         try {
             temp.writeText("\uFEFF${component.description.ifBlank { component.name }}\r\n\r\n" +
-                "Installed offline by YurNLator. To remove it, open Windows Components in this container's settings.\r\n" +
-                "Компонент установлен через YurNLator. Для удаления откройте «Компоненты Windows» в настройках контейнера.\r\n",
+                "Installed offline by WinScaler. To remove it, open Windows Components in this container's settings.\r\n" +
+                "Компонент установлен через WinScaler. Для удаления откройте «Компоненты Windows» в настройках контейнера.\r\n",
                 Charsets.UTF_16LE)
             Files.move(temp.toPath(), note.toPath(), StandardCopyOption.REPLACE_EXISTING)
         } finally {
             temp.delete()
         }
         val existing = named.entries.firstOrNull { it.value.value("SystemComponent") != "1" }?.key
-        val (hive, key) = existing ?: ("HKLM" to "${UNINSTALL}YurNLator.$id")
+        val (hive, key) = existing ?: ("HKLM" to "${UNINSTALL}WinScaler.$id")
         if (existing == null) {
             registry += RegValue(hive, key, "DisplayName", "sz", component.description.ifBlank { component.name })
             if (component.provider.isNotBlank()) registry += RegValue(hive, key, "Publisher", "sz", component.provider)
         }
         // Wine lists only entries with a command. Offline files are reverted by ComponentUndo.
-        registry += RegValue(hive, key, "UninstallString", "sz", "notepad.exe C:\\YurNLator\\Components\\$id.txt")
+        registry += RegValue(hive, key, "UninstallString", "sz", "notepad.exe C:\\WinScaler\\Components\\$id.txt")
         registry += RegValue(hive, key, "NoRemove", "dword", 1L)
         registry += RegValue(hive, key, "NoModify", "dword", 1L)
     }

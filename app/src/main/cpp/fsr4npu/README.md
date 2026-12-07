@@ -79,7 +79,7 @@ On Windows (with MSYS2 MinGW-w64 `x86_64-w64-mingw32-gcc`):
 powershell -ExecutionPolicy Bypass -File app\src\main\cpp\fsr4npu_win\build_win_dlls.ps1
 ```
 
-## Optional runtimes in YurNLator
+## Optional runtimes in WinScaler
 
 The APK includes the Vulkan layer, Windows API bridges and FSR GPU assets.
 The Intel XeSS and Qualcomm QAIRT runtime binaries are supplied separately.

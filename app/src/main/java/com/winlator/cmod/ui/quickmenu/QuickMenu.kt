@@ -453,7 +453,7 @@ private fun HudSection(bridge: QuickMenuBridge, opened: Int) {
             }
             if (mode != 0) {
                 Label(uiStr(R.string.l_qm_style))
-                Chips(listOf(2 to "YurNLator", 4 to "Bannerlator", 3 to "MangoHud"), mode) { mode = it; bridge.setHudMode(it) }
+                Chips(listOf(2 to "WinScaler", 4 to "Bannerlator", 3 to "MangoHud"), mode) { mode = it; bridge.setHudMode(it) }
             }
         }
         if (mode == 3) {
@@ -463,7 +463,7 @@ private fun HudSection(bridge: QuickMenuBridge, opened: Int) {
                 Text(if (running) uiStr(R.string.l_qm_mangohud_is_drawn_inside_the_game)
                      else uiStr(R.string.l_qm_mangohud_loads_with_the_game_restart),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                SwitchRow(uiStr(R.string.l_qm_write_a_log), uiStr(R.string.l_qm_mangohud_csv_in_download_yurnlator_mangohud), checked = log) {
+                SwitchRow(uiStr(R.string.l_qm_write_a_log), uiStr(R.string.l_qm_mangohud_csv_in_download_winscaler_mangohud), checked = log) {
                     log = it; bridge.setMangoHudLog(it)
                 }
             }
@@ -587,7 +587,7 @@ private fun PerformanceSection(bridge: QuickMenuBridge, opened: Int) {
                 com.winlator.cmod.session.PerfSession.PROFILE_PERFORMANCE to uiStr(R.string.l_qm_performance),
             ), profile) { perf.applyProfile(it); rev++ }
             Text(when (profile) {
-                com.winlator.cmod.session.PerfSession.PROFILE_STOCK -> uiStr(R.string.l_qm_android_decides_everything_as_without_yurnlator)
+                com.winlator.cmod.session.PerfSession.PROFILE_STOCK -> uiStr(R.string.l_qm_android_decides_everything_as_without_winscaler)
                 com.winlator.cmod.session.PerfSession.PROFILE_BALANCED -> uiStr(R.string.l_qm_sustained_performance_mode_only_steadier_clocks)
                 com.winlator.cmod.session.PerfSession.PROFILE_PERFORMANCE -> uiStr(R.string.l_qm_everything_below_on_root_items_too)
                 else -> uiStr(R.string.l_qm_custom_your_own_mix_of_the)

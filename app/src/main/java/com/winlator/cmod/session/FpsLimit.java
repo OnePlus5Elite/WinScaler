@@ -5,7 +5,7 @@ import com.winlator.cmod.container.Shortcut;
 import com.winlator.cmod.core.KeyValueSet;
 
 /**
- * YurNLator base, part 9: the FPS limit. One value for every control: "Frame Rate" of the DX
+ * WinScaler base, part 9: the FPS limit. One value for every control: "Frame Rate" of the DX
  * wrapper settings (framerate=), the game's when it has its own settings, else the container's.
  * The game settings editor, the sidebar and the quick menu all read and write it.
  *

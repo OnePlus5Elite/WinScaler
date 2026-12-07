@@ -1,4 +1,4 @@
-// YurNLator: readdir side of the duplicate-folder fix (see dirdedup_getdents.cpp).
+// WinScaler: readdir side of the duplicate-folder fix (see dirdedup_getdents.cpp).
 #include <dirent.h>
 #include <dlfcn.h>
 #include <mutex>

@@ -1,5 +1,5 @@
 // Mali GPU usage and clock from the GPU's own hardware counters, via /dev/mali0.
-// From WinlatorMali (GunaCharanTeja, f5a8e92 + 82fada3, MIT) via Bannerlator (GPL-3.0); JNI names changed for YurNLator.
+// From WinlatorMali (GunaCharanTeja, f5a8e92 + 82fada3, MIT) via Bannerlator (GPL-3.0); JNI names changed for WinScaler.
 // The Java side (widget/banner/MaliGpuCounters) only calls in on a CSF-generation Mali, see there.
 //
 // Vendors (e.g. MediaTek on ColorOS) block every sysfs path for GPU load/clock from ordinary apps, but

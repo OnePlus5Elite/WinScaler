@@ -195,7 +195,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // YurNLator base, part 9: the start of the game screen in named stages.
+        // WinScaler base, part 9: the start of the game screen in named stages.
         setupWindow();
         setupScreenHelpers();
         setupDrawer();
@@ -326,7 +326,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         playtime = new com.winlator.cmod.session.Playtime(this);
         playtime.resume();
 
-        // On-screen controls: ui/ingame/TouchControls (YurNLator base, part 10).
+        // On-screen controls: ui/ingame/TouchControls (WinScaler base, part 10).
         touchControls = new com.winlator.cmod.ui.ingame.TouchControls(preferences, timeoutHandler,
                 () -> inputControlsView, () -> touchpadView, () -> winHandler, () -> globalCursorSpeed);
 
@@ -665,7 +665,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         catch (Throwable t) { return null; }
     }
 
-    /** Gets the prefix ready for this launch: session/PrefixSetup (YurNLator base, part 5). */
+    /** Gets the prefix ready for this launch: session/PrefixSetup (WinScaler base, part 5). */
     private void setupWineSystemFiles() {
         String wrapperId = DxWrapperFiles.wrapperId(this.dxwrapper, dxwrapperConfig.get("version"),
                 dxwrapperConfig.get("vkd3dVersion"), dxwrapperConfig.get("ddrawrapper"));
@@ -681,7 +681,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
 
     private void setupXEnvironment() throws PackageManager.NameNotFoundException {
 
-        // Environment and command of the launch: session/LaunchEnv (YurNLator base, part 6).
+        // Environment and command of the launch: session/LaunchEnv (WinScaler base, part 6).
         com.winlator.cmod.session.LaunchEnv.base(envVars, preferences, lc_all, imageFs.wineprefix);
 
         FileUtils.clear(imageFs.getTmpDir());
@@ -934,7 +934,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
     }
 
     // ---------------------------------------------------------------------------------------
-    // YurNLator quick menu (ui/quickmenu): the Compose side menu reads and changes the session
+    // WinScaler quick menu (ui/quickmenu): the Compose side menu reads and changes the session
     // through this bridge.
     // ---------------------------------------------------------------------------------------
     boolean quickMenuLogs = false;

@@ -1,4 +1,4 @@
-# YurNLator: Bannerlator's embedded Wayland compositor (GPL-3.0), see WAYLAND_RUNTIME.md.
+# WinScaler: Bannerlator's embedded Wayland compositor (GPL-3.0), see WAYLAND_RUNTIME.md.
 # ── Embedded Wayland compositor (experimental parallel runtime) ──────────────
 # Runs a libwayland-server compositor in-process so games launched via Wine's
 # winewayland.drv can present into it. Protocol glue is pre-generated in

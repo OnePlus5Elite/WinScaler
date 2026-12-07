@@ -26,7 +26,7 @@ import com.winlator.cmod.ui.containers.ContainersComposeHost
 
 /**
  * "Containers" tab of the main screen. In Ludashi 4.1 this fragment only redirected
- * to the library; YurNLator shows the containers list here (same actions as
+ * to the library; WinScaler shows the containers list here (same actions as
  * Settings > Containers: run, edit, duplicate, remove, info, add).
  */
 class ContainersFragment : Fragment(), ContainersCallbacks {
@@ -166,7 +166,7 @@ class ContainersFragment : Fragment(), ContainersCallbacks {
             .show()
     }
 
-    /** The container's save backups (Download/YurNLator/Saves): back up now, or restore one. */
+    /** The container's save backups (Download/WinScaler/Saves): back up now, or restore one. */
     private fun showSaves(container: com.winlator.cmod.container.Container) {
         val ctx = context ?: return
         viewLifecycleOwner.lifecycleScope.launch {

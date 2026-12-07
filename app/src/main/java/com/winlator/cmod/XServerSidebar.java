@@ -279,7 +279,7 @@ final class XServerSidebar {
         };
     }
 
-    /** YurNLator base, part 15: the side panels were set up by the game screen. */
+    /** WinScaler base, part 15: the side panels were set up by the game screen. */
     void setupHud() {
         com.winlator.cmod.ui.ingame.SidebarHudPanel.setup(new com.winlator.cmod.ui.ingame.SidebarHudPanel.Host() {
             @Override public android.app.Activity activity() { return a; }

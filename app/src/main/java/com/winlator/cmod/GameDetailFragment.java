@@ -67,9 +67,9 @@ public class GameDetailFragment extends Fragment {
         if (isLandscape()) ((AppCompatActivity) requireActivity()).getSupportActionBar().setTitle(title);
         String baseName = FileUtils.getBasename(shortcut.file.getPath());
         File banner = new File(Environment.getExternalStorageDirectory(),
-                "YurNLator/banners/" + baseName + ".png");
+                "WinScaler/banners/" + baseName + ".png");
         File cover = new File(Environment.getExternalStorageDirectory(),
-                "YurNLator/covers/" + baseName + ".png");
+                "WinScaler/covers/" + baseName + ".png");
         String artworkPath = banner.exists() ? banner.getPath() : cover.exists() ? cover.getPath() : null;
         Bitmap fallback = shortcut.icon;
 

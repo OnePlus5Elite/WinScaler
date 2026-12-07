@@ -122,7 +122,7 @@ public class ContentsManager {
         } catch (JSONException e) {
             e.printStackTrace();
         }
-        // YurNLator: extra catalogs (Bannerlator, WCP Hub, FEX nightlies), saved copies only.
+        // WinScaler: extra catalogs (Bannerlator, WCP Hub, FEX nightlies), saved copies only.
         // A version already listed (same type and name, or same file) is not repeated.
         java.util.HashSet<String> seen = new java.util.HashSet<>();
         for (ContentProfile p : remoteProfiles) {

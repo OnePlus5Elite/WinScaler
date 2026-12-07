@@ -190,7 +190,7 @@ object PresetHub {
     }
 
     private fun issueBody(preset: CommunityPreset): String = buildString {
-        appendLine("<!-- yurnlator-preset v1 · do not edit the block below -->")
+        appendLine("<!-- winscaler-preset v1 · do not edit the block below -->")
         appendLine("**Game:** ${preset.game}" + if (preset.exe.isNotBlank()) " (`${preset.exe}`)" else "")
         appendLine("**Preset:** ${preset.title.ifBlank { "—" }}")
         appendLine("**Author:** ${preset.author.ifBlank { "anonymous" }}")
@@ -202,7 +202,7 @@ object PresetHub {
         if (preset.controls != null) appendLine("**On-screen controls:** ${preset.controlsName} (${preset.controlsElements} elements)")
         if (preset.notes.isNotBlank()) { appendLine(); appendLine(preset.notes) }
         appendLine()
-        appendLine("```yurnlator-preset")
+        appendLine("```winscaler-preset")
         appendLine(pack(preset))
         appendLine("```")
     }
@@ -243,7 +243,7 @@ object PresetHub {
     fun delete(context: Context, id: String): Publish {
         val token = myToken(context, id) ?: return Publish.Failed("This preset wasn't published from this phone.")
         val title = "[preset-delete] $id"
-        val body = "<!-- yurnlator-preset-delete -->\nid: $id\ntoken: $token\n"
+        val body = "<!-- winscaler-preset-delete -->\nid: $id\ntoken: $token\n"
         val service = uploadUrl(context)
         if (service != null) {
             val payload = JSONObject().put("title", title).put("body", body).toString()
@@ -327,7 +327,7 @@ object PresetHub {
     fun importText(text: String): CommunityPreset? {
         if (text.length > 512 * 1024) return null
         runCatching { CommunityPreset.parse(JSONObject(text.trim())) }.getOrNull()?.let { return it }
-        val block = Regex("```yurnlator-preset\\s+([A-Za-z0-9+/=\\s]+)```").find(text)?.groupValues?.get(1) ?: return null
+        val block = Regex("```(?:yurnlator|winscaler)-preset\\s+([A-Za-z0-9+/=\\s]+)```").find(text)?.groupValues?.get(1) ?: return null
         return runCatching {
             val raw = Base64.decode(block.replace(Regex("\\s"), ""), Base64.DEFAULT)
             val json = java.util.zip.GZIPInputStream(raw.inputStream()).use { it.readBytes().toString(Charsets.UTF_8) }

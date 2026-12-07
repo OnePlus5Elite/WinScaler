@@ -788,15 +788,15 @@ private fun ShortcutCategoryV2(
             }
             OptiScalerCard(s.shortcut)
             SettingsCard {
-                // 0 off, 2 YurNLator HUD, 3 MangoHud, 4 Bannerlator styles (the classic HUD, 1, opens the YurNLator one).
+                // 0 off, 2 WinScaler HUD, 3 MangoHud, 4 Bannerlator styles (the classic HUD, 1, opens the WinScaler one).
                 val hudOff = uiStr(R.string.l_hud_mode_off)
-                val hudYurNLator = uiStr(R.string.l_hud_mode_yurnlator)
+                val hudWinScaler = uiStr(R.string.l_hud_mode_winscaler)
                 val hudBannerlator = uiStr(R.string.l_hud_mode_bannerlator)
                 val hudMangoHud = uiStr(R.string.l_hud_mode_mangohud)
-                val hudEntries = listOf(hudOff, hudYurNLator, hudBannerlator, hudMangoHud)
-                val hudLabel = when (s.winlatorHudMode) { 0 -> hudOff; 3 -> hudMangoHud; 4 -> hudBannerlator; else -> hudYurNLator }
+                val hudEntries = listOf(hudOff, hudWinScaler, hudBannerlator, hudMangoHud)
+                val hudLabel = when (s.winlatorHudMode) { 0 -> hudOff; 3 -> hudMangoHud; 4 -> hudBannerlator; else -> hudWinScaler }
                 SettingChoice("Performance HUD", hudLabel, hudEntries) {
-                    s.winlatorHudMode = when (it) { hudMangoHud -> 3; hudBannerlator -> 4; hudYurNLator -> 2; else -> 0 }
+                    s.winlatorHudMode = when (it) { hudMangoHud -> 3; hudBannerlator -> 4; hudWinScaler -> 2; else -> 0 }
                     s.extra("hudMode", s.winlatorHudMode.toString())
                 }
                 SettingsDivider()

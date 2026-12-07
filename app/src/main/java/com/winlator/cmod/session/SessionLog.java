@@ -17,7 +17,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * YurNLator base, part 17: what a session learns from Wine's output, moved out of the game
+ * WinScaler base, part 17: what a session learns from Wine's output, moved out of the game
  * screen — the log window (with time marks), the DXVK build, the API and layer the game uses
  * (VKD3D · DX12, DXVK · DX11…) and the Vulkan driver it really runs on.
  */
@@ -53,7 +53,7 @@ public final class SessionLog {
                 long now = SystemClock.elapsedRealtime();
                 if (now - lastMark[0] < 5000) return;
                 lastMark[0] = now;
-                log.call("[YurNLator +" + ((now - logStart) / 1000) + "s]");
+                log.call("[WinScaler +" + ((now - logStart) / 1000) + "s]");
                 String xo = OffscreenStats.drain();
                 if (xo != null) log.call(xo);
             });

@@ -1,6 +1,6 @@
 # Third-party notices
 
-YurNLator is distributed under the GNU General Public License v3.0 (see `LICENSE`).
+WinScaler is distributed under the GNU General Public License v3.0 (see `LICENSE`).
 
 It contains code from these projects, under their own licenses:
 

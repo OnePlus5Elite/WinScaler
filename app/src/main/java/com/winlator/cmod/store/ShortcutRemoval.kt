@@ -55,8 +55,8 @@ object ShortcutRemoval {
         val shared = mutableListOf(
             Environment.getExternalStorageDirectory(),
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
-            File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "YurNLator"),
-            File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "YurNLator/Games"),
+            File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "WinScaler"),
+            File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "WinScaler/Games"),
             SteamInstaller.root(), EpicInstaller.root(),
         )
         shortcut.container?.rootDir?.let { shared += it }

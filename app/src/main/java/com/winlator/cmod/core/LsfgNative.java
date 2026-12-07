@@ -11,7 +11,7 @@ import java.io.File;
  *
  * <p>The 25 compute shaders that make up Lossless Scaling frame generation are
  * not redistributable. They live as resources inside the user's own paid copy
- * of {@code Lossless.dll} (Steam app 993090), so YurNLator bundles nothing (port from Bannerlator, GPL-3.0)
+ * of {@code Lossless.dll} (Steam app 993090), so WinScaler bundles nothing (port from Bannerlator, GPL-3.0)
  * and extracts them on device. The DLL is mapped read-only and parsed as data;
  * it is never loaded as a library and never executed.
  *

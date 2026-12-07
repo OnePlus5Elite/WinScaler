@@ -446,7 +446,7 @@ object SteamSync {
         }
         if (todo.isEmpty()) { trace(context, "${p.appId}: cloud: nothing to upload"); return }
         trace(context, "${p.appId}: cloud: uploading ${todo.size} file(s)")
-        val batch = sc.beginAppUploadBatch(p.appId, "YurNLator (${Build.MODEL})", todo.keys.toList(), emptyList(), 0L, 0L)
+        val batch = sc.beginAppUploadBatch(p.appId, "WinScaler (${Build.MODEL})", todo.keys.toList(), emptyList(), 0L, 0L)
             .get(JOB_S, TimeUnit.SECONDS).batchID
         var sent = 0
         for ((name, f) in todo) if (runCatching { upload(sc, p.appId, f, name, batch) }.onFailure { Log.w(TAG, "upload $name", it) }.getOrDefault(false)) sent++

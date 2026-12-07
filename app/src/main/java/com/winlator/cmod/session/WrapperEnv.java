@@ -12,7 +12,7 @@ import com.winlator.cmod.core.MaliCompat;
 import java.util.Map;
 
 /**
- * YurNLator base, part 2: the Vulkan wrapper's environment for a launch (WRAPPER_*, Mesa WSI,
+ * WinScaler base, part 2: the Vulkan wrapper's environment for a launch (WRAPPER_*, Mesa WSI,
  * BCn emulation), from the graphics driver config. Pure: reads settings, writes env vars, and
  * says whether the BCn texture layer is needed (the caller installs it).
  * Moved out of XServerDisplayActivity.extractGraphicsDriverFiles unchanged.

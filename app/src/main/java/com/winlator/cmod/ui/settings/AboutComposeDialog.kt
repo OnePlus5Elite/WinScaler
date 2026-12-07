@@ -89,7 +89,7 @@ private fun AboutContent(version: String?, onDeveloperTap: () -> Unit, onClose: 
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("YurNLator", style = MaterialTheme.typography.headlineSmall)
+                        Text("WinScaler", style = MaterialTheme.typography.headlineSmall)
                         version?.let {
                             Text(
                                 "${uiStr(R.string.version)} $it",
@@ -103,7 +103,7 @@ private fun AboutContent(version: String?, onDeveloperTap: () -> Unit, onClose: 
                         modifier = Modifier.size(56.dp),
                         factory = { context ->
                             ImageView(context).apply {
-                                contentDescription = "YurNLator"
+                                contentDescription = "WinScaler"
                                 setImageResource(R.mipmap.ic_launcher)
                                 setOnClickListener { onDeveloperTap() }
                             }

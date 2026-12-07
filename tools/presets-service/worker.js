@@ -1,4 +1,4 @@
-// YurNLator community presets service (Cloudflare Worker + D1).
+// WinScaler community presets service (Cloudflare Worker + D1).
 //
 // Everything the app does with presets, without leaving the app and without a GitHub account:
 //   POST /upload   {title, body}              publish / remove a preset: opens the "[preset]" or
@@ -46,8 +46,8 @@ async function upload(request, env) {
   const data = await body(request);
   const title = String(data.title || "").slice(0, 200);
   const text = String(data.body || "");
-  const isPreset = title.startsWith("[preset] ") && text.includes("```yurnlator-preset");
-  const isDelete = title.startsWith("[preset-delete] ") && text.includes("yurnlator-preset-delete");
+  const isPreset = title.startsWith("[preset] ") && (text.includes("```yurnlator-preset") || text.includes("```winscaler-preset"));
+  const isDelete = title.startsWith("[preset-delete] ") && (text.includes("yurnlator-preset-delete") || text.includes("winscaler-preset-delete"));
   if (!(isPreset || isDelete) || text.length > MAX_BODY) return json({ ok: false, error: "invalid" }, 400);
 
   const res = await fetch(`https://api.github.com/repos/${env.REPO}/issues`, {

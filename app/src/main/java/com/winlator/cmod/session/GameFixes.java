@@ -12,13 +12,13 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
- * YurNLator base, part 16: fixes a game needs in its own files, applied before launch.
+ * WinScaler base, part 16: fixes a game needs in its own files, applied before launch.
  *
  * The Last of Us Part I: the game reserves 512 GiB of address space at start
  * ({@code movabs rdx, 0x8000000000}). Android kernels give a process 39-bit (512 GiB) user
  * space, so the reservation fails and the game quits at start. GameHub's "tloul" component
  * patches that size to 192 GiB ({@code 0x3000000000}) in tlou-i.exe; this does the same, with
- * a backup next to the exe (tlou-i.exe.YurNLator.bak).
+ * a backup next to the exe (tlou-i.exe.WinScaler.bak).
  */
 public final class GameFixes {
     private GameFixes() {}
@@ -108,7 +108,7 @@ public final class GameFixes {
                 offset = found[0];
             }
             raf.close();
-            File bak = new File(exe.getPath() + ".YurNLator.bak");
+            File bak = new File(exe.getPath() + ".WinScaler.bak");
             if (!bak.exists()) copy(exe, bak);
             try (RandomAccessFile w = new RandomAccessFile(exe, "rw")) {
                 w.seek(offset);
@@ -131,7 +131,7 @@ public final class GameFixes {
                                  Consumer<String> log, boolean notNeeded) {
         File hook = new File(dir, "dxgi.dll");
         File proxied = new File(dir, "dxgi_dxvk.dll");
-        File marker = new File(dir, "dxgi.dll.yurnlator");
+        File marker = new File(dir, "dxgi.dll.winscaler");
         try {
             String env = (container.getEnvVars() != null ? container.getEnvVars() : "") + " "
                     + (shortcutEnv != null ? shortcutEnv : "");
@@ -140,7 +140,7 @@ public final class GameFixes {
             if (off) {
                 if (marker.isFile() && hook.isFile()) {
                     hook.delete(); marker.delete();
-                    File bak = new File(dir, "dxgi.dll.YurNLator.bak");
+                    File bak = new File(dir, "dxgi.dll.WinScaler.bak");
                     if (bak.isFile()) bak.renameTo(hook);
                     say(log, "TLOU: hook removed (" + (notNeeded ? "not needed with this address space" : "TLOUHOOK=0") + ")");
                 }
@@ -157,7 +157,7 @@ public final class GameFixes {
                 asset = out.toByteArray();
             }
             if (hook.isFile() && !marker.isFile() && hook.length() != asset.length) {
-                File bak = new File(dir, "dxgi.dll.YurNLator.bak");
+                File bak = new File(dir, "dxgi.dll.WinScaler.bak");
                 if (!bak.exists()) copy(hook, bak);
             }
             if (!hook.isFile() || hook.length() != asset.length || !Arrays.equals(java.nio.file.Files.readAllBytes(hook.toPath()), asset)) {
@@ -231,7 +231,7 @@ public final class GameFixes {
                 offset = found[0];
             }
             raf.close();
-            File bak = new File(exe.getPath() + ".YurNLator.bak");
+            File bak = new File(exe.getPath() + ".WinScaler.bak");
             if (!bak.exists()) copy(exe, bak);
             try (RandomAccessFile w = new RandomAccessFile(exe, "rw")) {
                 w.seek(offset);
@@ -290,6 +290,6 @@ public final class GameFixes {
 
     private static void say(Consumer<String> log, String line) {
         android.util.Log.i("GameFixes", line);
-        if (log != null) log.accept("[YurNLator] " + line);
+        if (log != null) log.accept("[WinScaler] " + line);
     }
 }

@@ -70,7 +70,7 @@ fun HudSensorsCard() {
             HudSensorAccess.ADB -> when (HudSensorAccess.shizukuState()) {
                 0 -> status = uiStr(R.string.l_hs_shizuku_isn_t_running_install_shizuku)
                 1 -> {
-                    status = uiStr(R.string.l_hs_allow_yurnlator_in_shizuku_s_dialog)
+                    status = uiStr(R.string.l_hs_allow_winscaler_in_shizuku_s_dialog)
                     HudSensorAccess.requestShizuku { granted ->
                         scope.launch {
                             if (granted) { mode = want; HudSensorAccess.setMode(context, want); test() }

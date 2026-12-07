@@ -22,7 +22,7 @@ layout(push_constant) uniform PC {
     layout(offset = 68) float swapRB;
 } pc;
 
-// YurNLator screen effects (brightness / contrast / gamma); identity at 0 / 1 / 1.
+// WinScaler screen effects (brightness / contrast / gamma); identity at 0 / 1 / 1.
 vec3 yurnColor(vec3 c) {
     if (pc.swapRB > 0.5) c = c.bgr; // "Swap red/blue" for every frame source (CPU copy and AHB)
     c = pow(max(c, vec3(0.0)), vec3(1.0 / max(pc.gamma, 0.01)));

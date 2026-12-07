@@ -15,7 +15,7 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /**
- * Copies of a container's game saves outside the app: Download/YurNLator/Saves/<container>/ (drive
+ * Copies of a container's game saves outside the app: Download/WinScaler/Saves/<container>/ (drive
  * D: in Windows), so they survive a Proton switch, removing the container, another APK variant
  * (each one is its own app with its own containers) or uninstalling.
  *
@@ -48,9 +48,9 @@ object SaveBackup {
         val size: Long get() = file.length()
     }
 
-    /** Download/YurNLator/Saves. */
+    /** Download/WinScaler/Saves. */
     @JvmStatic
-    fun root(): File = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "YurNLator/Saves")
+    fun root(): File = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "WinScaler/Saves")
 
     private fun safe(s: String) = s.replace(Regex("[^\\p{L}\\p{N}._ -]+"), "_").trim().ifEmpty { "container" }
 

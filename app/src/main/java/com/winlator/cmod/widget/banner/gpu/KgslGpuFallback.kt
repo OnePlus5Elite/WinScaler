@@ -27,7 +27,7 @@ object KgslGpuFallback {
         "$KGSL/gpubusy", "$KGSL/gpu_busy_percentage", "$KGSL/devfreq/gpu_load", "$KGSL/gpuload", "$QCOM_GPU/gpu_busy",
     )
 
-    // YurNLator: "readable" means a read returns something. Some phones (Meizu 21) report the
+    // WinScaler: "readable" means a read returns something. Some phones (Meizu 21) report the
     // nodes as readable while SELinux refuses the read, and the fallback never ran there.
     private val loadIsBlocked: Boolean by lazy { kgslPresent() && LOAD_NODES.none { readable(it) } }
     private val clockIsBlocked: Boolean by lazy { kgslPresent() && clockNodes().none { readable(it) } }

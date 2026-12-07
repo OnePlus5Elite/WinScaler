@@ -15,7 +15,7 @@ import com.winlator.cmod.widget.VulkanXServerView;
 import java.util.concurrent.Executors;
 
 /**
- * YurNLator base, part 8: frame generation in the host Vulkan renderer (Win-FG, WFG or LSFG),
+ * WinScaler base, part 8: frame generation in the host Vulkan renderer (Win-FG, WFG or LSFG),
  * from the game's settings, then the container's. Switched live from the quick menu.
  */
 public final class FrameGenSession {
@@ -157,11 +157,11 @@ public final class FrameGenSession {
                     try { r = WaylandCompositor.nativeFrameGenCapsReason(); } catch (Throwable ignored) {}
                     why = "this GPU / driver lacks what it needs" + (r == null || r.isEmpty() ? "" : ": " + r);
                 } else if (p == 2) {
-                    why = "the engine failed to start (details in Download/YurNLator/Wayland-logs)";
+                    why = "the engine failed to start (details in Download/WinScaler/Wayland-logs)";
                 } else if (p == -1) {
                     why = "the compositor's GPU device didn't start";
                 }
-                String line = "[YurNLator] Wayland frame generation: " + (why == null ? "running" : "not running, " + why);
+                String line = "[WinScaler] Wayland frame generation: " + (why == null ? "running" : "not running, " + why);
                 if (log != null) log.accept(line);
                 if (why != null) Toast.makeText(activity, UiStrings.get(R.string.l_xs_frame_generation_wayland_not_running_1, why), Toast.LENGTH_LONG).show();
             }

@@ -225,7 +225,7 @@ data class BenchGame(val shortcutPath: String, val name: String, val args: Strin
 
 /**
  * A game's own benchmark started from the command line (no taps in its menu). Arguments as the
- * Phoronix Test Suite runs them (Tomb Raider's checked in YurNLator). [untilEnd]: the benchmark
+ * Phoronix Test Suite runs them (Tomb Raider's checked in WinScaler). [untilEnd]: the benchmark
  * quits by itself, so the whole run is measured (a fixed window cut it at different points).
  */
 data class BenchPreset(val title: String, val exe: Regex, val args: String, val untilEnd: Boolean, val note: String = "") {

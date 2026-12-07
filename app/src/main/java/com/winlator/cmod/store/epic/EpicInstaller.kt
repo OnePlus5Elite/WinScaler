@@ -23,7 +23,7 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Installs owned Epic games into Download/YurNLator/Games/Epic/<title>: the build manifest from Epic's
+ * Installs owned Epic games into Download/WinScaler/Games/Epic/<title>: the build manifest from Epic's
  * launcher service, then its chunks from the CDN (several at once), each file written in order and
  * checked against its SHA-1. Finished files are listed in .yurn_done, so pausing / a lost connection /
  * closing the app continues where it stopped. After Bannerlator's EpicDownloadManager (GPL-3.0).
@@ -50,7 +50,7 @@ object EpicInstaller {
     private val running = ConcurrentHashMap.newKeySet<String>()
     private var loaded = false
 
-    fun root(): File = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "YurNLator/Games/Epic")
+    fun root(): File = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "WinScaler/Games/Epic")
 
     private fun safe(s: String) = s.replace(Regex("[\\\\/:*?\"<>|]+"), "_").trim().trimEnd('.').ifEmpty { "game" }
 

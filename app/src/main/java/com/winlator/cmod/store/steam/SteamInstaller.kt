@@ -26,7 +26,7 @@ import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Installs the account's Steam games with JavaSteam's depot downloader (GameNative's fork, as in
- * Bannerlator) into Download/YurNLator/Games/Steam/<folder>: outside the containers, so a game
+ * Bannerlator) into Download/WinScaler/Games/Steam/<folder>: outside the containers, so a game
  * survives removing a container and can be added to any of them. One download at a time; pausing
  * stops it and keeps the files, installing again continues (finished files are checked, not fetched).
  */
@@ -56,8 +56,8 @@ object SteamInstaller {
     private val pauseRequested = ConcurrentHashMap.newKeySet<Int>()
     private var loaded = false
 
-    /** Download/YurNLator/Games/Steam (drive D: in the containers). */
-    fun root(): File = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "YurNLator/Games/Steam")
+    /** Download/WinScaler/Games/Steam (drive D: in the containers). */
+    fun root(): File = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "WinScaler/Games/Steam")
 
     private fun safe(s: String) = s.replace(Regex("[\\\\/:*?\"<>|]+"), "_").trim().trimEnd('.').ifEmpty { "game" }
 

@@ -14,7 +14,7 @@ import androidx.preference.PreferenceManager;
 import com.winlator.cmod.inputcontrols.GamepadState;
 
 /**
- * Gyroscope aiming (YurNLator): turning the phone moves the mouse or a gamepad stick.
+ * Gyroscope aiming (WinScaler): turning the phone moves the mouse or a gamepad stick.
  *
  *  target      mouse | right stick | left stick
  *  activation  always | while a button is held | toggled by a button press

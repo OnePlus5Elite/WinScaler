@@ -73,7 +73,7 @@ object CrashReports {
         }.getOrNull()
         val soc = if (Build.VERSION.SDK_INT >= 31) Build.SOC_MODEL else Build.HARDWARE
         val time = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
-        return "YurNLator $version (${context.packageName})\n" +
+        return "WinScaler $version (${context.packageName})\n" +
             "${Build.MANUFACTURER} ${Build.MODEL} · $soc · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n" +
             "Time: $time\n"
     }
@@ -109,22 +109,22 @@ object CrashReports {
         }
     }
 
-    /** Also saved to Downloads/YurNLator so it can be found later or sent as a file. */
+    /** Also saved to Downloads/WinScaler so it can be found later or sent as a file. */
     private fun saveToDownloads(context: Context, report: String): String? = runCatching {
-        val name = "YurNLator-crash-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date()) + ".txt"
+        val name = "WinScaler-crash-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date()) + ".txt"
         if (Build.VERSION.SDK_INT >= 29) {
             val values = android.content.ContentValues().apply {
                 put(android.provider.MediaStore.Downloads.DISPLAY_NAME, name)
                 put(android.provider.MediaStore.Downloads.MIME_TYPE, "text/plain")
-                put(android.provider.MediaStore.Downloads.RELATIVE_PATH, "Download/YurNLator")
+                put(android.provider.MediaStore.Downloads.RELATIVE_PATH, "Download/WinScaler")
             }
             val uri = context.contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return null
             context.contentResolver.openOutputStream(uri)?.use { it.write(report.toByteArray()) }
         } else {
-            val dir = File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "YurNLator")
+            val dir = File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "WinScaler")
             dir.mkdirs(); File(dir, name).writeText(report)
         }
-        "Download/YurNLator/$name"
+        "Download/WinScaler/$name"
     }.getOrNull()
 
     /** Shows the last crash once, if there is one. Call from the main screen's onCreate. */
@@ -165,7 +165,7 @@ object CrashReports {
         if (parts.isEmpty()) return
         prefs.edit().putLong(PREF_SEEN, maxOf(newest, System.currentTimeMillis())).apply()
 
-        val report = (if (parts.first().startsWith("YurNLator")) "" else header(activity) + "\n") + parts.joinToString("\n\n---\n\n")
+        val report = (if (parts.first().startsWith("WinScaler")) "" else header(activity) + "\n") + parts.joinToString("\n\n---\n\n")
         val saved = saveToDownloads(activity, report)
         val text = TextView(activity).apply {
             setText((if (saved != null) uiStr(R.string.l_crash_saved_1_s, saved) else "") + report)
@@ -174,17 +174,17 @@ object CrashReports {
             setPadding(48, 24, 48, 24)
         }
         AlertDialog.Builder(activity)
-            .setTitle(uiStr(R.string.l_crash_yurnlator_closed_unexpectedly_last_time))
+            .setTitle(uiStr(R.string.l_crash_winscaler_closed_unexpectedly_last_time))
             .setView(ScrollView(activity).apply { addView(text) })
             .setPositiveButton(uiStr(R.string.l_crash_share)) { _, _ ->
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain")
-                    .putExtra(Intent.EXTRA_SUBJECT, "YurNLator crash report")
+                    .putExtra(Intent.EXTRA_SUBJECT, "WinScaler crash report")
                     .putExtra(Intent.EXTRA_TEXT, report)
                 activity.startActivity(Intent.createChooser(send, uiStr(R.string.l_crash_send_the_crash_report)))
             }
             .setNeutralButton(uiStr(R.string.l_fm_copy)) { _, _ ->
                 val cm = activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                cm.setPrimaryClip(ClipData.newPlainText("YurNLator crash", report))
+                cm.setPrimaryClip(ClipData.newPlainText("WinScaler crash", report))
             }
             .setNegativeButton(uiStr(R.string.l_qm_close), null)
             .show()

@@ -15,7 +15,7 @@ import com.winlator.cmod.widget.SeekBar;
 import com.winlator.cmod.widget.WinlatorHUD;
 
 /**
- * YurNLator base, part 12: the sidebar's HUD panel: on / off, style (YurNLator / MangoHud, the
+ * WinScaler base, part 12: the sidebar's HUD panel: on / off, style (WinScaler / MangoHud, the
  * same switch as the quick menu's), our HUD's items, scale, opacity and reset.
  */
 public final class SidebarHudPanel {
@@ -23,7 +23,7 @@ public final class SidebarHudPanel {
         Activity activity();
         WinlatorHUD modernHud();
         FrameRating classicHud();
-        /** Saved mode: 0 off, 2 YurNLator, 3 MangoHud, 4 Bannerlator. */
+        /** Saved mode: 0 off, 2 WinScaler, 3 MangoHud, 4 Bannerlator. */
         int savedMode();
         /** Switches the HUD (shows / hides, saves): the quick menu's switch. */
         void apply(int mode);
@@ -59,7 +59,7 @@ public final class SidebarHudPanel {
         boolean on = current[0] != 0;
 
         if (spStyle != null) {
-            ArrayAdapter<String> adapter = host.spinnerAdapter(new String[]{"YurNLator", "Bannerlator", "MangoHud"});
+            ArrayAdapter<String> adapter = host.spinnerAdapter(new String[]{"WinScaler", "Bannerlator", "MangoHud"});
             adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
             spStyle.setAdapter(adapter);
             spStyle.setSelection(posOf(current[0]), false);

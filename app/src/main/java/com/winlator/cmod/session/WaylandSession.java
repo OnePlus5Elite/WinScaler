@@ -22,7 +22,7 @@ import com.winlator.cmod.xserver.XServer;
 import java.io.File;
 
 /**
- * YurNLator base: the Wayland display backend of a game session (Bannerlator's embedded compositor,
+ * WinScaler base: the Wayland display backend of a game session (Bannerlator's embedded compositor,
  * GPL-3.0). The game draws through Wine's winewayland.drv into the compositor, which presents on its
  * own SurfaceView above the X server's view.
  *

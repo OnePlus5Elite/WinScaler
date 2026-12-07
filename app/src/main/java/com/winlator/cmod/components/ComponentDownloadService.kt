@@ -44,7 +44,7 @@ class ComponentDownloadService : Service() {
             NotificationChannel(CHANNEL, getString(R.string.component_downloads), NotificationManager.IMPORTANCE_LOW)
         )
         wakeLock = getSystemService(PowerManager::class.java)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "YurNLator::ComponentDownload")
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "WinScaler::ComponentDownload")
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

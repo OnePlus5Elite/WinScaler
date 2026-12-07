@@ -9,7 +9,7 @@ import com.winlator.cmod.core.FileUtils;
 import com.winlator.cmod.core.StringUtils;
 
 /**
- * YurNLator base, part 6: what a launch runs and with which environment, in the order the game
+ * WinScaler base, part 6: what a launch runs and with which environment, in the order the game
  * screen applied it:
  *  1. [base]: locale, prefix, WINEDEBUG (from Settings › Debug);
  *  2. [user]: the container's variables, then the game's on top;

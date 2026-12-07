@@ -1,4 +1,4 @@
-// YurNLator: on Android's shared storage (FUSE), Wine sees every FOLDER twice in a listing
+// WinScaler: on Android's shared storage (FUSE), Wine sees every FOLDER twice in a listing
 // (files once). Directory entry names are unique by definition, so repeated names within one
 // listing pass are dropped here. Preloaded into Wine processes with the other hooks (fakeinput).
 //

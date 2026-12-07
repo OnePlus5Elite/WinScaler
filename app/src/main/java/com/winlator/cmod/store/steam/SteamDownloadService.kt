@@ -34,7 +34,7 @@ class SteamDownloadService : Service() {
         }
         startForeground(ID, build())
         wakeLock = (getSystemService(POWER_SERVICE) as PowerManager)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "YurNLator::SteamDownload").apply { acquire() }
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "WinScaler::SteamDownload").apply { acquire() }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

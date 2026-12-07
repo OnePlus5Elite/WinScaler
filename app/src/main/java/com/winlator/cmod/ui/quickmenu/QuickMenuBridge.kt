@@ -47,7 +47,7 @@ data class QmTasks(val cpuPercent: Int, val memory: String, val processes: List<
 interface QuickMenuBridge {
     // HUD
     /** 0 off, 1 classic, 2 modern. */
-    /** 0 off, 2 YurNLator HUD, 3 MangoHud (the classic HUD, 1, is gone). */
+    /** 0 off, 2 WinScaler HUD, 3 MangoHud (the classic HUD, 1, is gone). */
     fun hudMode(): Int
     /** The game's performance controls (null before the session is set up). */
     fun performance(): com.winlator.cmod.session.PerfSession?

@@ -1007,7 +1007,7 @@ public class ControlElement {
     public int getCurrentPointerId() { return currentPointerId; }
 
     /**
-     * Swipe across buttons (YurNLator, idea from WinNative): a plain button releases when the
+     * Swipe across buttons (WinScaler, idea from WinNative): a plain button releases when the
      * finger slides off it, and the finger then presses whatever button / d-pad / stick it
      * slides onto. Toggles, turbo, pedals, mouse-move and hold-to-keep buttons keep the finger.
      */

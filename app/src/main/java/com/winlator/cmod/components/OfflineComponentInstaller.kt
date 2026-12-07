@@ -137,7 +137,7 @@ object OfflineComponentInstaller {
 
     private class InnoTools(private val context: Context) : OfflineTools() {
         override fun extract(archive: File, dest: File): Boolean =
-            false // innoextract isn't bundled in YurNLator (yet)
+            false // innoextract isn't bundled in WinScaler (yet)
 
         override fun canOpen(archive: File): Boolean = false
     }
@@ -229,7 +229,7 @@ object OfflineComponentInstaller {
         }
         visit(c, 0)
         // Same filesystem as the prefix, so placing a file is a rename, not a second copy.
-        val work = File(container.rootDir, ".yurnlator-components").apply { OfflineTools.deleteTree(this); mkdirs() }
+        val work = File(container.rootDir, ".winscaler-components").apply { OfflineTools.deleteTree(this); mkdirs() }
         val archives = sharedArchives ?: Archives(work)
         return try {
             order.forEachIndexed { i, x ->

@@ -90,7 +90,7 @@ public class Shortcut {
 
         try {
             File externalStorage = Environment.getExternalStorageDirectory();
-            File customIconsDir = new File(externalStorage, "YurNLator/icons");
+            File customIconsDir = new File(externalStorage, "WinScaler/icons");
             String baseName = FileUtils.getBasename(file.getPath());
             File customIcon = new File(customIconsDir, baseName + ".png");
 

@@ -85,7 +85,7 @@ public class WinHandler {
         this.gyro = gyro;
     }
 
-    /** The state to send with the gyro stick movement added (YurNLator gyroscope aiming). */
+    /** The state to send with the gyro stick movement added (WinScaler gyroscope aiming). */
     private GamepadState withGyro(GamepadState state) {
         if (gyro == null || !gyro.drivesStick()) return state;
         gyroState.copy(state);

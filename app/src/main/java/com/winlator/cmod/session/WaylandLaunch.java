@@ -66,7 +66,7 @@ public final class WaylandLaunch {
     }
 
     /**
-     * YurNLator base, part 16: starts the compositor right above the X server's view, with this
+     * WinScaler base, part 16: starts the compositor right above the X server's view, with this
      * launch's driver and switches. Its frames feed our HUD and close the loading screen (at the
      * game's window as on X11, not only at its first rendered frame).
      */

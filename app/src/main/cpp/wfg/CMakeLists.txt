@@ -8,7 +8,7 @@
 #   include/shaders/*.comp GLSL compute shaders, compiled to SPIR-V headers at build time
 #   src/                   implementation
 #
-# YurNLator: built into libvulkan_renderer beside win-fg and LSFG. The Vulkan entry points come
+# WinScaler: built into libvulkan_renderer beside win-fg and LSFG. The Vulkan entry points come
 # from a VkDispatch filled from the renderer's own table (renderer/vulkan/VulkanRendererWfg.cpp);
 # the global is renamed (vkd -> wfg_vkd) so it can't collide with LSFG's own `vkd`.
 if(CMAKE_HOST_SYSTEM_NAME STREQUAL "Windows")

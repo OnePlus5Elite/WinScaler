@@ -19,7 +19,7 @@ import com.winlator.cmod.xserver.ScreenInfo;
 import java.io.File;
 
 /**
- * YurNLator base, part 5: getting the Wine prefix ready for a launch, in one place (it was a chain
+ * WinScaler base, part 5: getting the Wine prefix ready for a launch, in one place (it was a chain
  * of methods inside the game screen). In order:
  *  1. display driver: X11, or Wayland (winex11.drv set aside so Wine can't fall back to it);
  *  2. image update: the common container pattern and system tweaks when the image changed;

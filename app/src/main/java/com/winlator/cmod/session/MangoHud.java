@@ -13,7 +13,7 @@ import java.io.FileWriter;
  * MangoHud 0.8.1 built for bionic, with Adreno kgsl stats). HUD style 3. It loads only when the
  * session starts with it (MANGOHUD=1 + our config file); while the session runs, the config file
  * is rewritten and MangoHud reloads it (shown / hidden). Logs (MangoHud's CSV) go to
- * Download/YurNLator/MangoHud when logging is on.
+ * Download/WinScaler/MangoHud when logging is on.
  */
 public final class MangoHud {
     public static final int HUD_MODE = 3;
@@ -21,10 +21,15 @@ public final class MangoHud {
 
     private MangoHud() {}
 
-    public static File configFile(File imageFsRoot) { return new File(imageFsRoot, "usr/etc/mangohud/yurnlator.conf"); }
+    public static File configFile(File imageFsRoot) {
+        File f = new File(imageFsRoot, "usr/etc/mangohud/winscaler.conf");
+        File old = new File(imageFsRoot, "usr/etc/mangohud/yurnlator.conf");
+        if (!f.exists() && old.exists()) old.renameTo(f);
+        return f;
+    }
 
     public static File logFolder() {
-        return new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "YurNLator/MangoHud");
+        return new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "WinScaler/MangoHud");
     }
 
     /** At launch: the variables that load the layer with our config (read by the guest launcher). */

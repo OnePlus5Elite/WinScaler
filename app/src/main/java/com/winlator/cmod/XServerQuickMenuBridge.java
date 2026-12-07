@@ -154,7 +154,7 @@ import java.util.regex.Pattern;
 import cn.sherlock.com.sun.media.sound.SF2Soundbank;
 
 /**
- * YurNLator base, part 15: what the in-game quick menu reads and changes (screen, HUD, controls,
+ * WinScaler base, part 15: what the in-game quick menu reads and changes (screen, HUD, controls,
  * frame generation, tasks, session info), for the game screen.
  */
 final class XServerQuickMenuBridge implements QuickMenuBridge, OnGetProcessInfoListener {

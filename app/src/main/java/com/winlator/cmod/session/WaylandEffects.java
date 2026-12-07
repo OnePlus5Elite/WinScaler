@@ -5,7 +5,7 @@ import android.util.Log;
 import com.winlator.cmod.wayland.WaylandCompositor;
 
 /**
- * YurNLator base, part 14: the quick menu's picture settings on Wayland. The game is drawn by
+ * WinScaler base, part 14: the quick menu's picture settings on Wayland. The game is drawn by
  * the compositor there, above the X11 renderer, so the renderer's upscaler, shaders and colour
  * settings didn't reach it. The compositor has its own pass chain (effects_chain.c); the quick
  * menu's values are mapped onto it. The effect presets (10+) are built from the passes it has

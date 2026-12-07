@@ -11,7 +11,7 @@ import java.util.Set;
 /**
  * Asks a Vulkan driver about itself by loading it into the app process.
  *
- * YurNLator: a custom driver (adrenotools: Turnip, PanVK…) can crash the whole app when loaded
+ * WinScaler: a custom driver (adrenotools: Turnip, PanVK…) can crash the whole app when loaded
  * here (testers: PanVK builds for another Mali generation -> native crash on opening the
  * graphics settings). So:
  *  - on non-Adreno GPUs only the system driver is probed (Turnip can't load there, PanVK may

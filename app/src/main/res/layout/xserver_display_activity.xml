@@ -11,7 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- YurNLator quick menu (Compose). The old sidebar stays inflated but hidden: its views
+    <!-- WinScaler quick menu (Compose). The old sidebar stays inflated but hidden: its views
          still carry some startup logic and actions the new menu reuses. -->
     <FrameLayout
         android:id="@+id/QuickMenuDrawer"

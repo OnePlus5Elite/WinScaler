@@ -252,7 +252,7 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
             }
 
             item("paths-title") { SectionTitle(uiStr(R.string.l_set_path_settings)) }
-            item("winlator-path") { NavigationRow(Icons.Outlined.Storage, uiStr(R.string.l_set_yurnlator_folder), model.winlatorPath, callbacks::onChooseWinlatorPath) }
+            item("winlator-path") { NavigationRow(Icons.Outlined.Storage, uiStr(R.string.l_set_winscaler_folder), model.winlatorPath, callbacks::onChooseWinlatorPath) }
             item("shortcut-path") { NavigationRow(Icons.Outlined.FolderOpen, uiStr(R.string.l_set_shortcut_export_path), model.shortcutPath, callbacks::onChooseShortcutPath) }
 
             item("big-picture-title") { SectionTitle(uiStr(R.string.l_set_big_picture_mode)) }

@@ -12,7 +12,7 @@ import androidx.preference.PreferenceManager;
 import com.winlator.cmod.core.ProcessHelper;
 
 /**
- * YurNLator base, part 14: the game screen's life: pause and resume (Wine's processes stop while
+ * WinScaler base, part 14: the game screen's life: pause and resume (Wine's processes stop while
  * the screen is away, not in picture-in-picture), picture-in-picture, the back button (the menu),
  * pointer capture with the window's focus, exit and the final clean-up. Moved out of the game screen.
  */
@@ -136,7 +136,7 @@ final class GameLifecycle {
             com.winlator.cmod.session.WineShutdown.terminateAll(() -> {
                 if (a.container != null)
                     com.winlator.cmod.components.ComponentExecInstaller.finish(a, a.container, a.getIntent());
-                // Wine is stopped, its files are written: copy the saves to Download/YurNLator/Saves.
+                // Wine is stopped, its files are written: copy the saves to Download/WinScaler/Saves.
                 if (a.container != null)
                     com.winlator.cmod.core.SaveBackup.backupAsync(a.container, com.winlator.cmod.core.SaveBackup.Reason.SESSION);
                 try { com.winlator.cmod.OptiScalerManager.restoreForShortcut(a.shortcut); }

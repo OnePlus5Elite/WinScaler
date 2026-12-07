@@ -78,7 +78,7 @@ def text(v, limit):
 
 
 def decode_block(body):
-    m = re.search(r"```yurnlator-preset\s+([A-Za-z0-9+/=\s]+?)```", body or "")
+    m = re.search(r"```(?:yurnlator|winscaler)-preset\s+([A-Za-z0-9+/=\s]+?)```", body or "")
     if m:
         raw = base64.b64decode(re.sub(r"\s", "", m.group(1)), validate=False)
         if len(raw) > 64 * 1024:
@@ -90,7 +90,7 @@ def decode_block(body):
     m = re.search(r"```(?:json)?\s*(\{.*\})\s*```", body or "", re.S)
     if m:
         return json.loads(m.group(1))
-    raise ValueError("no preset found in the issue (the ```yurnlator-preset block is missing or was edited)")
+    raise ValueError("no preset found in the issue (the preset block is missing or was edited)")
 
 
 ELEMENT_KEYS = {"type", "shape", "bindings", "scale", "x", "y", "toggleSwitch", "text", "iconId", "opacity",
@@ -148,8 +148,8 @@ def clean_controls(c):
 
 
 def clean(p):
-    if not isinstance(p, dict) or p.get("format") != "yurnlator-preset":
-        raise ValueError("this is not a YurNLator preset")
+    if not isinstance(p, dict) or p.get("format") not in ("yurnlator-preset", "winscaler-preset"):
+        raise ValueError("this is not a WinScaler preset")
     settings = p.get("settings") or {}
     if not isinstance(settings, dict):
         raise ValueError("bad settings")
@@ -176,7 +176,7 @@ def clean(p):
         created = now
     owner = re.sub(r"[^a-f0-9]", "", str(p.get("owner_hash", "")).lower())[:64]
     result = {
-        "format": "yurnlator-preset", "version": 1,
+        "format": "winscaler-preset", "version": 1,
         "id": pid, "game": text(p.get("game"), 120), "exe": text(p.get("exe"), 120).lower(),
         "title": text(p.get("title"), 80), "notes": text(p.get("notes"), 1500),
         "author": text(p.get("author"), 40), "created": created,
@@ -233,7 +233,7 @@ def publish(issue, body, login, via_service):
     save_index(data)
     out("commit_msg", f"preset {p['id']}: {p['game']} ({p['title'] or 'preset'}) #{issue}")
     hw = " · ".join(x for x in [p["device"]["model"], p["device"]["gpu"], p["device"]["soc"]] if x)
-    return (f"✅ Published to the YurNLator preset library as **{p['id']}**: *{p['game']}*"
+    return (f"✅ Published to the WinScaler preset library as **{p['id']}**: *{p['game']}*"
             f"{(' — ' + p['title']) if p['title'] else ''} ({hw}).\n\n"
             "It shows up in the app (game page → Community presets) within a few minutes.\n\n"
             "This issue is the preset's page: 👍 on it counts as a like, comments are reviews "

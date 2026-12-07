@@ -47,7 +47,7 @@ object WineFonts {
             WineRegistryEditor(File(prefix, "system.reg")).use { reg ->
                 for (name in listed) {
                     val value = "C:\\windows\\Fonts\\$name"
-                    val entry = "YurNLator ${name.substringBeforeLast('.')}"
+                    val entry = "WinScaler ${name.substringBeforeLast('.')}"
                     if (reg.getStringValue(KEY, entry) != value) reg.setStringValue(KEY, entry, value)
                 }
             }
