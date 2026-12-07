@@ -59,4 +59,22 @@ public abstract class XServerRendererView extends SurfaceView {
 
     public abstract void setFpsLimit(int fps);
     public abstract int getFpsLimit();
+
+    /** The game's presents are capped to this while the quick menu is open. */
+    public static final int MENU_THROTTLE_FPS = 10;
+    private volatile boolean menuThrottled = false;
+
+    /**
+     * Opening the quick menu draws it with HWUI on the same GPU the game renders with. Capping the
+     * game's presents for a moment leaves the GPU room to finish the menu's frame, so the menu does
+     * not wait on a GPU fence long enough to trigger the input-dispatch ANR.
+     */
+    public void setMenuThrottle(boolean on) { menuThrottled = on; }
+
+    /** The game's own limit, lowered to [MENU_THROTTLE_FPS] while the quick menu is open. */
+    public int getEffectiveFpsLimit() {
+        if (!menuThrottled) return getFpsLimit();
+        int own = getFpsLimit();
+        return (own > 0 && own < MENU_THROTTLE_FPS) ? own : MENU_THROTTLE_FPS;
+    }
 }

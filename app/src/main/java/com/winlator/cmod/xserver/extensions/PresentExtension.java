@@ -278,16 +278,8 @@ public class PresentExtension implements Extension,
         if (!depthCompat) throw new BadMatch();
 
         XServerRendererView renderer = client.xServer.getXServerView();
-        int targetFps;
-        if (renderer instanceof VulkanXServerView) {
-            targetFps = ((VulkanXServerView) renderer).getFpsLimit();
-        } else if (renderer instanceof EGLXServerView) {
-            targetFps = ((EGLXServerView) renderer).getFpsLimit();
-        } else if (renderer instanceof DisplayXServerView) {
-            targetFps = ((DisplayXServerView) renderer).getFpsLimit();
-        } else {
-            targetFps = 0;
-        }
+        // The game's own limit, capped while the quick menu is open (XServerRendererView).
+        int targetFps = renderer != null ? renderer.getEffectiveFpsLimit() : 0;
 
         long ust = System.nanoTime() / 1000;
         long msc = ust / (targetFps > 0 ? (1_000_000L / targetFps) : (1_000_000L / 60));

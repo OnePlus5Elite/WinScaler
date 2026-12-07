@@ -83,6 +83,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
     TouchpadView touchpadView;
     XEnvironment environment;
     DrawerLayout drawerLayout;
+    /** Whether the quick menu is currently capping the game's presents (see setupDrawer). */
+    private boolean menuThrottleActive = false;
     /** The drawer's dim (DrawerLayout's default 0x99000000); the quick menu's swipe fades it. */
     static final int DRAWER_SCRIM_ALPHA = 0x99;
     private ContainerManager containerManager;
@@ -340,6 +342,14 @@ public class XServerDisplayActivity extends AppCompatActivity {
         drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
         drawerLayout.addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
             @Override
+            public void onDrawerSlide(View drawerView, float slideOffset) {
+                // The quick menu is drawn by HWUI on the same GPU the game renders with. Cap the
+                // game's presents while the menu is coming on screen so its frame is not left
+                // waiting on a GPU fence (that wait was the input-dispatch ANR).
+                setMenuThrottle(slideOffset > 0f);
+            }
+
+            @Override
             public void onDrawerOpened(View drawerView) {
                 drawerLayout.setScrimColor(DRAWER_SCRIM_ALPHA << 24);
                 QuickMenuHost.onOpened();
@@ -349,10 +359,24 @@ public class XServerDisplayActivity extends AppCompatActivity {
             @Override
             public void onDrawerClosed(View drawerView) {
                 drawerLayout.setScrimColor(DRAWER_SCRIM_ALPHA << 24);
+                setMenuThrottle(false);
                 quickMenuBridge.stopTasks();
                 sidebar.hideAllPanels();
             }
         });
+    }
+
+    /** Caps the game's presents while the quick menu is open (X11 XPresent / Wayland release pacing). */
+    private void setMenuThrottle(boolean on) {
+        if (on == menuThrottleActive) return;
+        menuThrottleActive = on;
+        if (xServerView != null) xServerView.setMenuThrottle(on);
+        if (waylandMode) {
+            int saved = com.winlator.cmod.session.FpsLimit.saved(container, shortcut);
+            int cap = (saved > 0 && saved < XServerRendererView.MENU_THROTTLE_FPS)
+                    ? saved : XServerRendererView.MENU_THROTTLE_FPS;
+            com.winlator.cmod.session.FpsLimit.applyWayland(on ? cap : saved);
+        }
     }
 
     /** Controller discovery nodes start empty: a pad's event file exists only while it holds a slot. */
