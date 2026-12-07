@@ -98,7 +98,7 @@ object CrashReports {
                     // Any thread inside our code (the one the main thread waits for is usually one of them).
                     (b.contains("at com.winlator.") && !b.contains("MessageQueue.nativePollOnce"))
             }.take(14)
-            "\n\n--- ANR threads ---\n" + keep.joinToString("\n\n") { it.lines().take(45).joinToString("\n") }
+            "\n\n--- ANR threads ---\n" + keep.joinToString("\n\n") { it.lines().take(200).joinToString("\n") }
         } else {
             Tombstone.format(raw)?.let { return it }
             val strings = Regex("[\\x20-\\x7e]{6,}").findAll(String(raw, Charsets.ISO_8859_1)).map { it.value.trim() }
