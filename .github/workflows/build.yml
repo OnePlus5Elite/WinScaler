@@ -1,8 +1,8 @@
-name: Build YurNLator
+name: Build WinScaler
 
 # - push to main: builds "standard" and uploads the APK artifact
 # - pull request: builds "standard" only (check)
-# - manual run (Actions -> Build YurNLator -> Run workflow): builds "standard"
+# - manual run (Actions -> Build WinScaler -> Run workflow): builds "standard"
 # - pushing a tag v*: builds "standard" and publishes that release
 on:
   push:
@@ -117,11 +117,11 @@ jobs:
           mkdir -p out
           SHORT="${GITHUB_SHA::7}"
           cp app/build/outputs/apk/standard/release/*.apk \
-             "out/YurNLator-${SHORT}-standard.apk"
+             "out/WinScaler-${SHORT}-standard.apk"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: YurNLator-standard
+          name: WinScaler-standard
           path: out/*.apk
           if-no-files-found: error
           retention-days: 7
@@ -141,7 +141,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          pattern: YurNLator-*
+          pattern: WinScaler-*
           path: dist
           merge-multiple: true
 
@@ -149,8 +149,8 @@ jobs:
         run: |
           TAG="${GITHUB_REF_NAME}"
           PRE=""; [[ "$TAG" == *-* ]] && PRE="--prerelease"
-          for f in dist/*.apk; do mv "$f" "dist/YurNLator-$TAG-standard.apk"; done
+          for f in dist/*.apk; do mv "$f" "dist/WinScaler-$TAG-standard.apk"; done
           # Hand-written notes in release-notes/<tag>.md when there are any.
           if [ -f "src/release-notes/$TAG.md" ]; then NOTES=(--notes-file "src/release-notes/$TAG.md"); else NOTES=(--generate-notes); fi
           gh release create "$TAG" dist/*.apk $PRE --target "$GITHUB_SHA" \
-            --title "YurNLator $TAG" "${NOTES[@]}"
+            --title "WinScaler $TAG" "${NOTES[@]}"
