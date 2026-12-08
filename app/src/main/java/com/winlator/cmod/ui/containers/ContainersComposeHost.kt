@@ -85,7 +85,13 @@ class ContainersComposeHost(
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 WinZTheme {
-                    ContainersScreen(containers.value, callbacks)
+                    if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
+                        com.winlator.cmod.ui.glass.GlassScene {
+                            ContainersScreen(containers.value, callbacks)
+                        }
+                    } else {
+                        ContainersScreen(containers.value, callbacks)
+                    }
                 }
             }
         }
@@ -182,12 +188,23 @@ private fun ContainersScreen(
     }
     // Adding a container is a floating button in both orientations (as in the library).
     run {
-        FloatingActionButton(
-            onClick = callbacks::onAdd,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(bottom = bottomNavigationContentInset()).padding(18.dp),
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
-        ) { Icon(Icons.Outlined.Add, uiStr(R.string.l_ctr_add_container)) }
+        val fabModifier = Modifier.align(Alignment.BottomEnd).padding(bottom = bottomNavigationContentInset()).padding(18.dp)
+        if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
+            com.winlator.cmod.ui.glass.GlassFab(
+                icon = Icons.Outlined.Add,
+                contentDescription = uiStr(R.string.l_ctr_add_container),
+                onClick = callbacks::onAdd,
+                modifier = fabModifier,
+                tint = MaterialTheme.colorScheme.primary
+            )
+        } else {
+            FloatingActionButton(
+                onClick = callbacks::onAdd,
+                modifier = fabModifier,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ) { Icon(Icons.Outlined.Add, uiStr(R.string.l_ctr_add_container)) }
+        }
     }
     }
 }
@@ -198,14 +215,9 @@ private fun ContainerCard(
     callbacks: ContainersCallbacks,
     compact: Boolean
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(15.dp),
-        color = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        tonalElevation = 0.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.78f))
-    ) {
+    val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
+    val shape = RoundedCornerShape(15.dp)
+    val body: @Composable () -> Unit = {
         Column {
             Row(
                 modifier = Modifier.padding(
@@ -262,15 +274,30 @@ private fun ContainerCard(
                         )
                     }
                 }
-                Surface(
-                    onClick = { callbacks.onRun(container.id) },
-                    modifier = Modifier.size(if (compact) 44.dp else 48.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.PlayArrow, uiStr(R.string.l_qm_run), modifier = Modifier.size(27.dp))
+                val runSize = if (compact) 44.dp else 48.dp
+                if (glass) {
+                    com.winlator.cmod.ui.glass.GlassSurface(
+                        modifier = Modifier.size(runSize),
+                        shape = RoundedCornerShape(14.dp),
+                        strong = true,
+                        tint = MaterialTheme.colorScheme.primary.copy(alpha = .38f),
+                        onClick = { callbacks.onRun(container.id) }
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Outlined.PlayArrow, uiStr(R.string.l_qm_run), modifier = Modifier.size(27.dp), tint = androidx.compose.ui.graphics.Color.White)
+                        }
+                    }
+                } else {
+                    Surface(
+                        onClick = { callbacks.onRun(container.id) },
+                        modifier = Modifier.size(runSize),
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Outlined.PlayArrow, uiStr(R.string.l_qm_run), modifier = Modifier.size(27.dp))
+                        }
                     }
                 }
             }
@@ -299,6 +326,22 @@ private fun ContainerCard(
             }
         }
     }
+    if (glass) {
+        com.winlator.cmod.ui.glass.GlassSurface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = shape,
+            strong = false
+        ) { body() }
+    } else {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = shape,
+            color = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            tonalElevation = 0.dp,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.78f))
+        ) { body() }
+    }
 }
 
 @Composable
@@ -309,13 +352,7 @@ private fun ContainerAction(
     onClick: () -> Unit
 ) {
     // Weighted, so a long label (Russian) shrinks with "…" instead of pushing the info button out.
-    Surface(
-        onClick = onClick,
-        modifier = modifier,
-        shape = RoundedCornerShape(9.dp),
-        color = androidx.compose.ui.graphics.Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-    ) {
+    val row: @Composable () -> Unit = {
         Row(
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 7.dp),
             horizontalArrangement = Arrangement.Center,
@@ -326,5 +363,21 @@ private fun ContainerAction(
             Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
+    }
+    if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
+        com.winlator.cmod.ui.glass.GlassSurface(
+            modifier = modifier,
+            shape = RoundedCornerShape(9.dp),
+            strong = false,
+            onClick = onClick
+        ) { row() }
+    } else {
+        Surface(
+            onClick = onClick,
+            modifier = modifier,
+            shape = RoundedCornerShape(9.dp),
+            color = androidx.compose.ui.graphics.Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+        ) { row() }
     }
 }
