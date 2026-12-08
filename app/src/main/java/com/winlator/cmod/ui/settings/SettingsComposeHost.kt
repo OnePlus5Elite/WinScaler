@@ -50,7 +50,7 @@ import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.Button
 import com.winlator.cmod.ui.glass.GlassDialog
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
+import com.winlator.cmod.ui.glass.GlassMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -528,7 +528,7 @@ private fun PresetChoiceRow(
                 IconButton(onClick = { actionsOpen = true }) {
                     Icon(Icons.Outlined.MoreVert, uiStr(R.string.l_set_preset_actions))
                 }
-                DropdownMenu(expanded = actionsOpen, onDismissRequest = { actionsOpen = false }) {
+                GlassMenu(expanded = actionsOpen, onDismissRequest = { actionsOpen = false }) {
                     DropdownMenuItem(
                         text = { Text(uiStr(R.string.l_set_create_new)) },
                         leadingIcon = { Icon(Icons.Outlined.Add, null) },

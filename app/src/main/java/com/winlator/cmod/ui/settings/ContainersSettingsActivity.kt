@@ -39,7 +39,7 @@ import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Storage
 import com.winlator.cmod.ui.glass.GlassDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
+import com.winlator.cmod.ui.glass.GlassMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -334,7 +334,7 @@ private fun ContainerMoreButton(
     var expanded by remember { mutableStateOf(false) }
     Box(modifier) {
         ActionButton(Icons.Outlined.MoreVert, uiStr(R.string.l_sc_more), Modifier.fillMaxWidth()) { expanded = true }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        GlassMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
                 text = { Text(uiStr(R.string.l_ctr_duplicate)) },
                 leadingIcon = { Icon(Icons.Outlined.ContentCopy, null) },

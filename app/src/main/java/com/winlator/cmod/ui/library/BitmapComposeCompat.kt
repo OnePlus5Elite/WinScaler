@@ -55,7 +55,7 @@ import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.ViewList
-import androidx.compose.material3.DropdownMenu
+import com.winlator.cmod.ui.glass.GlassMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -378,7 +378,7 @@ private fun LibraryOrientationMenu(activity: MainActivity?) {
 
     Box {
         LibraryTopIcon(Icons.Outlined.MoreVert, false) { expanded = true }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        GlassMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             OrientationToggleMenuItem(uiStr(R.string.l_lib_lock_screen_orientation), orientationState.first) {
                 activity?.toggleOrientationLock()
                 orientationRevision++

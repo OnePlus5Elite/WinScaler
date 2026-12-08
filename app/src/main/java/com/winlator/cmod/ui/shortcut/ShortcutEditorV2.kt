@@ -62,7 +62,7 @@ import androidx.compose.material.icons.outlined.PlayArrow
 import com.winlator.cmod.ui.glass.GlassDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
+import com.winlator.cmod.ui.glass.GlassMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -1232,7 +1232,7 @@ private fun ExecArgumentsEditorV2(value: String, onChanged: (String) -> Unit) {
             )
             Box {
                 TextButton(onClick = { open = true }) { Text("⋮", style = MaterialTheme.typography.headlineSmall) }
-                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                GlassMenu(expanded = open, onDismissRequest = { open = false }) {
                     execArgumentPresetsV2.forEach { arg ->
                         DropdownMenuItem(
                             text = { Text(arg) },
