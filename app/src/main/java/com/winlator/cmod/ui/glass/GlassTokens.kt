@@ -22,8 +22,8 @@ object GlassTokens {
     val highlightAlpha: Float = 0.22f
     val innerShadowAlpha: Float = 0.18f
 
-    val refractionStrength: Float = 18f
-    val refractionEdge: Float = 28f
+    val refractionStrength: Float = 26f
+    val refractionEdge: Float = 22f
 
     val cornerRadius: Dp = 28.dp
     val cardRadius: Dp = 24.dp

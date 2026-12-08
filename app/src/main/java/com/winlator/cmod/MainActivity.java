@@ -74,6 +74,11 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private NavigationView navigationView;
     private BottomNavigationView bottomNavigation;
     private View mainToolbar;
+    private boolean libraryGlassHeader;
+    private android.view.ViewGroup libraryToolbarParent;
+    private int libraryToolbarIndex;
+    private android.view.ViewGroup.LayoutParams libraryToolbarParams;
+    private android.graphics.drawable.Drawable libraryToolbarBackground;
     public final PreloaderDialog preloaderDialog = new PreloaderDialog(this);
     private boolean editInputControls = false;
     private int selectedProfileId;
@@ -528,6 +533,46 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private static boolean hasOwnTitle(Fragment f) {
         return f instanceof com.winlator.cmod.store.StoresFragment || f instanceof com.winlator.cmod.bench.BenchFragment
                 || f instanceof com.winlator.cmod.OptiScalerFragment;
+    }
+
+    /**
+     * Library with Liquid Glass: the top bar floats over the list, so games scroll under it with
+     * the glass header's fade; the bar goes back into the layout when the library is left.
+     */
+    public void setLibraryGlassHeader(boolean enabled) {
+        if (mainToolbar == null) return;
+        boolean landscape = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        if (enabled && !landscape) {
+            if (libraryGlassHeader) {
+                mainToolbar.setVisibility(View.VISIBLE);
+                return;
+            }
+            android.view.ViewGroup parent = (android.view.ViewGroup) mainToolbar.getParent();
+            android.widget.FrameLayout area = findViewById(R.id.FLMainArea);
+            if (parent == null || area == null) return;
+            libraryToolbarParent = parent;
+            libraryToolbarIndex = parent.indexOfChild(mainToolbar);
+            libraryToolbarParams = mainToolbar.getLayoutParams();
+            libraryToolbarBackground = mainToolbar.getBackground();
+            parent.removeView(mainToolbar);
+            int height = libraryToolbarParams != null && libraryToolbarParams.height > 0
+                    ? libraryToolbarParams.height
+                    : Math.round(58f * getResources().getDisplayMetrics().density);
+            android.widget.FrameLayout.LayoutParams params = new android.widget.FrameLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, height);
+            params.gravity = android.view.Gravity.TOP;
+            mainToolbar.setBackgroundResource(R.drawable.ui_glass_header);
+            area.addView(mainToolbar, params);
+            libraryGlassHeader = true;
+        } else if (libraryGlassHeader) {
+            android.view.ViewGroup area = (android.view.ViewGroup) mainToolbar.getParent();
+            if (area != null) area.removeView(mainToolbar);
+            mainToolbar.setBackground(libraryToolbarBackground);
+            if (libraryToolbarParent != null && libraryToolbarParams != null) {
+                libraryToolbarParent.addView(mainToolbar, Math.min(libraryToolbarIndex, libraryToolbarParent.getChildCount()), libraryToolbarParams);
+            }
+            libraryGlassHeader = false;
+        }
     }
 
     public void setMainToolbarVisible(boolean visible) {

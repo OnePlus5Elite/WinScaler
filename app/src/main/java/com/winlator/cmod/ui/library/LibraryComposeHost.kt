@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
@@ -121,6 +122,10 @@ object LibraryComposeHost {
             setContent {
                 WinZTheme {
                     val glassOn = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
+                    DisposableEffect(glassOn, activity) {
+                        activity?.setLibraryGlassHeader(glassOn)
+                        onDispose { activity?.setLibraryGlassHeader(false) }
+                    }
                     if (glassOn) {
                         com.winlator.cmod.ui.glass.GlassScene {
                             LibraryRootWithoutEmptyDescription(

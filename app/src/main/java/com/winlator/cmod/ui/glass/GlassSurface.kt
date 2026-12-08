@@ -6,6 +6,7 @@ import android.graphics.Shader
 import android.os.Build
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -179,17 +180,41 @@ fun GlassSurface(
             )
         }
 
+        if (enabled) {
+            val rimWidth = with(density) { 1.1.dp.toPx() }
+            Canvas(Modifier.matchParentSize()) {
+                drawRect(
+                    brush = Brush.horizontalGradient(
+                        listOf(Color.White.copy(alpha = 0.72f), Color.White.copy(alpha = 0.34f), Color.Transparent)
+                    ),
+                    size = Size(size.width, rimWidth)
+                )
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        listOf(Color.White.copy(alpha = 0.58f), Color.White.copy(alpha = 0.22f), Color.Transparent)
+                    ),
+                    size = Size(rimWidth, size.height)
+                )
+                drawRect(
+                    brush = Brush.horizontalGradient(
+                        listOf(Color.Transparent, Color.Black.copy(alpha = 0.30f), Color.Black.copy(alpha = 0.44f))
+                    ),
+                    topLeft = Offset(0f, size.height - rimWidth),
+                    size = Size(size.width, rimWidth)
+                )
+            }
+        }
+
         Box(
             Modifier
                 .matchParentSize()
                 .border(
                     BorderStroke(
                         GlassTokens.borderWidth,
-                        Brush.verticalGradient(
-                            listOf(
-                                Color.White.copy(alpha = if (enabled) GlassTokens.borderAlphaTop else 0.12f),
-                                Color.White.copy(alpha = if (enabled) GlassTokens.borderAlphaBottom else 0.04f)
-                            )
+                        Brush.linearGradient(
+                            0.0f to Color.White.copy(alpha = if (enabled) 0.68f else 0.12f),
+                            0.45f to Color.White.copy(alpha = if (enabled) 0.24f else 0.06f),
+                            1.0f to Color.White.copy(alpha = if (enabled) GlassTokens.borderAlphaBottom else 0.04f)
                         )
                     ),
                     shape

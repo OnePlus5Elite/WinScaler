@@ -186,10 +186,12 @@ internal fun LibraryRoot(
     }
 
     val rootBg = if (glassEnabled) Modifier.fillMaxSize() else Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
+    val glassHeader = glassEnabled && !landscape
+    val headerHeight = 58.dp
     Box(rootBg) {
     // Landscape: header and chips in the same place as over the artwork (26 dp in, 12 dp down), so
     // switching between the two views doesn't move them.
-    Column(Modifier.fillMaxSize().then(if (landscape) Modifier.padding(start = 26.dp, end = 26.dp, top = 12.dp) else Modifier.padding(horizontal = 14.dp))) {
+    Column(Modifier.fillMaxSize().then(if (landscape) Modifier.padding(start = 26.dp, end = 26.dp, top = 12.dp) else if (glassHeader) Modifier else Modifier.padding(horizontal = 14.dp))) {
         if (landscape) {
             LibraryLandscapeHeader(
                 activity = activity,
@@ -198,67 +200,103 @@ internal fun LibraryRoot(
                 onGridViewChanged = cb::onGridViewChanged
             )
             Spacer(Modifier.height(7.dp))
-        }
-        Row(Modifier.padding(if (landscape) PaddingValues(bottom = 9.dp) else PaddingValues(vertical = 12.dp)).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(if (landscape) 7.dp else 8.dp)) {
-            libraryFilters(items).forEach { option ->
-                LibraryFilterChip(filterLabel(option), option == filter) { filterName = option.name }
-            }
-        }
-        if (visible.isEmpty()) {
-            if (query.isNotBlank() || (filter != LibraryFilter.All && items.isNotEmpty())) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        if (query.isNotBlank()) uiStr(R.string.l_lib_no_games_match_your_search) else uiStr(R.string.l_lib_no_games_in_this_section),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+            Row(Modifier.padding(bottom = 9.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                libraryFilters(items).forEach { option ->
+                    LibraryFilterChip(filterLabel(option), option == filter) { filterName = option.name }
                 }
-            } else {
-                // Like the containers tab: a message here, adding is the + button below.
-                Box(Modifier.fillMaxSize().padding(bottom = 72.dp), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Surface(
-                            modifier = Modifier.size(if (landscape) 62.dp else 76.dp),
-                            shape = RoundedCornerShape(18.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Outlined.SportsEsports, null, modifier = Modifier.size(if (landscape) 30.dp else 38.dp))
-                            }
-                        }
-                        Spacer(Modifier.height(14.dp))
-                        Text(uiStr(R.string.l_lib_no_games_yet), style = MaterialTheme.typography.titleLarge)
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            uiStr(R.string.l_lib_add_games_hint),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                        )
+            }
+            LibraryItemsArea(items, visible, grid, query, filter, cb)
+        } else if (glassHeader) {
+            Box(Modifier.fillMaxSize()) {
+                LibraryItemsArea(items, visible, grid, query, filter, cb, contentTop = 118.dp)
+                Row(
+                    Modifier.fillMaxWidth()
+                        .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = .46f), Color.Black.copy(alpha = .18f), Color.Transparent)))
+                        .padding(start = 14.dp, end = 14.dp, top = headerHeight + 6.dp, bottom = 10.dp)
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    libraryFilters(items).forEach { option ->
+                        LibraryFilterChip(filterLabel(option), option == filter) { filterName = option.name }
                     }
                 }
             }
         } else {
-            // Each section starts at its top. One shared scroll state kept the first game on
-            // screen across a switch: in "Recent" (the list reversed) that game is last, so the
-            // section opened scrolled to its end.
-            val gridState = remember(filter) { LazyGridState() }
-            LazyVerticalGrid(
-                columns = GridCells.Adaptive(if (grid) 172.dp else 360.dp),
-                state = gridState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 112.dp + bottomNavigationContentInset()),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                items(visible, key = { it.id }) { item ->
-                    if (grid) CoverArtworkCard(item, cb) else CompactArtworkCard(item, cb)
+            Row(Modifier.padding(vertical = 12.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                libraryFilters(items).forEach { option ->
+                    LibraryFilterChip(filterLabel(option), option == filter) { filterName = option.name }
                 }
             }
+            LibraryItemsArea(items, visible, grid, query, filter, cb)
         }
     }
     // Adding games is a floating button, as on the containers tab (both orientations).
     AddGamesFab(activity, Modifier.align(Alignment.BottomEnd))
+    }
+}
+
+@Composable
+private fun LibraryItemsArea(
+    items: List<LibraryItem>,
+    visible: List<LibraryItem>,
+    grid: Boolean,
+    query: String,
+    filter: LibraryFilter,
+    cb: LibraryCallbacks,
+    contentTop: androidx.compose.ui.unit.Dp = 0.dp
+) {
+    val landscape = LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
+    if (visible.isEmpty()) {
+        if (query.isNotBlank() || (filter != LibraryFilter.All && items.isNotEmpty())) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    if (query.isNotBlank()) uiStr(R.string.l_lib_no_games_match_your_search) else uiStr(R.string.l_lib_no_games_in_this_section),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        } else {
+            // Like the containers tab: a message here, adding is the + button below.
+            Box(Modifier.fillMaxSize().padding(bottom = 72.dp), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Surface(
+                        modifier = Modifier.size(if (landscape) 62.dp else 76.dp),
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Outlined.SportsEsports, null, modifier = Modifier.size(if (landscape) 30.dp else 38.dp))
+                        }
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Text(uiStr(R.string.l_lib_no_games_yet), style = MaterialTheme.typography.titleLarge)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        uiStr(R.string.l_lib_add_games_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
+                }
+            }
+        }
+    } else {
+        // Each section starts at its top. One shared scroll state kept the first game on
+        // screen across a switch: in "Recent" (the list reversed) that game is last, so the
+        // section opened scrolled to its end.
+        val gridState = remember(filter) { LazyGridState() }
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(if (grid) 172.dp else 360.dp),
+            state = gridState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(top = contentTop, bottom = 112.dp + bottomNavigationContentInset()),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            items(visible, key = { it.id }) { item ->
+                if (grid) CoverArtworkCard(item, cb) else CompactArtworkCard(item, cb)
+            }
+        }
     }
 }
 
@@ -461,7 +499,14 @@ internal fun CompactArtworkCard(item: LibraryItem, cb: LibraryCallbacks) {
                     com.winlator.cmod.store.StoreBadge(item.store, Modifier.align(Alignment.BottomEnd).padding(3.dp), 18.dp)
                 }
                 Spacer(Modifier.width(13.dp))
-                Column(Modifier.weight(1f)) {
+                val captionScrim = if (MaterialTheme.colorScheme.background.luminance() < .5f)
+                    Color.Black.copy(alpha = if (glass) .34f else .24f)
+                else MaterialTheme.colorScheme.surface.copy(alpha = if (glass) .42f else .30f)
+                Column(
+                    Modifier.weight(1f)
+                        .background(Brush.horizontalGradient(listOf(captionScrim, Color.Transparent)))
+                        .padding(start = 8.dp, top = 4.dp, bottom = 4.dp)
+                ) {
                     Text(item.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface)
                     Text(item.containerName, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                 }
@@ -492,6 +537,10 @@ internal fun CoverArtworkCard(item: LibraryItem, cb: LibraryCallbacks) {
         Box(Modifier.aspectRatio(.72f)) {
             ArtworkCompat(item.coverPath ?: item.bannerPath ?: item.iconPath, item.fallbackIcon, Modifier.fillMaxSize())
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent, Color.Black.copy(.92f)))))
+            Box(
+                Modifier.align(Alignment.BottomStart).fillMaxWidth().height(76.dp)
+                    .background(Brush.horizontalGradient(listOf(Color.Black.copy(.40f), Color.Black.copy(.12f), Color.Transparent)))
+            )
             Column(Modifier.align(Alignment.BottomStart).padding(start = 14.dp, end = 50.dp, bottom = 13.dp)) {
                 Text(item.name, color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(item.containerName, color = Color.White.copy(.72f), style = MaterialTheme.typography.bodySmall)
