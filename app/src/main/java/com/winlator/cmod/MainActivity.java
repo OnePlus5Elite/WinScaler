@@ -163,7 +163,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         View blurContainer = findViewById(R.id.FLFragmentContainer);
         View navRail = findViewById(R.id.LandscapeNavRail);
         if (blurContainer != null && bottomNavigation != null && navRail != null) {
-            navigationBlur = new NavigationBlur(this, blurContainer, bottomNavigation, navRail);
+            navigationBlur = new NavigationBlur(this, blurContainer, bottomNavigation, navRail,
+                    findViewById(R.id.Toolbar));
             navigationBlur.refresh();
         }
         com.winlator.cmod.ui.LandscapeNavRail.setBenchVisible(com.winlator.cmod.ui.settings.DeveloperOptions.bundleFinder(this));
@@ -638,8 +639,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
     /** Recomputes the floating top bar from the screen now shown and the glass setting. */
     public void refreshGlassHeader() {
-        if (navigationBlur != null) navigationBlur.refresh();
         updateGlassHeader(getSupportFragmentManager().findFragmentById(R.id.FLFragmentContainer));
+        if (navigationBlur != null) navigationBlur.refresh();
     }
 
     /**
@@ -663,6 +664,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             visible = false;
         }
         if (mainToolbar != null) mainToolbar.setVisibility(visible ? View.VISIBLE : View.GONE);
+        if (navigationBlur != null) navigationBlur.refresh();
     }
 
     public void navigateToMainDestination(int menuItemId) {

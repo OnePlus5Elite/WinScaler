@@ -208,7 +208,7 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
                 start = 16.dp,
                 end = 16.dp + landscapeRailInset(),
                 top = when {
-                    landscape -> 8.dp
+                    landscape -> 0.dp
                     glass -> 70.dp
                     else -> 10.dp
                 },
@@ -216,7 +216,9 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
             ),
             verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
-            item("appearance-title") { SectionTitle(uiStr(R.string.l_set_appearance)) }
+            item("appearance-title") {
+                SectionTitle(uiStr(R.string.l_set_appearance), topPadding = if (landscape) 4.dp else 10.dp)
+            }
             item("language") { AppLanguagePreferenceCard() }
             item("theme") { WinlatorThemePreferenceCard() }
             item("gpu-profile") { GpuProfilePreferenceCard() }
@@ -379,10 +381,10 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
 }
 
 @Composable
-private fun SectionTitle(text: String) {
+private fun SectionTitle(text: String, topPadding: androidx.compose.ui.unit.Dp = 10.dp) {
     Text(
         text.uppercase(),
-        modifier = Modifier.padding(start = 3.dp, top = 10.dp, bottom = 4.dp),
+        modifier = Modifier.padding(start = 3.dp, top = topPadding, bottom = 4.dp),
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant

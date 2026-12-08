@@ -196,6 +196,7 @@ fun GlassFab(
         simple = simple,
         strong = true,
         tint = tint.copy(alpha = 0.28f),
+        innerShadow = false,
         onClick = onClick
     ) {
         Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {

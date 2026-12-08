@@ -80,6 +80,8 @@ fun GlassSurface(
     backdrop: Boolean = true,
     /** Overrides the plate fill (0..1); used to give small controls and settings cards one shade. */
     fillAlphaOverride: Float? = null,
+    /** The darker bottom of the inner gradient; off for round plates where it reads as a crescent. */
+    innerShadow: Boolean = true,
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
@@ -183,7 +185,8 @@ fun GlassSurface(
                             listOf(
                                 Color.White.copy(alpha = GlassTokens.highlightAlpha),
                                 Color.Transparent,
-                                Color.Black.copy(alpha = GlassTokens.innerShadowAlpha * 0.30f)
+                                if (innerShadow) Color.Black.copy(alpha = GlassTokens.innerShadowAlpha * 0.30f)
+                                else Color.Transparent
                             )
                         )
                     )

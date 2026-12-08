@@ -10,16 +10,17 @@ import com.winlator.cmod.R
 import org.intellij.lang.annotations.Language
 
 /**
- * Blurs the screen content only under the floating bottom bar (portrait) or the navigation rail
- * (landscape), so the glass plates over it show the screen itself softened instead of a flat fill.
- * Uses a RuntimeShader over the fragment container; on API < 33 there is no such effect and the
- * plates keep their own opaque fill.
+ * Blurs the screen content only under the floating bottom bar (portrait), the navigation rail
+ * (landscape) and the floating top bar (portrait), so the glass plates over them show the screen
+ * itself softened instead of a flat fill. Uses a RuntimeShader over the fragment container; on
+ * API < 33 there is no such effect and the plates keep their own opaque fill.
  */
 class NavigationBlur(
     private val context: Context,
     private val container: View,
     private val bottomBar: View,
-    private val rail: View
+    private val rail: View,
+    private val topBar: View?
 ) {
     private val density = context.resources.displayMetrics.density
     private val shader = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -51,43 +52,50 @@ class NavigationBlur(
             return
         }
         val landscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val active = if (landscape) rail.visibility == View.VISIBLE else bottomBar.visibility == View.VISIBLE
         val width = container.width
         val height = container.height
-        if (!active || width <= 0 || height <= 0) {
+        if (width <= 0 || height <= 0) {
             container.setRenderEffect(null)
             return
         }
 
-        val radius = 30f * density
-        val centerX: Float
-        val centerY: Float
-        val halfW: Float
-        val halfH: Float
+        var bottomEdge = -1f
+        var rightEdge = -1f
+        var topEdge = -1f
         if (landscape) {
-            val railWidth = context.resources.getDimensionPixelSize(R.dimen.landscape_navigation_width) + (10f * density)
-            val band = minOf(railWidth, width.toFloat())
-            centerX = width - band / 2f
-            centerY = height / 2f
-            halfW = band / 2f
-            halfH = height / 2f
-        } else {
+            if (rail.visibility == View.VISIBLE) {
+                // Full blur under the whole rail column, then a soft fade into the screen content
+                // (the old hard cut left a light strip beside the capsule).
+                val railWidth = context.resources.getDimensionPixelSize(R.dimen.landscape_navigation_width)
+                rightEdge = (width - railWidth - 24f * density).coerceAtLeast(0f)
+            }
+        } else if (bottomBar.visibility == View.VISIBLE) {
             val barHeight = context.resources.getDimensionPixelSize(R.dimen.bottom_navigation_height)
             val margin = context.resources.getDimensionPixelSize(R.dimen.bottom_navigation_bottom_margin)
             val gap = context.resources.getDimensionPixelSize(R.dimen.bottom_navigation_content_gap)
             val band = minOf(barHeight + margin + gap + (14f * density), height.toFloat())
-            centerX = width / 2f
-            centerY = height - band / 2f
-            halfW = width / 2f
-            halfH = band / 2f
+            bottomEdge = height - band
+        }
+
+        if (!landscape && topBar != null && topBar.visibility == View.VISIBLE
+                && topBar.parent === container.parent?.parent) {
+            val barHeight = if (topBar.height > 0) topBar.height.toFloat()
+                else 58f * density
+            topEdge = minOf(barHeight, height.toFloat())
+        }
+
+        if (bottomEdge < 0f && rightEdge < 0f && topEdge < 0f) {
+            container.setRenderEffect(null)
+            return
         }
 
         try {
             shader.setFloatUniform("size", width.toFloat(), height.toFloat())
-            shader.setFloatUniform("center", centerX, centerY)
-            shader.setFloatUniform("halfRect", halfW, halfH)
-            shader.setFloatUniform("radius", radius)
             shader.setFloatUniform("blur", 20f * density)
+            shader.setFloatUniform("feather", 24f * density)
+            shader.setFloatUniform("bottomEdge", bottomEdge)
+            shader.setFloatUniform("rightEdge", rightEdge)
+            shader.setFloatUniform("topEdge", topEdge)
             container.setRenderEffect(RenderEffect.createRuntimeShaderEffect(shader, "content"))
         } catch (t: Throwable) {
             container.setRenderEffect(null)
@@ -99,29 +107,45 @@ class NavigationBlur(
         const val SHADER = """
 uniform shader content;
 uniform float2 size;
-uniform float2 center;
-uniform float2 halfRect;
-uniform float radius;
 uniform float blur;
+uniform float feather;
+uniform float bottomEdge;
+uniform float rightEdge;
+uniform float topEdge;
 
-float sdRoundRect(float2 p, float2 b, float r) {
-    float2 q = abs(p) - b + r;
-    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
+float mask(float2 coord) {
+    float m = 0.0;
+    if (bottomEdge >= 0.0) {
+        m = max(m, smoothstep(bottomEdge, bottomEdge + feather, coord.y));
+    }
+    if (rightEdge >= 0.0) {
+        m = max(m, smoothstep(rightEdge, rightEdge + feather, coord.x));
+    }
+    if (topEdge >= 0.0) {
+        m = max(m, 1.0 - smoothstep(topEdge - feather, topEdge, coord.y));
+    }
+    return m;
 }
 
 half4 main(float2 coord) {
-    float d = sdRoundRect(coord - center, halfRect, radius);
-    float inside = 1.0 - smoothstep(-2.0, 2.0, d);
-    if (inside <= 0.001) return content.eval(coord);
-    float4 sum = float4(0.0);
-    for (int i = 0; i < 12; i++) {
-        float fi = float(i);
-        float a = fi * 2.39996323;
-        float r = sqrt((fi + 0.5) / 12.0) * blur;
-        sum += float4(content.eval(coord + float2(cos(a), sin(a)) * r));
-    }
+    float inside = mask(coord);
     float4 base = float4(content.eval(coord));
-    return half4(mix(base, sum / 12.0, inside));
+    if (inside <= 0.001) return half4(base);
+
+    float sigma = blur * 0.62;
+    float step = blur * 0.44;
+    float4 sum = float4(0.0);
+    float total = 0.0;
+    for (int y = -2; y <= 2; y++) {
+        for (int x = -2; x <= 2; x++) {
+            float2 offset = float2(float(x), float(y)) * step;
+            float weight = exp(-dot(offset, offset) / (2.0 * sigma * sigma));
+            float2 sampleCoord = clamp(coord + offset, float2(0.5), size - 0.5);
+            sum += float4(content.eval(sampleCoord));
+            total += weight;
+        }
+    }
+    return half4(mix(float4(base), sum / total, inside));
 }
 """
     }
