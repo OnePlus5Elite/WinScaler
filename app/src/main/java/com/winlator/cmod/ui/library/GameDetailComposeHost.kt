@@ -1,7 +1,7 @@
 package com.winlator.cmod.ui.library
 
 import com.winlator.cmod.ui.bottomNavigationContentInset
-
+import com.winlator.cmod.ui.landscapeRailInset
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
 import android.content.Context
@@ -188,12 +188,13 @@ private fun LandscapeDetail(title: String, subtitle: String, artwork: Bitmap?, f
                 Text(title, color = Color.White, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(subtitle, color = Color.White.copy(.75f), style = MaterialTheme.typography.bodyMedium, maxLines = 2)
             }
+            val railInset = landscapeRailInset()
             val compact = maxWidth < 700.dp || maxHeight < 360.dp
-            val available = (maxWidth - 54.dp).coerceAtLeast(200.dp)
+            val available = (maxWidth - 54.dp - railInset).coerceAtLeast(200.dp)
             val panelWidth = minOf(available * .55f, if (compact) 360.dp else 440.dp)
             val statsWidth = (available - panelWidth).coerceAtLeast(100.dp)
             Surface(
-                Modifier.align(Alignment.BottomEnd).padding(18.dp).width(panelWidth).heightIn(max = (maxHeight - 116.dp).coerceAtLeast(100.dp)),
+                Modifier.align(Alignment.BottomEnd).padding(start = 18.dp, top = 18.dp, bottom = 18.dp, end = 18.dp + railInset).width(panelWidth).heightIn(max = (maxHeight - 116.dp).coerceAtLeast(100.dp)),
                 shape = RoundedCornerShape(22.dp), color = Color.Black.copy(.48f), border = BorderStroke(1.dp, Color.White.copy(.18f))
             ) {
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

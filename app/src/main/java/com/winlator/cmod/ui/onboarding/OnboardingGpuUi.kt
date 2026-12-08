@@ -37,7 +37,7 @@ import com.winlator.cmod.ui.gpu.GpuProfileOptions
  * The choice is saved on Continue, so leaving the app midway keeps the detection.
  */
 @Composable
-internal fun OnboardingGpuScreen(onBack: () -> Unit, onContinue: () -> Unit) {
+internal fun OnboardingGpuScreen(onBack: (() -> Unit)?, onContinue: () -> Unit) {
     val context = LocalContext.current
     val detected = remember { GpuProfileManager.detect(context) }
     var selected by remember { mutableStateOf(GpuProfileManager.current(context)) }
@@ -64,7 +64,9 @@ internal fun OnboardingGpuScreen(onBack: () -> Unit, onContinue: () -> Unit) {
             DetectedGpuCard(detected)
             GpuProfileOptions(detected, selected) { selected = it }
             Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(onClick = onBack, modifier = Modifier.weight(1f)) { Text(uiStr(R.string.l_lib_back)) }
+                if (onBack != null) {
+                    OutlinedButton(onClick = onBack, modifier = Modifier.weight(1f)) { Text(uiStr(R.string.l_lib_back)) }
+                }
                 Button(onClick = confirm, modifier = Modifier.weight(1f)) { Text(uiStr(R.string.l_ob_continue)) }
             }
         }

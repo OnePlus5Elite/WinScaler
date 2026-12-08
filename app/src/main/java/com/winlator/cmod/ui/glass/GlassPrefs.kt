@@ -9,6 +9,7 @@ import androidx.preference.PreferenceManager
 object GlassPrefs {
     private val enabledState = mutableStateOf(true)
     private val simpleState = mutableStateOf(false)
+    private val liveBackdropState = mutableStateOf(false)
     private var initialized = false
 
     private fun ensure(context: Context) {
@@ -16,17 +17,22 @@ object GlassPrefs {
         val p = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
         enabledState.value = p.getBoolean(GlassTokens.PREF_LIQUID_GLASS, true)
         simpleState.value = p.getBoolean(GlassTokens.PREF_GLASS_SIMPLE, false)
+        liveBackdropState.value = p.getBoolean(GlassTokens.PREF_LIVE_BACKDROP_BLUR, false)
         initialized = true
     }
 
     fun isEnabled(context: Context): Boolean { ensure(context); return enabledState.value }
     fun isSimple(context: Context): Boolean { ensure(context); return simpleState.value }
+    fun isLiveBackdrop(context: Context): Boolean { ensure(context); return liveBackdropState.value }
 
     @Composable
     fun enabled(): Boolean { ensure(LocalContext.current); return enabledState.value }
 
     @Composable
     fun simple(): Boolean { ensure(LocalContext.current); return simpleState.value }
+
+    @Composable
+    fun liveBackdrop(): Boolean { ensure(LocalContext.current); return liveBackdropState.value }
 
     fun setEnabled(context: Context, value: Boolean) {
         ensure(context)
@@ -40,5 +46,12 @@ object GlassPrefs {
         PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
             .edit().putBoolean(GlassTokens.PREF_GLASS_SIMPLE, value).apply()
         simpleState.value = value
+    }
+
+    fun setLiveBackdrop(context: Context, value: Boolean) {
+        ensure(context)
+        PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
+            .edit().putBoolean(GlassTokens.PREF_LIVE_BACKDROP_BLUR, value).apply()
+        liveBackdropState.value = value
     }
 }

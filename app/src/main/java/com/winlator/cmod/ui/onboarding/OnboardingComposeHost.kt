@@ -248,7 +248,7 @@ private fun OnboardingFlow(
     cb: OnboardingCallbacks
 ) {
     var page by rememberSaveable(managerMode) {
-        mutableStateOf(if (managerMode) OnboardingPage.Components else OnboardingPage.Theme)
+        mutableStateOf(if (managerMode) OnboardingPage.Components else OnboardingPage.Gpu)
     }
 
     val hasInstalledRuntime = if (managerMode) {
@@ -283,7 +283,7 @@ private fun OnboardingFlow(
         OnboardingPage.Welcome -> ClassicWinlatorWelcome(
             ready,
             progress,
-            start = { page = OnboardingPage.Theme },
+            start = { page = OnboardingPage.Gpu },
             skip = { page = OnboardingPage.Runtime },
             retry = { cb.onRetryCore() }
         )
@@ -293,7 +293,7 @@ private fun OnboardingFlow(
         )
 
         OnboardingPage.Gpu -> OnboardingGpuScreen(
-            onBack = { page = OnboardingPage.Theme },
+            onBack = null,
             // Downloads are not part of first launch: with a Wine/Proton already installed
             // (bundled Proton) go straight to the runtime choice.
             onContinue = { page = if (runtimeReady) OnboardingPage.Runtime else OnboardingPage.Components }

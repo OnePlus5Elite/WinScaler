@@ -47,7 +47,7 @@ class NavigationBlur(
 
     private fun apply() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || shader == null) return
-        if (!GlassPrefs.isEnabled(context)) {
+        if (!GlassPrefs.isEnabled(context) || !GlassPrefs.isLiveBackdrop(context)) {
             container.setRenderEffect(null)
             return
         }

@@ -259,26 +259,42 @@ private fun LibraryItemsArea(
         } else {
             // Like the containers tab: a message here, adding is the + button below.
             Box(Modifier.fillMaxSize().padding(bottom = 72.dp), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Surface(
-                        modifier = Modifier.size(if (landscape) 62.dp else 76.dp),
-                        shape = RoundedCornerShape(18.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
+                val shape = RoundedCornerShape(22.dp)
+                val content: @Composable () -> Unit = {
+                    Column(
+                        Modifier.padding(horizontal = 28.dp, vertical = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Outlined.SportsEsports, null, modifier = Modifier.size(if (landscape) 30.dp else 38.dp))
+                        Box(
+                            Modifier
+                                .size(if (landscape) 62.dp else 72.dp)
+                                .clip(RoundedCornerShape(18.dp))
+                                .background(MaterialTheme.colorScheme.primary.copy(alpha = if (glass) .22f else .12f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Outlined.SportsEsports, null, modifier = Modifier.size(if (landscape) 30.dp else 36.dp), tint = MaterialTheme.colorScheme.primary)
                         }
+                        Spacer(Modifier.height(14.dp))
+                        Text(uiStr(R.string.l_lib_no_games_yet), style = MaterialTheme.typography.titleLarge, color = Color.White)
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            uiStr(R.string.l_lib_add_games_hint),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = .76f),
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
                     }
-                    Spacer(Modifier.height(14.dp))
-                    Text(uiStr(R.string.l_lib_no_games_yet), style = MaterialTheme.typography.titleLarge)
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        uiStr(R.string.l_lib_add_games_hint),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
-                    )
+                }
+                if (glass) {
+                    com.winlator.cmod.ui.glass.GlassSurface(
+                        shape = shape,
+                        strong = true,
+                        tint = com.winlator.cmod.ui.glass.GlassTokens.cardTint,
+                        fillAlphaOverride = 0.26f
+                    ) { content() }
+                } else {
+                    Surface(shape = shape, color = MaterialTheme.colorScheme.surfaceVariant) { content() }
                 }
             }
         }
