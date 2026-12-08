@@ -27,3 +27,8 @@ build/
 *.keystore
 *.jks
 captures/
+
+# Local Hefesto journal, source images and compiler cache
+MEMORIA.md
+.kotlin/
+adjuntos/

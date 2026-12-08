@@ -17,7 +17,7 @@ object GlassPrefs {
         val p = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
         enabledState.value = p.getBoolean(GlassTokens.PREF_LIQUID_GLASS, true)
         simpleState.value = p.getBoolean(GlassTokens.PREF_GLASS_SIMPLE, false)
-        liveBackdropState.value = p.getBoolean(GlassTokens.PREF_LIVE_BACKDROP_BLUR, false)
+        liveBackdropState.value = p.getBoolean(GlassTokens.PREF_LIVE_BACKDROP_BLUR, GlassTokens.liveBackdropBlur)
         initialized = true
     }
 

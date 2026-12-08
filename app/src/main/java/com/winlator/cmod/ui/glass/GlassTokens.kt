@@ -9,6 +9,9 @@ object GlassTokens {
     const val PREF_GLASS_SIMPLE = "winlator_glass_simple"
     const val PREF_LIVE_BACKDROP_BLUR = "winlator_live_backdrop_blur"
 
+    /** Live backdrop blur stays off until the tiled/mirrored edge artefacts are ruled out. */
+    const val liveBackdropBlur: Boolean = false
+
     val blurRadius: Dp = 24.dp
     val blurRadiusSimple: Dp = 18.dp
 

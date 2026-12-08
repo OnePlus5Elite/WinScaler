@@ -74,6 +74,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.winlator.cmod.MainActivity
 import com.winlator.cmod.container.Shortcut
@@ -162,9 +163,10 @@ private fun Artwork(artwork: Bitmap?, modifier: Modifier) {
 }
 
 @Composable
-private fun ArtControls(favorite: Boolean, toggle: () -> Unit) {
+private fun ArtControls(favorite: Boolean, toggle: () -> Unit, endInset: Dp = 0.dp) {
     val activity = LocalContext.current as? androidx.activity.ComponentActivity
-    Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 16.dp, bottom = 16.dp, end = 16.dp + endInset),
+        horizontalArrangement = Arrangement.SpaceBetween) {
         ArtButton({ activity?.onBackPressedDispatcher?.onBackPressed() }) { Icon(Icons.Outlined.ArrowBack, uiStr(R.string.l_lib_back)) }
         ArtButton(toggle) { Icon(if (favorite) Icons.Outlined.Star else Icons.Outlined.StarBorder, uiStr(R.string.l_lib_favorite)) }
     }
@@ -182,13 +184,17 @@ private fun LandscapeDetail(title: String, subtitle: String, artwork: Bitmap?, f
     Box(Modifier.fillMaxSize()) {
         Artwork(artwork, Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color.Black.copy(.55f), Color.Transparent, Color.Black.copy(.45f)))))
+        Box(
+            Modifier.align(Alignment.TopStart).fillMaxWidth().height(156.dp)
+                .background(Brush.verticalGradient(listOf(Color.Black.copy(.62f), Color.Transparent)))
+        )
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            ArtControls(favorite, toggle)
-            Column(Modifier.align(Alignment.TopStart).padding(start = 76.dp, end = 76.dp, top = 18.dp)) {
+            val railInset = landscapeRailInset()
+            ArtControls(favorite, toggle, railInset)
+            Column(Modifier.align(Alignment.TopStart).padding(start = 76.dp, end = 76.dp + railInset, top = 18.dp)) {
                 Text(title, color = Color.White, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(subtitle, color = Color.White.copy(.75f), style = MaterialTheme.typography.bodyMedium, maxLines = 2)
             }
-            val railInset = landscapeRailInset()
             val compact = maxWidth < 700.dp || maxHeight < 360.dp
             val available = (maxWidth - 54.dp - railInset).coerceAtLeast(200.dp)
             val panelWidth = minOf(available * .55f, if (compact) 360.dp else 440.dp)

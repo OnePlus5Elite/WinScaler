@@ -10,10 +10,11 @@ import com.winlator.cmod.R
 import org.intellij.lang.annotations.Language
 
 /**
- * Blurs the screen content only under the floating bottom bar (portrait), the navigation rail
- * (landscape) and the floating top bar (portrait), so the glass plates over them show the screen
- * itself softened instead of a flat fill. Uses a RuntimeShader over the fragment container; on
- * API < 33 there is no such effect and the plates keep their own opaque fill.
+ * Blurs the screen content only under the floating bottom and top bars (portrait), so the glass
+ * plates over them show the screen itself softened instead of a flat fill. Every shader sample is
+ * clamped inside the viewport, so edges can never repeat or mirror content. Uses a RuntimeShader
+ * over the fragment container; on API < 33 there is no such effect and the plates keep their own
+ * opaque fill.
  */
 class NavigationBlur(
     private val context: Context,
@@ -60,16 +61,10 @@ class NavigationBlur(
         }
 
         var bottomEdge = -1f
-        var rightEdge = -1f
         var topEdge = -1f
-        if (landscape) {
-            if (rail.visibility == View.VISIBLE) {
-                // Full blur under the whole rail column, then a soft fade into the screen content
-                // (the old hard cut left a light strip beside the capsule).
-                val railWidth = context.resources.getDimensionPixelSize(R.dimen.landscape_navigation_width)
-                rightEdge = (width - railWidth - 24f * density).coerceAtLeast(0f)
-            }
-        } else if (bottomBar.visibility == View.VISIBLE) {
+        // The landscape rail is a floating capsule: tinting/blurring a full-height column behind it
+        // left a hard-edged strip, so the live backdrop only handles the two full-width bars.
+        if (!landscape && bottomBar.visibility == View.VISIBLE) {
             val barHeight = context.resources.getDimensionPixelSize(R.dimen.bottom_navigation_height)
             val margin = context.resources.getDimensionPixelSize(R.dimen.bottom_navigation_bottom_margin)
             val gap = context.resources.getDimensionPixelSize(R.dimen.bottom_navigation_content_gap)
@@ -84,7 +79,7 @@ class NavigationBlur(
             topEdge = minOf(barHeight, height.toFloat())
         }
 
-        if (bottomEdge < 0f && rightEdge < 0f && topEdge < 0f) {
+        if (bottomEdge < 0f && topEdge < 0f) {
             container.setRenderEffect(null)
             return
         }
@@ -94,7 +89,6 @@ class NavigationBlur(
             shader.setFloatUniform("blur", 20f * density)
             shader.setFloatUniform("feather", 24f * density)
             shader.setFloatUniform("bottomEdge", bottomEdge)
-            shader.setFloatUniform("rightEdge", rightEdge)
             shader.setFloatUniform("topEdge", topEdge)
             container.setRenderEffect(RenderEffect.createRuntimeShaderEffect(shader, "content"))
         } catch (t: Throwable) {
@@ -110,16 +104,12 @@ uniform float2 size;
 uniform float blur;
 uniform float feather;
 uniform float bottomEdge;
-uniform float rightEdge;
 uniform float topEdge;
 
 float mask(float2 coord) {
     float m = 0.0;
     if (bottomEdge >= 0.0) {
         m = max(m, smoothstep(bottomEdge, bottomEdge + feather, coord.y));
-    }
-    if (rightEdge >= 0.0) {
-        m = max(m, smoothstep(rightEdge, rightEdge + feather, coord.x));
     }
     if (topEdge >= 0.0) {
         m = max(m, 1.0 - smoothstep(topEdge - feather, topEdge, coord.y));
