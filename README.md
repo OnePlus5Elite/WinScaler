@@ -25,6 +25,7 @@ itself a fork of Winlator Bionic by Pipetto-crypto and the original Winlator by 
 - Windows games and apps on Android via Wine + Box64 / FEXCore
 - Automatic Adreno / Mali setup
 - Multiple package-name variants that install separately (own containers and data)
+- OptiScaler built-in tool for forced work DLSS FSR 2+ XeSS
 
 ## Planned
 
