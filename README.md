@@ -37,17 +37,7 @@ itself a fork of Winlator Bionic by Pipetto-crypto and the original Winlator by 
 
 Each variant is the same app under a different package name and installs separately.
 
-| Variant | Package |
-|---|---|
-| `standard` | `com.winlator.winscaler` |
-| `antutu` | `com.antutu.ABenchMark` |
-| `antutuAlt` | `com.antutu.benchmark.full` |
-| `ludashi` | `com.ludashi.benchmark` |
-| `ludashi2` | `com.ludashi.benchmark2` |
-| `genshin` | `com.miHoYo.GenshinImpact` |
-| `pubg` | `com.tencent.ig` (also works for Red Magic game mode) |
-| `geekbench6` | `com.primatelabs.geekbench6` |
-| `vivo` | `com.netease.moba.vivo` (vivo / iQOO built-in frame interpolation) |
+
 
 ## Building
 
