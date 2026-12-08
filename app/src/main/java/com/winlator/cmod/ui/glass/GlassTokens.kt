@@ -67,11 +67,17 @@ object GlassTokens {
      */
     const val inGameSimplified: Boolean = true
     const val inGameSnapshotDivisor: Int = 4
-    val inGameSnapshotScrimTop: Color = Color(0x660B0D12)
-    val inGameSnapshotScrimMid: Color = Color(0x990B0D12)
-    val inGameSnapshotScrimBottom: Color = Color(0xCC0B0D12)
+    /** Strong enough that the white text keeps AA contrast even over a bright scene. */
+    val inGameSnapshotScrimTop: Color = Color(0xB30B0D12)
+    val inGameSnapshotScrimMid: Color = Color(0xCC0B0D12)
+    val inGameSnapshotScrimBottom: Color = Color(0xE80B0D12)
     val inGameFallbackTint: Color = Color(0xFF0B0D12)
     const val inGameFallbackFillAlpha: Float = 0.72f
+
+    /** Off switches on the in-game glass: a lighter thumb and a thin light rim, not a dark blob. */
+    val switchTrackUnchecked: Color = Color.White.copy(alpha = 0.10f)
+    val switchBorderUnchecked: Color = Color.White.copy(alpha = 0.45f)
+    val switchThumbUnchecked: Color = Color.White.copy(alpha = 0.85f)
 
     /** Fade under the floating portrait header: scrolled content dissolves instead of hitting the title. */
     val headerScrimHeight: Dp = 96.dp

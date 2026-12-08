@@ -80,13 +80,16 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -251,59 +254,66 @@ private fun QuickMenu(bridge: QuickMenuBridge, opened: Int, snapshot: ImageBitma
         val screenWidth = LocalConfiguration.current.screenWidthDp.dp
         val panelWidth = minOf(screenWidth * 0.62f, 520.dp)
         val swipe = rememberSwipeToClose(bridge, opened, with(LocalDensity.current) { panelWidth.toPx() })
-        QuickMenuPanel(
-            snapshot = snapshot,
-            shape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
-            modifier = Modifier.fillMaxHeight().width(panelWidth).then(swipe)
-        ) {
-            Column(Modifier.fillMaxSize()) {
-                Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 10.dp, top = 12.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(uiStr(R.string.l_qm_quick_menu), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    // Always visible, also on short landscape screens where the rail scrolls.
-                    TextButton(onClick = { confirmExit = true }) {
-                        Icon(Icons.Outlined.ExitToApp, null, tint = scheme.error, modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(uiStr(R.string.l_qm_exit_game), color = scheme.error)
-                    }
-                    IconButton(onClick = { bridge.close() }) { Icon(Icons.Outlined.Close, uiStr(R.string.l_qm_close)) }
-                }
-                Row(Modifier.fillMaxSize()) {
-                    // Rail
-                    Column(
-                        Modifier.width(80.dp).fillMaxHeight().verticalScroll(rememberScrollState())
-                            .padding(start = 12.dp, end = 8.dp, bottom = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Section.entries.forEach { s ->
-                            RailButton(s.icon, s.title, selected = s == section) { section = s }
+        // The panel used to be a Surface, which supplied the content colour; over glass the text
+        // and the close icon must stay the theme's (light) on-background colour.
+        CompositionLocalProvider(LocalContentColor provides scheme.onBackground) {
+            QuickMenuPanel(
+                snapshot = snapshot,
+                shape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
+                modifier = Modifier.fillMaxHeight().width(panelWidth).then(swipe)
+            ) {
+                Column(Modifier.fillMaxSize()) {
+                    Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 10.dp, top = 12.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(uiStr(R.string.l_qm_quick_menu), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        // Always visible, also on short landscape screens where the rail scrolls.
+                        TextButton(onClick = { confirmExit = true }) {
+                            Icon(Icons.Outlined.ExitToApp, null, tint = scheme.error, modifier = Modifier.size(20.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(uiStr(R.string.l_qm_exit_game), color = scheme.error)
                         }
-                        Spacer(Modifier.height(8.dp))
-                        RailButton(if (paused) Icons.Outlined.PlayArrow else Icons.Outlined.Pause, if (paused) uiStr(R.string.l_qm_resume) else uiStr(R.string.l_qm_pause), selected = paused) {
-                            paused = !paused
-                            bridge.setPaused(paused)
-                        }
-                        RailButton(Icons.Outlined.ExitToApp, uiStr(R.string.l_qm_exit), selected = false, danger = true) { confirmExit = true }
+                        IconButton(onClick = { bridge.close() }) { Icon(Icons.Outlined.Close, uiStr(R.string.l_qm_close)) }
                     }
-                    Box(Modifier.fillMaxSize().padding(end = 14.dp)) {
-                        when (section) {
-                            Section.OPTISCALER -> OptiScalerSection(bridge)
-                            Section.HUD -> HudSection(bridge, opened)
-                            Section.PERF -> PerformanceSection(bridge, opened)
-                            Section.SCREEN -> ScreenSection(bridge, opened)
-                            Section.CONTROLS -> ControlsSection(bridge, opened)
-                            Section.TASKS -> TasksSection(bridge, opened)
+                    // weight(1f), not fillMaxSize: the page gets the space left by the header, so
+                    // the rail can never run under the bottom edge of the screen.
+                    Row(Modifier.fillMaxWidth().weight(1f)) {
+                        // Rail: slightly smaller tiles and a real bottom inset, still scrollable on
+                        // short screens.
+                        Column(
+                            Modifier.width(76.dp).fillMaxHeight().verticalScroll(rememberScrollState())
+                                .padding(start = 10.dp, end = 8.dp, top = 2.dp, bottom = 24.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Section.entries.forEach { s ->
+                                RailButton(s.icon, s.title, selected = s == section) { section = s }
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            RailButton(if (paused) Icons.Outlined.PlayArrow else Icons.Outlined.Pause, if (paused) uiStr(R.string.l_qm_resume) else uiStr(R.string.l_qm_pause), selected = paused) {
+                                paused = !paused
+                                bridge.setPaused(paused)
+                            }
+                            RailButton(Icons.Outlined.ExitToApp, uiStr(R.string.l_qm_exit), selected = false, danger = true) { confirmExit = true }
+                        }
+                        Box(Modifier.fillMaxHeight().weight(1f).padding(end = 14.dp)) {
+                            when (section) {
+                                Section.OPTISCALER -> OptiScalerSection(bridge)
+                                Section.HUD -> HudSection(bridge, opened)
+                                Section.PERF -> PerformanceSection(bridge, opened)
+                                Section.SCREEN -> ScreenSection(bridge, opened)
+                                Section.CONTROLS -> ControlsSection(bridge, opened)
+                                Section.TASKS -> TasksSection(bridge, opened)
+                            }
                         }
                     }
                 }
             }
+            if (confirmExit) GlassDialog(
+                onDismissRequest = { confirmExit = false },
+                title = { Text(uiStr(R.string.l_qm_exit_the_game)) },
+                text = { Text(uiStr(R.string.l_qm_unsaved_progress_in_the_game_will)) },
+                confirmButton = { TextButton(onClick = { confirmExit = false; bridge.exitGame() }) { Text(uiStr(R.string.l_qm_exit)) } },
+                dismissButton = { TextButton(onClick = { confirmExit = false }) { Text(uiStr(R.string.l_qm_cancel)) } }
+            )
         }
-        if (confirmExit) GlassDialog(
-            onDismissRequest = { confirmExit = false },
-            title = { Text(uiStr(R.string.l_qm_exit_the_game)) },
-            text = { Text(uiStr(R.string.l_qm_unsaved_progress_in_the_game_will)) },
-            confirmButton = { TextButton(onClick = { confirmExit = false; bridge.exitGame() }) { Text(uiStr(R.string.l_qm_exit)) } },
-            dismissButton = { TextButton(onClick = { confirmExit = false }) { Text(uiStr(R.string.l_qm_cancel)) } }
-        )
     }
 }
 
@@ -438,8 +448,8 @@ private fun RailButton(icon: ImageVector, label: String, selected: Boolean, dang
     }
     if (GlassPrefs.enabled()) {
         GlassSurface(
-            modifier = Modifier.size(58.dp),
-            shape = RoundedCornerShape(18.dp),
+            modifier = Modifier.size(52.dp),
+            shape = RoundedCornerShape(16.dp),
             strong = selected || danger,
             tint = if (danger) scheme.error else scheme.primary,
             backdrop = false,
@@ -451,7 +461,7 @@ private fun RailButton(icon: ImageVector, label: String, selected: Boolean, dang
             onClick = onClick
         ) {
             Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
-                Icon(icon, label, tint = tint, modifier = Modifier.size(26.dp))
+                Icon(icon, label, tint = tint, modifier = Modifier.size(24.dp))
             }
         }
     } else {
@@ -460,8 +470,8 @@ private fun RailButton(icon: ImageVector, label: String, selected: Boolean, dang
             selected -> scheme.primary.copy(alpha = 0.22f)
             else -> scheme.surfaceVariant.copy(alpha = 0.55f)
         }
-        Surface(onClick = onClick, shape = RoundedCornerShape(18.dp), color = bg, modifier = Modifier.size(58.dp)) {
-            Box(contentAlignment = Alignment.Center) { Icon(icon, label, tint = tint, modifier = Modifier.size(26.dp)) }
+        Surface(onClick = onClick, shape = RoundedCornerShape(16.dp), color = bg, modifier = Modifier.size(52.dp)) {
+            Box(contentAlignment = Alignment.Center) { Icon(icon, label, tint = tint, modifier = Modifier.size(24.dp)) }
         }
     }
 }
@@ -508,9 +518,26 @@ private fun SwitchRow(title: String, subtitle: String? = null, checked: Boolean,
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.width(12.dp))
-        Switch(checked = checked, onCheckedChange = onChange)
+        Switch(
+            checked = checked,
+            onCheckedChange = onChange,
+            colors = if (GlassPrefs.enabled()) qmSwitchColors() else SwitchDefaults.colors()
+        )
     }
 }
+
+/** Off switches on the in-game glass: a light track rim and a lighter thumb instead of a dark blob. */
+@Composable
+private fun qmSwitchColors() = SwitchDefaults.colors(
+    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+    checkedTrackColor = MaterialTheme.colorScheme.primary,
+    checkedBorderColor = Color.Transparent,
+    checkedIconColor = Color.Transparent,
+    uncheckedThumbColor = GlassTokens.switchThumbUnchecked,
+    uncheckedTrackColor = GlassTokens.switchTrackUnchecked,
+    uncheckedBorderColor = GlassTokens.switchBorderUnchecked,
+    uncheckedIconColor = Color.Transparent
+)
 
 /** Horizontal chips, one selected. */
 @Composable
@@ -955,7 +982,7 @@ private fun ScreenSection(bridge: QuickMenuBridge, opened: Int) {
                         shader = if (on) 10 else 0
                         bridge.setShader(shader)
                         if (shader >= 10) upscaler = -1
-                    })
+                    }, colors = if (GlassPrefs.enabled()) qmSwitchColors() else SwitchDefaults.colors())
                 }
                 if (shader != 0) {
                     Box {
