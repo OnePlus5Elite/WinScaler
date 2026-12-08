@@ -1,14 +1,23 @@
 package com.winlator.cmod.ui.quickmenu
 
+import android.graphics.Bitmap
 import com.winlator.cmod.core.Fsr4NpuManager
 
+import com.winlator.cmod.ui.glass.GlassChip
+import com.winlator.cmod.ui.glass.GlassDialog
+import com.winlator.cmod.ui.glass.GlassIconPlate
+import com.winlator.cmod.ui.glass.GlassPrefs
+import com.winlator.cmod.ui.glass.GlassSurface
+import com.winlator.cmod.ui.glass.GlassTokens
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
 import com.winlator.cmod.ui.components.ToggleTiles
 import com.winlator.cmod.ui.settings.CpuAffinitySheet
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -66,7 +75,6 @@ import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Vibration
 import androidx.compose.material.icons.outlined.ZoomIn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -91,6 +99,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -125,15 +137,94 @@ object QuickMenuHost {
     /** Bumped every time the drawer opens, so the menu re-reads the live state. */
     private val opened = mutableIntStateOf(0)
 
+    /** One static, already blurred frame of the game; the menu's glass is drawn over it. */
+    private val snapshot = mutableStateOf<ImageBitmap?>(null)
+
     @JvmStatic
     fun attach(view: ComposeView, bridge: QuickMenuBridge) {
         view.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
-        view.setContent { QuickMenu(bridge, opened.intValue) }
+        view.setContent { QuickMenu(bridge, opened.intValue, snapshot.value) }
     }
 
     @JvmStatic
     fun onOpened() {
         opened.intValue++
+    }
+
+    @JvmStatic
+    fun setGameSnapshot(bitmap: Bitmap?) {
+        snapshot.value = try { bitmap?.asImageBitmap() } catch (t: Throwable) { null }
+    }
+
+    @JvmStatic
+    fun clearGameSnapshot() {
+        snapshot.value = null
+    }
+
+    /**
+     * Prepares the game frame for the in-game glass: a quarter size (that downscale is most of the
+     * softening) and one box blur. Called off the UI thread; no shader and no per-frame work is
+     * involved later, the result is just an image.
+     */
+    @JvmStatic
+    fun prepareBackdrop(frame: Bitmap): Bitmap? {
+        return try {
+            val divisor = GlassTokens.inGameSnapshotDivisor.coerceAtLeast(1)
+            val w = (frame.width / divisor).coerceAtLeast(1)
+            val h = (frame.height / divisor).coerceAtLeast(1)
+            val small = Bitmap.createScaledBitmap(frame, w, h, true)
+            boxBlur(small, 3)
+            small
+        } catch (t: Throwable) {
+            null
+        }
+    }
+
+    /** A small separable box blur, run once on the quarter-size frame. */
+    private fun boxBlur(bitmap: Bitmap, radius: Int) {
+        val w = bitmap.width
+        val h = bitmap.height
+        if (w < 2 || h < 2 || radius < 1) return
+        val src = IntArray(w * h)
+        bitmap.getPixels(src, 0, w, 0, 0, w, h)
+        val tmp = IntArray(w * h)
+        val dst = IntArray(w * h)
+        val div = radius * 2 + 1
+        for (y in 0 until h) {
+            var a = 0; var r = 0; var g = 0; var b = 0
+            for (i in -radius..radius) {
+                val x = i.coerceIn(0, w - 1)
+                val c = src[y * w + x]
+                a += c ushr 24 and 0xFF; r += c ushr 16 and 0xFF; g += c ushr 8 and 0xFF; b += c and 0xFF
+            }
+            for (x in 0 until w) {
+                tmp[y * w + x] = (a / div shl 24) or (r / div shl 16) or (g / div shl 8) or (b / div)
+                val co = src[y * w + (x + radius + 1).coerceIn(0, w - 1)]
+                val ci = src[y * w + (x - radius).coerceIn(0, w - 1)]
+                a += (co ushr 24 and 0xFF) - (ci ushr 24 and 0xFF)
+                r += (co ushr 16 and 0xFF) - (ci ushr 16 and 0xFF)
+                g += (co ushr 8 and 0xFF) - (ci ushr 8 and 0xFF)
+                b += (co and 0xFF) - (ci and 0xFF)
+            }
+        }
+        for (x in 0 until w) {
+            var a = 0; var r = 0; var g = 0; var b = 0
+            for (i in -radius..radius) {
+                val y = i.coerceIn(0, h - 1)
+                val c = tmp[y * w + x]
+                a += c ushr 24 and 0xFF; r += c ushr 16 and 0xFF; g += c ushr 8 and 0xFF; b += c and 0xFF
+            }
+            for (y in 0 until h) {
+                dst[y * w + x] = (a / div shl 24) or (r / div shl 16) or (g / div shl 8) or (b / div)
+                val co = tmp[(y + radius + 1).coerceIn(0, h - 1) * w + x]
+                val ci = tmp[(y - radius).coerceIn(0, h - 1) * w + x]
+                a += (co ushr 24 and 0xFF) - (ci ushr 24 and 0xFF)
+                r += (co ushr 16 and 0xFF) - (ci ushr 16 and 0xFF)
+                g += (co ushr 8 and 0xFF) - (ci ushr 8 and 0xFF)
+                b += (co and 0xFF) - (ci and 0xFF)
+            }
+        }
+        bitmap.setPixels(dst, 0, w, 0, 0, w, h)
     }
 }
 
@@ -149,7 +240,7 @@ private enum class Section(val titleRes: Int, val icon: ImageVector) {
 }
 
 @Composable
-private fun QuickMenu(bridge: QuickMenuBridge, opened: Int) {
+private fun QuickMenu(bridge: QuickMenuBridge, opened: Int, snapshot: ImageBitmap?) {
     val context = LocalContext.current
     val theme = WinlatorThemeManager.currentTheme(context)
     MaterialTheme(colorScheme = winlatorColorScheme(theme)) {
@@ -160,10 +251,10 @@ private fun QuickMenu(bridge: QuickMenuBridge, opened: Int) {
         val screenWidth = LocalConfiguration.current.screenWidthDp.dp
         val panelWidth = minOf(screenWidth * 0.62f, 520.dp)
         val swipe = rememberSwipeToClose(bridge, opened, with(LocalDensity.current) { panelWidth.toPx() })
-        Surface(
-            modifier = Modifier.fillMaxHeight().width(panelWidth).then(swipe),
-            color = scheme.background,
-            shape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp)
+        QuickMenuPanel(
+            snapshot = snapshot,
+            shape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
+            modifier = Modifier.fillMaxHeight().width(panelWidth).then(swipe)
         ) {
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 10.dp, top = 12.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -206,14 +297,79 @@ private fun QuickMenu(bridge: QuickMenuBridge, opened: Int) {
                 }
             }
         }
-        if (confirmExit) AlertDialog(
-            shape = RoundedCornerShape(28.dp), containerColor = QM_DIALOG_BG, tonalElevation = 0.dp,
+        if (confirmExit) GlassDialog(
             onDismissRequest = { confirmExit = false },
             title = { Text(uiStr(R.string.l_qm_exit_the_game)) },
             text = { Text(uiStr(R.string.l_qm_unsaved_progress_in_the_game_will)) },
             confirmButton = { TextButton(onClick = { confirmExit = false; bridge.exitGame() }) { Text(uiStr(R.string.l_qm_exit)) } },
             dismissButton = { TextButton(onClick = { confirmExit = false }) { Text(uiStr(R.string.l_qm_cancel)) } }
         )
+    }
+}
+
+/**
+ * The drawer panel itself. In game it is a single static, already blurred frame of the game under
+ * one dark scrim and the glass rim: no live shader and no per-frame blur. If the frame could not be
+ * taken it becomes a tinted fill with the same rim and highlight. With Liquid Glass off it is the
+ * previous plain background.
+ */
+@Composable
+private fun QuickMenuPanel(
+    snapshot: ImageBitmap?,
+    shape: androidx.compose.ui.graphics.Shape,
+    modifier: Modifier,
+    content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit
+) {
+    val glass = GlassPrefs.enabled()
+    Box(modifier.clip(shape)) {
+        when {
+            !glass || !GlassTokens.inGameSimplified ->
+                Box(Modifier.matchParentSize().background(MaterialTheme.colorScheme.background))
+            snapshot != null -> {
+                Image(
+                    bitmap = snapshot,
+                    contentDescription = null,
+                    modifier = Modifier.matchParentSize(),
+                    contentScale = ContentScale.Crop
+                )
+                Box(
+                    Modifier.matchParentSize().background(
+                        Brush.verticalGradient(
+                            listOf(
+                                GlassTokens.inGameSnapshotScrimTop,
+                                GlassTokens.inGameSnapshotScrimMid,
+                                GlassTokens.inGameSnapshotScrimBottom
+                            )
+                        )
+                    )
+                )
+            }
+            else ->
+                Box(Modifier.matchParentSize().background(GlassTokens.inGameFallbackTint.copy(alpha = GlassTokens.inGameFallbackFillAlpha)))
+        }
+        if (glass) {
+            Box(
+                Modifier.matchParentSize().background(
+                    Brush.verticalGradient(
+                        listOf(Color.White.copy(alpha = GlassTokens.highlightAlpha * 0.55f), Color.Transparent, Color.Transparent)
+                    )
+                )
+            )
+            Box(
+                Modifier.matchParentSize().border(
+                    BorderStroke(
+                        GlassTokens.borderWidth,
+                        Brush.linearGradient(
+                            0.0f to Color.White.copy(alpha = 0.55f),
+                            0.5f to Color.White.copy(alpha = 0.18f),
+                            1.0f to Color.White.copy(alpha = GlassTokens.borderAlphaBottom)
+                        )
+                    ),
+                    shape
+                )
+            )
+        }
+        content()
     }
 }
 
@@ -275,18 +431,38 @@ private fun rememberSwipeToClose(bridge: QuickMenuBridge, opened: Int, widthPx: 
 @Composable
 private fun RailButton(icon: ImageVector, label: String, selected: Boolean, danger: Boolean = false, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    val bg = when {
-        danger -> scheme.error.copy(alpha = 0.16f)
-        selected -> scheme.primary.copy(alpha = 0.22f)
-        else -> scheme.surfaceVariant.copy(alpha = 0.55f)
-    }
     val tint = when {
         danger -> scheme.error
         selected -> scheme.primary
         else -> scheme.onSurfaceVariant
     }
-    Surface(onClick = onClick, shape = RoundedCornerShape(18.dp), color = bg, modifier = Modifier.size(58.dp)) {
-        Box(contentAlignment = Alignment.Center) { Icon(icon, label, tint = tint, modifier = Modifier.size(26.dp)) }
+    if (GlassPrefs.enabled()) {
+        GlassSurface(
+            modifier = Modifier.size(58.dp),
+            shape = RoundedCornerShape(18.dp),
+            strong = selected || danger,
+            tint = if (danger) scheme.error else scheme.primary,
+            backdrop = false,
+            fillAlphaOverride = when {
+                danger -> 0.18f
+                selected -> 0.24f
+                else -> 0.10f
+            },
+            onClick = onClick
+        ) {
+            Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
+                Icon(icon, label, tint = tint, modifier = Modifier.size(26.dp))
+            }
+        }
+    } else {
+        val bg = when {
+            danger -> scheme.error.copy(alpha = 0.16f)
+            selected -> scheme.primary.copy(alpha = 0.22f)
+            else -> scheme.surfaceVariant.copy(alpha = 0.55f)
+        }
+        Surface(onClick = onClick, shape = RoundedCornerShape(18.dp), color = bg, modifier = Modifier.size(58.dp)) {
+            Box(contentAlignment = Alignment.Center) { Icon(icon, label, tint = tint, modifier = Modifier.size(26.dp)) }
+        }
     }
 }
 
@@ -305,11 +481,23 @@ private fun SectionPage(title: String, content: @Composable () -> Unit) {
 
 @Composable
 private fun Card(content: @Composable () -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-    ) { Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() } }
+    if (GlassPrefs.enabled()) {
+        GlassSurface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            strong = false,
+            tint = GlassTokens.cardTint,
+            fillAlphaOverride = GlassTokens.cardFillAlpha
+        ) {
+            Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
+        }
+    } else {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+        ) { Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() } }
+    }
 }
 
 @Composable
@@ -331,14 +519,18 @@ private fun <T : Any> Chips(options: List<Pair<T, String>>, selected: T, onSelec
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(options, key = { it.first }) { (value, label) ->
             val on = value == selected
-            Surface(
-                onClick = { onSelect(value) },
-                shape = RoundedCornerShape(50),
-                color = if (on) scheme.primary else Color.Transparent,
-                contentColor = if (on) scheme.onPrimary else scheme.onSurface,
-                border = scheme.selectionTileBorder(on)
-            ) {
-                Text(label, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+            if (GlassPrefs.enabled()) {
+                GlassChip(label = label, selected = on, onClick = { onSelect(value) })
+            } else {
+                Surface(
+                    onClick = { onSelect(value) },
+                    shape = RoundedCornerShape(50),
+                    color = if (on) scheme.primary else Color.Transparent,
+                    contentColor = if (on) scheme.onPrimary else scheme.onSurface,
+                    border = scheme.selectionTileBorder(on)
+                ) {
+                    Text(label, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                }
             }
         }
     }
@@ -408,20 +600,41 @@ private fun StepSlider(
 
 @Composable
 private fun StepButton(label: String, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.size(52.dp)
-    ) { Box(contentAlignment = Alignment.Center) { Text(label, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) } }
+    val text: @Composable () -> Unit = {
+        Box(contentAlignment = Alignment.Center) { Text(label, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+    if (GlassPrefs.enabled()) {
+        GlassSurface(
+            modifier = Modifier.size(52.dp),
+            shape = RoundedCornerShape(16.dp),
+            tint = Color.White,
+            backdrop = false,
+            fillAlphaOverride = GlassTokens.plateFillAlpha,
+            onClick = onClick
+        ) { Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) { text() } }
+    } else {
+        Surface(
+            onClick = onClick,
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.size(52.dp)
+        ) { text() }
+    }
 }
 
 @Composable
 private fun ActionRow(icon: ImageVector, title: String, subtitle: String? = null, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick).padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+        val plate: @Composable () -> Unit = {
             Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
+        }
+        if (GlassPrefs.enabled()) {
+            GlassIconPlate(Modifier.size(40.dp), shape = RoundedCornerShape(12.dp)) { plate() }
+        } else {
+            Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                plate()
+            }
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -989,7 +1202,7 @@ private fun OptiScalerSection(bridge: QuickMenuBridge) {
     if (h != null) {
         val (title, body) = if (h == 1) R.string.l_os_help_insert_title to R.string.l_os_help_insert
         else R.string.l_os_help_use_title to R.string.l_os_help_use
-        AlertDialog(
+        GlassDialog(
             onDismissRequest = { help = null },
             title = { Text(uiStr(title)) },
             text = { Text(uiStr(body), style = MaterialTheme.typography.bodyMedium) },
@@ -1038,8 +1251,7 @@ private fun TasksSection(bridge: QuickMenuBridge, opened: Int) {
     cores?.let { p -> CoresDialog(p, bridge) { cores = null } }
     if (newTask) NewTaskDialog(bridge) { newTask = false }
     ending?.let { p ->
-        AlertDialog(
-            shape = RoundedCornerShape(28.dp), containerColor = QM_DIALOG_BG, tonalElevation = 0.dp,
+        GlassDialog(
             onDismissRequest = { ending = null },
             title = { Text(uiStr(R.string.l_qm_end_1_s, p.name)) },
             text = { Text(uiStr(R.string.l_qm_the_process_is_closed_without_saving)) },
@@ -1197,8 +1409,7 @@ private fun CoresDialog(p: QmProcess, bridge: QuickMenuBridge, onDone: () -> Uni
 @Composable
 private fun NewTaskDialog(bridge: QuickMenuBridge, onDone: () -> Unit) {
     var command by remember { mutableStateOf("taskmgr.exe") }
-    AlertDialog(
-        shape = RoundedCornerShape(28.dp), containerColor = QM_DIALOG_BG, tonalElevation = 0.dp,
+    GlassDialog(
         onDismissRequest = onDone,
         title = { Text(uiStr(R.string.l_qm_new_task_2)) },
         text = {

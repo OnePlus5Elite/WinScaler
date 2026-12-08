@@ -59,6 +59,20 @@ object GlassTokens {
     val scrim: Color = Color(0x33000000)
     val danger: Color = Color(0xFFFF6B6B)
 
+    /**
+     * In game the menu is over a running GPU: no live shaders and no per-frame blur. The panel
+     * gets one static frame of the game, scaled to a quarter and blurred once when the drawer
+     * opens; the plates on top stay tinted glass. When that frame can't be taken, the panel is a
+     * plain tinted fill with the same rim and highlight, still without any blur.
+     */
+    const val inGameSimplified: Boolean = true
+    const val inGameSnapshotDivisor: Int = 4
+    val inGameSnapshotScrimTop: Color = Color(0x660B0D12)
+    val inGameSnapshotScrimMid: Color = Color(0x990B0D12)
+    val inGameSnapshotScrimBottom: Color = Color(0xCC0B0D12)
+    val inGameFallbackTint: Color = Color(0xFF0B0D12)
+    const val inGameFallbackFillAlpha: Float = 0.72f
+
     /** Fade under the floating portrait header: scrolled content dissolves instead of hitting the title. */
     val headerScrimHeight: Dp = 96.dp
     val headerScrimTop: Color = Color(0xE60B0D12)
