@@ -1,6 +1,7 @@
 package com.winlator.cmod.ui.library
 
 import com.winlator.cmod.ui.bottomNavigationContentInset
+import com.winlator.cmod.ui.landscapeRailInset
 import com.winlator.cmod.ui.components.MotionSheet
 
 import com.winlator.cmod.ui.uiStr
@@ -191,7 +192,7 @@ internal fun LibraryRoot(
     Box(rootBg) {
     // Landscape: header and chips in the same place as over the artwork (26 dp in, 12 dp down), so
     // switching between the two views doesn't move them.
-    Column(Modifier.fillMaxSize().then(if (landscape) Modifier.padding(start = 26.dp, end = 26.dp, top = 12.dp) else if (glassHeader) Modifier else Modifier.padding(horizontal = 14.dp))) {
+    Column(Modifier.fillMaxSize().then(if (landscape) Modifier.padding(start = 26.dp, end = 26.dp + landscapeRailInset(), top = 12.dp) else if (glassHeader) Modifier else Modifier.padding(horizontal = 14.dp))) {
         if (landscape) {
             LibraryLandscapeHeader(
                 activity = activity,
@@ -231,7 +232,7 @@ internal fun LibraryRoot(
         }
     }
     // Adding games is a floating button, as on the containers tab (both orientations).
-    AddGamesFab(activity, Modifier.align(Alignment.BottomEnd))
+    AddGamesFab(activity, Modifier.align(Alignment.BottomEnd).padding(end = landscapeRailInset()))
     }
 }
 

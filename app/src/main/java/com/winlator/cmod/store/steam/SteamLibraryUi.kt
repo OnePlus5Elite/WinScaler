@@ -1,6 +1,7 @@
 package com.winlator.cmod.store.steam
 
 import com.winlator.cmod.ui.bottomNavigationContentInset
+import com.winlator.cmod.ui.landscapeRailInset
 import com.winlator.cmod.ui.components.MotionSheet
 
 import android.app.Activity
@@ -223,7 +224,7 @@ private fun Library(status: SteamSession.Status, onSignOut: () -> Unit) {
     }
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + bottomNavigationContentInset()),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp + landscapeRailInset(), top = 16.dp, bottom = 16.dp + bottomNavigationContentInset()),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         sweep?.let { text ->

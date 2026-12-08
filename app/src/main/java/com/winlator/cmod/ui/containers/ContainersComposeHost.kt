@@ -1,6 +1,7 @@
 package com.winlator.cmod.ui.containers
 
 import com.winlator.cmod.ui.bottomNavigationContentInset
+import com.winlator.cmod.ui.landscapeRailInset
 import com.winlator.cmod.ui.uiStr
 import android.content.Context
 import android.content.res.Configuration
@@ -174,7 +175,7 @@ private fun ContainersScreen(
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(460.dp),
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 88.dp),
+                contentPadding = PaddingValues(start = 18.dp, end = 18.dp + landscapeRailInset(), top = 12.dp, bottom = 88.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -187,7 +188,7 @@ private fun ContainersScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     start = 16.dp,
-                    end = 16.dp,
+                    end = 16.dp + landscapeRailInset(),
                     top = if (glass) 70.dp else 14.dp,
                     bottom = 104.dp + bottomNavigationContentInset()
                 ),
@@ -201,7 +202,7 @@ private fun ContainersScreen(
     }
     // Adding a container is a floating button in both orientations (as in the library).
     run {
-        val fabModifier = Modifier.align(Alignment.BottomEnd).padding(bottom = bottomNavigationContentInset()).padding(18.dp)
+        val fabModifier = Modifier.align(Alignment.BottomEnd).padding(end = landscapeRailInset()).padding(bottom = bottomNavigationContentInset()).padding(18.dp)
         if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
             com.winlator.cmod.ui.glass.GlassFab(
                 icon = Icons.Outlined.Add,

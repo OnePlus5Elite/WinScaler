@@ -1,6 +1,7 @@
 package com.winlator.cmod.store.epic
 
 import com.winlator.cmod.ui.bottomNavigationContentInset
+import com.winlator.cmod.ui.landscapeRailInset
 import com.winlator.cmod.ui.components.MotionSheet
 
 import android.annotation.SuppressLint
@@ -172,7 +173,7 @@ private fun Library(name: String) {
     val card = LocalStoreStyle.current?.cardShape ?: RoundedCornerShape(12.dp)
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + bottomNavigationContentInset()),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp + landscapeRailInset(), top = 16.dp, bottom = 16.dp + bottomNavigationContentInset()),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {

@@ -1,6 +1,7 @@
 package com.winlator.cmod.store
 
 import com.winlator.cmod.ui.bottomNavigationContentInset
+import com.winlator.cmod.ui.landscapeRailInset
 import com.winlator.cmod.ui.components.MotionSheet
 
 import android.content.Intent
@@ -126,7 +127,7 @@ private fun StoresScreen() {
 private fun StorePicker(onPick: (Store) -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(start = 16.dp, end = 16.dp, top = 22.dp, bottom = 16.dp + bottomNavigationContentInset()),
+            .padding(start = 16.dp, end = 16.dp + landscapeRailInset(), top = 22.dp, bottom = 16.dp + bottomNavigationContentInset()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text(uiStr(R.string.l_st_stores), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
@@ -212,7 +213,7 @@ private fun StoreScreen(store: Store, onBack: () -> Unit) {
     }
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + bottomNavigationContentInset()),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp + landscapeRailInset(), top = 16.dp, bottom = 16.dp + bottomNavigationContentInset()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { StoreHeader(store, tab, { tab = it }, onBack) }

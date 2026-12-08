@@ -1,6 +1,7 @@
 package com.winlator.cmod.ui.settings
 
 import com.winlator.cmod.ui.bottomNavigationContentInset
+import com.winlator.cmod.ui.landscapeRailInset
 import com.winlator.cmod.ui.uiStr
 import androidx.preference.PreferenceManager
 import android.widget.Toast
@@ -210,7 +211,7 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
             modifier = Modifier.fillMaxWidth().weight(1f),
             contentPadding = PaddingValues(
                 start = 16.dp,
-                end = 16.dp,
+                end = 16.dp + landscapeRailInset(),
                 top = if (glass) 70.dp else 10.dp,
                 bottom = 104.dp + bottomNavigationContentInset()
             ),

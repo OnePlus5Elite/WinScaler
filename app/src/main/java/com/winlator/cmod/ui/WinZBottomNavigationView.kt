@@ -49,6 +49,19 @@ internal fun bottomNavigationContentInset(): Dp {
     return with(LocalDensity.current) { inset.toDp() }
 }
 
+/**
+ * Landscape with Liquid Glass: the navigation rail floats over the screen, so every screen keeps
+ * its content clear of the capsule. The legacy (non-glass) layout already narrows the main area.
+ */
+@Composable
+internal fun landscapeRailInset(): Dp {
+    val configuration = LocalConfiguration.current
+    if (configuration.orientation != Configuration.ORIENTATION_LANDSCAPE) return 0.dp
+    if (!GlassPrefs.enabled()) return 0.dp
+    val px = LocalContext.current.resources.getDimensionPixelSize(R.dimen.landscape_navigation_width)
+    return with(LocalDensity.current) { px.toDp() } + 8.dp
+}
+
 class WinZBottomNavigationView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,

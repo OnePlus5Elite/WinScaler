@@ -36,6 +36,7 @@ public class OptiScalerFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View v = inflater.inflate(R.layout.optiscaler_fragment, container, false);
+        applyLandscapeRailInset(v);
         tvPackage = v.findViewById(R.id.TVOptiPackage);
         Button btDownload = v.findViewById(R.id.BTOptiDownload);
         Button btPick = v.findViewById(R.id.BTPickOptiPackage);
@@ -49,6 +50,18 @@ public class OptiScalerFragment extends Fragment {
         tvHowto.setText(UiStrings.get(R.string.l_os_howto));
         refreshPackage();
         return v;
+    }
+
+    /** Landscape with Liquid Glass: the rail floats over the screen, keep the cards clear of it. */
+    private void applyLandscapeRailInset(View root) {
+        if (getResources().getConfiguration().orientation != android.content.res.Configuration.ORIENTATION_LANDSCAPE) return;
+        if (!com.winlator.cmod.ui.glass.GlassPrefs.INSTANCE.isEnabled(requireContext())) return;
+        View content = root.findViewById(R.id.OptiScrollContent);
+        if (content == null) return;
+        int rail = getResources().getDimensionPixelSize(R.dimen.landscape_navigation_width);
+        int extra = rail + Math.round(8 * getResources().getDisplayMetrics().density);
+        content.setPaddingRelative(content.getPaddingStart(), content.getPaddingTop(),
+                content.getPaddingEnd() + extra, content.getPaddingBottom());
     }
 
     private void refreshPackage() {
