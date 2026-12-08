@@ -620,6 +620,13 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
     val landscape = LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
     val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
     val simple = com.winlator.cmod.ui.glass.GlassPrefs.simple()
+    val activity = LocalContext.current as? MainActivity
+    // Portrait: the bar floats over the screen; hide it while the sheet is up so it never shows
+    // through the glass or covers the last tiles. Landscape has no bottom bar to worry about.
+    DisposableEffect(activity, landscape) {
+        if (!landscape) activity?.setBottomNavigationVisible(false)
+        onDispose { if (!landscape) activity?.setBottomNavigationVisible(true) }
+    }
     MotionSheet(
         onDismissRequest = close,
         containerColor = if (glass) MaterialTheme.colorScheme.surface.copy(alpha = .62f)
@@ -648,7 +655,7 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
                 .fillMaxWidth()
                 .widthIn(max = if (landscape) 920.dp else 760.dp)
                 .padding(horizontal = if (landscape) 22.dp else 16.dp)
-                .padding(bottom = if (landscape) 10.dp else 24.dp)
+                .padding(bottom = if (landscape) 10.dp else 24.dp + bottomNavigationContentInset())
                 .align(Alignment.CenterHorizontally)
                 .then(if (glass) Modifier.background(
                     Brush.verticalGradient(listOf(Color.White.copy(alpha = .10f), Color.Transparent))
