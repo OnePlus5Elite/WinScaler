@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -200,7 +201,8 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
     }
 
     val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
-    Column(Modifier.fillMaxSize().then(if (glass) Modifier else Modifier.background(MaterialTheme.colorScheme.background))) {
+    Box(Modifier.fillMaxSize().then(if (glass) Modifier else Modifier.background(MaterialTheme.colorScheme.background))) {
+    Column(Modifier.fillMaxSize()) {
         if (landscape) LandscapeMainNavigation(activity, R.id.main_menu_settings, uiStr(R.string.l_set_settings))
         LazyColumn(
             modifier = Modifier.fillMaxWidth().weight(1f),
@@ -376,6 +378,15 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
                     activity?.showAboutDialog { devOptions = DeveloperOptions.enabled(context); activity?.updateBenchTab() }
                 }
             }
+        }
+    }
+        if (glass && !landscape) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(com.winlator.cmod.ui.glass.GlassTokens.headerScrimHeight)
+                    .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(com.winlator.cmod.ui.glass.GlassTokens.headerScrimTop, com.winlator.cmod.ui.glass.GlassTokens.headerScrimMid, com.winlator.cmod.ui.glass.GlassTokens.headerScrimBottom)))
+            )
         }
     }
 }

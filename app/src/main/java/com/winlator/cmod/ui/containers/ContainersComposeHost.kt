@@ -6,6 +6,7 @@ import com.winlator.cmod.ui.uiStr
 import android.content.Context
 import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -195,6 +196,14 @@ private fun ContainersScreen(
             }
         }
     }
+        if (glass && !landscape) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(com.winlator.cmod.ui.glass.GlassTokens.headerScrimHeight)
+                    .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(com.winlator.cmod.ui.glass.GlassTokens.headerScrimTop, com.winlator.cmod.ui.glass.GlassTokens.headerScrimMid, com.winlator.cmod.ui.glass.GlassTokens.headerScrimBottom)))
+            )
+        }
     // Adding a container is a floating button in both orientations (as in the library).
     run {
         val fabModifier = Modifier.align(Alignment.BottomEnd).padding(end = landscapeRailInset()).padding(bottom = bottomNavigationContentInset()).padding(18.dp)

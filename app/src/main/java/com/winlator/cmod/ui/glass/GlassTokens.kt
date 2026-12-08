@@ -58,4 +58,10 @@ object GlassTokens {
 
     val scrim: Color = Color(0x33000000)
     val danger: Color = Color(0xFFFF6B6B)
+
+    /** Fade under the floating portrait header: scrolled content dissolves instead of hitting the title. */
+    val headerScrimHeight: Dp = 96.dp
+    val headerScrimTop: Color = Color(0xE60B0D12)
+    val headerScrimMid: Color = Color(0xB80B0D12)
+    val headerScrimBottom: Color = Color(0x000B0D12)
 }
