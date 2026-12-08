@@ -170,10 +170,7 @@ fun GpuProfilePreferenceCard(modifier: Modifier = Modifier) {
 
     com.winlator.cmod.ui.glass.GlassPreferenceCard(modifier = modifier, onClick = { open = true }) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(40.dp).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.58f), RoundedCornerShape(10.dp)),
-                contentAlignment = Alignment.Center
-            ) {
+            com.winlator.cmod.ui.glass.GlassIconPlate(Modifier.size(40.dp), RoundedCornerShape(10.dp)) {
                 Icon(Icons.Outlined.DeveloperBoard, null, modifier = Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurface)
             }
             Spacer(Modifier.width(11.dp))

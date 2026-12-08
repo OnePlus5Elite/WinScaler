@@ -76,6 +76,10 @@ fun GlassSurface(
     simple: Boolean = GlassPrefs.simple(),
     strong: Boolean = false,
     tint: Color = Color.White,
+    /** When false the plate is transparent over what is behind it instead of drawing its own scene. */
+    backdrop: Boolean = true,
+    /** Overrides the plate fill (0..1); used to give small controls and settings cards one shade. */
+    fillAlphaOverride: Float? = null,
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
@@ -102,7 +106,7 @@ fun GlassSurface(
         Modifier.clickable(interactionSource = interaction, indication = null, onClick = onClick)
     } else Modifier
 
-    val fillAlpha = when {
+    val fillAlpha = fillAlphaOverride ?: when {
         !enabled -> 0.92f
         strong -> GlassTokens.fillAlphaStrong
         simple -> GlassTokens.fillAlphaSimple
@@ -120,7 +124,7 @@ fun GlassSurface(
             .clip(shape)
             .then(clickMod)
     ) {
-        if (enabled && scene != null && sizePx.width > 0f && sizePx.height > 0f) {
+        if (enabled && backdrop && scene != null && sizePx.width > 0f && sizePx.height > 0f) {
             val backdropModifier = when {
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
                     val shader = remember { RuntimeShader(REFRACTION_SHADER) }

@@ -743,6 +743,7 @@
     <string name="l_gpu_doesn_t_match_your_gpu_games">Doesn\'t match your GPU — games may not work</string>
     <string name="l_gpu_applies_to_containers_you_create_from">Applies to containers you create from now on. Existing containers keep their settings.</string>
     <string name="l_thm_appearance">Appearance</string>
+    <string name="l_thm_appearance_summary">Accent colour and glass</string>
     <string name="l_thm_choose_the_winscaler_theme_changes_are">Choose the WinScaler theme. Changes are applied immediately.</string>
     <string name="l_lbl_installed">Installed</string>
     <string name="l_lbl_my_files">My files</string>

@@ -95,7 +95,7 @@ private const val REFERENCE_SHEET_DP = 516f
 /** Window coordinates of the settings pane when it sits beside a category column. */
 internal val LocalSettingsPaneBounds = staticCompositionLocalOf<Rect?> { null }
 
-private class SheetLook(val containerColor: Color, val dragHandle: (@Composable () -> Unit)?)
+private class SheetLook(val containerColor: Color, val dragHandle: (@Composable () -> Unit)?, val border: androidx.compose.foundation.BorderStroke? = null)
 
 /** What a sheet's content can do: close it the animated way (then onDismissRequest runs). */
 interface MotionSheetScope {
@@ -125,6 +125,7 @@ fun MotionSheet(
     showCloseButtonInSideSheet: Boolean = true,
     swipeDismissAtTop: (() -> Boolean)? = null,
     endInset: androidx.compose.ui.unit.Dp = 0.dp,
+    border: androidx.compose.foundation.BorderStroke? = null,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     // Drawn inside the current window, over its content, instead of in a window of its own: a new
@@ -147,7 +148,7 @@ fun MotionSheet(
                 LaunchedEffect(w) { w.setDimAmount(0f); w.setWindowAnimations(0) }
             }
             KeepDialogFullscreen()
-            SheetBody(onDismissRequest, { closer.value = it }, SheetLook(containerColor, dragHandle),
+            SheetBody(onDismissRequest, { closer.value = it }, SheetLook(containerColor, dragHandle, border),
                 dismissEnabled = dismissEnabled, header = header,
                 showCloseButtonInBottomSheet = showCloseButtonInBottomSheet, fillWindowWidth = fillWindowWidth,
                 swipeDismissAtTop = swipeDismissAtTop, endInset = endInset, content = content)
@@ -175,7 +176,8 @@ fun MotionSheet(
             fillWindowWidth = fillWindowWidth,
             showCloseButtonInSideSheet = showCloseButtonInSideSheet,
             swipeDismissAtTop = swipeDismissAtTop,
-            endInset = endInset
+            endInset = endInset,
+            border = border
         ) { scope ->
             latestContent.value(this, scope)
         }
@@ -196,12 +198,13 @@ internal fun MotionSheetContent(
     showCloseButtonInSideSheet: Boolean = true,
     swipeDismissAtTop: (() -> Boolean)? = null,
     endInset: androidx.compose.ui.unit.Dp = 0.dp,
+    border: androidx.compose.foundation.BorderStroke? = null,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     var close by remember { mutableStateOf<(() -> Unit)?>(null) }
     BackHandler { if (dismissEnabled) close?.invoke() ?: onDismissRequest() }
     SheetBody(
-        onDismissRequest, { close = it }, SheetLook(containerColor, dragHandle),
+        onDismissRequest, { close = it }, SheetLook(containerColor, dragHandle, border),
         dismissEnabled = dismissEnabled,
         side = side,
         header = header,
@@ -430,7 +433,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                     else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
             color = look.containerColor,
             tonalElevation = if (side) 0.dp else 1.dp,
-            border = if (side) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else null
+            border = if (side) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else look.border
         ) {
             Column(Modifier.fillMaxWidth()) {
                 // The handle: drag the sheet from here at any time.

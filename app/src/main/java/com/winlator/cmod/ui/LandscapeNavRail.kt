@@ -102,7 +102,7 @@ object LandscapeNavRail {
                                 // over it readable while the screen keeps running underneath.
                                 glass -> Modifier.background(
                                     Brush.verticalGradient(
-                                        listOf(Color(0xFF171A22).copy(alpha = .64f), Color(0xFF05060A).copy(alpha = .74f))
+                                        listOf(Color(0xFF14161D).copy(alpha = .30f), Color(0xFF05060A).copy(alpha = .22f))
                                     )
                                 )
                                 onArtwork -> Modifier.background(Color.Black.copy(alpha = .50f))
@@ -167,7 +167,9 @@ object LandscapeNavRail {
                     enabled = true,
                     simple = GlassPrefs.simple(),
                     strong = true,
-                    tint = if (glass || onArtwork) Color.Black.copy(alpha = .30f) else Color.White
+                    tint = Color.Black,
+                    backdrop = false,
+                    fillAlphaOverride = .20f
                 ) { tabsContent() }
             } else {
                 tabsContent()

@@ -176,13 +176,29 @@ internal fun LandscapePagerCore(
                     Text(environmentLabel, color = Color.White.copy(.72f), style = MaterialTheme.typography.bodyMedium)
                     Spacer(Modifier.size(13.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Surface(
-                            onClick = { callbacks.onOpen(item.shortcutPath) },
-                            shape = RoundedCornerShape(11.dp),
-                            color = Color.White.copy(.20f),
-                            contentColor = Color.White,
-                            border = BorderStroke(1.dp, Color.White.copy(.22f))
-                        ) { Text(uiStr(R.string.l_lib_view_details), Modifier.padding(horizontal = 21.dp, vertical = 11.dp)) }
+                        val details: @Composable () -> Unit = {
+                            Text(uiStr(R.string.l_lib_view_details), Modifier.padding(horizontal = 21.dp, vertical = 11.dp), color = Color.White)
+                        }
+                        if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
+                            com.winlator.cmod.ui.glass.GlassSurface(
+                                shape = RoundedCornerShape(11.dp),
+                                strong = true,
+                                backdrop = false,
+                                fillAlphaOverride = .22f,
+                                tint = Color.White,
+                                onClick = { callbacks.onOpen(item.shortcutPath) }
+                            ) {
+                                Box(contentAlignment = Alignment.Center) { details() }
+                            }
+                        } else {
+                            Surface(
+                                onClick = { callbacks.onOpen(item.shortcutPath) },
+                                shape = RoundedCornerShape(11.dp),
+                                color = Color.White.copy(.20f),
+                                contentColor = Color.White,
+                                border = BorderStroke(1.dp, Color.White.copy(.22f))
+                            ) { details() }
+                        }
                         Surface(
                             onClick = { callbacks.onRun(item.shortcutPath) },
                             modifier = Modifier.size(44.dp),

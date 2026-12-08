@@ -207,7 +207,11 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp + landscapeRailInset(),
-                top = if (glass) 70.dp else 10.dp,
+                top = when {
+                    landscape -> 8.dp
+                    glass -> 70.dp
+                    else -> 10.dp
+                },
                 bottom = 104.dp + bottomNavigationContentInset()
             ),
             verticalArrangement = Arrangement.spacedBy(7.dp)
@@ -378,7 +382,7 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
 private fun SectionTitle(text: String) {
     Text(
         text.uppercase(),
-        modifier = Modifier.padding(start = 3.dp, top = 16.dp, bottom = 4.dp),
+        modifier = Modifier.padding(start = 3.dp, top = 10.dp, bottom = 4.dp),
         style = MaterialTheme.typography.labelMedium,
         fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -391,7 +395,9 @@ private fun GroupCard(content: @Composable () -> Unit) {
         com.winlator.cmod.ui.glass.GlassSurface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
-            strong = false
+            strong = false,
+            tint = com.winlator.cmod.ui.glass.GlassTokens.cardTint,
+            fillAlphaOverride = com.winlator.cmod.ui.glass.GlassTokens.cardFillAlpha
         ) { Column { content() } }
     } else {
         Surface(
@@ -426,6 +432,8 @@ private fun NavigationRow(icon: ImageVector, title: String, subtitle: String?, o
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
             strong = false,
+            tint = com.winlator.cmod.ui.glass.GlassTokens.cardTint,
+            fillAlphaOverride = com.winlator.cmod.ui.glass.GlassTokens.cardFillAlpha,
             onClick = onClick
         ) { row() }
     } else {
@@ -442,14 +450,11 @@ private fun NavigationRow(icon: ImageVector, title: String, subtitle: String?, o
 @Composable
 private fun SmallIcon(icon: ImageVector) {
     if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
-        com.winlator.cmod.ui.glass.GlassSurface(
+        com.winlator.cmod.ui.glass.GlassIconPlate(
             modifier = Modifier.size(38.dp),
-            shape = RoundedCornerShape(12.dp),
-            strong = false
+            shape = RoundedCornerShape(12.dp)
         ) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Icon(icon, null, modifier = Modifier.size(21.dp), tint = MaterialTheme.colorScheme.onSurface)
-            }
+            Icon(icon, null, modifier = Modifier.size(21.dp), tint = MaterialTheme.colorScheme.onSurface)
         }
     } else {
         Surface(Modifier.size(38.dp), shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceVariant) {

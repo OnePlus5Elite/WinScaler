@@ -63,10 +63,9 @@ fun AppLanguagePreferenceCard() {
     )
     com.winlator.cmod.ui.glass.GlassPreferenceCard(onClick = { open = true }) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(40.dp).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.58f), RoundedCornerShape(10.dp)),
-                contentAlignment = Alignment.Center
-            ) { Icon(Icons.Outlined.Language, contentDescription = null, modifier = Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurface) }
+            com.winlator.cmod.ui.glass.GlassIconPlate(Modifier.size(40.dp), RoundedCornerShape(10.dp)) {
+                Icon(Icons.Outlined.Language, contentDescription = null, modifier = Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurface)
+            }
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.app_language), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)

@@ -43,6 +43,7 @@ import androidx.fragment.app.FragmentManager;
 import com.winlator.cmod.ui.Motion;
 import com.winlator.cmod.ui.MotionKind;
 import com.winlator.cmod.ui.AppWindowMode;
+import com.winlator.cmod.ui.glass.NavigationBlur;
 import androidx.preference.PreferenceManager;
 
 import com.google.android.material.navigation.NavigationView;
@@ -86,6 +87,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private ContainerManager containerManager;
     private boolean isDarkMode;
     private boolean syncingBottomNavigation;
+    private NavigationBlur navigationBlur;
     private boolean orientationLocked;
     private String orientationMode = ORIENTATION_MODE_AUTO;
     /** The tab shown (Library / Containers / Settings / Benchmark). */
@@ -158,6 +160,12 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
 
         bottomNavigation = findViewById(R.id.BottomNavigation);
+        View blurContainer = findViewById(R.id.FLFragmentContainer);
+        View navRail = findViewById(R.id.LandscapeNavRail);
+        if (blurContainer != null && bottomNavigation != null && navRail != null) {
+            navigationBlur = new NavigationBlur(this, blurContainer, bottomNavigation, navRail);
+            navigationBlur.refresh();
+        }
         com.winlator.cmod.ui.LandscapeNavRail.setBenchVisible(com.winlator.cmod.ui.settings.DeveloperOptions.bundleFinder(this));
         getSupportFragmentManager().addOnBackStackChangedListener(this::updateNavRail);
         updateNavRail();
@@ -507,6 +515,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             com.winlator.cmod.ui.LandscapeNavRail.install(this, (androidx.compose.ui.platform.ComposeView) rail);
         }
         rail.setVisibility(landscape ? View.VISIBLE : View.GONE);
+        if (navigationBlur != null) navigationBlur.refresh();
         View mainArea = findViewById(R.id.FLMainArea);
         if (mainArea != null && mainArea.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams) {
             android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) mainArea.getLayoutParams();
@@ -524,13 +533,21 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         super.onConfigurationChanged(newConfig);
         refreshGlassHeader();
         updateNavRail();
+        if (navigationBlur != null) navigationBlur.refresh();
         View content = findViewById(R.id.MainWindowContent);
         if (content != null) ViewCompat.requestApplyInsets(content);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (navigationBlur != null) navigationBlur.detach();
+        super.onDestroy();
     }
 
     public void setBottomNavigationVisible(boolean visible) {
         boolean landscape = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
         if (bottomNavigation != null) bottomNavigation.setVisibility(visible && !landscape ? View.VISIBLE : View.GONE);
+        if (navigationBlur != null) navigationBlur.refresh();
     }
 
     /** Whether the library has lifted the top bar into the glass overlay. */
@@ -621,6 +638,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
     /** Recomputes the floating top bar from the screen now shown and the glass setting. */
     public void refreshGlassHeader() {
+        if (navigationBlur != null) navigationBlur.refresh();
         updateGlassHeader(getSupportFragmentManager().findFragmentById(R.id.FLFragmentContainer));
     }
 

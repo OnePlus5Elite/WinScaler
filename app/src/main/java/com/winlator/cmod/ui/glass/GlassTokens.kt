@@ -15,6 +15,13 @@ object GlassTokens {
     val fillAlphaStrong: Float = 0.16f
     val fillAlphaSimple: Float = 0.14f
 
+    /** Settings cards: one darker glass shade for every card, whatever is behind it. */
+    const val cardFillAlpha: Float = 0.34f
+    val cardTint: Color = Color(0xFF0A0B10)
+
+    /** Small icon plates and card actions: one light glass shade, no per-position scene copy. */
+    const val plateFillAlpha: Float = 0.16f
+
     val borderWidth: Dp = 1.dp
     val borderAlphaTop: Float = 0.55f
     val borderAlphaBottom: Float = 0.10f

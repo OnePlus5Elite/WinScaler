@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -59,6 +60,8 @@ fun GlassPreferenceCard(
             modifier = modifier.fillMaxWidth(),
             shape = shape,
             strong = false,
+            tint = GlassTokens.cardTint,
+            fillAlphaOverride = GlassTokens.cardFillAlpha,
             onClick = onClick
         ) { content() }
     } else {
@@ -78,6 +81,31 @@ fun GlassPreferenceCard(
                 color = MaterialTheme.colorScheme.surface,
                 border = border
             ) { content() }
+        }
+    }
+}
+
+/** A 38-40 dp square behind a row's icon: one light glass plate in every settings card. */
+@Composable
+fun GlassIconPlate(
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(10.dp),
+    content: @Composable () -> Unit
+) {
+    if (GlassPrefs.enabled()) {
+        GlassSurface(
+            modifier = modifier,
+            shape = shape,
+            strong = false,
+            tint = Color.White,
+            backdrop = false,
+            fillAlphaOverride = GlassTokens.plateFillAlpha
+        ) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
+        }
+    } else {
+        Surface(modifier, shape = shape, color = MaterialTheme.colorScheme.surfaceVariant) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
         }
     }
 }
@@ -117,7 +145,9 @@ fun GlassChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = GlassPrefs.enabled(),
-    simple: Boolean = GlassPrefs.simple()
+    simple: Boolean = GlassPrefs.simple(),
+    /** Over a game's artwork: keep the glass rim but let the picture tint the plate itself. */
+    onArtwork: Boolean = false
 ) {
     val shape = RoundedCornerShape(GlassTokens.chipRadius)
     GlassSurface(
@@ -125,8 +155,14 @@ fun GlassChip(
         shape = shape,
         enabled = enabled,
         simple = simple,
-        strong = selected,
-        tint = if (selected) Color.White else Color.White,
+        strong = selected && !onArtwork,
+        tint = when {
+            !onArtwork -> Color.White
+            selected -> Color.White
+            else -> Color.Black
+        },
+        backdrop = !onArtwork,
+        fillAlphaOverride = if (onArtwork) (if (selected) 0.84f else 0.34f) else null,
         onClick = onClick
     ) {
         Box(Modifier.padding(horizontal = 15.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
@@ -134,7 +170,8 @@ fun GlassChip(
                 label,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                color = Color.White.copy(alpha = if (selected) 1f else 0.78f),
+                color = if (onArtwork && selected) Color(0xFF111215)
+                        else Color.White.copy(alpha = if (selected) 1f else 0.82f),
                 maxLines = 1
             )
         }

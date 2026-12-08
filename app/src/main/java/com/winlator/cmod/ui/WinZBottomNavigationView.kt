@@ -12,6 +12,7 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.OvershootInterpolator
@@ -154,12 +155,16 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         val light = !glass && ColorUtils.calculateLuminance(background) > 0.55
         // The panel floats over the lists: opaque enough that the text scrolling under it can't be
         // read through, while the rim and the capsule keep the frosted-glass look.
+        // API 33+ blurs the screen under the bar, so the plate can be lighter and show it.
+        val glassBlur = glass && Build.VERSION.SDK_INT >= 33
         val topFill = when {
+            glassBlur -> ColorUtils.setAlphaComponent(0xFF0B0D12.toInt(), 150)
             glass -> ColorUtils.setAlphaComponent(0xFF0B0D12.toInt(), 236)
             light -> ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 176)
             else -> ColorUtils.setAlphaComponent(background, 198)
         }
         val bottomFill = when {
+            glassBlur -> ColorUtils.setAlphaComponent(0xFF07080C.toInt(), 176)
             glass -> ColorUtils.setAlphaComponent(0xFF07080C.toInt(), 246)
             light -> ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 132)
             else -> ColorUtils.setAlphaComponent(background, 226)

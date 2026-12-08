@@ -423,12 +423,12 @@ private fun filterLabel(f: LibraryFilter): String = when (f) {
 @Composable
 private fun LibraryFilterChip(label: String, selected: Boolean, onArtwork: Boolean = false, click: () -> Unit) {
     val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
-    val simple = com.winlator.cmod.ui.glass.GlassPrefs.simple()
-    if (glass && !onArtwork) {
+    if (glass) {
         com.winlator.cmod.ui.glass.GlassChip(
             label = label,
             selected = selected,
-            onClick = click
+            onClick = click,
+            onArtwork = onArtwork
         )
         return
     }
@@ -632,6 +632,7 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
         containerColor = if (glass) MaterialTheme.colorScheme.surface.copy(alpha = if (landscape) .88f else .62f)
         else MaterialTheme.colorScheme.surface,
         endInset = if (landscape) landscapeRailInset() else 0.dp,
+        border = if (glass) BorderStroke(1.dp, Color.White.copy(alpha = .16f)) else null,
         dragHandle = {
             if (glass) {
                 com.winlator.cmod.ui.glass.GlassSurface(

@@ -743,6 +743,7 @@
     <string name="l_gpu_doesn_t_match_your_gpu_games">Не подходит к вашему GPU — игры могут не работать</string>
     <string name="l_gpu_applies_to_containers_you_create_from">Действует для новых контейнеров. Существующие сохраняют свои настройки.</string>
     <string name="l_thm_appearance">Оформление</string>
+    <string name="l_thm_appearance_summary">Цвет акцента и стекло</string>
     <string name="l_thm_choose_the_winscaler_theme_changes_are">Выберите тему WinScaler. Изменения применяются сразу.</string>
     <string name="l_lbl_installed">Установленные</string>
     <string name="l_lbl_my_files">Мои файлы</string>

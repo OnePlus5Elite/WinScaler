@@ -170,7 +170,7 @@ private fun ContainersScreen(
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(460.dp),
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 18.dp, end = 18.dp + landscapeRailInset(), top = 12.dp, bottom = 88.dp),
+                contentPadding = PaddingValues(start = 18.dp, end = 18.dp + landscapeRailInset(), top = 8.dp, bottom = 88.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -380,6 +380,9 @@ private fun ContainerAction(
             modifier = modifier,
             shape = RoundedCornerShape(9.dp),
             strong = false,
+            tint = androidx.compose.ui.graphics.Color.White,
+            backdrop = false,
+            fillAlphaOverride = com.winlator.cmod.ui.glass.GlassTokens.plateFillAlpha,
             onClick = onClick
         ) { row() }
     } else {
@@ -405,6 +408,9 @@ private fun ContainerIconAction(
             modifier = modifier.height(40.dp),
             shape = RoundedCornerShape(10.dp),
             strong = false,
+            tint = androidx.compose.ui.graphics.Color.White,
+            backdrop = false,
+            fillAlphaOverride = com.winlator.cmod.ui.glass.GlassTokens.plateFillAlpha,
             onClick = onClick
         ) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -424,6 +430,9 @@ private fun ContainerInfoAction(containerId: Int, callbacks: ContainersCallbacks
             modifier = Modifier.size(40.dp),
             shape = RoundedCornerShape(10.dp),
             strong = false,
+            tint = androidx.compose.ui.graphics.Color.White,
+            backdrop = false,
+            fillAlphaOverride = com.winlator.cmod.ui.glass.GlassTokens.plateFillAlpha,
             onClick = { callbacks.onInfo(containerId) }
         ) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
