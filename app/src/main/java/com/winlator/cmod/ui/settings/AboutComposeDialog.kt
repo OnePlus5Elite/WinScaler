@@ -110,7 +110,7 @@ private fun AboutContent(version: String?, onDeveloperTap: () -> Unit, onClose: 
                         }
                     )
                 }
-                AboutLinks("""<a href="https://github.com/YurNayt/YurNLator">github.com/YurNayt/YurNLator</a>""")
+                AboutLinks("""<a href="https://github.com/OnePlus5Elite/WinScaler-">github.com/OnePlus5Elite/WinScaler-</a>""")
                 Column(
                     Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp)

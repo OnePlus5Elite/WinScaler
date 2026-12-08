@@ -14,14 +14,15 @@ import java.io.File
 
 /**
  * App updates from the GitHub releases of WinScaler. Stable: the latest published release
- * (v1.0.0, v1.1.0…); test builds: the rolling "dev" release of WinScaler_test_build. The APK of the same variant as
- * the installed one is downloaded (standard, antutu…: each is its own app), with pause /
- * resume / cancel through [DownloadTracker], and handed to Android's package installer.
+ * (v1.0.0, v1.1.0…); test builds: the newest pre-release of the same repository (the CI can
+ * publish each dev build as a pre-release), with the old rolling "dev" tag still accepted. The
+ * APK of the same variant as the installed one is downloaded (standard, antutu…: each is its own
+ * app), with pause / resume / cancel through [DownloadTracker], and handed to Android's package installer.
  */
 object AppUpdater {
-    const val REPO = "YurNayt/YurNLator"
-    /** Test builds: their own public repository, so REPO's releases page shows main versions only. */
-    const val DEV_REPO = "YurNayt/YurNLator_test_build"
+    const val REPO = "OnePlus5Elite/WinScaler-"
+    /** Test builds come from the same repository (CI); the release itself is what is read. */
+    const val DEV_REPO = REPO
     const val DOWNLOAD_KEY = "app-update"
     private const val PREF_DEV = "yurn_update_dev_builds"
 
@@ -88,25 +89,37 @@ object AppUpdater {
         if (code !in 200..299) return Check.Failed("HTTP $code")
         val release = JSONObject(body)
         val tag = release.optString("tag_name")
-        val asset = assets(release).firstOrNull { it.optString("name").endsWith("-$flavor.apk") }
-            ?: return Check.Failed("no $flavor APK in $tag")
+        // Match by variant and extension only: the file's prefix (YurNLator / WinScaler / any
+        // rename) must not matter, and GitHub names are case-insensitive.
+        val asset = assets(release).firstOrNull { it.optString("name").endsWith("-$flavor.apk", ignoreCase = true) }
+            ?: return Check.NoRelease
         if (!Version.parse(tag).newerThan(Version.parse(installedVersion(context)))) return Check.UpToDate
         return Check.Available(update(asset, tag, release.optString("body")))
     }
 
     private fun checkDev(context: Context): Check {
-        val (code, body) = get("https://api.github.com/repos/$DEV_REPO/releases/tags/dev")
-        if (code !in 200..299) return Check.Failed("HTTP $code")
-        val release = JSONObject(body)
-        // WinScaler-dev-230-abc1234.apk (standard) / WinScaler-dev-230-abc1234-ludashi2.apk
-        val re = if (flavor == "standard") Regex("""WinScaler-dev-(\d+)-[0-9a-f]+\.apk""")
-                 else Regex("""WinScaler-dev-(\d+)-[0-9a-f]+-${Regex.escape(flavor)}\.apk""")
-        val best = assets(release).mapNotNull { a -> re.matchEntire(a.optString("name"))?.let { it.groupValues[1].toLong() to a } }
-            .maxByOrNull { it.first } ?: return Check.Failed(
-                if (flavor != "standard" && flavor != "ludashi2") "test builds: standard and Ludashi 2 only" else "no $flavor APK")
-        // A build's versionCode is its CI run number, the number in the APK name.
-        if (best.first <= installedBuild(context)) return Check.UpToDate
-        return Check.Available(update(best.second, "dev ${best.first}", release.optString("body")))
+        // Test builds live in the same repository now. CI can publish each dev build as a
+        // pre-release; the old rolling "dev" tag is still accepted when it exists.
+        val release = devRelease() ?: return Check.NoRelease
+        val tag = release.optString("tag_name")
+        val asset = assets(release).firstOrNull { it.optString("name").endsWith("-$flavor.apk", ignoreCase = true) }
+            ?: return Check.NoRelease
+        // A test build is numbered after the release it follows (1.1.4-dev.35): same comparison
+        // as stable, so the installed 1.1.4-dev.34 hears about dev.35.
+        if (!Version.parse(tag).newerThan(Version.parse(installedVersion(context)))) return Check.UpToDate
+        val label = Version.parse(tag).dev?.let { "dev $it" } ?: tag.ifBlank { "dev" }
+        return Check.Available(update(asset, label, release.optString("body")))
+    }
+
+    /** The newest pre-release of [DEV_REPO], or the rolling "dev" tag when present; null if none. */
+    private fun devRelease(): JSONObject? {
+        val (devCode, devBody) = get("https://api.github.com/repos/$DEV_REPO/releases/tags/dev")
+        if (devCode in 200..299) runCatching { JSONObject(devBody) }.getOrNull()?.let { return it }
+        val (code, body) = get("https://api.github.com/repos/$DEV_REPO/releases?per_page=10")
+        if (code !in 200..299) return null
+        val list = runCatching { org.json.JSONArray(body) }.getOrNull() ?: return null
+        return (0 until list.length()).mapNotNull { runCatching { list.getJSONObject(it) }.getOrNull() }
+            .firstOrNull { it.optBoolean("prerelease") }
     }
 
     private fun assets(release: JSONObject): List<JSONObject> {
