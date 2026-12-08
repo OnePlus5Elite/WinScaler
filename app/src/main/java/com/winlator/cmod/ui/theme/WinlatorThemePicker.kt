@@ -178,8 +178,6 @@ fun WinlatorThemePreferenceCard(modifier: Modifier = Modifier) {
                     onSelected = { WinlatorThemeManager.setTheme(context, it) }
                 )
                 Spacer(Modifier.size(16.dp))
-                TintPalette(current)
-                Spacer(Modifier.size(8.dp))
                 AccentPalette(current)
                 Spacer(Modifier.size(16.dp))
                 GlassPalette(context)
@@ -273,41 +271,17 @@ internal fun winlatorThemePreview(theme: WinlatorThemeType): ThemePreviewColors 
         accent = Color.White, outline = Color(0xFF2A2A2A)
     )
 
-/** Interface colour: tints backgrounds, cards and outlines of the whole app. */
-@Composable
-private fun TintPalette(theme: WinlatorThemeType) {
-    val context = LocalContext.current
-    Text(uiStr(R.string.l_thm_tint), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-    Text(uiStr(R.string.l_thm_tint_hint), style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp, bottom = 10.dp))
-    Swatches(
-        values = listOf(0) + WINLATOR_TINTS,
-        selected = WinlatorThemeManager.tint,
-        colorOf = { if (it == 0) winlatorThemePreview(theme).surface else Color(it) },
-        onPick = { WinlatorThemeManager.setTint(context, it) },
-        wheelTitle = uiStr(R.string.l_thm_tint)
-    )
-}
-
-/** Accent colour palette: the interface / theme colour or one of the swatches. */
+/** Accent colour palette: buttons, switches and selection. 0 is the theme's default. */
 @Composable
 private fun AccentPalette(theme: WinlatorThemeType) {
     val context = LocalContext.current
-    val light = false
-    val tint = WinlatorThemeManager.tint
     Text(uiStr(R.string.l_thm_accent), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
     Text(uiStr(R.string.l_thm_accent_hint), style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp, bottom = 10.dp))
     Swatches(
         values = listOf(0) + WINLATOR_ACCENTS,
         selected = WinlatorThemeManager.accent,
-        colorOf = {
-            when {
-                it != 0 -> accentFor(it, light)
-                tint != 0 -> accentFor(tint, light)
-                else -> winlatorThemePreview(theme).accent
-            }
-        },
+        colorOf = { if (it == 0) winlatorThemePreview(theme).accent else accentFor(it, false) },
         onPick = { WinlatorThemeManager.setAccent(context, it) },
         wheelTitle = uiStr(R.string.l_thm_accent)
     )
@@ -346,8 +320,7 @@ private fun Swatches(
                         .clickable { onPick(argb) },
                     contentAlignment = Alignment.Center
                 ) {
-                    if (argb == 0) Text("A", fontWeight = FontWeight.Bold, color = ink)
-                    else if (isOn) Icon(Icons.Outlined.Check, null, tint = ink, modifier = Modifier.size(18.dp))
+                    if (isOn) Icon(Icons.Outlined.Check, null, tint = ink, modifier = Modifier.size(18.dp))
                 }
                 }
             }
