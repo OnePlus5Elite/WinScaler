@@ -149,7 +149,17 @@ object SettingsComposeHost {
             tag = modelState
             setBackgroundColor(Color.TRANSPARENT)
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent { WinZTheme { SettingsScreen(modelState.value, callbacks) } }
+            setContent {
+                WinZTheme {
+                    if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
+                        com.winlator.cmod.ui.glass.GlassScene {
+                            SettingsScreen(modelState.value, callbacks)
+                        }
+                    } else {
+                        SettingsScreen(modelState.value, callbacks)
+                    }
+                }
+            }
         }
     }
 
@@ -187,7 +197,8 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
+    Column(Modifier.fillMaxSize().then(if (glass) Modifier else Modifier.background(MaterialTheme.colorScheme.background))) {
         if (landscape) LandscapeMainNavigation(activity, R.id.main_menu_settings, uiStr(R.string.l_set_settings))
         LazyColumn(
             modifier = Modifier.fillMaxWidth().weight(1f),
@@ -369,12 +380,20 @@ private fun SectionTitle(text: String) {
 
 @Composable
 private fun GroupCard(content: @Composable () -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) { Column { content() } }
+    if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
+        com.winlator.cmod.ui.glass.GlassSurface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            strong = false
+        ) { Column { content() } }
+    } else {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) { Column { content() } }
+    }
 }
 
 @Composable
@@ -384,13 +403,7 @@ private fun GroupDivider() {
 
 @Composable
 private fun NavigationRow(icon: ImageVector, title: String, subtitle: String?, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
+    val row: @Composable () -> Unit = {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             SmallIcon(icon)
             Spacer(Modifier.width(11.dp))
@@ -401,12 +414,40 @@ private fun NavigationRow(icon: ImageVector, title: String, subtitle: String?, o
             Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurface)
         }
     }
+    if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
+        com.winlator.cmod.ui.glass.GlassSurface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            strong = false,
+            onClick = onClick
+        ) { row() }
+    } else {
+        Surface(
+            onClick = onClick,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        ) { row() }
+    }
 }
 
 @Composable
 private fun SmallIcon(icon: ImageVector) {
-    Surface(Modifier.size(38.dp), shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
-        Box(contentAlignment = Alignment.Center) { Icon(icon, null, modifier = Modifier.size(21.dp), tint = MaterialTheme.colorScheme.onSurface) }
+    if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
+        com.winlator.cmod.ui.glass.GlassSurface(
+            modifier = Modifier.size(38.dp),
+            shape = RoundedCornerShape(12.dp),
+            strong = false
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(icon, null, modifier = Modifier.size(21.dp), tint = MaterialTheme.colorScheme.onSurface)
+            }
+        }
+    } else {
+        Surface(Modifier.size(38.dp), shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+            Box(contentAlignment = Alignment.Center) { Icon(icon, null, modifier = Modifier.size(21.dp), tint = MaterialTheme.colorScheme.onSurface) }
+        }
     }
 }
 
