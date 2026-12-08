@@ -510,7 +510,10 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         View mainArea = findViewById(R.id.FLMainArea);
         if (mainArea != null && mainArea.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams) {
             android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) mainArea.getLayoutParams();
-            int end = landscape && !onArtwork
+            // With Liquid Glass the screen's own backdrop runs under the transparent rail (no black
+            // column beside the content); the legacy coloured bars still keep clear of it.
+            boolean glass = com.winlator.cmod.ui.glass.GlassPrefs.INSTANCE.isEnabled(this);
+            int end = landscape && !onArtwork && !glass
                     ? getResources().getDimensionPixelSize(R.dimen.landscape_navigation_width) : 0;
             if (lp.getMarginEnd() != end) { lp.setMarginEnd(end); mainArea.setLayoutParams(lp); }
         }

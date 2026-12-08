@@ -168,13 +168,7 @@ fun GpuProfilePreferenceCard(modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
     val mismatch = current != detected.recommendedProfile
 
-    Surface(
-        onClick = { open = true },
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
+    com.winlator.cmod.ui.glass.GlassPreferenceCard(modifier = modifier, onClick = { open = true }) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(40.dp).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.58f), RoundedCornerShape(10.dp)),

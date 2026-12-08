@@ -18,12 +18,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.unit.IntSize
 
 class GlassSceneState(
     val cover: ImageBitmap? = null,
     val accent: Color = GlassTokens.tintA
 ) {
     var rootOffset: Offset by mutableStateOf(Offset.Zero)
+    var rootSize: IntSize by mutableStateOf(IntSize.Zero)
 }
 
 val LocalGlassScene = staticCompositionLocalOf<GlassSceneState?> { null }
@@ -39,7 +41,10 @@ fun GlassScene(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .onGloballyPositioned { state.rootOffset = it.positionInRoot() }
+            .onGloballyPositioned {
+                state.rootOffset = it.positionInRoot()
+                state.rootSize = it.size
+            }
     ) {
         GlassBackground(Modifier.fillMaxSize(), cover = cover, accent = accent)
         val base = MaterialTheme.colorScheme

@@ -144,4 +144,10 @@
     <color name="ui_custom">#AAADB6</color>
     <color name="ui_danger">#F26672</color>
 
+    <!-- Liquid Glass plates for the XML screens (OptiScaler): translucent white over the backdrop. -->
+    <color name="ui_glass_plate">#1FFFFFFF</color>
+    <color name="ui_glass_plate_strong">#2BFFFFFF</color>
+    <color name="ui_glass_stroke">#4DFFFFFF</color>
+    <color name="ui_glass_stroke_soft">#33FFFFFF</color>
+
 </resources>

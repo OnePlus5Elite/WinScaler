@@ -151,7 +151,13 @@ object SettingsComposeHost {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 WinZTheme {
-                    if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
+                    val glassOn = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
+                    val activity = LocalContext.current as? MainActivity
+                    DisposableEffect(glassOn, activity) {
+                        activity?.setLibraryGlassHeader(glassOn)
+                        onDispose { activity?.setLibraryGlassHeader(false) }
+                    }
+                    if (glassOn) {
                         com.winlator.cmod.ui.glass.GlassScene {
                             SettingsScreen(modelState.value, callbacks)
                         }
@@ -202,7 +208,12 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
         if (landscape) LandscapeMainNavigation(activity, R.id.main_menu_settings, uiStr(R.string.l_set_settings))
         LazyColumn(
             modifier = Modifier.fillMaxWidth().weight(1f),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 30.dp + bottomNavigationContentInset()),
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = if (glass) 70.dp else 10.dp,
+                bottom = 104.dp + bottomNavigationContentInset()
+            ),
             verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             item("appearance-title") { SectionTitle(uiStr(R.string.l_set_appearance)) }
@@ -440,7 +451,7 @@ private fun SmallIcon(icon: ImageVector) {
             shape = RoundedCornerShape(12.dp),
             strong = false
         ) {
-            Box(contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Icon(icon, null, modifier = Modifier.size(21.dp), tint = MaterialTheme.colorScheme.onSurface)
             }
         }

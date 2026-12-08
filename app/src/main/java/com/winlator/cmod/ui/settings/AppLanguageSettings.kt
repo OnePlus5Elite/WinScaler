@@ -61,13 +61,7 @@ fun AppLanguagePreferenceCard() {
         "en" to stringResource(R.string.app_language_english),
         "ru" to stringResource(R.string.app_language_russian)
     )
-    Surface(
-        onClick = { open = true },
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
+    com.winlator.cmod.ui.glass.GlassPreferenceCard(onClick = { open = true }) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(40.dp).background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.58f), RoundedCornerShape(10.dp)),

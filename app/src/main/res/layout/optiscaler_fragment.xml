@@ -41,10 +41,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            app:cardBackgroundColor="@color/ui_surface"
+            app:cardBackgroundColor="@color/ui_glass_plate"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
-            app:strokeColor="@color/ui_stroke"
+            app:strokeColor="@color/ui_glass_stroke"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -116,10 +116,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            app:cardBackgroundColor="@color/ui_surface"
+            app:cardBackgroundColor="@color/ui_glass_plate"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
-            app:strokeColor="@color/ui_stroke"
+            app:strokeColor="@color/ui_glass_stroke"
             app:strokeWidth="1dp">
 
             <LinearLayout
@@ -136,13 +136,13 @@
                     android:text="@string/l_os_download"
                     android:textAllCaps="false"
                     android:textColor="@color/ui_text_primary"
-                    app:backgroundTint="@color/ui_surface_alt"
+                    app:backgroundTint="@color/ui_glass_plate_strong"
                     app:cornerRadius="12dp"
                     app:icon="@drawable/ic_download"
                     app:iconGravity="textStart"
                     app:iconPadding="10dp"
                     app:iconTint="@color/ui_text_primary"
-                    app:strokeColor="@color/ui_stroke"
+                    app:strokeColor="@color/ui_glass_stroke"
                     app:strokeWidth="1dp" />
 
                 <com.google.android.material.button.MaterialButton
@@ -154,20 +154,20 @@
                     android:text="@string/l_os_pick_package"
                     android:textAllCaps="false"
                     android:textColor="@color/ui_text_primary"
-                    app:backgroundTint="@color/ui_surface"
+                    app:backgroundTint="@color/ui_glass_plate"
                     app:cornerRadius="12dp"
                     app:icon="@drawable/ic_folder_open"
                     app:iconGravity="textStart"
                     app:iconPadding="10dp"
                     app:iconTint="@color/ui_text_primary"
-                    app:strokeColor="@color/ui_stroke"
+                    app:strokeColor="@color/ui_glass_stroke"
                     app:strokeWidth="1dp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:background="@drawable/ui_enhanced_card"
+                    android:background="@drawable/ui_glass_row"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:padding="12dp">
@@ -208,10 +208,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
-            app:cardBackgroundColor="@color/ui_surface"
+            app:cardBackgroundColor="@color/ui_glass_plate"
             app:cardCornerRadius="16dp"
             app:cardElevation="0dp"
-            app:strokeColor="@color/ui_stroke"
+            app:strokeColor="@color/ui_glass_stroke"
             app:strokeWidth="1dp">
 
             <LinearLayout

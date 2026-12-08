@@ -96,11 +96,17 @@ object LandscapeNavRail {
                 Column(
                     Modifier.fillMaxWidth()
                         .then(if (glass) Modifier else Modifier.border(NavigationOutlineWidth, outline, shape).clip(shape))
-                        .background(
+                        .then(
                             when {
-                                glass -> Color.Black.copy(alpha = .34f)
-                                onArtwork -> Color.Black.copy(alpha = .50f)
-                                else -> Color.Transparent
+                                // Frosted, not a flat black column: opaque enough to keep the labels
+                                // over it readable while the screen keeps running underneath.
+                                glass -> Modifier.background(
+                                    Brush.verticalGradient(
+                                        listOf(Color(0xFF171A22).copy(alpha = .64f), Color(0xFF05060A).copy(alpha = .74f))
+                                    )
+                                )
+                                onArtwork -> Modifier.background(Color.Black.copy(alpha = .50f))
+                                else -> Modifier
                             }
                         )
                         .verticalScroll(rememberScrollState()).padding(horizontal = 4.dp, vertical = 8.dp),

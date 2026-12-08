@@ -139,13 +139,15 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         panelBackground.cornerRadius = NavigationOutlineRadius.value * density
         val background = WinlatorLegacyTheme.background(context)
         val light = !glass && ColorUtils.calculateLuminance(background) > 0.55
+        // The panel floats over the lists: opaque enough that the text scrolling under it can't be
+        // read through, while the rim and the capsule keep the frosted-glass look.
         val topFill = when {
-            glass -> ColorUtils.setAlphaComponent(0xFF0B0D12.toInt(), 190)
+            glass -> ColorUtils.setAlphaComponent(0xFF0B0D12.toInt(), 236)
             light -> ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 176)
             else -> ColorUtils.setAlphaComponent(background, 198)
         }
         val bottomFill = when {
-            glass -> ColorUtils.setAlphaComponent(0xFF07080C.toInt(), 220)
+            glass -> ColorUtils.setAlphaComponent(0xFF07080C.toInt(), 246)
             light -> ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 132)
             else -> ColorUtils.setAlphaComponent(background, 226)
         }

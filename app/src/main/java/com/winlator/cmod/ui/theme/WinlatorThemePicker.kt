@@ -133,14 +133,7 @@ fun WinlatorThemePreferenceCard(modifier: Modifier = Modifier) {
     val current = WinlatorThemeManager.currentTheme()
     var expanded by remember { mutableStateOf(false) }
 
-    Surface(
-        onClick = { expanded = true },
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        tonalElevation = 0.dp
-    ) {
+    com.winlator.cmod.ui.glass.GlassPreferenceCard(modifier = modifier, onClick = { expanded = true }) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically

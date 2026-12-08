@@ -7,6 +7,7 @@ import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -85,7 +86,13 @@ class ContainersComposeHost(
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 WinZTheme {
-                    if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
+                    val glassOn = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
+                    val activity = LocalContext.current as? MainActivity
+                    DisposableEffect(glassOn, activity) {
+                        activity?.setLibraryGlassHeader(glassOn)
+                        onDispose { activity?.setLibraryGlassHeader(false) }
+                    }
+                    if (glassOn) {
                         com.winlator.cmod.ui.glass.GlassScene {
                             ContainersScreen(containers.value, callbacks)
                         }
@@ -110,6 +117,7 @@ private fun ContainersScreen(
     val configuration = LocalConfiguration.current
     val landscape = configuration.screenWidthDp > configuration.screenHeightDp
     val activity = LocalContext.current as? MainActivity
+    val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
 
     DisposableEffect(activity, landscape) {
         if (landscape) {
@@ -177,7 +185,12 @@ private fun ContainersScreen(
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 88.dp + bottomNavigationContentInset()),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = if (glass) 70.dp else 14.dp,
+                    bottom = 104.dp + bottomNavigationContentInset()
+                ),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(items = containers, key = { it.id }) { container ->
@@ -283,7 +296,7 @@ private fun ContainerCard(
                         tint = MaterialTheme.colorScheme.primary.copy(alpha = .38f),
                         onClick = { callbacks.onRun(container.id) }
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Icon(Icons.Outlined.PlayArrow, uiStr(R.string.l_qm_run), modifier = Modifier.size(27.dp), tint = androidx.compose.ui.graphics.Color.White)
                         }
                     }
@@ -306,22 +319,24 @@ private fun ContainerCard(
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.outlineVariant) {}
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = if (compact) 2.dp else 4.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (compact) {
-                    IconButton(onClick = { callbacks.onEdit(container.id) }) { Icon(Icons.Outlined.Edit, uiStr(R.string.l_set_edit)) }
-                    IconButton(onClick = { callbacks.onDuplicate(container.id) }) { Icon(Icons.Outlined.ContentCopy, uiStr(R.string.l_ctr_duplicate)) }
-                    IconButton(onClick = { callbacks.onRemove(container.id) }) { Icon(Icons.Outlined.DeleteOutline, uiStr(R.string.l_ctr_remove)) }
-                } else {
-                    ContainerAction(Icons.Outlined.Edit, uiStr(R.string.l_set_edit), Modifier.weight(1f)) { callbacks.onEdit(container.id) }
-                    ContainerAction(Icons.Outlined.ContentCopy, uiStr(R.string.l_ctr_duplicate), Modifier.weight(1f)) { callbacks.onDuplicate(container.id) }
-                    ContainerAction(Icons.Outlined.DeleteOutline, uiStr(R.string.l_ctr_remove), Modifier.weight(1f)) { callbacks.onRemove(container.id) }
-                }
-                IconButton(onClick = { callbacks.onInfo(container.id) }) {
-                    Icon(Icons.Outlined.Info, uiStr(R.string.l_ctr_container_info))
+            BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = if (compact) 2.dp else 4.dp)) {
+                // Long Russian labels don't fit four actions on a phone card: show icons only then.
+                val showLabels = !compact && maxWidth >= 380.dp
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (showLabels) {
+                        ContainerAction(Icons.Outlined.Edit, uiStr(R.string.l_set_edit), Modifier.weight(1f)) { callbacks.onEdit(container.id) }
+                        ContainerAction(Icons.Outlined.ContentCopy, uiStr(R.string.l_ctr_duplicate), Modifier.weight(1f)) { callbacks.onDuplicate(container.id) }
+                        ContainerAction(Icons.Outlined.DeleteOutline, uiStr(R.string.l_ctr_remove), Modifier.weight(1f)) { callbacks.onRemove(container.id) }
+                    } else {
+                        ContainerIconAction(Icons.Outlined.Edit, uiStr(R.string.l_set_edit), Modifier.weight(1f)) { callbacks.onEdit(container.id) }
+                        ContainerIconAction(Icons.Outlined.ContentCopy, uiStr(R.string.l_ctr_duplicate), Modifier.weight(1f)) { callbacks.onDuplicate(container.id) }
+                        ContainerIconAction(Icons.Outlined.DeleteOutline, uiStr(R.string.l_ctr_remove), Modifier.weight(1f)) { callbacks.onRemove(container.id) }
+                    }
+                    ContainerInfoAction(container.id, callbacks)
                 }
             }
         }
@@ -379,5 +394,49 @@ private fun ContainerAction(
             color = androidx.compose.ui.graphics.Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant
         ) { row() }
+    }
+}
+
+@Composable
+private fun ContainerIconAction(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
+        com.winlator.cmod.ui.glass.GlassSurface(
+            modifier = modifier.height(40.dp),
+            shape = RoundedCornerShape(10.dp),
+            strong = false,
+            onClick = onClick
+        ) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Icon(icon, label, modifier = Modifier.size(20.dp))
+            }
+        }
+    } else {
+        IconButton(onClick = onClick, modifier = modifier) { Icon(icon, label) }
+    }
+}
+
+@Composable
+private fun ContainerInfoAction(containerId: Int, callbacks: ContainersCallbacks) {
+    val label = uiStr(R.string.l_ctr_container_info)
+    if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
+        com.winlator.cmod.ui.glass.GlassSurface(
+            modifier = Modifier.size(40.dp),
+            shape = RoundedCornerShape(10.dp),
+            strong = false,
+            onClick = { callbacks.onInfo(containerId) }
+        ) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.Info, label, modifier = Modifier.size(20.dp))
+            }
+        }
+    } else {
+        IconButton(onClick = { callbacks.onInfo(containerId) }) {
+            Icon(Icons.Outlined.Info, label)
+        }
     }
 }

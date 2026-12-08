@@ -500,13 +500,8 @@ internal fun CompactArtworkCard(item: LibraryItem, cb: LibraryCallbacks) {
                     com.winlator.cmod.store.StoreBadge(item.store, Modifier.align(Alignment.BottomEnd).padding(3.dp), 18.dp)
                 }
                 Spacer(Modifier.width(13.dp))
-                val captionScrim = if (MaterialTheme.colorScheme.background.luminance() < .5f)
-                    Color.Black.copy(alpha = if (glass) .34f else .24f)
-                else MaterialTheme.colorScheme.surface.copy(alpha = if (glass) .42f else .30f)
                 Column(
-                    Modifier.weight(1f)
-                        .background(Brush.horizontalGradient(listOf(captionScrim, Color.Transparent)))
-                        .padding(start = 8.dp, top = 4.dp, bottom = 4.dp)
+                    Modifier.weight(1f).padding(start = 8.dp, top = 4.dp, bottom = 4.dp)
                 ) {
                     Text(item.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurface)
                     Text(item.containerName, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)

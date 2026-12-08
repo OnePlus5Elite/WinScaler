@@ -15,6 +15,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -85,6 +86,13 @@ fun GlassSurface(
     val blurPx: Float = with(density) { (if (simple) GlassTokens.blurRadiusSimple else GlassTokens.blurRadius).toPx() }
     val cornerPx: Float = with(density) { GlassTokens.cornerRadius.toPx() }
     val edgePx: Float = GlassTokens.refractionEdge * density.density
+    // The backdrop is drawn at scene size and shifted to this plate's place, so the shifted
+    // copy always covers the whole plate (a plate-sized copy left a dark gap at the right edge).
+    val rootSize = scene?.rootSize
+    val backdropSizeMod = if (rootSize != null && rootSize.width > 0 && rootSize.height > 0)
+        // A hair larger than the scene so px↔dp rounding can never leave a seam at an edge.
+        with(density) { Modifier.requiredSize(rootSize.width.toDp() + 1.dp, rootSize.height.toDp() + 1.dp) }
+    else Modifier.fillMaxSize()
 
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -139,15 +147,13 @@ fun GlassSurface(
             }
 
             Box(Modifier.matchParentSize().clip(shape)) {
-                Box(
-                    Modifier
-                        .matchParentSize()
-                        .graphicsLayer {
+                Box(Modifier.matchParentSize().then(backdropModifier)) {
+                    Box(
+                        backdropSizeMod.graphicsLayer {
                             translationX = -posInRoot.x
                             translationY = -posInRoot.y
                         }
-                ) {
-                    Box(Modifier.matchParentSize().then(backdropModifier)) {
+                    ) {
                         GlassBackground(
                             modifier = Modifier.fillMaxSize(),
                             cover = scene.cover,
@@ -185,19 +191,31 @@ fun GlassSurface(
             Canvas(Modifier.matchParentSize()) {
                 drawRect(
                     brush = Brush.horizontalGradient(
-                        listOf(Color.White.copy(alpha = 0.72f), Color.White.copy(alpha = 0.34f), Color.Transparent)
+                        listOf(
+                            Color.White.copy(alpha = GlassTokens.rimAlphaTop),
+                            Color.White.copy(alpha = GlassTokens.rimAlphaSide),
+                            Color.Transparent
+                        )
                     ),
                     size = Size(size.width, rimWidth)
                 )
                 drawRect(
                     brush = Brush.verticalGradient(
-                        listOf(Color.White.copy(alpha = 0.58f), Color.White.copy(alpha = 0.22f), Color.Transparent)
+                        listOf(
+                            Color.White.copy(alpha = GlassTokens.rimAlphaTop * 0.86f),
+                            Color.White.copy(alpha = GlassTokens.rimAlphaSide * 0.72f),
+                            Color.Transparent
+                        )
                     ),
                     size = Size(rimWidth, size.height)
                 )
                 drawRect(
                     brush = Brush.horizontalGradient(
-                        listOf(Color.Transparent, Color.Black.copy(alpha = 0.30f), Color.Black.copy(alpha = 0.44f))
+                        listOf(
+                            Color.Transparent,
+                            Color.Black.copy(alpha = GlassTokens.rimAlphaBottom * 0.9f),
+                            Color.Black.copy(alpha = GlassTokens.rimAlphaBottom * 1.3f)
+                        )
                     ),
                     topLeft = Offset(0f, size.height - rimWidth),
                     size = Size(size.width, rimWidth)

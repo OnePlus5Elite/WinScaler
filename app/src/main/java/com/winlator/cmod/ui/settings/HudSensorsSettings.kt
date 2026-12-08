@@ -83,12 +83,7 @@ fun HudSensorsCard() {
         }
     }
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
+    com.winlator.cmod.ui.glass.GlassPreferenceCard {
         Column(Modifier.padding(horizontal = 15.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(uiStr(R.string.l_hs_precise_sensors), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Text(

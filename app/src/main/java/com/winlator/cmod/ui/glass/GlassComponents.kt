@@ -1,15 +1,18 @@
 package com.winlator.cmod.ui.glass
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -40,6 +43,42 @@ fun GlassCard(
         onClick = onClick
     ) {
         Box(Modifier.padding(0.dp)) { content() }
+    }
+}
+
+/** A settings card: a glass plate, or the plain themed card when Liquid Glass is off. */
+@Composable
+fun GlassPreferenceCard(
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(16.dp),
+    onClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit
+) {
+    if (GlassPrefs.enabled()) {
+        GlassSurface(
+            modifier = modifier.fillMaxWidth(),
+            shape = shape,
+            strong = false,
+            onClick = onClick
+        ) { content() }
+    } else {
+        val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        if (onClick != null) {
+            Surface(
+                onClick = onClick,
+                modifier = modifier.fillMaxWidth(),
+                shape = shape,
+                color = MaterialTheme.colorScheme.surface,
+                border = border
+            ) { content() }
+        } else {
+            Surface(
+                modifier = modifier.fillMaxWidth(),
+                shape = shape,
+                color = MaterialTheme.colorScheme.surface,
+                border = border
+            ) { content() }
+        }
     }
 }
 

@@ -19,11 +19,16 @@ object GlassTokens {
     val borderAlphaTop: Float = 0.55f
     val borderAlphaBottom: Float = 0.10f
 
-    val highlightAlpha: Float = 0.22f
-    val innerShadowAlpha: Float = 0.18f
+    val highlightAlpha: Float = 0.28f
+    val innerShadowAlpha: Float = 0.20f
 
-    val refractionStrength: Float = 26f
-    val refractionEdge: Float = 22f
+    val refractionStrength: Float = 34f
+    val refractionEdge: Float = 28f
+
+    /** The bright rim on the top and left edges of a plate and its darker bottom edge. */
+    val rimAlphaTop: Float = 0.82f
+    val rimAlphaSide: Float = 0.46f
+    val rimAlphaBottom: Float = 0.36f
 
     val cornerRadius: Dp = 28.dp
     val cardRadius: Dp = 24.dp
