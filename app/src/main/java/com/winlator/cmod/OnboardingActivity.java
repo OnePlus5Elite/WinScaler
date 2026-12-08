@@ -317,8 +317,15 @@ public class OnboardingActivity extends AppCompatActivity {
 
     private void loadCatalog() {
         io.execute(() -> {
+            String url = preferences.getString("downloadable_contents_url", ContentsManager.REMOTE_PROFILES);
+            // Draw the saved catalog first: the network can take a while on a slow connection.
+            String saved = RemoteFetch.cached(this, url);
+            if (saved != null) {
+                contentsManager.setRemoteProfiles(saved);
+                rebuildCatalog();
+                runOnUiThread(this::syncComposeCatalog);
+            }
             try {
-                String url = preferences.getString("downloadable_contents_url", ContentsManager.REMOTE_PROFILES);
                 // Main catalog plus the extra ones (Bannerlator, WCP Hub, FEX nightlies); saved
                 // copies are used offline, so the list is never empty after the first visit.
                 ContentCatalogs.refresh(this);
