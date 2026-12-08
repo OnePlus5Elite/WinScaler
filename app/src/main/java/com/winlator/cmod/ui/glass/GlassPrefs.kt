@@ -21,8 +21,11 @@ object GlassPrefs {
         initialized = true
     }
 
+    @JvmStatic
     fun isEnabled(context: Context): Boolean { ensure(context); return enabledState.value }
+    @JvmStatic
     fun isSimple(context: Context): Boolean { ensure(context); return simpleState.value }
+    @JvmStatic
     fun isLiveBackdrop(context: Context): Boolean { ensure(context); return liveBackdropState.value }
 
     @Composable

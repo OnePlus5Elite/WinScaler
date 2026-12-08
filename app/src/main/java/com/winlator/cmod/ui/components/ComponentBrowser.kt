@@ -77,6 +77,9 @@ import com.winlator.cmod.core.GpuProfileManager
 import com.winlator.cmod.core.LocalInstalls
 import com.winlator.cmod.core.MaliCompat
 import com.winlator.cmod.core.VersionGroups
+import com.winlator.cmod.ui.glass.GlassCard
+import com.winlator.cmod.ui.glass.GlassPreferenceCard
+import com.winlator.cmod.ui.glass.GlassPrefs
 import com.winlator.cmod.ui.settings.AddDriverSourceDialog
 import com.winlator.cmod.ui.settings.RemoveDriverSourceDialog
 
@@ -181,7 +184,7 @@ fun ComponentBrowser(
 
     BackHandler(enabled = current != null && canGoToList) { currentKey = null }
 
-    Column(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    Column(modifier.fillMaxSize().then(if (GlassPrefs.enabled()) Modifier else Modifier.background(MaterialTheme.colorScheme.background))) {
         if (current == null) {
             TypeList(title, subtitle, types, visible, loading, onClose) { currentKey = it.key }
         } else {
@@ -278,12 +281,11 @@ private fun TypeCard(type: ComponentType, items: List<BrowserItem>, loading: Boo
     val installed = ofType.count { it.installed }
     val available = ofType.count { !it.installed }
     val scheme = MaterialTheme.colorScheme
-    Surface(
+    GlassCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        color = if (selected) scheme.secondaryContainer else scheme.surface,
-        border = scheme.selectionTileBorder(selected)
+        strong = selected
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -553,12 +555,7 @@ private fun ItemCard(
     onRemove: (BrowserItem) -> Unit
 ) {
     val tracked = busy && downloadKey != null && com.winlator.cmod.core.DownloadTracker.states[downloadKey] != null
-    Surface(
-        Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
+    GlassPreferenceCard(shape = RoundedCornerShape(14.dp)) {
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.Extension, null, modifier = Modifier.size(24.dp))
@@ -655,7 +652,7 @@ private fun Hint(text: String) {
 private fun MaliNotice(hidden: Int, gpuDriver: Boolean) {
     if (hidden == 0) return
     val scheme = MaterialTheme.colorScheme
-    Surface(shape = RoundedCornerShape(12.dp), color = scheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
+    GlassPreferenceCard(shape = RoundedCornerShape(12.dp)) {
         Text(
             uiStr(if (gpuDriver) R.string.l_cb_1_s_turnip_adreno_drivers_hidden else R.string.l_cb_1_s_adreno_only_versions_hidden, hidden),
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),

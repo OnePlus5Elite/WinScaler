@@ -8,6 +8,7 @@ import com.winlator.cmod.ui.components.ComponentBrowser
 import com.winlator.cmod.ui.components.componentTypeTitle
 import com.winlator.cmod.ui.components.rememberWrapperItems
 import com.winlator.cmod.ui.components.WrapperItems
+import com.winlator.cmod.ui.glass.GlassScreen
 import com.winlator.cmod.contents.WrapperManager
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -44,7 +45,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -194,9 +198,17 @@ internal fun OnboardingComponentsScreen(
         // Vulkan wrappers are handled here (WrapperManager), not by the activity.
         val wrappers = rememberWrapperItems()
         val wrapperBusy = wrappers.busyIds.isNotEmpty()
+        var catalogWaitExpired by remember { mutableStateOf(false) }
+        LaunchedEffect(all.isEmpty()) {
+            if (all.isEmpty()) {
+                kotlinx.coroutines.delay(10_000)
+                catalogWaitExpired = true
+            }
+        }
+        GlassScreen {
         ComponentBrowser(
             items = browserItems + wrappers.items,
-            loading = all.isEmpty(),
+            loading = all.isEmpty() && !catalogWaitExpired,
             onClose = onBack,
             onInstall = { if (wrappers.owns(it)) wrappers.install(it) else cb.onInstall(it.id) },
             onRemove = { if (wrappers.owns(it)) wrappers.remove(it) else cb.onRemove(it.id) },
@@ -229,6 +241,7 @@ internal fun OnboardingComponentsScreen(
                 }
             }
         )
+        }
         return
     }
 

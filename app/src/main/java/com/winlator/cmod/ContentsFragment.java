@@ -41,6 +41,7 @@ import com.winlator.cmod.core.AppUtils;
 import com.winlator.cmod.core.FileUtils;
 import com.winlator.cmod.core.PreloaderDialog;
 import com.winlator.cmod.core.DownloadProgressDialog;
+import com.winlator.cmod.ui.glass.GlassPrefs;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -103,6 +104,7 @@ public class ContentsFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         ViewGroup layout = (ViewGroup) inflater.inflate(R.layout.contents_fragment, container, false);
+        if (GlassPrefs.isEnabled(requireContext())) layout.setBackgroundResource(R.drawable.ui_glass_background);
 
         sContentType = layout.findViewById(R.id.SContentType);
         updateContentTypeSpinner(sContentType);

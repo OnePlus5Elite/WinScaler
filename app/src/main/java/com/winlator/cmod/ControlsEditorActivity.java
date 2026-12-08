@@ -44,6 +44,7 @@ import androidx.preference.PreferenceManager;
 
 import com.winlator.cmod.R;
 import com.winlator.cmod.contentdialog.ContentDialog;
+import com.winlator.cmod.ui.glass.GlassPrefs;
 
 import com.winlator.cmod.inputcontrols.Binding;
 import com.winlator.cmod.inputcontrols.ControlElement;
@@ -78,6 +79,9 @@ public class ControlsEditorActivity extends AppCompatActivity implements View.On
         super.onCreate(bundle);
         AppUtils.hideSystemUI(this);
         setContentView(R.layout.controls_editor_activity);
+        if (GlassPrefs.isEnabled(this)) {
+            findViewById(R.id.FLContainer).setBackgroundResource(R.drawable.ui_glass_background);
+        }
 
         inputControlsView = new InputControlsView(this);
         inputControlsView.setEditMode(true);

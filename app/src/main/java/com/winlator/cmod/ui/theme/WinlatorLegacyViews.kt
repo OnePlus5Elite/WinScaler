@@ -17,6 +17,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.winlator.cmod.R
+import com.winlator.cmod.ui.glass.GlassPrefs
 
 private fun ripple(color: Int, contentColor: Int): RippleDrawable {
     val rippleColor = Color.argb(28, Color.red(color), Color.green(color), Color.blue(color))
@@ -76,14 +77,18 @@ class ThemedFileManagerLayout @JvmOverloads constructor(
         val onPrimary = WinlatorLegacyTheme.onPrimary(context)
         val outline = WinlatorLegacyTheme.outlineVariant(context)
 
-        setBackgroundColor(bg)
-        findViewById<View>(R.id.FileManagerContent)?.setBackgroundColor(bg)
-        findViewById<View>(R.id.FileManagerHeader)?.setBackgroundColor(bg)
-        findViewById<RecyclerView>(R.id.RecyclerViewFiles)?.setBackgroundColor(bg)
-        findViewById<View>(R.id.FileManagerDivider)?.setBackgroundColor(outline)
-        findViewById<View>(R.id.FileManagerPathCard)?.background = outlinedCard(context, primary, surface, outline, 14f)
-        findViewById<View>(R.id.DriveOptionsPanel)?.background = outlinedCard(context, primary, surface, outline, 14f)
-        findViewById<View>(R.id.FileManagerStorageCard)?.background = outlinedCard(context, primary, surface, outline, 14f)
+        val glass = GlassPrefs.isEnabled(context)
+        if (glass) setBackgroundResource(R.drawable.ui_glass_background) else setBackgroundColor(bg)
+        findViewById<View>(R.id.FileManagerContent)?.setBackgroundColor(if (glass) Color.TRANSPARENT else bg)
+        findViewById<View>(R.id.FileManagerHeader)?.setBackgroundColor(if (glass) Color.TRANSPARENT else bg)
+        findViewById<RecyclerView>(R.id.RecyclerViewFiles)?.setBackgroundColor(if (glass) Color.TRANSPARENT else bg)
+        findViewById<View>(R.id.FileManagerDivider)?.setBackgroundColor(if (glass) Color.argb(48, 255, 255, 255) else outline)
+        val card = if (glass) context.getDrawable(R.drawable.ui_settings_card)
+            else outlinedCard(context, primary, surface, outline, 14f)
+        val cardDrawable = { if (glass) context.getDrawable(R.drawable.ui_settings_card) else card }
+        findViewById<View>(R.id.FileManagerPathCard)?.background = cardDrawable()
+        findViewById<View>(R.id.DriveOptionsPanel)?.background = cardDrawable()
+        findViewById<View>(R.id.FileManagerStorageCard)?.background = cardDrawable()
         findViewById<TextView>(R.id.TVDriveName)?.setTextColor(onBg)
         findViewById<TextView>(R.id.TVDriveStorageLabel)?.setTextColor(muted)
         findViewById<TextView>(R.id.TVDriveStorage)?.setTextColor(onBg)
@@ -134,7 +139,9 @@ class ThemedFileRowLayout @JvmOverloads constructor(
         // The row is an outlined card; its type tile and icon are coloured by the adapter (per
         // file type, or an .exe's own icon untinted), so they're not touched here.
         background = null
-        findViewById<View>(R.id.FileRowCard)?.background = outlinedCard(context, primary, surface, outline, 16f)
+        findViewById<View>(R.id.FileRowCard)?.background =
+            if (GlassPrefs.isEnabled(context)) context.getDrawable(R.drawable.ui_settings_card)
+            else outlinedCard(context, primary, surface, outline, 16f)
         findViewById<TextView>(R.id.TVFileName)?.setTextColor(onSurface)
         findViewById<TextView>(R.id.TVFileDetails)?.setTextColor(muted)
         findViewById<ImageView>(R.id.IVFileChevron)?.imageTintList = ColorStateList.valueOf(muted)

@@ -66,6 +66,9 @@ import androidx.compose.ui.unit.dp
 import com.winlator.cmod.MainActivity
 import com.winlator.cmod.R
 import com.winlator.cmod.ui.LandscapeMainNavigation
+import com.winlator.cmod.ui.glass.GlassMenu
+import com.winlator.cmod.ui.glass.GlassPreferenceCard
+import com.winlator.cmod.ui.glass.GlassScreen
 import com.winlator.cmod.ui.theme.WinZTheme
 import kotlin.math.roundToInt
 
@@ -110,7 +113,11 @@ object InputControlsComposeHost {
         return ComposeView(context).apply {
             tag = modelState
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent { WinZTheme { InputControlsScreen(modelState.value, callbacks) } }
+            setContent {
+                WinZTheme {
+                    GlassScreen { InputControlsScreen(modelState.value, callbacks) }
+                }
+            }
         }
     }
 
@@ -258,12 +265,7 @@ private fun EditorButton(callbacks: InputControlsCallbacks) {
 
 @Composable
 private fun SettingsCard(title: String, content: @Composable () -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
+    GlassPreferenceCard(shape = RoundedCornerShape(16.dp)) {
         Column(Modifier.padding(14.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(12.dp))
@@ -288,7 +290,7 @@ private fun ProfilePicker(model: InputControlsModel, selectedName: String, callb
                 Icon(Icons.Outlined.KeyboardArrowDown, null)
             }
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, modifier = Modifier.fillMaxWidth(0.82f)) {
+        GlassMenu(expanded = expanded, onDismissRequest = { expanded = false }, modifier = Modifier.fillMaxWidth(0.82f)) {
             DropdownMenuItem(text = { Text(uiStr(R.string.l_ic_select_profile)) }, onClick = { expanded = false; callbacks.onProfileSelected(0) })
             model.profiles.forEach { profile ->
                 DropdownMenuItem(
@@ -332,11 +334,7 @@ private fun OpacityCard(initialPercent: Int, onOpacityChanged: (Int) -> Unit) {
 
 @Composable
 private fun EmptyControllers() {
-    Surface(
-        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
+    GlassPreferenceCard(shape = RoundedCornerShape(16.dp)) {
         Column(modifier = Modifier.fillMaxWidth().padding(vertical = 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Outlined.Gamepad, null, modifier = Modifier.size(30.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(10.dp))
@@ -347,11 +345,9 @@ private fun EmptyControllers() {
 
 @Composable
 private fun ControllerCard(controller: InputControllerItem, callbacks: InputControlsCallbacks) {
-    Surface(
+    GlassPreferenceCard(
         onClick = { callbacks.onOpenController(controller.index) },
-        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        shape = RoundedCornerShape(16.dp)
     ) {
         Row(modifier = Modifier.padding(start = 14.dp, top = 10.dp, bottom = 10.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Surface(modifier = Modifier.size(42.dp), shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
