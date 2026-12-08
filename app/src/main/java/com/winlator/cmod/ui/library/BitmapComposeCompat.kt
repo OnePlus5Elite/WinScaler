@@ -621,13 +621,31 @@ private fun MenuButtonCompat(item: LibraryItem, cb: LibraryCallbacks, light: Boo
 @Composable
 internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, close: () -> Unit) {
     val landscape = LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
-    MotionSheet(onDismissRequest = close, containerColor = MaterialTheme.colorScheme.surface, dragHandle = {
-            Surface(
-                modifier = Modifier.padding(top = 10.dp, bottom = 8.dp).size(width = 36.dp, height = 4.dp),
-                shape = RoundedCornerShape(50),
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .42f)
-            ) {}
-        }) { _ ->
+    val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
+    val simple = com.winlator.cmod.ui.glass.GlassPrefs.simple()
+    MotionSheet(
+        onDismissRequest = close,
+        containerColor = if (glass) MaterialTheme.colorScheme.surface.copy(alpha = .62f)
+        else MaterialTheme.colorScheme.surface,
+        dragHandle = {
+            if (glass) {
+                com.winlator.cmod.ui.glass.GlassSurface(
+                    modifier = Modifier.padding(top = 10.dp, bottom = 8.dp).size(width = 44.dp, height = 5.dp),
+                    shape = RoundedCornerShape(50),
+                    enabled = true,
+                    simple = simple,
+                    strong = false,
+                    tint = Color.White.copy(alpha = .22f)
+                ) {}
+            } else {
+                Surface(
+                    modifier = Modifier.padding(top = 10.dp, bottom = 8.dp).size(width = 36.dp, height = 4.dp),
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .42f)
+                ) {}
+            }
+        }
+    ) { _ ->
         Column(
             Modifier
                 .fillMaxWidth()
@@ -635,6 +653,9 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
                 .padding(horizontal = if (landscape) 22.dp else 16.dp)
                 .padding(bottom = if (landscape) 10.dp else 24.dp)
                 .align(Alignment.CenterHorizontally)
+                .then(if (glass) Modifier.background(
+                    Brush.verticalGradient(listOf(Color.White.copy(alpha = .10f), Color.Transparent))
+                ) else Modifier)
         ) {
             Text(
                 item.name,
@@ -738,19 +759,7 @@ private fun LibraryActionTileCompat(
     click: () -> Unit
 ) {
     val tint = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    Surface(
-        onClick = click,
-        modifier = modifier,
-        shape = RoundedCornerShape(13.dp),
-        color = if (destructive)
-            MaterialTheme.colorScheme.errorContainer.copy(alpha = .22f)
-        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .42f),
-        border = BorderStroke(
-            1.dp,
-            if (destructive) MaterialTheme.colorScheme.error.copy(alpha = .46f)
-            else MaterialTheme.colorScheme.outlineVariant.copy(alpha = .70f)
-        )
-    ) {
+    val row: @Composable () -> Unit = {
         Row(
             modifier = Modifier.padding(
                 horizontal = if (horizontal) 13.dp else 12.dp,
@@ -768,6 +777,31 @@ private fun LibraryActionTileCompat(
                 overflow = TextOverflow.Ellipsis
             )
         }
+    }
+    if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
+        com.winlator.cmod.ui.glass.GlassSurface(
+            modifier = modifier,
+            shape = RoundedCornerShape(13.dp),
+            strong = false,
+            simple = com.winlator.cmod.ui.glass.GlassPrefs.simple(),
+            tint = if (destructive) MaterialTheme.colorScheme.error.copy(alpha = .24f)
+            else Color.White.copy(alpha = .10f),
+            onClick = click
+        ) { row() }
+    } else {
+        Surface(
+            onClick = click,
+            modifier = modifier,
+            shape = RoundedCornerShape(13.dp),
+            color = if (destructive)
+                MaterialTheme.colorScheme.errorContainer.copy(alpha = .22f)
+            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .42f),
+            border = BorderStroke(
+                1.dp,
+                if (destructive) MaterialTheme.colorScheme.error.copy(alpha = .46f)
+                else MaterialTheme.colorScheme.outlineVariant.copy(alpha = .70f)
+            )
+        ) { row() }
     }
 }
 
