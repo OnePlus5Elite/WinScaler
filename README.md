@@ -20,7 +20,7 @@
 Based on [Winlator Ludashi 4.1](https://github.com/StevenMXZ/Winlator-Ludashi) by StevenMXZ,
 itself a fork of Winlator Bionic by Pipetto-crypto and the original Winlator by BrunoSX.
 
-Based on [YurNLator by YurNayt]() which in turn is a fork of Winlator Ludashi 4.1 by StevenMXZ and Winlator Bionic by Pipetto-crypto, and the original Winlator by BrunoSX.
+Based on [YurNLator by YurNayt](https://github.com/YurNayt/YurNLator) which in turn is a fork of Winlator Ludashi 4.1 by StevenMXZ and Winlator Bionic by Pipetto-crypto, and the original Winlator by BrunoSX.
 
 ## Features
 
