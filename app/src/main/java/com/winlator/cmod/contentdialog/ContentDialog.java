@@ -23,6 +23,7 @@ import com.winlator.cmod.R;
 import com.winlator.cmod.core.AppUtils;
 import com.winlator.cmod.core.Callback;
 import com.winlator.cmod.core.UnitUtils;
+import com.winlator.cmod.ui.glass.GlassPrefs;
 
 import java.util.ArrayList;
 
@@ -51,7 +52,9 @@ public class ContentDialog extends Dialog {
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         isDarkMode = sharedPreferences.getBoolean("dark_mode", true);
 
-        contentView.setBackgroundResource(isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background);
+        contentView.setBackgroundResource(GlassPrefs.isEnabled(context)
+                ? R.drawable.ui_glass_dialog
+                : (isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background));
 
         if (getWindow() != null) getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 

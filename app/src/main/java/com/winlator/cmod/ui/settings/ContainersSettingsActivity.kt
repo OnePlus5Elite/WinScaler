@@ -2,12 +2,12 @@ package com.winlator.cmod.ui.settings
 
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
+import com.winlator.cmod.contentdialog.ContentDialog
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.Toast
-import androidx.appcompat.app.AlertDialog as AppCompatAlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -166,17 +166,12 @@ class ContainersSettingsActivity : AppCompatActivity() {
     private fun removeContainer(id: Int) {
         val manager = ContainerManager(this)
         val container = manager.getContainerById(id) ?: return
-        AppCompatAlertDialog.Builder(this)
-            .setTitle(uiStr(R.string.l_cs_remove_container))
-            .setMessage(uiStr(R.string.l_cs_1_s_and_its_container_files, container.name))
-            .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(uiStr(R.string.l_ctr_remove)) { _, _ ->
-                manager.removeContainerAsync(container) {
-                    refresh()
-                    Toast.makeText(this, uiStr(R.string.l_cs_container_removed), Toast.LENGTH_SHORT).show()
-                }
+        ContentDialog.confirm(this, uiStr(R.string.l_cs_1_s_and_its_container_files, container.name)) {
+            manager.removeContainerAsync(container) {
+                refresh()
+                Toast.makeText(this, uiStr(R.string.l_cs_container_removed), Toast.LENGTH_SHORT).show()
             }
-            .show()
+        }
     }
 
     private fun runContainer(id: Int) {
