@@ -229,6 +229,7 @@ private fun GlassPalette(context: android.content.Context) {
         onCheckedChange = {
             glassEnabled = it
             com.winlator.cmod.ui.glass.GlassPrefs.setEnabled(context, it)
+            (context as? com.winlator.cmod.MainActivity)?.refreshGlassHeader()
         }
     )
     Spacer(Modifier.size(8.dp))

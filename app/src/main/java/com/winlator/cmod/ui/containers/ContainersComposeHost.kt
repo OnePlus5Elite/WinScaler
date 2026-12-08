@@ -88,11 +88,6 @@ class ContainersComposeHost(
             setContent {
                 WinZTheme {
                     val glassOn = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
-                    val activity = LocalContext.current as? MainActivity
-                    DisposableEffect(glassOn, activity) {
-                        activity?.setLibraryGlassHeader(glassOn)
-                        onDispose { activity?.setLibraryGlassHeader(false) }
-                    }
                     if (glassOn) {
                         com.winlator.cmod.ui.glass.GlassScene {
                             ContainersScreen(containers.value, callbacks)

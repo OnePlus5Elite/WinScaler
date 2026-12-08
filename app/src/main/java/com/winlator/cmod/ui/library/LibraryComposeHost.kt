@@ -122,10 +122,6 @@ object LibraryComposeHost {
             setContent {
                 WinZTheme {
                     val glassOn = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
-                    DisposableEffect(glassOn, activity) {
-                        activity?.setLibraryGlassHeader(glassOn)
-                        onDispose { activity?.setLibraryGlassHeader(false) }
-                    }
                     if (glassOn) {
                         com.winlator.cmod.ui.glass.GlassScene {
                             LibraryRootWithoutEmptyDescription(

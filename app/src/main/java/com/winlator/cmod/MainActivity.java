@@ -522,6 +522,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     @Override
     public void onConfigurationChanged(@NonNull android.content.res.Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        refreshGlassHeader();
         updateNavRail();
         View content = findViewById(R.id.MainWindowContent);
         if (content != null) ViewCompat.requestApplyInsets(content);
@@ -618,6 +619,24 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         }
     }
 
+    /** Recomputes the floating top bar from the screen now shown and the glass setting. */
+    public void refreshGlassHeader() {
+        updateGlassHeader(getSupportFragmentManager().findFragmentById(R.id.FLFragmentContainer));
+    }
+
+    /**
+     * The floating top bar belongs to the screens that keep the main toolbar (Library, Containers,
+     * Settings) in portrait with Liquid Glass. Decided here, after the tab swap, so a screen being
+     * disposed can't switch it back on for the screen that just replaced it.
+     */
+    private void updateGlassHeader(Fragment fragment) {
+        boolean landscape = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
+        boolean eligible = fragment instanceof ShortcutsFragment || fragment instanceof ContainersFragment
+                || fragment instanceof SettingsFragment;
+        boolean glass = com.winlator.cmod.ui.glass.GlassPrefs.INSTANCE.isEnabled(this);
+        setLibraryGlassHeader(glass && !landscape && eligible);
+    }
+
     public void setMainToolbarVisible(boolean visible) {
         // Stores and Benchmark have no top bar (their own title stands in for it). The tab left behind
         // hands the bar back when its screen is disposed, which can come after Stores hid it.
@@ -675,6 +694,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                     .setReorderingAllowed(true)
                     .replace(R.id.FLFragmentContainer, fragment)
                     .commitNow();
+            refreshGlassHeader();
             updateNavRail();
         };
         // First screen of the app, or no main area: no transition.
