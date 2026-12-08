@@ -44,16 +44,11 @@ enum class WinlatorThemeType(
     val displayName: String,
     val description: String
 ) {
-    WHITE("white", "White", "Bright surfaces with dark text"),
-    BLACK("black", "Black", "Balanced dark theme · Default"),
-    AMOLED("amoled", "AMOLED", "Pure black background for OLED displays"),
-    BLUE("blue", "Blue", "Dark interface with cool blue accents"),
-    RED("red", "Red", "Dark interface with warm red accents"),
-    PURPLE("purple", "Purple", "Dark interface with rich purple accents"),
-    GREEN("green", "Green", "Dark interface with soft green accents");
+    AMOLED("amoled", "AMOLED", "Pure black background for OLED displays");
 
     companion object {
-        fun fromId(id: String?): WinlatorThemeType = values().firstOrNull { it.id == id } ?: BLACK
+        /** WinScaler ships a single (AMOLED) look; every old or unknown id maps to it. */
+        fun fromId(id: String?): WinlatorThemeType = AMOLED
     }
 }
 
@@ -61,7 +56,7 @@ object WinlatorThemeManager {
     private const val PREF_KEY = "winlator_ui_theme"
     private const val PREF_ACCENT = "winlator_ui_accent"
     private const val PREF_TINT = "winlator_ui_tint"
-    private val currentState = mutableStateOf(WinlatorThemeType.BLACK)
+    private val currentState = mutableStateOf(WinlatorThemeType.AMOLED)
     /** Accent colour (ARGB) over the theme, 0 = the theme's own. */
     private val accentState = androidx.compose.runtime.mutableIntStateOf(0)
     /** Colour the whole interface is tinted with (ARGB), 0 = the theme's own. */
@@ -71,7 +66,11 @@ object WinlatorThemeManager {
     private fun ensureInitialized(context: Context) {
         if (initialized) return
         val prefs = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
-        currentState.value = WinlatorThemeType.fromId(prefs.getString(PREF_KEY, WinlatorThemeType.BLACK.id))
+        // Only AMOLED is kept: a theme saved by an older build (or an unknown id) is switched to it.
+        currentState.value = WinlatorThemeType.AMOLED
+        if (prefs.getString(PREF_KEY, null) != WinlatorThemeType.AMOLED.id) {
+            prefs.edit().putString(PREF_KEY, WinlatorThemeType.AMOLED.id).apply()
+        }
         accentState.intValue = prefs.getInt(PREF_ACCENT, 0)
         tintState.intValue = prefs.getInt(PREF_TINT, 0)
         initialized = true
@@ -120,18 +119,6 @@ object WinlatorThemeManager {
     }
 }
 
-private val BlackColors = darkColorScheme(
-    primary = Color(0xFFF4F4F6), onPrimary = Color(0xFF090A0D),
-    primaryContainer = Color(0xFF303138), onPrimaryContainer = Color(0xFFF7F7F8),
-    secondary = Color(0xFFC7C8CF), onSecondary = Color(0xFF111217),
-    secondaryContainer = Color(0xFF24252B), onSecondaryContainer = Color(0xFFE7E7EA),
-    background = Color(0xFF06070A), onBackground = Color(0xFFF5F5F7),
-    surface = Color(0xFF101116), onSurface = Color(0xFFF5F5F7),
-    surfaceVariant = Color(0xFF1C1D23), onSurfaceVariant = Color(0xFFA8A9B1),
-    outline = Color(0xFF41434D), outlineVariant = Color(0xFF2A2B32),
-    error = Color(0xFFFFB4AB), onError = Color(0xFF690005)
-)
-
 private val AmoledColors = darkColorScheme(
     primary = Color.White, onPrimary = Color.Black,
     primaryContainer = Color(0xFF191919), onPrimaryContainer = Color.White,
@@ -144,75 +131,15 @@ private val AmoledColors = darkColorScheme(
     error = Color(0xFFFFB4AB), onError = Color(0xFF690005)
 )
 
-private val WhiteColors = lightColorScheme(
-    primary = Color(0xFF23252B), onPrimary = Color.White,
-    primaryContainer = Color(0xFFE1E3E8), onPrimaryContainer = Color(0xFF17191E),
-    secondary = Color(0xFF555861), onSecondary = Color.White,
-    secondaryContainer = Color(0xFFE7E8EC), onSecondaryContainer = Color(0xFF26282E),
-    background = Color(0xFFF5F6F8), onBackground = Color(0xFF18191D),
-    surface = Color.White, onSurface = Color(0xFF18191D),
-    surfaceVariant = Color(0xFFE8E9ED), onSurfaceVariant = Color(0xFF60636B),
-    outline = Color(0xFF92959D), outlineVariant = Color(0xFFD1D3D8),
-    error = Color(0xFFBA1A1A), onError = Color.White
-)
-
-private val BlueColors = darkColorScheme(
-    primary = Color(0xFF82B8FF), onPrimary = Color(0xFF001B3A),
-    primaryContainer = Color(0xFF173A63), onPrimaryContainer = Color(0xFFD5E7FF),
-    secondary = Color(0xFFAFC9EA), onSecondary = Color(0xFF102033),
-    secondaryContainer = Color(0xFF17283D), onSecondaryContainer = Color(0xFFD3E5FF),
-    background = Color(0xFF050A12), onBackground = Color(0xFFF2F6FC),
-    surface = Color(0xFF0C1320), onSurface = Color(0xFFF2F6FC),
-    surfaceVariant = Color(0xFF121D2D), onSurfaceVariant = Color(0xFFA9B9CD),
-    outline = Color(0xFF45617F), outlineVariant = Color(0xFF25384F),
-    error = Color(0xFFFFB4AB), onError = Color(0xFF690005)
-)
-
-private val RedColors = darkColorScheme(
-    primary = Color(0xFFFF8A8F), onPrimary = Color(0xFF3C0006),
-    primaryContainer = Color(0xFF662128), onPrimaryContainer = Color(0xFFFFDADB),
-    secondary = Color(0xFFE7B7BA), onSecondary = Color(0xFF301416),
-    secondaryContainer = Color(0xFF432326), onSecondaryContainer = Color(0xFFFFDADB),
-    background = Color(0xFF0C0607), onBackground = Color(0xFFFFF2F2),
-    surface = Color(0xFF160B0D), onSurface = Color(0xFFFFF2F2),
-    surfaceVariant = Color(0xFF241214), onSurfaceVariant = Color(0xFFCDB0B2),
-    outline = Color(0xFF74454A), outlineVariant = Color(0xFF45292C),
-    error = Color(0xFFFFB4AB), onError = Color(0xFF690005)
-)
-
-private val PurpleColors = darkColorScheme(
-    primary = Color(0xFFD0BCFF), onPrimary = Color(0xFF381E72),
-    primaryContainer = Color(0xFF4F378B), onPrimaryContainer = Color(0xFFEADDFF),
-    secondary = Color(0xFFCCC2DC), onSecondary = Color(0xFF332D41),
-    secondaryContainer = Color(0xFF4A4458), onSecondaryContainer = Color(0xFFE8DEF8),
-    background = Color(0xFF0E0A13), onBackground = Color(0xFFE9E1EC),
-    surface = Color(0xFF17111E), onSurface = Color(0xFFE9E1EC),
-    surfaceVariant = Color(0xFF241C2D), onSurfaceVariant = Color(0xFFCCC2DC),
-    outline = Color(0xFF958DA0), outlineVariant = Color(0xFF494151),
-    error = Color(0xFFFFB4AB), onError = Color(0xFF690005)
-)
-
-private val GreenColors = darkColorScheme(
-    primary = Color(0xFF9DC9A8), onPrimary = Color(0xFF0B2414),
-    primaryContainer = Color(0xFF234430), onPrimaryContainer = Color(0xFFD3EBD9),
-    secondary = Color(0xFFB4CCB9), onSecondary = Color(0xFF15241A),
-    secondaryContainer = Color(0xFF1F3125), onSecondaryContainer = Color(0xFFD0E6D5),
-    background = Color(0xFF060B08), onBackground = Color(0xFFF0F5F1),
-    surface = Color(0xFF0D1510), onSurface = Color(0xFFF0F5F1),
-    surfaceVariant = Color(0xFF15201A), onSurfaceVariant = Color(0xFFAEC2B3),
-    outline = Color(0xFF4A6352), outlineVariant = Color(0xFF26362C),
-    error = Color(0xFFFFB4AB), onError = Color(0xFF690005)
-)
 
 /**
  * The theme's colours, tinted with the interface colour and then given the accent colour
  * (Settings > Appearance). With no accent of its own, the interface colour is the accent too.
  */
 internal fun winlatorColorScheme(theme: WinlatorThemeType): ColorScheme {
-    val light = theme == WinlatorThemeType.WHITE
     val tint = WinlatorThemeManager.tint
     val accent = WinlatorThemeManager.accent.takeIf { it != 0 } ?: tint
-    return baseColorScheme(theme).withTint(tint, light, theme == WinlatorThemeType.AMOLED).withAccent(accent, light)
+    return baseColorScheme(theme).withTint(tint, false, true).withAccent(accent, false)
 }
 
 /** Interface colour swatches (the accent swatches without the neutral white). */
@@ -275,15 +202,7 @@ private fun ColorScheme.withAccent(argb: Int, light: Boolean): ColorScheme {
     )
 }
 
-private fun baseColorScheme(theme: WinlatorThemeType): ColorScheme = when (theme) {
-    WinlatorThemeType.WHITE -> WhiteColors
-    WinlatorThemeType.BLACK -> BlackColors
-    WinlatorThemeType.AMOLED -> AmoledColors
-    WinlatorThemeType.BLUE -> BlueColors
-    WinlatorThemeType.RED -> RedColors
-    WinlatorThemeType.PURPLE -> PurpleColors
-    WinlatorThemeType.GREEN -> GreenColors
-}
+private fun baseColorScheme(theme: WinlatorThemeType): ColorScheme = AmoledColors
 
 private val WinlatorTypography = Typography(
     displaySmall = TextStyle(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 38.sp, lineHeight = 44.sp, letterSpacing = (-0.6).sp),
@@ -340,9 +259,8 @@ private fun ApplySystemBarAppearance(theme: WinlatorThemeType) {
     val window = (LocalView.current.parent as? DialogWindowProvider)?.window ?: activity.window
     DisposableEffect(window, theme) {
         val controller = WindowCompat.getInsetsController(window, window.decorView)
-        val light = theme == WinlatorThemeType.WHITE
-        controller.isAppearanceLightStatusBars = light
-        controller.isAppearanceLightNavigationBars = light
+        controller.isAppearanceLightStatusBars = false
+        controller.isAppearanceLightNavigationBars = false
         onDispose { }
     }
 }

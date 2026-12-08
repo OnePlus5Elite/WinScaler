@@ -151,7 +151,7 @@ private enum class Section(val titleRes: Int, val icon: ImageVector) {
 @Composable
 private fun QuickMenu(bridge: QuickMenuBridge, opened: Int) {
     val context = LocalContext.current
-    val theme = WinlatorThemeManager.currentTheme(context).let { if (it == WinlatorThemeType.WHITE) WinlatorThemeType.BLACK else it }
+    val theme = WinlatorThemeManager.currentTheme(context)
     MaterialTheme(colorScheme = winlatorColorScheme(theme)) {
         var section by remember { mutableStateOf(Section.HUD) }
         var paused by remember(opened) { mutableStateOf(bridge.isPaused()) }

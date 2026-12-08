@@ -146,10 +146,8 @@ private fun rememberCoreGroups(size: Int): Map<CoreClass, List<Int>> = remember(
 private fun CpuTile(index: Int, selected: List<Boolean>, onChange: (List<Boolean>) -> Unit) {
     val checked = selected[index]
     val colors = MaterialTheme.colorScheme
-    val defaultLightAccent = WinlatorThemeManager.currentTheme() == WinlatorThemeType.WHITE &&
-        WinlatorThemeManager.accent == 0 && WinlatorThemeManager.tint == 0
-    val activeBackground = if (defaultLightAccent) Color.Black else colors.primary
-    val activeForeground = if (defaultLightAccent) Color.White else colors.onPrimary
+    val activeBackground = colors.primary
+    val activeForeground = colors.onPrimary
     Surface(
         onClick = {
             val next = selected.toMutableList().apply { this[index] = !checked }

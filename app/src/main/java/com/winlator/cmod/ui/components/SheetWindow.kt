@@ -54,8 +54,8 @@ internal fun ComponentDialog.showEdgeToEdge(transparentBackground: Boolean = fal
     dialogWindow.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
     AppWindowMode.applyEdgeToEdge(dialogWindow)
     WindowCompat.getInsetsController(dialogWindow, dialogWindow.decorView).apply {
-        isAppearanceLightStatusBars = theme == WinlatorThemeType.WHITE
-        isAppearanceLightNavigationBars = theme == WinlatorThemeType.WHITE
+        isAppearanceLightStatusBars = false
+        isAppearanceLightNavigationBars = false
     }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         dialogWindow.attributes = dialogWindow.attributes.apply { fitInsetsTypes = 0 }

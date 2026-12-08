@@ -257,15 +257,8 @@ private fun GlassToggleRow(
  * and looked alike, worst on the white theme) but a clear colour for each, so they tell apart at a
  * glance: white, charcoal, pure black, and a strong blue / red / purple / green.
  */
-private fun themeBadge(theme: WinlatorThemeType): ThemePreviewColors = when (theme) {
-    WinlatorThemeType.WHITE -> ThemePreviewColors(Color(0xFFFFFFFF), Color(0xFFE3E5EA), Color(0xFF25272D), Color(0xFFB9BBC2))
-    WinlatorThemeType.BLACK -> ThemePreviewColors(Color(0xFF24262C), Color(0xFF3A3D45), Color(0xFFF2F2F4), Color(0xFF4A4D57))
-    WinlatorThemeType.AMOLED -> ThemePreviewColors(Color(0xFF000000), Color(0xFF1C1C1C), Color(0xFFFFFFFF), Color(0xFF3A3A3A))
-    WinlatorThemeType.BLUE -> ThemePreviewColors(Color(0xFF153F86), Color(0xFF2B5CAE), Color(0xFFB8D4FF), Color(0xFF0F2F66))
-    WinlatorThemeType.RED -> ThemePreviewColors(Color(0xFF85202A), Color(0xFFA83A43), Color(0xFFFFC2C6), Color(0xFF60161D))
-    WinlatorThemeType.PURPLE -> ThemePreviewColors(Color(0xFF4A2A8C), Color(0xFF6845AC), Color(0xFFDCC9FF), Color(0xFF351E66))
-    WinlatorThemeType.GREEN -> ThemePreviewColors(Color(0xFF175A38), Color(0xFF2E7A52), Color(0xFFB8E6C8), Color(0xFF104028))
-}
+private fun themeBadge(theme: WinlatorThemeType): ThemePreviewColors =
+    ThemePreviewColors(Color(0xFF000000), Color(0xFF1C1C1C), Color(0xFFFFFFFF), Color(0xFF3A3A3A))
 
 internal data class ThemePreviewColors(
     val background: Color,
@@ -274,36 +267,11 @@ internal data class ThemePreviewColors(
     val outline: Color
 )
 
-internal fun winlatorThemePreview(theme: WinlatorThemeType): ThemePreviewColors = when (theme) {
-    WinlatorThemeType.WHITE -> ThemePreviewColors(
-        background = Color(0xFFF5F6F8), surface = Color.White,
-        accent = Color(0xFF25272D), outline = Color(0xFFB9BBC2)
-    )
-    WinlatorThemeType.BLACK -> ThemePreviewColors(
-        background = Color(0xFF06070A), surface = Color(0xFF17181E),
-        accent = Color(0xFFF2F2F4), outline = Color(0xFF41434D)
-    )
-    WinlatorThemeType.AMOLED -> ThemePreviewColors(
+internal fun winlatorThemePreview(theme: WinlatorThemeType): ThemePreviewColors =
+    ThemePreviewColors(
         background = Color.Black, surface = Color(0xFF080808),
         accent = Color.White, outline = Color(0xFF2A2A2A)
     )
-    WinlatorThemeType.BLUE -> ThemePreviewColors(
-        background = Color(0xFF050A12), surface = Color(0xFF101B2B),
-        accent = Color(0xFF82B8FF), outline = Color(0xFF355174)
-    )
-    WinlatorThemeType.RED -> ThemePreviewColors(
-        background = Color(0xFF0C0607), surface = Color(0xFF211113),
-        accent = Color(0xFFFF8A8F), outline = Color(0xFF6E353A)
-    )
-    WinlatorThemeType.PURPLE -> ThemePreviewColors(
-        background = Color(0xFF0E0A13), surface = Color(0xFF241C2D),
-        accent = Color(0xFFD0BCFF), outline = Color(0xFF675A78)
-    )
-    WinlatorThemeType.GREEN -> ThemePreviewColors(
-        background = Color(0xFF060B08), surface = Color(0xFF15201A),
-        accent = Color(0xFF9DC9A8), outline = Color(0xFF4A6352)
-    )
-}
 
 /** Interface colour: tints backgrounds, cards and outlines of the whole app. */
 @Composable
@@ -325,7 +293,7 @@ private fun TintPalette(theme: WinlatorThemeType) {
 @Composable
 private fun AccentPalette(theme: WinlatorThemeType) {
     val context = LocalContext.current
-    val light = theme == WinlatorThemeType.WHITE
+    val light = false
     val tint = WinlatorThemeManager.tint
     Text(uiStr(R.string.l_thm_accent), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
     Text(uiStr(R.string.l_thm_accent_hint), style = MaterialTheme.typography.bodySmall,
