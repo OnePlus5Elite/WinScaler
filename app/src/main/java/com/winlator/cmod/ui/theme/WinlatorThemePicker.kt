@@ -166,21 +166,46 @@ fun WinlatorThemePreferenceCard(modifier: Modifier = Modifier) {
             ) {
                 Text(uiStr(R.string.l_thm_appearance), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
                 Text(
-                    uiStr(R.string.l_thm_choose_the_winscaler_theme_changes_are),
+                    L10nDict.t(current.description),
                     modifier = Modifier.padding(top = 4.dp, bottom = 14.dp),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Spacer(Modifier.size(12.dp))
-                WinlatorThemeChoices(
-                    selected = current,
-                    onSelected = { WinlatorThemeManager.setTheme(context, it) }
-                )
+                WinlatorThemeSummary(current)
                 Spacer(Modifier.size(16.dp))
                 AccentPalette(current)
                 Spacer(Modifier.size(16.dp))
                 GlassPalette(context)
+            }
+        }
+    }
+}
+
+/** The single, fixed look of WinScaler: shown without any choice. */
+@Composable
+private fun WinlatorThemeSummary(theme: WinlatorThemeType) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ThemePreview(themeBadge(theme))
+            Spacer(Modifier.width(13.dp))
+            Column(Modifier.weight(1f)) {
+                Text(L10nDict.t(theme.displayName), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    L10nDict.t(theme.description),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
