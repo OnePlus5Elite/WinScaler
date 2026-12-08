@@ -129,40 +129,40 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <com.google.android.material.button.MaterialButton
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/BTOptiDownload"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@drawable/ui_glass_button"
+                    android:drawableStart="@drawable/ic_download"
+                    android:drawablePadding="10dp"
+                    android:drawableTint="@color/ui_text_primary"
+                    android:gravity="start|center_vertical"
                     android:minHeight="52dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:stateListAnimator="@null"
                     android:text="@string/l_os_download"
                     android:textAllCaps="false"
-                    android:textColor="@color/ui_text_primary"
-                    app:backgroundTint="@color/ui_glass_plate_strong"
-                    app:cornerRadius="12dp"
-                    app:icon="@drawable/ic_download"
-                    app:iconGravity="textStart"
-                    app:iconPadding="10dp"
-                    app:iconTint="@color/ui_text_primary"
-                    app:strokeColor="@color/ui_glass_stroke"
-                    app:strokeWidth="1dp" />
+                    android:textColor="@color/ui_text_primary" />
 
-                <com.google.android.material.button.MaterialButton
+                <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/BTPickOptiPackage"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
+                    android:background="@drawable/ui_glass_row"
+                    android:drawableStart="@drawable/ic_folder_open"
+                    android:drawablePadding="10dp"
+                    android:drawableTint="@color/ui_text_primary"
+                    android:gravity="start|center_vertical"
                     android:minHeight="52dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:stateListAnimator="@null"
                     android:text="@string/l_os_pick_package"
                     android:textAllCaps="false"
-                    android:textColor="@color/ui_text_primary"
-                    app:backgroundTint="@color/ui_glass_plate"
-                    app:cornerRadius="12dp"
-                    app:icon="@drawable/ic_folder_open"
-                    app:iconGravity="textStart"
-                    app:iconPadding="10dp"
-                    app:iconTint="@color/ui_text_primary"
-                    app:strokeColor="@color/ui_glass_stroke"
-                    app:strokeWidth="1dp" />
+                    android:textColor="@color/ui_text_primary" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
