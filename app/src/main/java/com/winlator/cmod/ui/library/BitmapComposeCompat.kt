@@ -208,7 +208,7 @@ internal fun LibraryRoot(
             LibraryItemsArea(items, visible, grid, query, filter, cb)
         } else if (glassHeader) {
             Box(Modifier.fillMaxSize()) {
-                LibraryItemsArea(items, visible, grid, query, filter, cb, contentTop = 118.dp)
+                LibraryItemsArea(items, visible, grid, query, filter, cb, contentTop = 118.dp, contentSide = 16.dp)
                 Row(
                     Modifier.fillMaxWidth()
                         .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = .46f), Color.Black.copy(alpha = .18f), Color.Transparent)))
@@ -243,7 +243,8 @@ private fun LibraryItemsArea(
     query: String,
     filter: LibraryFilter,
     cb: LibraryCallbacks,
-    contentTop: androidx.compose.ui.unit.Dp = 0.dp
+    contentTop: androidx.compose.ui.unit.Dp = 0.dp,
+    contentSide: androidx.compose.ui.unit.Dp = 0.dp
 ) {
     val landscape = LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
     if (visible.isEmpty()) {
@@ -289,7 +290,7 @@ private fun LibraryItemsArea(
             columns = GridCells.Adaptive(if (grid) 172.dp else 360.dp),
             state = gridState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = contentTop, bottom = 112.dp + bottomNavigationContentInset()),
+            contentPadding = PaddingValues(start = contentSide, end = contentSide, top = contentTop, bottom = 112.dp + bottomNavigationContentInset()),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {

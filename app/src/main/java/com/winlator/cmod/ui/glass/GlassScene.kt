@@ -3,6 +3,8 @@ package com.winlator.cmod.ui.glass
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -40,8 +42,24 @@ fun GlassScene(
             .onGloballyPositioned { state.rootOffset = it.positionInRoot() }
     ) {
         GlassBackground(Modifier.fillMaxSize(), cover = cover, accent = accent)
-        CompositionLocalProvider(LocalGlassScene provides state) {
-            content()
+        val base = MaterialTheme.colorScheme
+        val glassColors = base.copy(
+            background = Color(0xFF06070A), onBackground = Color(0xFFF5F5F7),
+            surface = Color(0xFF101116), onSurface = Color(0xFFF5F5F7),
+            surfaceVariant = Color(0xFF1C1D23), onSurfaceVariant = Color(0xFFA8A9B1),
+            outline = Color(0xFF41434D), outlineVariant = Color(0xFF2A2B32),
+            surfaceContainerLowest = Color(0xFF08090C), surfaceContainerLow = Color(0xFF0C0E13),
+            surfaceContainer = Color(0xFF111318), surfaceContainerHigh = Color(0xFF171A20),
+            surfaceContainerHighest = Color(0xFF1D2027),
+            inverseSurface = Color(0xFFE6E7EA), inverseOnSurface = Color(0xFF1A1B1F)
+        )
+        MaterialTheme(colorScheme = glassColors, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
+            CompositionLocalProvider(
+                LocalContentColor provides glassColors.onBackground,
+                LocalGlassScene provides state
+            ) {
+                content()
+            }
         }
     }
 }

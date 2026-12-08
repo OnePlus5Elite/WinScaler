@@ -529,6 +529,44 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         if (bottomNavigation != null) bottomNavigation.setVisibility(visible && !landscape ? View.VISIBLE : View.GONE);
     }
 
+    /** Whether the library has lifted the top bar into the glass overlay. */
+    public boolean isLibraryGlassHeader() {
+        return libraryGlassHeader;
+    }
+
+    private void tintToolbar(androidx.appcompat.widget.Toolbar toolbar, int color) {
+        android.graphics.drawable.Drawable nav = toolbar.getNavigationIcon();
+        if (nav != null) {
+            nav = nav.mutate();
+            nav.setTint(color);
+            toolbar.setNavigationIcon(nav);
+        }
+        if (toolbar.getMenu() == null) return;
+        for (int i = 0; i < toolbar.getMenu().size(); i++) {
+            android.graphics.drawable.Drawable icon = toolbar.getMenu().getItem(i).getIcon();
+            if (icon == null) continue;
+            icon = icon.mutate();
+            icon.setTint(color);
+        }
+    }
+
+    private void applyGlassToolbarChrome() {
+        if (!(mainToolbar instanceof androidx.appcompat.widget.Toolbar)) return;
+        androidx.appcompat.widget.Toolbar toolbar = (androidx.appcompat.widget.Toolbar) mainToolbar;
+        toolbar.setBackgroundResource(R.drawable.ui_glass_header);
+        toolbar.setTitleTextColor(android.graphics.Color.WHITE);
+        tintToolbar(toolbar, android.graphics.Color.WHITE);
+    }
+
+    private void applyThemedToolbarChrome() {
+        if (!(mainToolbar instanceof androidx.appcompat.widget.Toolbar)) return;
+        androidx.appcompat.widget.Toolbar toolbar = (androidx.appcompat.widget.Toolbar) mainToolbar;
+        toolbar.setBackgroundColor(com.winlator.cmod.ui.theme.WinlatorLegacyTheme.surface(this));
+        int onSurface = com.winlator.cmod.ui.theme.ThemeColors.onSurface(this);
+        toolbar.setTitleTextColor(onSurface);
+        tintToolbar(toolbar, onSurface);
+    }
+
     /** Tabs whose page starts with its own big title: no top bar over them (portrait). */
     private static boolean hasOwnTitle(Fragment f) {
         return f instanceof com.winlator.cmod.store.StoresFragment || f instanceof com.winlator.cmod.bench.BenchFragment
@@ -545,6 +583,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         if (enabled && !landscape) {
             if (libraryGlassHeader) {
                 mainToolbar.setVisibility(View.VISIBLE);
+                applyGlassToolbarChrome();
                 return;
             }
             android.view.ViewGroup parent = (android.view.ViewGroup) mainToolbar.getParent();
@@ -561,8 +600,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             android.widget.FrameLayout.LayoutParams params = new android.widget.FrameLayout.LayoutParams(
                     android.view.ViewGroup.LayoutParams.MATCH_PARENT, height);
             params.gravity = android.view.Gravity.TOP;
-            mainToolbar.setBackgroundResource(R.drawable.ui_glass_header);
             area.addView(mainToolbar, params);
+            applyGlassToolbarChrome();
             libraryGlassHeader = true;
         } else if (libraryGlassHeader) {
             android.view.ViewGroup area = (android.view.ViewGroup) mainToolbar.getParent();
@@ -571,6 +610,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             if (libraryToolbarParent != null && libraryToolbarParams != null) {
                 libraryToolbarParent.addView(mainToolbar, Math.min(libraryToolbarIndex, libraryToolbarParent.getChildCount()), libraryToolbarParams);
             }
+            applyThemedToolbarChrome();
             libraryGlassHeader = false;
         }
     }

@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.dimensionResource
@@ -87,7 +88,7 @@ object LandscapeNavRail {
         val shape = RoundedCornerShape(28.dp)
         Box(
             Modifier.fillMaxHeight().width(dimensionResource(R.dimen.landscape_navigation_width))
-                .background(if (onArtwork) Color.Transparent else colors.background)
+                .background(if (glass || onArtwork) Color.Transparent else colors.background)
                 .padding(horizontal = 6.dp, vertical = 10.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -95,15 +96,24 @@ object LandscapeNavRail {
                 Column(
                     Modifier.fillMaxWidth()
                         .then(if (glass) Modifier else Modifier.border(NavigationOutlineWidth, outline, shape).clip(shape))
-                        .background(if (onArtwork) Color.Black.copy(alpha = if (glass) .22f else .50f) else Color.Transparent)
+                        .background(
+                            when {
+                                glass -> Color.Black.copy(alpha = .34f)
+                                onArtwork -> Color.Black.copy(alpha = .50f)
+                                else -> Color.Transparent
+                            }
+                        )
                         .verticalScroll(rememberScrollState()).padding(horizontal = 4.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     for (tab in tabs) {
                         val on = selected.intValue == tab.id
-                        val accent = if (onArtwork) Color.White else colors.primary
-                        val color = if (on) accent else if (onArtwork) Color.White.copy(alpha = .78f) else colors.onSurfaceVariant
+                        val glassActive = if (colors.primary.luminance() < .35f) Color.White else colors.primary
+                        val accent = if (glass) glassActive else if (onArtwork) Color.White else colors.primary
+                        val color = if (on) accent
+                            else if (glass || onArtwork) Color.White.copy(alpha = .78f)
+                            else colors.onSurfaceVariant
                         val morph by animateFloatAsState(
                             targetValue = if (on) 1f else .84f,
                             animationSpec = spring(dampingRatio = .55f, stiffness = Spring.StiffnessMediumLow),
@@ -151,7 +161,7 @@ object LandscapeNavRail {
                     enabled = true,
                     simple = GlassPrefs.simple(),
                     strong = true,
-                    tint = if (onArtwork) Color.Black.copy(alpha = .30f) else Color.White
+                    tint = if (glass || onArtwork) Color.Black.copy(alpha = .30f) else Color.White
                 ) { tabsContent() }
             } else {
                 tabsContent()

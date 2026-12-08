@@ -221,6 +221,6 @@ fun GlassSurface(
                 )
         )
 
-        Box(Modifier.matchParentSize()) { content() }
+        content()
     }
 }

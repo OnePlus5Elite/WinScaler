@@ -32,7 +32,7 @@
             android:layout_marginBottom="8dp"
             android:text="@string/l_os_title"
             android:textAllCaps="true"
-            android:textColor="?android:attr/textColorSecondary"
+            android:textColor="@color/ui_text_muted"
             android:textSize="10sp"
             android:textStyle="bold"
             android:letterSpacing="0.1" />
@@ -69,7 +69,7 @@
                             android:layout_height="22dp"
                             android:layout_gravity="center"
                             android:src="@drawable/ic_optiscaler"
-                            android:tint="?android:attr/textColorPrimary" />
+                            android:tint="@color/ui_text_primary" />
                     </FrameLayout>
 
                     <LinearLayout
@@ -83,7 +83,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/l_os_title"
-                            android:textColor="?android:attr/textColorPrimary"
+                            android:textColor="@color/ui_text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold" />
 
@@ -92,7 +92,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="3dp"
                             android:text="@string/l_os_download_desc"
-                            android:textColor="?android:attr/textColorSecondary"
+                            android:textColor="@color/ui_text_muted"
                             android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -107,7 +107,7 @@
             android:layout_marginBottom="8dp"
             android:text="@string/l_os_section_install"
             android:textAllCaps="true"
-            android:textColor="?android:attr/textColorSecondary"
+            android:textColor="@color/ui_text_muted"
             android:textSize="10sp"
             android:textStyle="bold"
             android:letterSpacing="0.1" />
@@ -135,13 +135,13 @@
                     android:minHeight="52dp"
                     android:text="@string/l_os_download"
                     android:textAllCaps="false"
-                    android:textColor="?android:attr/textColorPrimary"
+                    android:textColor="@color/ui_text_primary"
                     app:backgroundTint="@color/ui_surface_alt"
                     app:cornerRadius="12dp"
                     app:icon="@drawable/ic_download"
                     app:iconGravity="textStart"
                     app:iconPadding="10dp"
-                    app:iconTint="?android:attr/textColorPrimary"
+                    app:iconTint="@color/ui_text_primary"
                     app:strokeColor="@color/ui_stroke"
                     app:strokeWidth="1dp" />
 
@@ -153,13 +153,13 @@
                     android:minHeight="52dp"
                     android:text="@string/l_os_pick_package"
                     android:textAllCaps="false"
-                    android:textColor="?android:attr/textColorPrimary"
+                    android:textColor="@color/ui_text_primary"
                     app:backgroundTint="@color/ui_surface"
                     app:cornerRadius="12dp"
                     app:icon="@drawable/ic_folder_open"
                     app:iconGravity="textStart"
                     app:iconPadding="10dp"
-                    app:iconTint="?android:attr/textColorPrimary"
+                    app:iconTint="@color/ui_text_primary"
                     app:strokeColor="@color/ui_stroke"
                     app:strokeWidth="1dp" />
 
@@ -176,7 +176,7 @@
                         android:layout_width="18dp"
                         android:layout_height="18dp"
                         android:src="@drawable/ic_fm_archive"
-                        android:tint="?android:attr/textColorSecondary" />
+                        android:tint="@color/ui_text_muted" />
 
                     <TextView
                         android:id="@+id/TVOptiPackage"
@@ -185,7 +185,7 @@
                         android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:text="@string/l_os_no_package"
-                        android:textColor="?android:attr/textColorSecondary"
+                        android:textColor="@color/ui_text_muted"
                         android:textSize="13sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -199,7 +199,7 @@
             android:layout_marginBottom="8dp"
             android:text="@string/l_os_howto_title"
             android:textAllCaps="true"
-            android:textColor="?android:attr/textColorSecondary"
+            android:textColor="@color/ui_text_muted"
             android:textSize="10sp"
             android:textStyle="bold"
             android:letterSpacing="0.1" />
@@ -230,14 +230,14 @@
                         android:layout_width="20dp"
                         android:layout_height="20dp"
                         android:src="@drawable/icon_info"
-                        android:tint="?android:attr/textColorPrimary" />
+                        android:tint="@color/ui_text_primary" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
                         android:text="@string/l_os_howto_title"
-                        android:textColor="?android:attr/textColorPrimary"
+                        android:textColor="@color/ui_text_primary"
                         android:textSize="15sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -248,7 +248,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:lineSpacingExtra="5dp"
-                    android:textColor="?android:attr/textColorSecondary"
+                    android:textColor="@color/ui_text_muted"
                     android:textSize="13sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

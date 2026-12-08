@@ -25,6 +25,7 @@ import androidx.core.view.ViewCompat
 import androidx.compose.ui.unit.dp
 import androidx.preference.PreferenceManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.winlator.cmod.ui.glass.GlassPrefs
 import com.winlator.cmod.ContainersFragment
 import com.winlator.cmod.FileManagerFragment
 import com.winlator.cmod.InputControlsFragment
@@ -123,10 +124,13 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     }
 
     private fun refreshPalette() {
-        val primary = WinlatorLegacyTheme.primary(context)
+        val rawPrimary = WinlatorLegacyTheme.primary(context)
+        val glass = GlassPrefs.isEnabled(context)
+        val primary = if (glass && ColorUtils.calculateLuminance(rawPrimary) < 0.35)
+            0xFFFFFFFF.toInt() else rawPrimary
         val density = resources.displayMetrics.density
         val checked = intArrayOf(android.R.attr.state_checked)
-        val inactiveColor = WinlatorLegacyTheme.onSurfaceVariant(context)
+        val inactiveColor = if (glass) 0xCCFFFFFF.toInt() else WinlatorLegacyTheme.onSurfaceVariant(context)
         itemIconTintList = ColorStateList(
             arrayOf(checked, intArrayOf()),
             intArrayOf(primary, inactiveColor)
@@ -134,11 +138,17 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         itemTextColor = ColorStateList.valueOf(inactiveColor)
         panelBackground.cornerRadius = NavigationOutlineRadius.value * density
         val background = WinlatorLegacyTheme.background(context)
-        val light = ColorUtils.calculateLuminance(background) > 0.55
-        val topFill = if (light) ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 176)
-            else ColorUtils.setAlphaComponent(background, 198)
-        val bottomFill = if (light) ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 132)
-            else ColorUtils.setAlphaComponent(background, 226)
+        val light = !glass && ColorUtils.calculateLuminance(background) > 0.55
+        val topFill = when {
+            glass -> ColorUtils.setAlphaComponent(0xFF0B0D12.toInt(), 190)
+            light -> ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 176)
+            else -> ColorUtils.setAlphaComponent(background, 198)
+        }
+        val bottomFill = when {
+            glass -> ColorUtils.setAlphaComponent(0xFF07080C.toInt(), 220)
+            light -> ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 132)
+            else -> ColorUtils.setAlphaComponent(background, 226)
+        }
         panelBackground.colors = intArrayOf(topFill, bottomFill)
         panelBackground.setStroke(
             Math.max(1, (NavigationOutlineWidth.value * density).toInt()),
@@ -152,7 +162,8 @@ class WinZBottomNavigationView @JvmOverloads constructor(
             if (light) 0xFF111111.toInt() else 0xFFFFFFFF.toInt(), 70
         )
         capsuleHighlightPaint.color = ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 150)
-        outlinePaint.color = accentOutlineColor(WinlatorLegacyTheme.outlineVariant(context), primary)
+        outlinePaint.color = if (glass) ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 46)
+            else accentOutlineColor(WinlatorLegacyTheme.outlineVariant(context), primary)
         invalidate()
     }
 
@@ -200,8 +211,11 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         val top = y - halfHeight
         val right = x + halfWidth
         val bottom = y + halfHeight
-        val primary = WinlatorLegacyTheme.primary(context)
-        val light = ColorUtils.calculateLuminance(WinlatorLegacyTheme.background(context)) > 0.55
+        val rawPrimary = WinlatorLegacyTheme.primary(context)
+        val glass = GlassPrefs.isEnabled(context)
+        val primary = if (glass && ColorUtils.calculateLuminance(rawPrimary) < 0.35)
+            0xFFFFFFFF.toInt() else rawPrimary
+        val light = !glass && ColorUtils.calculateLuminance(WinlatorLegacyTheme.background(context)) > 0.55
         val lightRim = if (light) 0xFF111111.toInt() else 0xFFFFFFFF.toInt()
 
         capsuleFillPaint.shader = LinearGradient(

@@ -36,6 +36,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.preference.PreferenceManager
 import com.google.android.material.navigation.NavigationView
+import com.winlator.cmod.MainActivity
 import com.winlator.cmod.R
 
 enum class WinlatorThemeType(
@@ -365,12 +366,24 @@ private fun ApplyLegacyChrome(colors: ColorScheme) {
             host.findViewById<View>(R.id.FLFragmentContainer)?.setBackgroundColor(background)
 
             val toolbar = host.findViewById<Toolbar>(R.id.Toolbar)
-            toolbar?.setBackgroundColor(surface)
-            toolbar?.setTitleTextColor(onSurface)
-            toolbar?.navigationIcon = toolbar?.navigationIcon?.mutate()?.apply { setTint(onSurface) }
-            toolbar?.menu?.let { menu ->
-                for (i in 0 until menu.size()) {
-                    menu.getItem(i).icon?.mutate()?.setTint(onSurface)
+            val glassHeader = host is MainActivity && host.isLibraryGlassHeader
+            if (glassHeader) {
+                toolbar?.setBackgroundResource(R.drawable.ui_glass_header)
+                toolbar?.setTitleTextColor(android.graphics.Color.WHITE)
+                toolbar?.navigationIcon = toolbar?.navigationIcon?.mutate()?.apply { setTint(android.graphics.Color.WHITE) }
+                toolbar?.menu?.let { menu ->
+                    for (i in 0 until menu.size()) {
+                        menu.getItem(i).icon?.mutate()?.setTint(android.graphics.Color.WHITE)
+                    }
+                }
+            } else {
+                toolbar?.setBackgroundColor(surface)
+                toolbar?.setTitleTextColor(onSurface)
+                toolbar?.navigationIcon = toolbar?.navigationIcon?.mutate()?.apply { setTint(onSurface) }
+                toolbar?.menu?.let { menu ->
+                    for (i in 0 until menu.size()) {
+                        menu.getItem(i).icon?.mutate()?.setTint(onSurface)
+                    }
                 }
             }
 
