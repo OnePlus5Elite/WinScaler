@@ -5,7 +5,7 @@ import com.winlator.cmod.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.AlertDialog
+import com.winlator.cmod.ui.glass.GlassDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -29,7 +29,7 @@ fun AddDriverSourceDialog(onDismiss: () -> Unit, onAdded: (String) -> Unit = {})
     var link by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
 
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         title = { Text(uiStr(R.string.l_ds_add_driver_author)) },
         text = {
@@ -74,7 +74,7 @@ fun AddDriverSourceDialog(onDismiss: () -> Unit, onAdded: (String) -> Unit = {})
 @Composable
 fun RemoveDriverSourceDialog(source: DriverSource, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         title = { Text(uiStr(R.string.l_ds_remove_1_s, source.name)) },
         text = { Text(uiStr(R.string.l_ds_its_drivers_disappear_from_downloads_drivers)) },

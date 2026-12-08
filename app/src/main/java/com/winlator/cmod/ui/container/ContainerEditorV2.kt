@@ -60,7 +60,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
-import androidx.compose.material3.AlertDialog
+import com.winlator.cmod.ui.glass.GlassDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
@@ -706,7 +706,7 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
         val familyChange = runCatching {
             WineInfo.fromIdentifier(context, contents, from).isArm64EC != WineInfo.fromIdentifier(context, contents, target).isArm64EC
         }.getOrDefault(false)
-        AlertDialog(
+        GlassDialog(
             onDismissRequest = { },
             title = { Text(uiStr(R.string.l_ed_switch_to_1_s, labelOf(target))) },
             text = {
@@ -1305,7 +1305,7 @@ private fun ContainerVulkanExtensionsV2(
         val selected = remember(blacklisted, open, extensions) {
             mutableStateListOf<String>().apply { addAll(extensions.filter { it !in disabled }) }
         }
-        AlertDialog(
+        GlassDialog(
             onDismissRequest = { open = false },
             confirmButton = {
                 TextButton(onClick = {

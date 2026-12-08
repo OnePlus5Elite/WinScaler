@@ -35,7 +35,7 @@ import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material3.AlertDialog
+import com.winlator.cmod.ui.glass.GlassDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -340,10 +340,10 @@ private fun PresetSheet(
     }
 
     help?.let { text ->
-        AlertDialog(onDismissRequest = { help = null }, confirmButton = { TextButton(onClick = { help = null }) { Text("OK") } }, text = { Text(text) })
+        GlassDialog(onDismissRequest = { help = null }, confirmButton = { TextButton(onClick = { help = null }) { Text("OK") } }, text = { Text(text) })
     }
     if (confirmDelete && preset != null) {
-        AlertDialog(
+        GlassDialog(
             onDismissRequest = { confirmDelete = false },
             title = { Text(uiStr(R.string.l_pre_delete_1_s, displayName(preset, slotName))) },
             text = { Text(uiStr(R.string.l_pre_containers_and_games_using_it_switch)) },

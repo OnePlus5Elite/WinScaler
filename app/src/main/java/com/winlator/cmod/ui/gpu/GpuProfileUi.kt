@@ -23,7 +23,7 @@ import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.DeveloperBoard
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material3.AlertDialog
+import com.winlator.cmod.ui.glass.GlassDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -97,7 +97,7 @@ fun GpuProfileOptions(
     }
 
     pendingMismatch?.let { profile ->
-        AlertDialog(
+        GlassDialog(
             onDismissRequest = { pendingMismatch = null },
             icon = { Icon(Icons.Outlined.WarningAmber, null, tint = MaterialTheme.colorScheme.error) },
             title = { Text(uiStr(R.string.l_gpu_use_the_1_s_profile, L10nDict.t(profile.title))) },
@@ -194,7 +194,7 @@ fun GpuProfilePreferenceCard(modifier: Modifier = Modifier) {
     }
 
     if (open) {
-        AlertDialog(
+        GlassDialog(
             onDismissRequest = { open = false },
             title = { Text(uiStr(R.string.l_gpu_gpu_profile)) },
             text = {

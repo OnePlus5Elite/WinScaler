@@ -31,7 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.HelpOutline
-import androidx.compose.material3.AlertDialog
+import com.winlator.cmod.ui.glass.GlassDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -249,7 +249,7 @@ private fun PresetEditorScreen(
     }
 
     helpText?.let { message ->
-        AlertDialog(
+        GlassDialog(
             onDismissRequest = { helpText = null },
             confirmButton = {
                 TextButton(onClick = { helpText = null }) { Text("OK") }

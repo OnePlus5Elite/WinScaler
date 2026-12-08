@@ -46,7 +46,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material3.AlertDialog
+import com.winlator.cmod.ui.glass.GlassDialog
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
@@ -199,7 +199,7 @@ fun EnvironmentVariablesEditor(
     }
 
     pendingRemoval?.let { name ->
-        AlertDialog(
+        GlassDialog(
             onDismissRequest = { pendingRemoval = null },
             title = { Text(uiStr(R.string.l_env_remove_variable, name)) },
             confirmButton = {
@@ -307,7 +307,7 @@ private fun MultiEnvironmentChoice(options: List<String>, value: String, onChang
             addAll(value.split(',').map(String::trim).filter(String::isNotEmpty))
         }
     }
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = {

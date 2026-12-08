@@ -37,7 +37,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material3.AlertDialog
+import com.winlator.cmod.ui.glass.GlassDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
@@ -300,7 +300,7 @@ private fun AdvancedEnvironmentPage(rows: MutableList<AdvancedEnvEntry>) {
     if (addOpen) {
         var name by remember { mutableStateOf("") }
         var value by remember { mutableStateOf("") }
-        AlertDialog(
+        GlassDialog(
             onDismissRequest = { addOpen = false },
             confirmButton = {
                 TextButton(onClick = {
@@ -475,7 +475,7 @@ private fun AdvancedMultiChoice(selected: String, entries: List<String>, onSelec
         val draft = remember(selected, open) {
             mutableStateListOf<String>().apply { addAll(selected.split(',').map { it.trim() }.filter { it.isNotEmpty() }) }
         }
-        AlertDialog(
+        GlassDialog(
             onDismissRequest = { open = false },
             confirmButton = { TextButton(onClick = { onSelected(draft.joinToString(",")); open = false }) { Text(L10nDict.t("Done")) } },
             dismissButton = { TextButton(onClick = { open = false }) { Text(L10nDict.t("Cancel")) } },

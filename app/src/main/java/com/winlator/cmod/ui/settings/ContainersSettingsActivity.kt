@@ -37,7 +37,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Storage
-import androidx.compose.material3.AlertDialog
+import com.winlator.cmod.ui.glass.GlassDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -389,7 +389,7 @@ private fun ContainerPropertiesDialog(container: Container, onDismiss: () -> Uni
         .toInt()
         .coerceIn(0, 100)
 
-    AlertDialog(
+    GlassDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Outlined.Storage, null) },
         title = { Text(uiStr(R.string.l_cs_container_properties)) },

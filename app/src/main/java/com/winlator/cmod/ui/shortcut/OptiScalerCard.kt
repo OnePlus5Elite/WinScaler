@@ -12,7 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material3.AlertDialog
+import com.winlator.cmod.ui.glass.GlassDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -129,7 +129,7 @@ internal fun OptiScalerCard(shortcut: Shortcut) {
 
     val h = help
     if (h != null) {
-        AlertDialog(
+        GlassDialog(
             onDismissRequest = { help = null },
             title = { Text(uiStr(h.first)) },
             text = { Text(uiStr(h.second), style = MaterialTheme.typography.bodyMedium) },
