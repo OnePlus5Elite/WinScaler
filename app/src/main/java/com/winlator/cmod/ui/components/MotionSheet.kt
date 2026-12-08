@@ -80,6 +80,9 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.children
 import com.winlator.cmod.R
 import com.winlator.cmod.ui.Motion
+import com.winlator.cmod.ui.glass.GlassPrefs
+import com.winlator.cmod.ui.glass.GlassSurface
+import com.winlator.cmod.ui.glass.GlassTokens
 import com.winlator.cmod.ui.MotionKind
 import com.winlator.cmod.ui.uiStr
 import kotlinx.coroutines.Job
@@ -409,32 +412,28 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                 .background(Color.Black.copy(alpha = 0.32f))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { sheetScope.close() }
         )
-        Surface(
-            modifier = Modifier
-                .align(if (side) Alignment.CenterEnd else Alignment.BottomCenter)
-                // Landscape: keep the sheet clear of the floating navigation rail (symmetrical so
-                // it stays centred in the space the rail leaves).
-                .then(if (endInset > 0.dp) Modifier.padding(horizontal = endInset) else Modifier)
-                .then(if (side || fillWindowWidth) Modifier else Modifier.widthIn(max = 640.dp))
-                .fillMaxWidth()
-                .then(if (side) Modifier.fillMaxHeight() else Modifier.heightIn(max = maxHeight))
-                // The sheet's own size never depends on the system bars: they are hidden just after
-                // it appears, and a bottom padding that vanished mid-slide made it drop ~48 dp and
-                // look as if it stopped short and then moved on.
-                .consumeWindowInsets(WindowInsets.systemBars)
-                .onSizeChanged { extentPx = if (side) it.width else it.height }
-                .graphicsLayer {
-                    if (side) translationX = endDirection * offset.coerceAtLeast(0f)
-                    else translationY = offset.coerceAtLeast(0f)
-                    alpha = if (large) fraction else 1f
-                }
-                .then(listDrag),
-            shape = if (side) RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp)
-                    else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-            color = look.containerColor,
-            tonalElevation = if (side) 0.dp else 1.dp,
-            border = if (side) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else look.border
-        ) {
+        val sheetModifier = Modifier
+            .align(if (side) Alignment.CenterEnd else Alignment.BottomCenter)
+            // Landscape: keep the sheet clear of the floating navigation rail (symmetrical so
+            // it stays centred in the space the rail leaves).
+            .then(if (endInset > 0.dp) Modifier.padding(horizontal = endInset) else Modifier)
+            .then(if (side || fillWindowWidth) Modifier else Modifier.widthIn(max = 640.dp))
+            .fillMaxWidth()
+            .then(if (side) Modifier.fillMaxHeight() else Modifier.heightIn(max = maxHeight))
+            // The sheet's own size never depends on the system bars: they are hidden just after
+            // it appears, and a bottom padding that vanished mid-slide made it drop ~48 dp and
+            // look as if it stopped short and then moved on.
+            .consumeWindowInsets(WindowInsets.systemBars)
+            .onSizeChanged { extentPx = if (side) it.width else it.height }
+            .graphicsLayer {
+                if (side) translationX = endDirection * offset.coerceAtLeast(0f)
+                else translationY = offset.coerceAtLeast(0f)
+                alpha = if (large) fraction else 1f
+            }
+            .then(listDrag)
+        val sheetShape = if (side) RoundedCornerShape(topStart = 22.dp, bottomStart = 22.dp)
+                else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+        val body: @Composable () -> Unit = {
             Column(Modifier.fillMaxWidth()) {
                 // The handle: drag the sheet from here at any time.
                 if (!side) Box(
@@ -474,6 +473,24 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                 if (!side && header != null) Spacer(Modifier.height(8.dp))
                 ScrollViewportRoot { content(sheetScope) }
             }
+        }
+        if (GlassPrefs.enabled()) {
+            GlassSurface(
+                modifier = sheetModifier,
+                shape = sheetShape,
+                strong = true,
+                tint = GlassTokens.cardTint,
+                fillAlphaOverride = GlassTokens.cardFillAlpha,
+                innerShadow = !side
+            ) { body() }
+        } else {
+            Surface(
+                modifier = sheetModifier,
+                shape = sheetShape,
+                color = look.containerColor,
+                tonalElevation = if (side) 0.dp else 1.dp,
+                border = if (side) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else look.border
+            ) { body() }
         }
     }
 }

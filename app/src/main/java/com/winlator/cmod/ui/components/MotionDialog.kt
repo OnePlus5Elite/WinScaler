@@ -41,6 +41,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.winlator.cmod.ui.glass.GlassPrefs
+import com.winlator.cmod.ui.glass.GlassSurface
+import com.winlator.cmod.ui.glass.GlassTokens
 
 /**
  * A dialog that looks like Material's AlertDialog but is drawn inside the current window (see
@@ -86,23 +89,19 @@ fun MotionDialog(
                     .background(Color.Black.copy(alpha = 0.5f))
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onDismissRequest() }
             )
-            Surface(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .onSizeChanged { if (topPx < 0) topPx = ((screenPx - it.height - growthPx) / 2).coerceAtLeast(with(density) { 16.dp.roundToPx() }) }
-                    .offset { IntOffset(0, topPx.coerceAtLeast(0)) }
-                    .padding(start = 24.dp, end = 24.dp)
-                    .imePadding()
-                    .widthIn(min = 280.dp, max = 560.dp)
-                    .graphicsLayer {
-                        alpha = if (topPx < 0) 0f else shown.value
-                        val s = 0.96f + 0.04f * shown.value
-                        scaleX = s; scaleY = s
-                    },
-                shape = RoundedCornerShape(28.dp),
-                color = AlertDialogDefaults.containerColor,
-                tonalElevation = AlertDialogDefaults.TonalElevation
-            ) {
+            val dialogModifier = Modifier
+                .align(Alignment.TopCenter)
+                .onSizeChanged { if (topPx < 0) topPx = ((screenPx - it.height - growthPx) / 2).coerceAtLeast(with(density) { 16.dp.roundToPx() }) }
+                .offset { IntOffset(0, topPx.coerceAtLeast(0)) }
+                .padding(start = 24.dp, end = 24.dp)
+                .imePadding()
+                .widthIn(min = 280.dp, max = 560.dp)
+                .graphicsLayer {
+                    alpha = if (topPx < 0) 0f else shown.value
+                    val s = 0.96f + 0.04f * shown.value
+                    scaleX = s; scaleY = s
+                }
+            val body: @Composable () -> Unit = {
                 Column(Modifier.padding(24.dp)) {
                     Text(title, style = MaterialTheme.typography.headlineSmall, color = AlertDialogDefaults.titleContentColor)
                     Spacer(Modifier.height(16.dp))
@@ -112,6 +111,23 @@ fun MotionDialog(
                         dismissButton(); confirmButton()
                     }
                 }
+            }
+            val glass = GlassPrefs.enabled()
+            if (glass) {
+                GlassSurface(
+                    modifier = dialogModifier,
+                    shape = RoundedCornerShape(GlassTokens.cornerRadius),
+                    strong = true,
+                    tint = GlassTokens.cardTint,
+                    fillAlphaOverride = GlassTokens.cardFillAlpha
+                ) { body() }
+            } else {
+                Surface(
+                    modifier = dialogModifier,
+                    shape = RoundedCornerShape(28.dp),
+                    color = AlertDialogDefaults.containerColor,
+                    tonalElevation = AlertDialogDefaults.TonalElevation
+                ) { body() }
             }
         }
     }

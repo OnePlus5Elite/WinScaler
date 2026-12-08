@@ -5,6 +5,7 @@ import com.winlator.cmod.ui.L10nDict
 import com.winlator.cmod.ui.components.Glossary
 import com.winlator.cmod.ui.components.GlossaryHelpIcon
 import com.winlator.cmod.core.ProtonVersions
+import com.winlator.cmod.ui.glass.GlassPreferenceCard
 import com.winlator.cmod.core.VersionGroups
 import com.winlator.cmod.contents.ContentCatalogs
 import com.winlator.cmod.contents.ContentFileImport
@@ -527,12 +528,7 @@ private fun settingChoiceSelected(label: String, selected: String): String =
 
 @Composable
 internal fun SettingsCard(border: BorderStroke? = null, content: @Composable () -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = border ?: BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .72f))
-    ) {
+    GlassPreferenceCard(shape = RoundedCornerShape(14.dp)) {
         Column { content() }
     }
 }

@@ -64,7 +64,7 @@ half4 main(float2 coord) {
         float falloff = k * k;
         uv = coord - dir * falloff * strength;
     }
-    return content.eval(uv);
+    return content.eval(clamp(uv, float2(0.5), size - 0.5));
 }
 """
 
