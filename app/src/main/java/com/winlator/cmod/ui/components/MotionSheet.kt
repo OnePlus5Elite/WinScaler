@@ -124,6 +124,7 @@ fun MotionSheet(
     fillWindowWidth: Boolean = false,
     showCloseButtonInSideSheet: Boolean = true,
     swipeDismissAtTop: (() -> Boolean)? = null,
+    endInset: androidx.compose.ui.unit.Dp = 0.dp,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     // Drawn inside the current window, over its content, instead of in a window of its own: a new
@@ -149,7 +150,7 @@ fun MotionSheet(
             SheetBody(onDismissRequest, { closer.value = it }, SheetLook(containerColor, dragHandle),
                 dismissEnabled = dismissEnabled, header = header,
                 showCloseButtonInBottomSheet = showCloseButtonInBottomSheet, fillWindowWidth = fillWindowWidth,
-                swipeDismissAtTop = swipeDismissAtTop, content = content)
+                swipeDismissAtTop = swipeDismissAtTop, endInset = endInset, content = content)
         }
         return
     }
@@ -173,7 +174,8 @@ fun MotionSheet(
             showCloseButtonInBottomSheet = showCloseButtonInBottomSheet,
             fillWindowWidth = fillWindowWidth,
             showCloseButtonInSideSheet = showCloseButtonInSideSheet,
-            swipeDismissAtTop = swipeDismissAtTop
+            swipeDismissAtTop = swipeDismissAtTop,
+            endInset = endInset
         ) { scope ->
             latestContent.value(this, scope)
         }
@@ -193,6 +195,7 @@ internal fun MotionSheetContent(
     fillWindowWidth: Boolean = false,
     showCloseButtonInSideSheet: Boolean = true,
     swipeDismissAtTop: (() -> Boolean)? = null,
+    endInset: androidx.compose.ui.unit.Dp = 0.dp,
     content: @Composable ColumnScope.(MotionSheetScope) -> Unit
 ) {
     var close by remember { mutableStateOf<(() -> Unit)?>(null) }
@@ -206,6 +209,7 @@ internal fun MotionSheetContent(
         fillWindowWidth = fillWindowWidth,
         showCloseButtonInSideSheet = showCloseButtonInSideSheet,
         swipeDismissAtTop = swipeDismissAtTop,
+        endInset = endInset,
         content = content
     )
 }
@@ -289,6 +293,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                       fillWindowWidth: Boolean = false,
                       showCloseButtonInSideSheet: Boolean = true,
                       swipeDismissAtTop: (() -> Boolean)? = null,
+                      endInset: androidx.compose.ui.unit.Dp = 0.dp,
                       content: @Composable ColumnScope.(MotionSheetScope) -> Unit) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -404,6 +409,9 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
         Surface(
             modifier = Modifier
                 .align(if (side) Alignment.CenterEnd else Alignment.BottomCenter)
+                // Landscape: keep the sheet clear of the floating navigation rail (symmetrical so
+                // it stays centred in the space the rail leaves).
+                .then(if (endInset > 0.dp) Modifier.padding(horizontal = endInset) else Modifier)
                 .then(if (side || fillWindowWidth) Modifier else Modifier.widthIn(max = 640.dp))
                 .fillMaxWidth()
                 .then(if (side) Modifier.fillMaxHeight() else Modifier.heightIn(max = maxHeight))

@@ -629,8 +629,9 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
     }
     MotionSheet(
         onDismissRequest = close,
-        containerColor = if (glass) MaterialTheme.colorScheme.surface.copy(alpha = .62f)
+        containerColor = if (glass) MaterialTheme.colorScheme.surface.copy(alpha = if (landscape) .88f else .62f)
         else MaterialTheme.colorScheme.surface,
+        endInset = if (landscape) landscapeRailInset() else 0.dp,
         dragHandle = {
             if (glass) {
                 com.winlator.cmod.ui.glass.GlassSurface(
@@ -657,9 +658,6 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
                 .padding(horizontal = if (landscape) 22.dp else 16.dp)
                 .padding(bottom = if (landscape) 10.dp else 24.dp + bottomNavigationContentInset())
                 .align(Alignment.CenterHorizontally)
-                .then(if (glass) Modifier.background(
-                    Brush.verticalGradient(listOf(Color.White.copy(alpha = .10f), Color.Transparent))
-                ) else Modifier)
         ) {
             Text(
                 item.name,
