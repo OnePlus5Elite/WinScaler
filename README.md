@@ -33,12 +33,6 @@ itself a fork of Winlator Bionic by Pipetto-crypto and the original Winlator by 
 - ReShade, LSFG, alternative display backend
 - Mali support ported from [Winlator Mali](https://github.com/GunaCharanTeja/WinlatorMali)
 
-## Variants
-
-Each variant is the same app under a different package name and installs separately.
-
-
-
 ## Building
 
 APKs are built by GitHub Actions: every push builds `standard`; pushing a tag `v*` builds every variant and publishes a release.
