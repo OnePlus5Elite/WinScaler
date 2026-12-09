@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.winlator.cmod.R;
+import com.winlator.cmod.ui.glass.GlassPrefs;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -47,8 +48,9 @@ public class RepositoryManagerDialog {
         AlertDialog.Builder builder = new AlertDialog.Builder(context);
         builder.setTitle("Driver Sources"); // English
 
+        boolean glass = GlassPrefs.isEnabled(context);
         recyclerView = new RecyclerView(context);
-        recyclerView.setBackgroundColor(Color.BLACK);
+        recyclerView.setBackgroundColor(glass ? Color.TRANSPARENT : Color.BLACK);
         recyclerView.setLayoutManager(new LinearLayoutManager(context));
         recyclerView.setPadding(0, 10, 0, 10);
 
@@ -62,7 +64,7 @@ public class RepositoryManagerDialog {
 
         dialog = builder.create();
         dialog.show();
-        if (dialog.getWindow() != null) dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.BLACK));
+        if (!glass && dialog.getWindow() != null) dialog.getWindow().setBackgroundDrawable(new ColorDrawable(Color.BLACK));
     }
 
     

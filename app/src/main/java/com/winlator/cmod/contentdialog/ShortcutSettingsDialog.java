@@ -1,5 +1,7 @@
 package com.winlator.cmod.contentdialog;
 
+import com.winlator.cmod.ui.glass.GlassSupport;
+
 import android.graphics.drawable.Icon;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -597,17 +599,17 @@ public class ShortcutSettingsDialog extends ContentDialog implements DXVKConfigD
         Spinner sFEXCoreVersion = view.findViewById(R.id.SFEXCoreVersion);
         Spinner sFEXCorePreset = view.findViewById(R.id.SFEXCorePreset);
         Spinner sStartupSelection = findViewById(R.id.SStartupSelection);
-        sGraphicsDriver.setPopupBackgroundResource(isDarkMode ? R.drawable.content_dialog_background_dark : R.drawable.content_dialog_background);
-        sDXWrapper.setPopupBackgroundResource(isDarkMode ? R.drawable.content_dialog_background_dark : R.drawable.content_dialog_background);
-        sAudioDriver.setPopupBackgroundResource(isDarkMode ? R.drawable.content_dialog_background_dark : R.drawable.content_dialog_background);
-        sEmulatorSpinner.setPopupBackgroundResource(isDarkMode ? R.drawable.content_dialog_background_dark : R.drawable.content_dialog_background);
-        sBox64Preset.setPopupBackgroundResource(isDarkMode ? R.drawable.content_dialog_background_dark : R.drawable.content_dialog_background);
-        sControlsProfile.setPopupBackgroundResource(isDarkMode ? R.drawable.content_dialog_background_dark : R.drawable.content_dialog_background);
-        sMIDISoundFont.setPopupBackgroundResource(isDarkMode ? R.drawable.content_dialog_background_dark : R.drawable.content_dialog_background);
-        sBox64Version.setPopupBackgroundResource(isDarkMode ? R.drawable.content_dialog_background_dark : R.drawable.content_dialog_background);
-        sFEXCorePreset.setPopupBackgroundResource(isDarkMode ? R.drawable.content_dialog_background_dark : R.drawable.content_dialog_background);
-        sFEXCoreVersion.setPopupBackgroundResource(isDarkMode ? R.drawable.content_dialog_background_dark : R.drawable.content_dialog_background);
-        sStartupSelection.setPopupBackgroundResource(isDarkMode ? R.drawable.content_dialog_background_dark : R.drawable.content_dialog_background);
+        sGraphicsDriver.setPopupBackgroundResource(GlassSupport.spinnerPopup(sGraphicsDriver.getContext(), isDarkMode, R.drawable.content_dialog_background_dark, R.drawable.content_dialog_background));
+        sDXWrapper.setPopupBackgroundResource(GlassSupport.spinnerPopup(sDXWrapper.getContext(), isDarkMode, R.drawable.content_dialog_background_dark, R.drawable.content_dialog_background));
+        sAudioDriver.setPopupBackgroundResource(GlassSupport.spinnerPopup(sAudioDriver.getContext(), isDarkMode, R.drawable.content_dialog_background_dark, R.drawable.content_dialog_background));
+        sEmulatorSpinner.setPopupBackgroundResource(GlassSupport.spinnerPopup(sEmulatorSpinner.getContext(), isDarkMode, R.drawable.content_dialog_background_dark, R.drawable.content_dialog_background));
+        sBox64Preset.setPopupBackgroundResource(GlassSupport.spinnerPopup(sBox64Preset.getContext(), isDarkMode, R.drawable.content_dialog_background_dark, R.drawable.content_dialog_background));
+        sControlsProfile.setPopupBackgroundResource(GlassSupport.spinnerPopup(sControlsProfile.getContext(), isDarkMode, R.drawable.content_dialog_background_dark, R.drawable.content_dialog_background));
+        sMIDISoundFont.setPopupBackgroundResource(GlassSupport.spinnerPopup(sMIDISoundFont.getContext(), isDarkMode, R.drawable.content_dialog_background_dark, R.drawable.content_dialog_background));
+        sBox64Version.setPopupBackgroundResource(GlassSupport.spinnerPopup(sBox64Version.getContext(), isDarkMode, R.drawable.content_dialog_background_dark, R.drawable.content_dialog_background));
+        sFEXCorePreset.setPopupBackgroundResource(GlassSupport.spinnerPopup(sFEXCorePreset.getContext(), isDarkMode, R.drawable.content_dialog_background_dark, R.drawable.content_dialog_background));
+        sFEXCoreVersion.setPopupBackgroundResource(GlassSupport.spinnerPopup(sFEXCoreVersion.getContext(), isDarkMode, R.drawable.content_dialog_background_dark, R.drawable.content_dialog_background));
+        sStartupSelection.setPopupBackgroundResource(GlassSupport.spinnerPopup(sStartupSelection.getContext(), isDarkMode, R.drawable.content_dialog_background_dark, R.drawable.content_dialog_background));
         applyDarkThemeToFormFields(view, isDarkMode);
 
     }

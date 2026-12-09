@@ -127,6 +127,67 @@
         <item name="android:popupBackground">@drawable/dialog_background_dark_blue</item>
     </style>
 
+    <!-- Glass app-wide chrome, applied at runtime only while Liquid Glass is enabled. -->
+    <style name="GlassPopupWindow" parent="@android:style/Widget.PopupWindow">
+        <item name="android:popupBackground">@drawable/ui_glass_popup</item>
+        <item name="android:dropDownHorizontalOffset">-4dp</item>
+    </style>
+
+    <style name="GlassListPopupWindow" parent="@android:style/Widget.ListPopupWindow">
+        <item name="android:popupBackground">@drawable/ui_glass_popup</item>
+        <item name="android:dropDownHorizontalOffset">-4dp</item>
+    </style>
+
+    <style name="GlassPopupMenu" parent="@android:style/Widget.PopupMenu">
+        <item name="android:popupBackground">@drawable/ui_glass_popup</item>
+    </style>
+
+    <style name="GlassDialogButton" parent="@style/Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:background">@drawable/ui_glass_button</item>
+        <item name="android:textColor">@color/ui_text_primary</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minWidth">88dp</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:layout_marginEnd">0dp</item>
+    </style>
+
+    <style name="GlassDialogButton.Accent" parent="GlassDialogButton">
+        <item name="android:background">@drawable/ui_glass_button_accent</item>
+        <item name="android:textColor">#FFFFFFFF</item>
+    </style>
+
+    <style name="GlassDialogButton.Danger" parent="GlassDialogButton">
+        <item name="android:background">@drawable/ui_glass_button_danger</item>
+        <item name="android:textColor">#FFFFFFFF</item>
+    </style>
+
+    <style name="GlassAlertDialogTheme" parent="@style/ThemeOverlay.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/ui_glass_dialog</item>
+        <item name="android:textColorPrimary">@color/ui_text_primary</item>
+        <item name="android:textColorSecondary">@color/ui_text_muted</item>
+        <item name="colorOnSurface">@color/ui_text_primary</item>
+        <item name="colorSurface">#F20E1016</item>
+        <item name="colorBackgroundFloating">#F20E1016</item>
+        <item name="android:colorBackgroundFloating">#F20E1016</item>
+        <item name="buttonBarPositiveButtonStyle">@style/GlassDialogButton.Accent</item>
+        <item name="buttonBarNegativeButtonStyle">@style/GlassDialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/GlassDialogButton</item>
+        <item name="android:buttonBarPositiveButtonStyle">@style/GlassDialogButton.Accent</item>
+        <item name="android:buttonBarNegativeButtonStyle">@style/GlassDialogButton</item>
+        <item name="android:buttonBarNeutralButtonStyle">@style/GlassDialogButton</item>
+    </style>
+
+    <style name="GlassDialogHost" parent="">
+        <item name="alertDialogTheme">@style/GlassAlertDialogTheme</item>
+        <item name="android:alertDialogTheme">@style/GlassAlertDialogTheme</item>
+        <item name="popupMenuStyle">@style/GlassPopupMenu</item>
+        <item name="android:popupMenuStyle">@style/GlassPopupMenu</item>
+        <item name="listPopupWindowStyle">@style/GlassListPopupWindow</item>
+        <item name="android:listPopupWindowStyle">@style/GlassListPopupWindow</item>
+        <item name="popupWindowStyle">@style/GlassPopupWindow</item>
+        <item name="android:popupWindowStyle">@style/GlassPopupWindow</item>
+    </style>
+
     <style name="ContentDialog" parent="@android:style/Theme.Dialog">
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowFullscreen">true</item>

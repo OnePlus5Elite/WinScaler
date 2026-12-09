@@ -1,5 +1,7 @@
 package com.winlator.cmod;
 
+import com.winlator.cmod.ui.glass.GlassSupport;
+
 import com.winlator.cmod.core.GpuProfileManager;
 
 import android.annotation.SuppressLint;
@@ -160,72 +162,55 @@ public class ContainerDetailFragment extends Fragment implements DXVKConfigDialo
     private void applyDynamicStyles(View view, boolean isDarkMode) {
 
         Spinner sScreenSize = view.findViewById(R.id.SScreenSize);
-        sScreenSize.setPopupBackgroundResource(
-                isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background);
+        sScreenSize.setPopupBackgroundResource(GlassSupport.spinnerPopup(sScreenSize.getContext(), isDarkMode, R.drawable.dialog_background_dark_blue, R.drawable.content_dialog_background));
 
         Spinner sWineVersion = view.findViewById(R.id.SWineVersion);
-        sWineVersion.setPopupBackgroundResource(
-                isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background);
+        sWineVersion.setPopupBackgroundResource(GlassSupport.spinnerPopup(sWineVersion.getContext(), isDarkMode, R.drawable.dialog_background_dark_blue, R.drawable.content_dialog_background));
 
         Spinner sGraphicsDriver = view.findViewById(R.id.SGraphicsDriver);
-        sGraphicsDriver.setPopupBackgroundResource(
-                isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background);
+        sGraphicsDriver.setPopupBackgroundResource(GlassSupport.spinnerPopup(sGraphicsDriver.getContext(), isDarkMode, R.drawable.dialog_background_dark_blue, R.drawable.content_dialog_background));
 
         Spinner sDXWrapper = view.findViewById(R.id.SDXWrapper);
-        sDXWrapper.setPopupBackgroundResource(
-                isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background);
+        sDXWrapper.setPopupBackgroundResource(GlassSupport.spinnerPopup(sDXWrapper.getContext(), isDarkMode, R.drawable.dialog_background_dark_blue, R.drawable.content_dialog_background));
 
         Spinner sRendererMode = view.findViewById(R.id.SPRendererMode);
-        sRendererMode.setPopupBackgroundResource(
-                isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background);
+        sRendererMode.setPopupBackgroundResource(GlassSupport.spinnerPopup(sRendererMode.getContext(), isDarkMode, R.drawable.dialog_background_dark_blue, R.drawable.content_dialog_background));
 
         Spinner sAudioDriver = view.findViewById(R.id.SAudioDriver);
-        sAudioDriver.setPopupBackgroundResource(
-                isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background);
+        sAudioDriver.setPopupBackgroundResource(GlassSupport.spinnerPopup(sAudioDriver.getContext(), isDarkMode, R.drawable.dialog_background_dark_blue, R.drawable.content_dialog_background));
 
         Spinner sEmulator64 = view.findViewById(R.id.SEmulator64);
-        sEmulator64.setPopupBackgroundResource(
-                isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background);
+        sEmulator64.setPopupBackgroundResource(GlassSupport.spinnerPopup(sEmulator64.getContext(), isDarkMode, R.drawable.dialog_background_dark_blue, R.drawable.content_dialog_background));
 
         Spinner sEmulator = view.findViewById(R.id.SEmulator);
-        sEmulator.setPopupBackgroundResource(
-                isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background);
+        sEmulator.setPopupBackgroundResource(GlassSupport.spinnerPopup(sEmulator.getContext(), isDarkMode, R.drawable.dialog_background_dark_blue, R.drawable.content_dialog_background));
 
         Spinner sMIDISoundFont = view.findViewById(R.id.SMIDISoundFont);
-        sMIDISoundFont.setPopupBackgroundResource(
-                isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background);
+        sMIDISoundFont.setPopupBackgroundResource(GlassSupport.spinnerPopup(sMIDISoundFont.getContext(), isDarkMode, R.drawable.dialog_background_dark_blue, R.drawable.content_dialog_background));
 
         Spinner sDesktopTheme = view.findViewById(R.id.SDesktopTheme);
-        sDesktopTheme.setPopupBackgroundResource(
-                isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background);
+        sDesktopTheme.setPopupBackgroundResource(GlassSupport.spinnerPopup(sDesktopTheme.getContext(), isDarkMode, R.drawable.dialog_background_dark_blue, R.drawable.content_dialog_background));
 
         Spinner sDesktopBackgroundType = view.findViewById(R.id.SDesktopBackgroundType);
-        sDesktopBackgroundType.setPopupBackgroundResource(
-                isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background);
+        sDesktopBackgroundType.setPopupBackgroundResource(GlassSupport.spinnerPopup(sDesktopBackgroundType.getContext(), isDarkMode, R.drawable.dialog_background_dark_blue, R.drawable.content_dialog_background));
 
         Spinner sMouseWarpOverride = view.findViewById(R.id.SMouseWarpOverride);
-        sMouseWarpOverride.setPopupBackgroundResource(
-                isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background);
+        sMouseWarpOverride.setPopupBackgroundResource(GlassSupport.spinnerPopup(sMouseWarpOverride.getContext(), isDarkMode, R.drawable.dialog_background_dark_blue, R.drawable.content_dialog_background));
 
         Spinner sBox64Preset = view.findViewById(R.id.SBox64Preset);
-        sBox64Preset.setPopupBackgroundResource(
-                isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background);
+        sBox64Preset.setPopupBackgroundResource(GlassSupport.spinnerPopup(sBox64Preset.getContext(), isDarkMode, R.drawable.dialog_background_dark_blue, R.drawable.content_dialog_background));
 
         Spinner sBox64Version = view.findViewById(R.id.SBox64Version);
-        sBox64Version.setPopupBackgroundResource(
-                isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background);
+        sBox64Version.setPopupBackgroundResource(GlassSupport.spinnerPopup(sBox64Version.getContext(), isDarkMode, R.drawable.dialog_background_dark_blue, R.drawable.content_dialog_background));
 
         Spinner sFEXCoreVersion = view.findViewById(R.id.SFEXCoreVersion);
-        sFEXCoreVersion.setPopupBackgroundResource(
-                isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background);
+        sFEXCoreVersion.setPopupBackgroundResource(GlassSupport.spinnerPopup(sFEXCoreVersion.getContext(), isDarkMode, R.drawable.dialog_background_dark_blue, R.drawable.content_dialog_background));
 
         Spinner sFEXCorePreset = view.findViewById(R.id.SFEXCorePreset);
-        sFEXCorePreset.setPopupBackgroundResource(
-                isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background);
+        sFEXCorePreset.setPopupBackgroundResource(GlassSupport.spinnerPopup(sFEXCorePreset.getContext(), isDarkMode, R.drawable.dialog_background_dark_blue, R.drawable.content_dialog_background));
 
         Spinner sStartupSelection = view.findViewById(R.id.SStartupSelection);
-        sStartupSelection.setPopupBackgroundResource(
-                isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background);
+        sStartupSelection.setPopupBackgroundResource(GlassSupport.spinnerPopup(sStartupSelection.getContext(), isDarkMode, R.drawable.dialog_background_dark_blue, R.drawable.content_dialog_background));
     }
 
     private void applyDynamicStylesRecursively(View view, boolean isDarkMode) {
@@ -1144,8 +1129,7 @@ public class ContainerDetailFragment extends Fragment implements DXVKConfigDialo
             spinner.setSelection(Integer.parseInt(wincomponent[1]), false);
             spinner.setTag(wincomponent[0]);
 
-            spinner.setPopupBackgroundResource(
-                    isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background);
+            spinner.setPopupBackgroundResource(GlassSupport.spinnerPopup(spinner.getContext(), isDarkMode, R.drawable.dialog_background_dark_blue, R.drawable.content_dialog_background));
 
             parent.addView(itemView);
 
@@ -1169,8 +1153,7 @@ public class ContainerDetailFragment extends Fragment implements DXVKConfigDialo
             spinner.setSelection(Integer.parseInt(wincomponent[1]), false);
             spinner.setTag(wincomponent[0]);
 
-            spinner.setPopupBackgroundResource(
-                    isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background);
+            spinner.setPopupBackgroundResource(GlassSupport.spinnerPopup(spinner.getContext(), isDarkMode, R.drawable.dialog_background_dark_blue, R.drawable.content_dialog_background));
 
             parent.addView(itemView);
         }
@@ -1183,7 +1166,7 @@ public class ContainerDetailFragment extends Fragment implements DXVKConfigDialo
                 context, R.array.wincomponent_entries, R.layout.spinner_item_amoled);
         adapter.setDropDownViewResource(R.layout.spinner_dropdown_item_amoled_compact);
         spinner.setAdapter(adapter);
-        spinner.setPopupBackgroundResource(R.drawable.dialog_background_dark_blue);
+        spinner.setPopupBackgroundResource(GlassSupport.spinnerPopup(spinner.getContext(), R.drawable.dialog_background_dark_blue));
     }
 
     private EnvVarsView createEnvVarsTab(final View view) {
@@ -1231,8 +1214,7 @@ public class ContainerDetailFragment extends Fragment implements DXVKConfigDialo
                     new ArrayAdapter<>(context, android.R.layout.simple_spinner_dropdown_item, driveLetters));
             AppUtils.setSpinnerSelectionFromValue(spinner, drive[0] + ":");
 
-            spinner.setPopupBackgroundResource(
-                    isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background);
+            spinner.setPopupBackgroundResource(GlassSupport.spinnerPopup(spinner.getContext(), isDarkMode, R.drawable.dialog_background_dark_blue, R.drawable.content_dialog_background));
 
             final EditText editText = itemView.findViewById(R.id.EditText);
             editText.setText(drive[1]);
@@ -1340,7 +1322,7 @@ public class ContainerDetailFragment extends Fragment implements DXVKConfigDialo
         ArrayAdapter<String> wineVersionAdapter = new ArrayAdapter<>(context, R.layout.spinner_item_amoled, wineVersions);
         wineVersionAdapter.setDropDownViewResource(R.layout.spinner_dropdown_item_amoled);
         sWineVersion.setAdapter(wineVersionAdapter);
-        sWineVersion.setPopupBackgroundResource(R.drawable.dialog_background_dark_blue);
+        sWineVersion.setPopupBackgroundResource(GlassSupport.spinnerPopup(sWineVersion.getContext(), R.drawable.dialog_background_dark_blue));
         if (isEditMode())
             AppUtils.setSpinnerSelectionFromValue(sWineVersion, container.getWineVersion());
     }

@@ -1,5 +1,7 @@
 package com.winlator.cmod;
 
+import com.winlator.cmod.ui.glass.GlassSupport;
+
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -235,7 +237,7 @@ public class SettingsFragment extends Fragment {
 
         final Spinner sMIDISoundFont = view.findViewById(R.id.SMIDISoundFont);
 
-        sMIDISoundFont.setPopupBackgroundResource(isDarkMode ? R.drawable.content_dialog_background_dark : R.drawable.content_dialog_background);
+        sMIDISoundFont.setPopupBackgroundResource(GlassSupport.spinnerPopup(sMIDISoundFont.getContext(), isDarkMode, R.drawable.content_dialog_background_dark, R.drawable.content_dialog_background));
 
         final View btInstallSF = view.findViewById(R.id.BTInstallSF);
         final View btRemoveSF = view.findViewById(R.id.BTRemoveSF);
@@ -704,10 +706,10 @@ public class SettingsFragment extends Fragment {
     private void applyDynamicStyles(View view, boolean isDarkMode) {
 
         Spinner sBox64Preset = view.findViewById(R.id.SBox64Preset);
-        sBox64Preset.setPopupBackgroundResource(isDarkMode ? R.drawable.content_dialog_background_dark : R.drawable.content_dialog_background);
+        sBox64Preset.setPopupBackgroundResource(GlassSupport.spinnerPopup(sBox64Preset.getContext(), isDarkMode, R.drawable.content_dialog_background_dark, R.drawable.content_dialog_background));
 
         Spinner sFEXCorePreset = view.findViewById(R.id.SFEXCorePreset);
-        sFEXCorePreset.setPopupBackgroundResource(isDarkMode ? R.drawable.content_dialog_background_dark : R.drawable.content_dialog_background);
+        sFEXCorePreset.setPopupBackgroundResource(GlassSupport.spinnerPopup(sFEXCorePreset.getContext(), isDarkMode, R.drawable.content_dialog_background_dark, R.drawable.content_dialog_background));
     }
 
     private void applyDynamicStylesRecursively(View view) {

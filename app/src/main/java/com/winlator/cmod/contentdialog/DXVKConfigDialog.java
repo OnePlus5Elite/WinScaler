@@ -1,5 +1,7 @@
 package com.winlator.cmod.contentdialog;
 
+import com.winlator.cmod.ui.glass.GlassSupport;
+
 import android.content.Context;
 import android.util.Log;
 import android.view.View;
@@ -163,7 +165,7 @@ public class DXVKConfigDialog extends ContentDialog {
                     ArrayAdapter<String> adapter = new ArrayAdapter<>(context, R.layout.spinner_item_amoled, dxvkVersions);
                     adapter.setDropDownViewResource(R.layout.spinner_dropdown_item_amoled);
                     sDXVKVersion.setAdapter(adapter);
-                    sDXVKVersion.setPopupBackgroundResource(R.drawable.dialog_background_dark_blue);
+                    sDXVKVersion.setPopupBackgroundResource(GlassSupport.spinnerPopup(sDXVKVersion.getContext(), R.drawable.dialog_background_dark_blue));
 
                     Integer curMajor = tryGetMajor(currentDXVKVersion);
                     AppUtils.setSpinnerSelectionFromIdentifier(
@@ -383,7 +385,7 @@ public class DXVKConfigDialog extends ContentDialog {
     }
 
     private void configureContentSpinnerDropdown(Spinner spinner) {
-        spinner.setPopupBackgroundResource(R.drawable.dialog_background_dark_blue);
+        spinner.setPopupBackgroundResource(GlassSupport.spinnerPopup(spinner.getContext(), R.drawable.dialog_background_dark_blue));
         spinner.setDropDownWidth(Math.round(UnitUtils.dpToPx(240)));
         spinner.setDropDownVerticalOffset(Math.round(UnitUtils.dpToPx(-2)));
     }

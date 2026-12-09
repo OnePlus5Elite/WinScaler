@@ -1,5 +1,7 @@
 package com.winlator.cmod.contentdialog;
 
+import com.winlator.cmod.ui.glass.GlassSupport;
+
 import android.content.Context;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -118,14 +120,14 @@ public class RendererOptionsDialog extends ContentDialog {
         ArrayAdapter<String> adapter = new ArrayAdapter<>(ctx, R.layout.spinner_item_amoled, items);
         adapter.setDropDownViewResource(R.layout.spinner_dropdown_item_amoled);
         spinner.setAdapter(adapter);
-        spinner.setPopupBackgroundResource(R.drawable.dialog_background_dark_blue);
+        spinner.setPopupBackgroundResource(GlassSupport.spinnerPopup(spinner.getContext(), R.drawable.dialog_background_dark_blue));
     }
 
     private void setAmoledAdapter(Context ctx, Spinner spinner, List<String> items) {
         ArrayAdapter<String> adapter = new ArrayAdapter<>(ctx, R.layout.spinner_item_amoled, items);
         adapter.setDropDownViewResource(R.layout.spinner_dropdown_item_amoled);
         spinner.setAdapter(adapter);
-        spinner.setPopupBackgroundResource(R.drawable.dialog_background_dark_blue);
+        spinner.setPopupBackgroundResource(GlassSupport.spinnerPopup(spinner.getContext(), R.drawable.dialog_background_dark_blue));
     }
 
     public static int toVkPresentMode(String mode) {

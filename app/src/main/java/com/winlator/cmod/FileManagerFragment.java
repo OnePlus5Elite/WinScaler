@@ -35,6 +35,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.ListPopupWindow;
+import androidx.core.content.ContextCompat;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -51,6 +52,7 @@ import com.winlator.cmod.store.GameMetadata;
 import com.winlator.cmod.store.StoreShortcuts;
 import com.winlator.cmod.ui.FileManagerLandscapeNavHost;
 import com.winlator.cmod.ui.WinZBottomNavigationView;
+import com.winlator.cmod.ui.glass.GlassPrefs;
 import com.winlator.cmod.ui.theme.WinlatorLegacyTheme;
 import com.winlator.cmod.xenvironment.ImageFs;
 
@@ -1256,14 +1258,15 @@ public class FileManagerFragment extends Fragment {
                         .setNegativeButton(UiStrings.get(R.string.l_fm_no), null)
                         .show()));
 
+        boolean glass = GlassPrefs.isEnabled(context);
         GradientDrawable background = roundedBackground(WinlatorLegacyTheme.surface(context), 14);
         background.setStroke(dp(1), WinlatorLegacyTheme.outlineVariant(context));
-        int textColor = WinlatorLegacyTheme.onSurface(context);
+        int textColor = glass ? ContextCompat.getColor(context, R.color.ui_text_primary) : WinlatorLegacyTheme.onSurface(context);
 
         ListPopupWindow popup = new ListPopupWindow(context);
         popup.setAnchorView(anchor);
         popup.setContentWidth(Math.min(dp(260), anchor.getRootView().getWidth()));
-        popup.setBackgroundDrawable(background);
+        popup.setBackgroundDrawable(glass ? ContextCompat.getDrawable(context, R.drawable.ui_glass_popup) : background);
         popup.setModal(true);
         popup.setAdapter(new ArrayAdapter<FileAction>(context, android.R.layout.simple_list_item_1, actions) {
             @NonNull @Override

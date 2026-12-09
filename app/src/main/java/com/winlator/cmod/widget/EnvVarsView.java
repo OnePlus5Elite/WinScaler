@@ -1,5 +1,7 @@
 package com.winlator.cmod.widget;
 
+import com.winlator.cmod.ui.glass.GlassSupport;
+
 import android.content.Context;
 import android.graphics.Color;
 import android.text.InputType;
@@ -145,7 +147,7 @@ public class EnvVarsView extends FrameLayout {
                 ((EditText) view).setTextColor(Color.WHITE);
                 ((EditText) view).setHintTextColor(Color.GRAY);
             } else if (view instanceof Spinner) {
-                ((Spinner) view).setPopupBackgroundResource(R.drawable.content_dialog_background_dark);
+                ((Spinner) view).setPopupBackgroundResource(GlassSupport.spinnerPopup(view.getContext(), R.drawable.content_dialog_background_dark));
             } else if (view instanceof ToggleButton) {
                 // Apply custom styles if needed for ToggleButton
                 // For example, you could change the background or text colors

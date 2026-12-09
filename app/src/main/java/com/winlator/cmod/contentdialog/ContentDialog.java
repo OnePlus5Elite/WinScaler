@@ -17,6 +17,7 @@ import android.widget.ListView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.preference.PreferenceManager;
 
 import com.winlator.cmod.R;
@@ -33,6 +34,7 @@ public class ContentDialog extends Dialog {
     private final View contentView;
 
     private boolean isDarkMode;
+    private final boolean glass;
 
     public ContentDialog(@NonNull Context context) {
         this(context, 0);
@@ -52,11 +54,25 @@ public class ContentDialog extends Dialog {
         SharedPreferences sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context);
         isDarkMode = sharedPreferences.getBoolean("dark_mode", true);
 
-        contentView.setBackgroundResource(GlassPrefs.isEnabled(context)
+        glass = GlassPrefs.isEnabled(context);
+        contentView.setBackgroundResource(glass
                 ? R.drawable.ui_glass_dialog
                 : (isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background));
 
         if (getWindow() != null) getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+
+        if (glass) {
+            int primary = ContextCompat.getColor(context, R.color.ui_text_primary);
+            TextView title = contentView.findViewById(R.id.TVTitle);
+            if (title != null) title.setTextColor(primary);
+            TextView message = contentView.findViewById(R.id.TVMessage);
+            if (message != null) message.setTextColor(primary);
+            TextView bottomBar = contentView.findViewById(R.id.TVBottomBarText);
+            if (bottomBar != null) bottomBar.setTextColor(primary);
+            styleGlassButton(contentView.findViewById(R.id.BTConfirm), R.drawable.ui_glass_button_accent);
+            styleGlassButton(contentView.findViewById(R.id.BTCancel), R.drawable.ui_glass_button);
+            styleGlassButton(contentView.findViewById(R.id.BTReset), R.drawable.ui_glass_button);
+        }
 
 
         if (layoutResId > 0) {
@@ -87,6 +103,49 @@ public class ContentDialog extends Dialog {
 
     public View getContentView() {
         return contentView;
+    }
+
+    private static void styleGlassButton(View button, int backgroundRes) {
+        if (button == null) return;
+        button.setBackgroundResource(backgroundRes);
+        if (button instanceof TextView) ((TextView)button).setTextColor(0xFFFFFFFF);
+    }
+
+    private ContentDialog bindButton(int id, int textRes, Runnable callback, int glassBackground) {
+        View button = findViewById(id);
+        if (button == null) return this;
+        button.setVisibility(View.VISIBLE);
+        if (button instanceof TextView) ((TextView)button).setText(textRes);
+        if (glass) styleGlassButton(button, glassBackground);
+        button.setOnClickListener((v) -> {
+            if (callback != null) callback.run();
+            dismiss();
+        });
+        return this;
+    }
+
+    public ContentDialog setPositiveButton(int textRes, Runnable callback) {
+        return bindButton(R.id.BTConfirm, textRes, callback, R.drawable.ui_glass_button_accent);
+    }
+
+    public ContentDialog setNegativeButton(int textRes, Runnable callback) {
+        return bindButton(R.id.BTCancel, textRes, callback, R.drawable.ui_glass_button);
+    }
+
+    public ContentDialog setNeutralButton(int textRes, Runnable callback) {
+        return bindButton(R.id.BTReset, textRes, callback, R.drawable.ui_glass_button);
+    }
+
+    public ContentDialog setNegativeDanger(boolean danger) {
+        if (glass) styleGlassButton(findViewById(R.id.BTCancel),
+                danger ? R.drawable.ui_glass_button_danger : R.drawable.ui_glass_button);
+        return this;
+    }
+
+    public ContentDialog hideButton(int id) {
+        View button = findViewById(id);
+        if (button != null) button.setVisibility(View.GONE);
+        return this;
     }
 
     public void setOnConfirmCallback(Runnable onConfirmCallback) {
