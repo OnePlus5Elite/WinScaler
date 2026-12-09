@@ -47,19 +47,8 @@ object AppUpdater {
 
     val flavor: String get() = BuildConfig.FLAVOR
 
-    /** Human-readable variant name, matching the label suffix in app/build.gradle. */
-    val flavorLabel: String get() = when (val f = flavor) {
-        "standard" -> "Standard"
-        "antutu" -> "AnTuTu"
-        "antutuAlt" -> "AnTuTu Alt"
-        "ludashi" -> "Ludashi"
-        "ludashi2" -> "Ludashi 2"
-        "genshin" -> "Genshin"
-        "pubg" -> "PUBG"
-        "geekbench6" -> "Geekbench 6"
-        "vivo" -> "vivo/iQOO"
-        else -> f
-    }
+    /** Human-readable variant name: the standard build is the app itself, the rest keep their id. */
+    val flavorLabel = if (flavor == "standard") "WinScaler" else flavor
 
     /** Test builds when chosen in Settings → Update; until a choice is made, whatever is installed
      *  (someone on a test build hears about the next test build, not about the older release). */
