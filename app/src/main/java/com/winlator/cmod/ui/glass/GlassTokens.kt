@@ -66,15 +66,19 @@ object GlassTokens {
     /** Low brightness: the scene must stay a backdrop, not a light source. */
     const val ambientAlpha: Float = 0.16f
 
+    /** Multiplier for all ambient periods; 0.78 is about 28% faster than the previous pace. */
+    const val ambientSpeedScale: Float = 0.78f
+
     /** If the animated UI drops below this rate, the background stops and glass loses its shader. */
     const val ambientMinFps: Float = 50f
     const val ambientSlowWindows: Int = 2
     const val ambientFpsWindowNanos: Long = 2_000_000_000L
 
     /**
-     * Five very soft radial blobs (blue, teal, violet, magenta, deep cyan). Each has its own period
-     * between 12 and 25 seconds and drifts on a Lissajous curve around its home position; the hue
-     * and radius breathe as well. Amplitudes are fractions of the screen, so both orientations work.
+     * Five very soft radial blobs (blue, teal, violet, magenta, deep cyan). Their base periods are
+     * 14–23 seconds and are shortened by [ambientSpeedScale]; each drifts on a Lissajous curve
+     * around its home position, and the hue and radius breathe as well. Amplitudes are fractions
+     * of the screen, so both orientations work.
      */
     val ambientBlobs: List<AmbientBlob> = listOf(
         AmbientBlob(Color(0xFF245BFF), Color(0xFF4D7CFF), 0.18f, 0.22f, 0.72f, 0.10f, 0.07f, 14_000, 0.0f),
@@ -187,7 +191,7 @@ object GlassTokens {
     val bottomScrimBottom: Color = Color(0xF20B0D12)
 }
 
-/** One drifting layer of the ambient backdrop. [periodMs] sets its speed (12–25 s). */
+/** One drifting layer of the ambient backdrop. [periodMs] is its base period in milliseconds. */
 data class AmbientBlob(
     val colorA: Color,
     val colorB: Color,
@@ -199,3 +203,7 @@ data class AmbientBlob(
     val periodMs: Int,
     val phase: Float
 )
+
+/** The period used on screen after applying [GlassTokens.ambientSpeedScale]. */
+val AmbientBlob.motionPeriodMs: Int
+    get() = (periodMs * GlassTokens.ambientSpeedScale).toInt()

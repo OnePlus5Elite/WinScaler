@@ -7,6 +7,12 @@ APK_VERSION="${VERSION#v}"
 PREV="${3:-}"
 OUT="${4:-}"
 BODY_ONLY="${RELEASE_NOTES_BODY_ONLY:-0}"
+REPO="${GITHUB_REPOSITORY:-}"
+RELEASE_TAG="$VERSION"
+case "$RELEASE_TAG" in
+  v*) ;;
+  *) RELEASE_TAG="v$RELEASE_TAG" ;;
+esac
 
 if [ -n "$OUT" ]; then
   exec > "$OUT"
@@ -105,15 +111,23 @@ else
   fi
 fi
 
+printf '## Артефакты\n'
+if [ -n "$REPO" ]; then
+  for variant in standard ludashi2; do
+    name="WinScaler-${variant}-${APK_VERSION}.apk"
+    printf -- '- [%s](https://github.com/%s/releases/download/%s/%s)\n' \
+      "$name" "$REPO" "$RELEASE_TAG" "$name"
+  done
+else
+  printf -- '- `WinScaler-standard-%s.apk`\n' "$APK_VERSION"
+  printf -- '- `WinScaler-ludashi2-%s.apk`\n' "$APK_VERSION"
+fi
+
 if [ "$BODY_ONLY" != "1" ]; then
-  printf '## Как установить\n'
-  printf 'Скачайте `WinScaler-standard-%s.apk` и установите поверх WinScaler той же версии. ' "$APK_VERSION"
-  printf 'Приложение обновится на месте, данные сохранятся.\n\n'
-  printf '### English (short)\n'
+  printf '\n### English (short)\n'
   if [ "$MODE" = "dev" ]; then
-    printf 'Test build. It may be unstable. Changes since the previous build are listed above. '
+    printf 'Test build. It may be unstable. Changelog is above; artifacts are attached to this release.\n'
   else
-    printf 'Stable build. Changes since the previous stable release are listed above. '
+    printf 'Stable build. Changelog is above; artifacts are attached to this release.\n'
   fi
-  printf 'Download `WinScaler-standard-%s.apk` and install it over the same WinScaler variant; it updates in place.\n' "$APK_VERSION"
 fi

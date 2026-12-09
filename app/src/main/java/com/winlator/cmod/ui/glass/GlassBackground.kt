@@ -63,27 +63,27 @@ private fun AnimatedAmbientBlobs(accent: Color) {
     val blobs = GlassTokens.ambientBlobs
     val p0 by transition.animateFloat(
         0f, TWO_PI,
-        infiniteRepeatable(tween(blobs[0].periodMs, easing = LinearEasing), RepeatMode.Restart),
+        infiniteRepeatable(tween(blobs[0].motionPeriodMs, easing = LinearEasing), RepeatMode.Restart),
         label = "ambient0"
     )
     val p1 by transition.animateFloat(
         0f, TWO_PI,
-        infiniteRepeatable(tween(blobs[1].periodMs, easing = LinearEasing), RepeatMode.Restart),
+        infiniteRepeatable(tween(blobs[1].motionPeriodMs, easing = LinearEasing), RepeatMode.Restart),
         label = "ambient1"
     )
     val p2 by transition.animateFloat(
         0f, TWO_PI,
-        infiniteRepeatable(tween(blobs[2].periodMs, easing = LinearEasing), RepeatMode.Restart),
+        infiniteRepeatable(tween(blobs[2].motionPeriodMs, easing = LinearEasing), RepeatMode.Restart),
         label = "ambient2"
     )
     val p3 by transition.animateFloat(
         0f, TWO_PI,
-        infiniteRepeatable(tween(blobs[3].periodMs, easing = LinearEasing), RepeatMode.Restart),
+        infiniteRepeatable(tween(blobs[3].motionPeriodMs, easing = LinearEasing), RepeatMode.Restart),
         label = "ambient3"
     )
     val p4 by transition.animateFloat(
         0f, TWO_PI,
-        infiniteRepeatable(tween(blobs[4].periodMs, easing = LinearEasing), RepeatMode.Restart),
+        infiniteRepeatable(tween(blobs[4].motionPeriodMs, easing = LinearEasing), RepeatMode.Restart),
         label = "ambient4"
     )
     Canvas(Modifier.fillMaxSize()) {

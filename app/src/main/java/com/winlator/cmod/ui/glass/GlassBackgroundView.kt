@@ -140,7 +140,7 @@ class GlassBackgroundView @JvmOverloads constructor(
         if (w <= 0f || h <= 0f) return
         val maxRadius = max(w, h)
         GlassTokens.ambientBlobs.forEachIndexed { index, blob ->
-            val t = if (seconds == null) 0f else seconds * TWO_PI * 1000f / blob.periodMs
+            val t = if (seconds == null) 0f else seconds * TWO_PI * 1000f / blob.motionPeriodMs
             val x = w * (blob.centerX + sin(t + blob.phase) * blob.driftX)
             val y = h * (blob.centerY + cos(t * 0.83f + blob.phase) * blob.driftY)
             val radius = maxRadius * blob.radius * (0.90f + 0.10f * sin(t * 0.70f + blob.phase))
