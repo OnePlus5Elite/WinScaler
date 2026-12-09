@@ -234,7 +234,7 @@ private fun GlassToggleRow(
                     Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha), modifier = Modifier.padding(top = 2.dp))
                 }
             }
-            androidx.compose.material3.Switch(checked = checked, onCheckedChange = { if (enabled) onCheckedChange(it) }, enabled = enabled)
+            com.winlator.cmod.ui.glass.GlassSwitch(checked = checked, onCheckedChange = { if (enabled) onCheckedChange(it) }, enabled = enabled)
         }
     }
 }

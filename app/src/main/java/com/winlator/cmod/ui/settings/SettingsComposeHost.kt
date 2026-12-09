@@ -477,7 +477,7 @@ private fun SmallIcon(icon: ImageVector) {
 private fun ToggleRow(title: String, checked: Boolean, onChecked: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(start = 15.dp, end = 11.dp, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        Switch(checked = checked, onCheckedChange = onChecked)
+        com.winlator.cmod.ui.glass.GlassSwitch(checked = checked, onCheckedChange = onChecked)
     }
 }
 

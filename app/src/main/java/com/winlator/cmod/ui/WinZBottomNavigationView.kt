@@ -32,6 +32,7 @@ import androidx.core.view.ViewCompat
 import androidx.compose.ui.unit.dp
 import androidx.preference.PreferenceManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.winlator.cmod.ui.glass.GlassMotion
 import com.winlator.cmod.ui.glass.GlassPrefs
 import com.winlator.cmod.ui.glass.GlassTokens
 import com.winlator.cmod.ContainersFragment
@@ -315,7 +316,8 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         val light = !glass && ColorUtils.calculateLuminance(background) > 0.55
         // The panel is a floating 8–12% glass plate; the blur under it comes from NavigationBlur.
         // On API < 33 there is no RuntimeShader, so the fallback plate stays readable.
-        val glassLive = glass && Build.VERSION.SDK_INT >= 33 && !GlassPrefs.isSimple(context)
+        val glassLive = glass && Build.VERSION.SDK_INT >= 33 && !GlassPrefs.isSimple(context) &&
+            !GlassMotion.autoReduced
         val topFill = when {
             glassLive -> ColorUtils.setAlphaComponent(GlassTokens.navGlassTint, GlassTokens.navGlassFillTopAlpha)
             glass -> ColorUtils.setAlphaComponent(GlassTokens.navGlassTint, GlassTokens.navGlassFallbackAlpha)
@@ -408,7 +410,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         val lightRim = if (light) 0xFF111111.toInt() else 0xFFFFFFFF.toInt()
         lensListener?.onLens(
             x, y, halfWidth * GlassTokens.navLensRadiusScale,
-            glass && !simple && Build.VERSION.SDK_INT >= 33
+            glass && !simple && !GlassMotion.autoReduced && Build.VERSION.SDK_INT >= 33
         )
 
         capsuleFillPaint.shader = LinearGradient(

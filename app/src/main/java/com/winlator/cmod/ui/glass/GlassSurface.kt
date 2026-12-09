@@ -4,7 +4,9 @@ import android.graphics.RenderEffect
 import android.graphics.RuntimeShader
 import android.graphics.Shader
 import android.os.Build
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -89,9 +91,13 @@ fun GlassSurface(
 ) {
     val scene = LocalGlassScene.current
     val density = LocalDensity.current
+    val reduced = GlassMotion.autoReduced
+    val effectiveSimple = simple || reduced
     var posInRoot by remember { mutableStateOf(Offset.Zero) }
     var sizePx by remember { mutableStateOf(Size.Zero) }
-    val blurPx: Float = with(density) { (if (simple) GlassTokens.blurRadiusSimple else GlassTokens.blurRadius).toPx() }
+    val blurPx: Float = with(density) {
+        (if (effectiveSimple) GlassTokens.blurRadiusSimple else GlassTokens.blurRadius).toPx()
+    }
     val cornerPx: Float = with(density) { GlassTokens.cornerRadius.toPx() }
     val edgePx: Float = GlassTokens.refractionEdge * density.density
     // The backdrop is drawn at scene size and shifted to this plate's place, so the shifted
@@ -104,7 +110,17 @@ fun GlassSurface(
 
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed && onClick != null) GlassTokens.pressScale else 1f, label = "glassPress")
+    val scale by animateFloatAsState(
+        targetValue = if (pressed && onClick != null) GlassTokens.pressScale else 1f,
+        animationSpec = spring(dampingRatio = 0.58f, stiffness = Spring.StiffnessMediumLow),
+        label = "glassPress"
+    )
+    // The sheen only spreads over the small glass controls; cards stay an even static plate.
+    val sheen by animateFloatAsState(
+        targetValue = if (pressed && onClick != null && enabled && !flat) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessMediumLow),
+        label = "glassSheen"
+    )
 
     val clickMod = if (onClick != null) {
         Modifier.clickable(interactionSource = interaction, indication = null, onClick = onClick)
@@ -113,7 +129,7 @@ fun GlassSurface(
     val fillAlpha = fillAlphaOverride ?: when {
         !enabled -> 0.92f
         strong -> GlassTokens.fillAlphaStrong
-        simple -> GlassTokens.fillAlphaSimple
+        effectiveSimple -> GlassTokens.fillAlphaSimple
         else -> GlassTokens.fillAlpha
     }
 
@@ -128,9 +144,11 @@ fun GlassSurface(
             .clip(shape)
             .then(clickMod)
     ) {
-        if (enabled && backdrop && scene != null && sizePx.width > 0f && sizePx.height > 0f) {
+        if (enabled && backdrop && !flat && !reduced && scene != null &&
+            sizePx.width > 0f && sizePx.height > 0f
+        ) {
             val backdropModifier = when {
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !effectiveSimple -> {
                     val shader = remember { RuntimeShader(REFRACTION_SHADER) }
                     Modifier.graphicsLayer {
                         shader.setFloatUniform("size", sizePx.width, sizePx.height)
@@ -193,6 +211,25 @@ fun GlassSurface(
                         )
                     )
             )
+            if (sheen > 0.001f) {
+                Canvas(
+                    Modifier
+                        .matchParentSize()
+                        .graphicsLayer { alpha = sheen }
+                ) {
+                    drawRect(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = 0.20f),
+                                Color.White.copy(alpha = 0.05f),
+                                Color.Transparent
+                            ),
+                            center = Offset(size.width * 0.5f, size.height * 0.28f),
+                            radius = maxOf(size.width, size.height) * 0.80f
+                        )
+                    )
+                }
+            }
         }
 
         if (enabled) {

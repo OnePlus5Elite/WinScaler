@@ -503,10 +503,10 @@ private fun SwitchRow(title: String, subtitle: String? = null, checked: Boolean,
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.width(12.dp))
-        Switch(
+        com.winlator.cmod.ui.glass.GlassSwitch(
             checked = checked,
             onCheckedChange = onChange,
-            colors = if (GlassPrefs.enabled()) qmSwitchColors() else SwitchDefaults.colors()
+            fallbackColors = qmSwitchColors()
         )
     }
 }
@@ -964,11 +964,11 @@ private fun ScreenSection(bridge: QuickMenuBridge, opened: Int) {
                         Text(uiStr(R.string.l_qm_shader), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
                         Text(SHADERS.firstOrNull { it.first == shader }?.second ?: uiStr(R.string.l_qm_off), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Switch(checked = shader != 0, onCheckedChange = { on ->
+                    com.winlator.cmod.ui.glass.GlassSwitch(checked = shader != 0, onCheckedChange = { on ->
                         shader = if (on) 10 else 0
                         bridge.setShader(shader)
                         if (shader >= 10) upscaler = -1
-                    }, colors = if (GlassPrefs.enabled()) qmSwitchColors() else SwitchDefaults.colors())
+                    }, fallbackColors = qmSwitchColors())
                 }
                 if (shader != 0) {
                     Box {

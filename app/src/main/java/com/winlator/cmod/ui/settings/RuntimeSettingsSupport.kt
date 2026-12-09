@@ -1062,7 +1062,7 @@ internal fun SettingToggle(
             SettingHint(hint)
         }
         GlossaryHelpIcon(label)
-        Switch(checked = checked, onCheckedChange = onChanged, enabled = enabled)
+        com.winlator.cmod.ui.glass.GlassSwitch(checked = checked, onCheckedChange = onChanged, enabled = enabled)
     }
 }
 

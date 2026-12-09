@@ -35,6 +35,7 @@ class NavigationBlur(
     private var lensRadius = 0f
     private var lensActive = false
     private var lensSet = false
+    private var reducedApplied = false
 
     init {
         container.addOnLayoutChangeListener(layoutListener)
@@ -49,6 +50,17 @@ class NavigationBlur(
      * offset, so the offset is resolved here rather than in the view.
      */
     fun setLens(x: Float, y: Float, radius: Float, active: Boolean) {
+        if (GlassMotion.autoReduced) {
+            if (!reducedApplied) {
+                reducedApplied = true
+                container.setRenderEffect(null)
+            }
+            return
+        }
+        if (reducedApplied) {
+            reducedApplied = false
+            apply()
+        }
         lensLocalX = x
         lensLocalY = y
         lensRadius = radius
@@ -73,7 +85,7 @@ class NavigationBlur(
 
     private fun apply() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || shader == null) return
-        if (!GlassPrefs.isEnabled(context)) {
+        if (!GlassPrefs.isEnabled(context) || GlassMotion.autoReduced) {
             container.setRenderEffect(null)
             return
         }
@@ -134,7 +146,8 @@ class NavigationBlur(
         val active = lensActive &&
             bottomBar.visibility == View.VISIBLE &&
             !landscape &&
-            !GlassPrefs.isSimple(context)
+            !GlassPrefs.isSimple(context) &&
+            !GlassMotion.autoReduced
         val cx = barLocation[0] - containerLocation[0] + lensLocalX
         val cy = barLocation[1] - containerLocation[1] + lensLocalY
         try {
