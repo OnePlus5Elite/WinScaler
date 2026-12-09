@@ -82,6 +82,8 @@ fun GlassSurface(
     fillAlphaOverride: Float? = null,
     /** The darker bottom of the inner gradient; off for round plates where it reads as a crescent. */
     innerShadow: Boolean = true,
+    /** Cards: one even plate with the rim only, no vertical highlight/inner-shadow gradient. */
+    flat: Boolean = false,
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
@@ -176,7 +178,7 @@ fun GlassSurface(
                 .background(if (!enabled) MaterialTheme.colorScheme.surface.copy(alpha = fillAlpha) else tint.copy(alpha = fillAlpha))
         )
 
-        if (enabled) {
+        if (enabled && !flat) {
             Box(
                 Modifier
                     .matchParentSize()

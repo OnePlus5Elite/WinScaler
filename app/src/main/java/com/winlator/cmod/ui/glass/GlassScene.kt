@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.IntSize
 
 class GlassSceneState(
     val cover: ImageBitmap? = null,
-    val accent: Color = GlassTokens.tintA
+    val accent: Color = GlassTokens.tintB
 ) {
     var rootOffset: Offset by mutableStateOf(Offset.Zero)
     var rootSize: IntSize by mutableStateOf(IntSize.Zero)
@@ -34,7 +34,7 @@ val LocalGlassScene = staticCompositionLocalOf<GlassSceneState?> { null }
 fun GlassScene(
     modifier: Modifier = Modifier,
     cover: ImageBitmap? = null,
-    accent: Color = GlassTokens.tintA,
+    accent: Color = GlassTokens.tintB,
     content: @Composable BoxScope.() -> Unit
 ) {
     val state = remember(cover, accent) { GlassSceneState(cover = cover, accent = accent) }

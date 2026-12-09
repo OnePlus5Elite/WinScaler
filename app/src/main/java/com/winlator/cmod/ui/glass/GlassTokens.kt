@@ -23,6 +23,10 @@ object GlassTokens {
     const val cardFillAlpha: Float = 0.34f
     val cardTint: Color = Color(0xFF0A0B10)
 
+    /** Flat tab cards: the OptiScaler plate shade, one even fill and no vertical gradient. */
+    val flatCardTint: Color = Color.White
+    const val flatCardFillAlpha: Float = 0.12f
+
     /** Small icon plates and card actions: one light glass shade, no per-position scene copy. */
     const val plateFillAlpha: Float = 0.16f
 
@@ -55,6 +59,12 @@ object GlassTokens {
     val tintC: Color = Color(0xFF2ED3C6)
 
     val tintAlpha: Float = 0.18f
+
+    /** Bottom pill: opaque enough that a list scrolling under it can't be read through. */
+    val navFillTop: Int = 0xFF0F1118.toInt()
+    val navFillBottom: Int = 0xFF080A10.toInt()
+    const val navFillTopAlpha: Int = 242
+    const val navFillBottomAlpha: Int = 244
 
     val scrim: Color = Color(0x33000000)
     val danger: Color = Color(0xFFFF6B6B)

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.preference.PreferenceManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.winlator.cmod.ui.glass.GlassPrefs
+import com.winlator.cmod.ui.glass.GlassTokens
 import com.winlator.cmod.ContainersFragment
 import com.winlator.cmod.FileManagerFragment
 import com.winlator.cmod.InputControlsFragment
@@ -159,14 +160,14 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         // tinted glass plate over the static scene.
         val glassBlur = glass && GlassPrefs.isLiveBackdrop(context) && Build.VERSION.SDK_INT >= 33
         val topFill = when {
-            glassBlur -> ColorUtils.setAlphaComponent(0xFF0B0D12.toInt(), 150)
-            glass -> ColorUtils.setAlphaComponent(0xFF0F1118.toInt(), 210)
+            glassBlur -> ColorUtils.setAlphaComponent(0xFF0B0D12.toInt(), 200)
+            glass -> ColorUtils.setAlphaComponent(GlassTokens.navFillTop, GlassTokens.navFillTopAlpha)
             light -> ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 176)
             else -> ColorUtils.setAlphaComponent(background, 198)
         }
         val bottomFill = when {
-            glassBlur -> ColorUtils.setAlphaComponent(0xFF07080C.toInt(), 176)
-            glass -> ColorUtils.setAlphaComponent(0xFF080A10.toInt(), 224)
+            glassBlur -> ColorUtils.setAlphaComponent(0xFF07080C.toInt(), 214)
+            glass -> ColorUtils.setAlphaComponent(GlassTokens.navFillBottom, GlassTokens.navFillBottomAlpha)
             light -> ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 132)
             else -> ColorUtils.setAlphaComponent(background, 226)
         }

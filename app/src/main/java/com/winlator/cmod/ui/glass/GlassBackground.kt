@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 fun GlassBackground(
     modifier: Modifier = Modifier,
     cover: ImageBitmap? = null,
-    accent: Color = GlassTokens.tintA
+    accent: Color = GlassTokens.tintB
 ) {
     Box(modifier.fillMaxSize().background(Color.Black)) {
         if (cover != null) {

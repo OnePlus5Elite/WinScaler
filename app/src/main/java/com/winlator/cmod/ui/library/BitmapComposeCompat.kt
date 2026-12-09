@@ -210,9 +210,9 @@ internal fun LibraryRoot(
         } else if (glassHeader) {
             Box(Modifier.fillMaxSize()) {
                 LibraryItemsArea(items, visible, grid, query, filter, cb, contentTop = 118.dp, contentSide = 16.dp)
+                com.winlator.cmod.ui.glass.GlassHeaderScrim()
                 Row(
                     Modifier.fillMaxWidth()
-                        .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = .46f), Color.Black.copy(alpha = .18f), Color.Transparent)))
                         .padding(start = 14.dp, end = 14.dp, top = headerHeight + 6.dp, bottom = 10.dp)
                         .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -290,8 +290,9 @@ private fun LibraryItemsArea(
                     com.winlator.cmod.ui.glass.GlassSurface(
                         shape = shape,
                         strong = true,
-                        tint = com.winlator.cmod.ui.glass.GlassTokens.cardTint,
-                        fillAlphaOverride = 0.26f
+                        flat = true,
+                        tint = com.winlator.cmod.ui.glass.GlassTokens.flatCardTint,
+                        fillAlphaOverride = com.winlator.cmod.ui.glass.GlassTokens.flatCardFillAlpha
                     ) { content() }
                 } else {
                     Surface(shape = shape, color = MaterialTheme.colorScheme.surfaceVariant) { content() }
@@ -529,7 +530,7 @@ internal fun CompactArtworkCard(item: LibraryItem, cb: LibraryCallbacks) {
         }
     }
     if (glass) {
-        com.winlator.cmod.ui.glass.GlassSurface(modifier = cardMod, shape = shape, enabled = true, simple = simple, strong = false) { content() }
+        com.winlator.cmod.ui.glass.GlassSurface(modifier = cardMod, shape = shape, enabled = true, simple = simple, strong = false, flat = true) { content() }
     } else {
         Surface(modifier = cardMod, shape = shape, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) { content() }
     }
@@ -564,7 +565,7 @@ internal fun CoverArtworkCard(item: LibraryItem, cb: LibraryCallbacks) {
         }
     }
     if (glass) {
-        com.winlator.cmod.ui.glass.GlassSurface(modifier = cardMod, shape = shape, enabled = true, simple = simple, strong = false) { content() }
+        com.winlator.cmod.ui.glass.GlassSurface(modifier = cardMod, shape = shape, enabled = true, simple = simple, strong = false, flat = true) { content() }
     } else {
         Surface(modifier = cardMod, shape = shape, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) { content() }
     }

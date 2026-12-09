@@ -381,12 +381,7 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
         }
     }
         if (glass && !landscape) {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(com.winlator.cmod.ui.glass.GlassTokens.headerScrimHeight)
-                    .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(com.winlator.cmod.ui.glass.GlassTokens.headerScrimTop, com.winlator.cmod.ui.glass.GlassTokens.headerScrimMid, com.winlator.cmod.ui.glass.GlassTokens.headerScrimBottom)))
-            )
+            com.winlator.cmod.ui.glass.GlassHeaderScrim()
         }
     }
 }
@@ -409,8 +404,9 @@ private fun GroupCard(content: @Composable () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
             strong = false,
-            tint = com.winlator.cmod.ui.glass.GlassTokens.cardTint,
-            fillAlphaOverride = com.winlator.cmod.ui.glass.GlassTokens.cardFillAlpha
+            flat = true,
+            tint = com.winlator.cmod.ui.glass.GlassTokens.flatCardTint,
+            fillAlphaOverride = com.winlator.cmod.ui.glass.GlassTokens.flatCardFillAlpha
         ) { Column { content() } }
     } else {
         Surface(
@@ -445,8 +441,9 @@ private fun NavigationRow(icon: ImageVector, title: String, subtitle: String?, o
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
             strong = false,
-            tint = com.winlator.cmod.ui.glass.GlassTokens.cardTint,
-            fillAlphaOverride = com.winlator.cmod.ui.glass.GlassTokens.cardFillAlpha,
+            flat = true,
+            tint = com.winlator.cmod.ui.glass.GlassTokens.flatCardTint,
+            fillAlphaOverride = com.winlator.cmod.ui.glass.GlassTokens.flatCardFillAlpha,
             onClick = onClick
         ) { row() }
     } else {

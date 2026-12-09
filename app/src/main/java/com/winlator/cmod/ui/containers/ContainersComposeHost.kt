@@ -197,12 +197,7 @@ private fun ContainersScreen(
         }
     }
         if (glass && !landscape) {
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(com.winlator.cmod.ui.glass.GlassTokens.headerScrimHeight)
-                    .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(com.winlator.cmod.ui.glass.GlassTokens.headerScrimTop, com.winlator.cmod.ui.glass.GlassTokens.headerScrimMid, com.winlator.cmod.ui.glass.GlassTokens.headerScrimBottom)))
-            )
+            com.winlator.cmod.ui.glass.GlassHeaderScrim()
         }
     // Adding a container is a floating button in both orientations (as in the library).
     run {
@@ -234,7 +229,7 @@ private fun ContainerCard(
     compact: Boolean
 ) {
     val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
-    val shape = RoundedCornerShape(15.dp)
+    val shape = RoundedCornerShape(16.dp)
     val body: @Composable () -> Unit = {
         Column {
             Row(
@@ -350,7 +345,10 @@ private fun ContainerCard(
         com.winlator.cmod.ui.glass.GlassSurface(
             modifier = Modifier.fillMaxWidth(),
             shape = shape,
-            strong = false
+            strong = false,
+            flat = true,
+            tint = com.winlator.cmod.ui.glass.GlassTokens.flatCardTint,
+            fillAlphaOverride = com.winlator.cmod.ui.glass.GlassTokens.flatCardFillAlpha
         ) { body() }
     } else {
         Surface(
@@ -389,6 +387,7 @@ private fun ContainerAction(
             modifier = modifier,
             shape = RoundedCornerShape(9.dp),
             strong = false,
+            flat = true,
             tint = androidx.compose.ui.graphics.Color.White,
             backdrop = false,
             fillAlphaOverride = com.winlator.cmod.ui.glass.GlassTokens.plateFillAlpha,
@@ -417,6 +416,7 @@ private fun ContainerIconAction(
             modifier = modifier.height(40.dp),
             shape = RoundedCornerShape(10.dp),
             strong = false,
+            flat = true,
             tint = androidx.compose.ui.graphics.Color.White,
             backdrop = false,
             fillAlphaOverride = com.winlator.cmod.ui.glass.GlassTokens.plateFillAlpha,
@@ -439,6 +439,7 @@ private fun ContainerInfoAction(containerId: Int, callbacks: ContainersCallbacks
             modifier = Modifier.size(40.dp),
             shape = RoundedCornerShape(10.dp),
             strong = false,
+            flat = true,
             tint = androidx.compose.ui.graphics.Color.White,
             backdrop = false,
             fillAlphaOverride = com.winlator.cmod.ui.glass.GlassTokens.plateFillAlpha,

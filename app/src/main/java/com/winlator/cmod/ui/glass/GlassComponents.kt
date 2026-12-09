@@ -1,12 +1,14 @@
 package com.winlator.cmod.ui.glass
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -18,12 +20,32 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+
+/** The soft fade under the floating portrait header: scrolled content dissolves before the title. */
+@Composable
+fun GlassHeaderScrim(modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(GlassTokens.headerScrimHeight)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        GlassTokens.headerScrimTop,
+                        GlassTokens.headerScrimMid,
+                        GlassTokens.headerScrimBottom
+                    )
+                )
+            )
+    )
+}
 
 @Composable
 fun GlassCard(
@@ -41,6 +63,7 @@ fun GlassCard(
         enabled = enabled,
         simple = simple,
         strong = strong,
+        flat = true,
         onClick = onClick
     ) {
         Box(Modifier.padding(0.dp)) { content() }
@@ -60,8 +83,9 @@ fun GlassPreferenceCard(
             modifier = modifier.fillMaxWidth(),
             shape = shape,
             strong = false,
-            tint = GlassTokens.cardTint,
-            fillAlphaOverride = GlassTokens.cardFillAlpha,
+            flat = true,
+            tint = GlassTokens.flatCardTint,
+            fillAlphaOverride = GlassTokens.flatCardFillAlpha,
             onClick = onClick
         ) { content() }
     } else {
@@ -97,6 +121,7 @@ fun GlassIconPlate(
             modifier = modifier,
             shape = shape,
             strong = false,
+            flat = true,
             tint = Color.White,
             backdrop = false,
             fillAlphaOverride = GlassTokens.plateFillAlpha

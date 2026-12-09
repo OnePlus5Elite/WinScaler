@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 fun GlassScreen(
     modifier: Modifier = Modifier,
     cover: ImageBitmap? = null,
-    accent: Color = GlassTokens.tintA,
+    accent: Color = GlassTokens.tintB,
     content: @Composable BoxScope.() -> Unit
 ) {
     if (GlassPrefs.enabled()) {

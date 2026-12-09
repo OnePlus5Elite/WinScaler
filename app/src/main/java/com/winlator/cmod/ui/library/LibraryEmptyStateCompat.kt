@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -46,55 +47,88 @@ internal fun LibraryRootWithoutEmptyDescription(
     }
 
     val activity = LocalContext.current as? MainActivity
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 14.dp)
-    ) {
-        Row(
-            Modifier.padding(vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+    val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
+    val landscape = LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .then(if (glass) Modifier else Modifier.background(MaterialTheme.colorScheme.background))
+                .padding(horizontal = 14.dp)
+                .padding(top = if (glass && !landscape) 70.dp else 0.dp)
         ) {
-            EmptyFilterChip(uiStr(R.string.l_lib_all), true)
-            EmptyFilterChip(uiStr(R.string.l_lib_favorites), false)
-            EmptyFilterChip(uiStr(R.string.l_lib_recent), false)
-        }
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Surface(
-                onClick = { activity?.navigateToMainDestination(R.id.main_menu_file_manager) },
-                modifier = Modifier.fillMaxWidth(0.90f).widthIn(max = 320.dp),
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            Row(
+                Modifier.padding(vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 28.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Surface(
-                        modifier = Modifier.size(72.dp),
-                        shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant
+                EmptyFilterChip(uiStr(R.string.l_lib_all), true)
+                EmptyFilterChip(uiStr(R.string.l_lib_favorites), false)
+                EmptyFilterChip(uiStr(R.string.l_lib_recent), false)
+            }
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                val card: @Composable () -> Unit = {
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 28.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Outlined.Add, null, modifier = Modifier.size(34.dp))
+                        if (glass) {
+                            com.winlator.cmod.ui.glass.GlassIconPlate(
+                                modifier = Modifier.size(72.dp),
+                                shape = RoundedCornerShape(20.dp)
+                            ) {
+                                Icon(Icons.Outlined.Add, null, modifier = Modifier.size(34.dp))
+                            }
+                        } else {
+                            Surface(
+                                modifier = Modifier.size(72.dp),
+                                shape = RoundedCornerShape(20.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Outlined.Add, null, modifier = Modifier.size(34.dp))
+                                }
+                            }
                         }
+                        Spacer(Modifier.height(16.dp))
+                        Text(
+                            uiStr(R.string.l_lib_add_games),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
-                    Spacer(Modifier.height(16.dp))
-                    Text(
-                        uiStr(R.string.l_lib_add_games),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                }
+                val cardMod = Modifier.fillMaxWidth(0.90f).widthIn(max = 320.dp)
+                if (glass) {
+                    com.winlator.cmod.ui.glass.GlassSurface(
+                        modifier = cardMod,
+                        shape = RoundedCornerShape(20.dp),
+                        strong = false,
+                        flat = true,
+                        tint = com.winlator.cmod.ui.glass.GlassTokens.flatCardTint,
+                        fillAlphaOverride = com.winlator.cmod.ui.glass.GlassTokens.flatCardFillAlpha,
+                        onClick = { activity?.navigateToMainDestination(R.id.main_menu_file_manager) }
+                    ) { card() }
+                } else {
+                    Surface(
+                        onClick = { activity?.navigateToMainDestination(R.id.main_menu_file_manager) },
+                        modifier = cardMod,
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    ) { card() }
                 }
             }
         }
+        if (glass && !landscape) com.winlator.cmod.ui.glass.GlassHeaderScrim()
     }
 }
 
 @Composable
 private fun EmptyFilterChip(label: String, selected: Boolean) {
+    if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
+        com.winlator.cmod.ui.glass.GlassChip(label = label, selected = selected, onClick = {})
+        return
+    }
     Surface(
         shape = RoundedCornerShape(10.dp),
         color = if (selected) MaterialTheme.colorScheme.surfaceVariant else androidx.compose.ui.graphics.Color.Transparent,
