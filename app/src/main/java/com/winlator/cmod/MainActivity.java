@@ -609,8 +609,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
     /** Tabs whose page starts with its own big title: no top bar over them (portrait). */
     private static boolean hasOwnTitle(Fragment f) {
-        return f instanceof com.winlator.cmod.store.StoresFragment || f instanceof com.winlator.cmod.bench.BenchFragment
-                || f instanceof com.winlator.cmod.OptiScalerFragment;
+        return f instanceof com.winlator.cmod.store.StoresFragment || f instanceof com.winlator.cmod.bench.BenchFragment;
     }
 
     /**
@@ -664,13 +663,13 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
     /**
      * The floating top bar belongs to the screens that keep the main toolbar (Library, Containers,
-     * Settings) in portrait with Liquid Glass. Decided here, after the tab swap, so a screen being
-     * disposed can't switch it back on for the screen that just replaced it.
+     * Settings, OptiScaler) in portrait with Liquid Glass. Decided here, after the tab swap, so a
+     * screen being disposed can't switch it back on for the screen that just replaced it.
      */
     private void updateGlassHeader(Fragment fragment) {
         boolean landscape = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
         boolean eligible = fragment instanceof ShortcutsFragment || fragment instanceof ContainersFragment
-                || fragment instanceof SettingsFragment;
+                || fragment instanceof SettingsFragment || fragment instanceof OptiScalerFragment;
         boolean glass = com.winlator.cmod.ui.glass.GlassPrefs.INSTANCE.isEnabled(this);
         setLibraryGlassHeader(glass && !landscape && eligible);
     }

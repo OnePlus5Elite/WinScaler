@@ -55,6 +55,8 @@ enum class WinlatorThemeType(
 object WinlatorThemeManager {
     private const val PREF_KEY = "winlator_ui_theme"
     private const val PREF_ACCENT = "winlator_ui_accent"
+    private const val PREF_ACCENT_CHOSEN = "winlator_ui_accent_chosen"
+    private val legacyGreenAccent = 0xFF9DC9A8.toInt()
     private val currentState = mutableStateOf(WinlatorThemeType.AMOLED)
     /** Accent colour (ARGB) for buttons, switches and selection, 0 = the theme's default. */
     private val accentState = androidx.compose.runtime.mutableIntStateOf(0)
@@ -69,6 +71,11 @@ object WinlatorThemeManager {
             prefs.edit().putString(PREF_KEY, WinlatorThemeType.AMOLED.id).apply()
         }
         accentState.intValue = prefs.getInt(PREF_ACCENT, 0)
+        if (!prefs.getBoolean(PREF_ACCENT_CHOSEN, false) && accentState.intValue == legacyGreenAccent) {
+            // Older builds shipped the green theme colour as if it were a user choice.
+            accentState.intValue = 0
+            prefs.edit().remove(PREF_ACCENT).apply()
+        }
         initialized = true
     }
 
@@ -91,7 +98,10 @@ object WinlatorThemeManager {
 
     fun setAccent(context: Context, argb: Int) {
         ensureInitialized(context)
-        PreferenceManager.getDefaultSharedPreferences(context.applicationContext).edit().putInt(PREF_ACCENT, argb).apply()
+        PreferenceManager.getDefaultSharedPreferences(context.applicationContext).edit()
+            .putInt(PREF_ACCENT, argb)
+            .putBoolean(PREF_ACCENT_CHOSEN, true)
+            .apply()
         accentState.intValue = argb
     }
 
