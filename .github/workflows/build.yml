@@ -173,6 +173,7 @@ jobs:
       - name: Publish test build
         env:
           VERSION: 1.1.4-dev.${{ github.run_number }}
+          PRERELEASE_KEEP: ${{ vars.PRERELEASE_KEEP || '0' }}
         run: |
           set -euo pipefail
           TAG="v${VERSION}"
@@ -185,10 +186,14 @@ jobs:
           gh release delete "$TAG" --yes --cleanup-tag >/dev/null 2>&1 || true
           gh release create "$TAG" dist/*.apk --prerelease --latest=false \
             --target "$GITHUB_SHA" --title "WinScaler $VERSION" --notes-file notes.md
-          gh release list --limit 100 --json tagName,isPrerelease \
-            --jq '.[] | select(.isPrerelease) | .tagName' | tail -n +11 | while IFS= read -r old; do
-              [ -n "$old" ] && gh release delete "$old" --yes --cleanup-tag >/dev/null 2>&1 || true
-            done
+          # Old pre-releases are kept by default. Set the repository variable
+          # PRERELEASE_KEEP to a positive number to limit how many are kept.
+          if [[ "$PRERELEASE_KEEP" =~ ^[0-9]+$ ]] && [ "$PRERELEASE_KEEP" -gt 0 ]; then
+            gh release list --limit 100 --json tagName,isPrerelease \
+              --jq '.[] | select(.isPrerelease) | .tagName' | tail -n +$((PRERELEASE_KEEP + 1)) | while IFS= read -r old; do
+                [ -n "$old" ] && gh release delete "$old" --yes --cleanup-tag >/dev/null 2>&1 || true
+              done
+          fi
 
   release:
     needs: build
