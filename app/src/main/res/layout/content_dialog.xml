@@ -100,31 +100,27 @@
                 android:orientation="horizontal"
                 android:visibility="gone" />
 
-            <LinearLayout
+            <com.winlator.cmod.contentdialog.AdaptiveButtonBar
+                android:id="@+id/LLBottomBarButtons"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:layout_height="wrap_content">
 
                 <Button
                     android:id="@id/BTReset"
                     android:visibility="gone"
                     android:text="@string/reset"
-                    style="@style/ButtonNeutral" />
+                    style="@style/DialogButtonNeutral" />
 
                 <Button
-                    style="@style/ButtonNeutral"
-                    android:minWidth="96dp"
-                    android:layout_marginStart="8dp"
+                    style="@style/DialogButtonNeutral"
                     android:text="@string/cancel"
                     android:id="@+id/BTCancel" />
 
                 <Button
-                    style="@style/ButtonPositive"
-                    android:minWidth="96dp"
-                    android:layout_marginStart="8dp"
+                    style="@style/DialogButtonPositive"
                     android:text="@string/ok"
                     android:id="@+id/BTConfirm" />
-            </LinearLayout>
+            </com.winlator.cmod.contentdialog.AdaptiveButtonBar>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

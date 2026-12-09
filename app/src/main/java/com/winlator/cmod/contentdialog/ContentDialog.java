@@ -110,8 +110,14 @@ public class ContentDialog extends Dialog {
 
     private static void styleGlassButton(View button, int backgroundRes) {
         if (button == null) return;
+        button.setBackgroundTintList(null);
         button.setBackgroundResource(backgroundRes);
-        if (button instanceof TextView) ((TextView)button).setTextColor(0xFFFFFFFF);
+        if (button instanceof TextView) {
+            TextView textView = (TextView) button;
+            textView.setTextColor(0xFFFFFFFF);
+            textView.setEllipsize(null);
+            textView.setMaxLines(2);
+        }
     }
 
     private ContentDialog bindButton(int id, int textRes, Runnable callback, int glassBackground) {

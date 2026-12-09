@@ -4,12 +4,10 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -132,13 +132,59 @@ private fun DialogBody(
             Box(Modifier.fillMaxWidth().weight(1f, fill = false)) { text() }
             Spacer(Modifier.height(22.dp))
         }
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        DialogButtonBar(confirmButton = confirmButton, dismissButton = dismissButton)
+    }
+}
+
+/**
+ * Two buttons sit on the right while they fit. If the labels would be clipped, they become a
+ * full-width column with the primary action first, then the dismiss action.
+ */
+@Composable
+private fun DialogButtonBar(
+    confirmButton: @Composable () -> Unit,
+    dismissButton: (@Composable () -> Unit)?
+) {
+    Layout(
+        content = {
             dismissButton?.invoke()
             confirmButton()
+        },
+        modifier = Modifier.fillMaxWidth()
+    ) { measurables, constraints ->
+        val gap = 8.dp.roundToPx()
+        val maxWidth = constraints.maxWidth
+        val natural = measurables.map { it.measure(Constraints(maxWidth = maxWidth)) }
+        val rowWidth = natural.sumOf { it.width } + if (natural.size > 1) gap * (natural.size - 1) else 0
+        val vertical = natural.size > 1 && rowWidth > maxWidth
+        val placeables = if (vertical) {
+            measurables.map { it.measure(Constraints(minWidth = maxWidth, maxWidth = maxWidth)) }
+        } else {
+            natural
+        }
+        val width = maxWidth
+        val height = if (vertical) {
+            placeables.sumOf { it.height } + if (placeables.size > 1) gap * (placeables.size - 1) else 0
+        } else {
+            placeables.maxOf { it.height }
+        }
+        layout(width, height) {
+            if (vertical) {
+                var y = 0
+                for (i in placeables.indices.reversed()) {
+                    val placeable = placeables[i]
+                    placeable.placeRelative(0, y)
+                    y += placeable.height + gap
+                }
+            } else {
+                var x = width
+                for (i in placeables.indices.reversed()) {
+                    val placeable = placeables[i]
+                    x -= placeable.width
+                    placeable.placeRelative(x, (height - placeable.height) / 2)
+                    x -= gap
+                }
+            }
         }
     }
 }
