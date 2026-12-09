@@ -121,6 +121,10 @@ object GlassTokens {
     const val navLensShaderEnabled: Boolean = false
     const val navLensScale: Float = 1.10f
     const val navLensPressScale: Float = 1.10f
+    /** Shared press motion for the portrait capsule and the landscape rail. */
+    const val navPressScale: Float = navLensPressScale
+    const val navSpringDampingRatio: Float = 0.60f
+    const val navSpringStiffness: Float = 400f
     const val navLensSquashMax: Float = 0.18f
     const val navLensDispersionPx: Float = 1.2f
     const val navLensFeatherPx: Float = 1.4f

@@ -164,7 +164,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         if (!GlassPrefs.isEnabled(context)) return super.dispatchTouchEvent(ev)
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
-            pressTarget = GlassTokens.navLensPressScale
+            pressTarget = GlassTokens.navPressScale
             postInvalidateOnAnimation()
         } else if (ev.actionMasked == MotionEvent.ACTION_UP ||
             ev.actionMasked == MotionEvent.ACTION_CANCEL ||
