@@ -45,7 +45,7 @@ class GlassBottomScrimView @JvmOverloads constructor(
                     GlassTokens.bottomScrimMid.toArgb(),
                     GlassTokens.bottomScrimBottom.toArgb()
                 ),
-                floatArrayOf(0f, 0.55f, 1f),
+                floatArrayOf(0f, GlassTokens.bottomScrimMidStop, 1f),
                 Shader.TileMode.CLAMP
             )
         } else null

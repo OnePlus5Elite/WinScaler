@@ -87,6 +87,10 @@ class NavigationBlur(
             return
         }
         val landscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        if (!GlassTokens.navLensShaderEnabled) {
+            clearEffect()
+            return
+        }
         if (!lensActive || lensHalfWidth <= 0f || lensHalfHeight <= 0f || landscape ||
             bottomBar.visibility != View.VISIBLE ||
             !GlassPrefs.isEnabled(context) || GlassPrefs.isSimple(context) || GlassMotion.autoReduced) {

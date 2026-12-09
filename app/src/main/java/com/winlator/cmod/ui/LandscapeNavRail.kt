@@ -122,7 +122,7 @@ object LandscapeNavRail {
                         val glassActive = if (colors.primary.luminance() < .35f) Color.White else colors.primary
                         val accent = if (glass) glassActive else if (onArtwork) Color.White else colors.primary
                         val color = if (on) accent
-                            else if (glass || onArtwork) Color.White.copy(alpha = .78f)
+                            else if (glass || onArtwork) Color.White.copy(alpha = GlassTokens.navItemIdleTintAlpha)
                             else colors.onSurfaceVariant
                         val interaction = remember { MutableInteractionSource() }
                         val pressed by interaction.collectIsPressedAsState()
@@ -147,20 +147,26 @@ object LandscapeNavRail {
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Box(
-                                Modifier.width(NavigationIconHighlightWidth).height(NavigationIconHighlightHeight)
+                                Modifier.width(GlassTokens.navItemHighlightWidth)
+                                    .height(GlassTokens.navItemHighlightHeight)
                                     .graphicsLayer { scaleX = morph * press; scaleY = morph * press }
                                     .background(
                                         Brush.linearGradient(
                                             listOf(
-                                                Color.White.copy(alpha = if (on) .30f else .05f),
-                                                accent.copy(alpha = if (on) .22f else 0f),
-                                                Color.White.copy(alpha = if (on) .06f else 0f)
+                                                Color.White.copy(alpha = if (on) GlassTokens.navItemSelectedFillTopAlpha
+                                                        else GlassTokens.navItemIdleFillTopAlpha),
+                                                accent.copy(alpha = if (on) GlassTokens.navItemSelectedFillAccentAlpha else 0f),
+                                                Color.White.copy(alpha = if (on) GlassTokens.navItemSelectedFillBottomAlpha else 0f)
                                             )
                                         ),
                                         RoundedCornerShape(50)
                                     )
                                     .border(
-                                        BorderStroke(1.dp, Color.White.copy(alpha = if (on) .34f else .08f)),
+                                        BorderStroke(
+                                            1.dp,
+                                            Color.White.copy(alpha = if (on) GlassTokens.navItemSelectedBorderAlpha
+                                                    else GlassTokens.navItemIdleBorderAlpha)
+                                        ),
                                         RoundedCornerShape(50)
                                     ),
                                 contentAlignment = Alignment.Center

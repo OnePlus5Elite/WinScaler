@@ -98,10 +98,27 @@ object GlassTokens {
     val navBlurRadius: Dp = 16.dp
     const val navRimAlpha: Int = 64
 
+    /** One selected-tab capsule for both orientations: the landscape rail is the reference. */
+    val navItemHighlightWidth: Dp = 56.dp
+    val navItemHighlightHeight: Dp = 32.dp
+    const val navItemSelectedFillTopAlpha: Float = 0.30f
+    const val navItemSelectedFillAccentAlpha: Float = 0.22f
+    const val navItemSelectedFillBottomAlpha: Float = 0.06f
+    const val navItemSelectedBorderAlpha: Float = 0.34f
+    const val navItemIdleFillTopAlpha: Float = 0.05f
+    const val navItemIdleBorderAlpha: Float = 0.08f
+    const val navItemIdleTintAlpha: Float = 0.78f
+
+    /** Legacy (Liquid Glass off) portrait capsule, kept as it was before the glass polish. */
+    const val navLegacyFillWhiteAlpha: Int = 58
+    const val navLegacyFillTintAlpha: Int = 54
+    const val navLegacyFillEndAlpha: Int = 18
+
     /**
-     * The sliding selected-tab lens. The lens is the selection capsule itself: its rect is the
-     * capsule rect, and the shader only refracts the backdrop inside that capsule.
+     * The separate AGSL lens is off: the capsule drawn by the bar is the single indicator, so the
+     * shader can never leave a ghost at the previous tab. Kept for a possible later experiment.
      */
+    const val navLensShaderEnabled: Boolean = false
     const val navLensScale: Float = 1.10f
     const val navLensPressScale: Float = 1.10f
     const val navLensSquashMax: Float = 0.18f
@@ -153,9 +170,10 @@ object GlassTokens {
 
     /** Portrait bottom fade: transparent at the top, dense behind the floating nav pill. */
     val bottomScrimHeight: Dp = 116.dp
+    const val bottomScrimMidStop: Float = 0.38f
     val bottomScrimTop: Color = Color(0x000B0D12)
-    val bottomScrimMid: Color = Color(0x730B0D12)
-    val bottomScrimBottom: Color = Color(0xE60B0D12)
+    val bottomScrimMid: Color = Color(0xB30B0D12)
+    val bottomScrimBottom: Color = Color(0xF20B0D12)
 }
 
 /** One drifting layer of the ambient backdrop. [periodMs] sets its speed (12–25 s). */
