@@ -105,6 +105,7 @@ object LandscapeNavRail {
             else Color(accentOutlineColor(colors.outlineVariant.toArgb(), colors.primary.toArgb()))
         val shape = RoundedCornerShape(28.dp)
         val selectedId = selected.intValue
+        val view = LocalView.current
         val selectedIndex = tabs.indexOfFirst { it.id == selectedId }.coerceAtLeast(0)
         val glassActive = if (colors.primary.luminance() < .35f) Color.White else colors.primary
         val accent = if (glass) glassActive else if (onArtwork) Color.White else colors.primary
@@ -216,7 +217,7 @@ object LandscapeNavRail {
                                     onClick = {
                                         if (!on) {
                                             if (glass) {
-                                                LocalView.current.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                                             }
                                             activity.navigateToMainDestination(tab.id)
                                         }
