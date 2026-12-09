@@ -13,7 +13,7 @@ fi
 
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || {
   if [ "$BODY_ONLY" != "1" ]; then
-    printf '# WinScaler %s\n\nОбновление WinScaler.\n' "$VERSION"
+    printf '# WinScaler-%s\n\nОбновление WinScaler.\n' "$VERSION"
   else
     printf '## Что нового\n- Обновление WinScaler.\n'
   fi
@@ -65,7 +65,7 @@ other_section() {
 }
 
 if [ "$BODY_ONLY" != "1" ]; then
-  printf '# WinScaler %s\n\n' "$VERSION"
+  printf '# WinScaler-%s\n\n' "$VERSION"
   if [ "$MODE" = "dev" ]; then
     printf '> **Тестовая сборка.** Она может быть нестабильной и предназначена для проверки изменений.\n\n'
     printf 'Изменения %s.\n\n' "$SINCE"

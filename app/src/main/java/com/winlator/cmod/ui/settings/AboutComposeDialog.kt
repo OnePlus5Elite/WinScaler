@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.winlator.cmod.R
+import com.winlator.cmod.core.AppUpdater
 import com.winlator.cmod.ui.theme.WinZOverlayTheme
 import com.winlator.cmod.ui.uiStr
 
@@ -43,7 +44,7 @@ object AboutComposeDialog {
     fun show(context: Context, onDevOptionsChanged: Runnable?) {
         val version = runCatching {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        }.getOrNull()
+        }.getOrNull()?.let(AppUpdater::displayVersion)
         var taps = 0
         val onDeveloperTap: () -> Unit = {
             if (DeveloperOptions.enabled(context)) {

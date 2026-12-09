@@ -1,5 +1,6 @@
 package com.winlator.cmod.ui.settings
 
+import com.winlator.cmod.core.AppUpdater
 import com.winlator.cmod.ui.bottomNavigationContentInset
 import com.winlator.cmod.ui.landscapeRailInset
 import com.winlator.cmod.ui.uiStr
@@ -182,9 +183,7 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
     var devOptions by remember { mutableStateOf(DeveloperOptions.enabled(context)) }
     var versionTaps by remember { mutableStateOf(0) }
     var showDriverSaver by remember { mutableStateOf(false) }
-    val appVersion = remember {
-        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
-    }
+    val appVersion = remember { AppUpdater.installedDisplayVersion(context) }
     if (showDriverSaver) DriverSaverDialog { showDriverSaver = false }
 
     DisposableEffect(activity, landscape) {

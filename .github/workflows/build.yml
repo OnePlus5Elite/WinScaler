@@ -1,9 +1,10 @@
 name: Build WinScaler
 
-# - push to main: builds "standard" and "ludashi2", publishes a pre-release
+# - push to main: builds "standard" and "ludashi2", publishes a pre-release (WinScaler-dev.N)
 # - pull request: builds "standard" only (check)
 # - manual run (Actions -> Build WinScaler -> Run workflow): builds "standard" and "ludashi2"
-# - pushing a tag v*: builds "standard" and "ludashi2" and publishes that release
+# - pushing a tag v0.0.x: builds "standard" and "ludashi2" and publishes a stable release
+#   (WinScaler-v0.0.x); the app version itself keeps the next base (0.0.x-dev.N) for updates
 on:
   push:
     branches: [main]
@@ -17,8 +18,37 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      app_version: ${{ steps.app_version.outputs.name }}
+      display_version: ${{ steps.app_version.outputs.display }}
+      release_tag: ${{ steps.app_version.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve app version
+        id: app_version
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            name="$GITHUB_REF_NAME"
+            display="$GITHUB_REF_NAME"
+            tag="$GITHUB_REF_NAME"
+          else
+            latest="$(git tag --list 'v0.*' --sort=-v:refname | grep -Ev -- '-dev\.' | head -1 || true)"
+            if [ -z "$latest" ]; then
+              base="0.0.1"
+            else
+              v="${latest#v}"
+              IFS=. read -r major minor patch <<< "$v"
+              base="${major}.${minor}.$(( ${patch:-0} + 1 ))"
+            fi
+            name="${base}-dev.${GITHUB_RUN_NUMBER}"
+            display="dev.${GITHUB_RUN_NUMBER}"
+            tag="v${name}"
+          fi
+          printf 'name=%s\ndisplay=%s\ntag=%s\n' "$name" "$display" "$tag" >> "$GITHUB_OUTPUT"
 
       - name: Clone libadrenotools (pinned commit)
         run: |
@@ -84,9 +114,9 @@ jobs:
       - name: Build standard
         env:
           YURN_VERSION_CODE: ${{ github.run_number }}
-          # A tag is named after the release (v1.0.0); main builds are test builds of
-          # the next version (newer than the last release for the in-app updater).
-          YURN_VERSION_NAME: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('1.1.4-dev.{0}', github.run_number) }}
+          # A tag is named after the release (v0.0.1); main builds are test builds of
+          # the next version, so the in-app updater always sees the newer base.
+          YURN_VERSION_NAME: ${{ steps.app_version.outputs.name }}
           YURN_KEYSTORE_PASSWORD: ${{ secrets.YURN_KEYSTORE_PASSWORD }}
           YURN_KEY_ALIAS: ${{ secrets.YURN_KEY_ALIAS }}
           YURN_KEY_PASSWORD: ${{ secrets.YURN_KEY_PASSWORD }}
@@ -99,7 +129,7 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           YURN_VERSION_CODE: ${{ github.run_number }}
-          YURN_VERSION_NAME: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('1.1.4-dev.{0}', github.run_number) }}
+          YURN_VERSION_NAME: ${{ steps.app_version.outputs.name }}
           YURN_KEYSTORE_PASSWORD: ${{ secrets.YURN_KEYSTORE_PASSWORD }}
           YURN_KEY_ALIAS: ${{ secrets.YURN_KEY_ALIAS }}
           YURN_KEY_PASSWORD: ${{ secrets.YURN_KEY_PASSWORD }}
@@ -126,11 +156,11 @@ jobs:
 
       - name: Rename APKs
         env:
-          YURN_VERSION_NAME: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('1.1.4-dev.{0}', github.run_number) }}
+          DISPLAY_VERSION: ${{ steps.app_version.outputs.display }}
         run: |
           set -euo pipefail
           mkdir -p out
-          VER="${YURN_VERSION_NAME#v}"
+          VER="${DISPLAY_VERSION}"
           cp app/build/outputs/apk/standard/release/*.apk "out/WinScaler-standard-${VER}.apk"
           if [ "${{ github.event_name }}" != "pull_request" ]; then
             cp app/build/outputs/apk/ludashi2/release/*.apk "out/WinScaler-ludashi2-${VER}.apk"
@@ -172,20 +202,23 @@ jobs:
 
       - name: Publish test build
         env:
-          VERSION: 1.1.4-dev.${{ github.run_number }}
+          VERSION: ${{ needs.build.outputs.display_version }}
+          TAG: ${{ needs.build.outputs.release_tag }}
           PRERELEASE_KEEP: ${{ vars.PRERELEASE_KEEP || '0' }}
         run: |
           set -euo pipefail
-          TAG="v${VERSION}"
-          PREV="$(git tag --list 'v*-dev.*' --sort=-v:refname | head -1 || true)"
+          PREV="$(git tag --list 'v0.*-dev.*' --sort=-v:refname | head -1 || true)"
           if [ -z "$PREV" ]; then
-            PREV="$(git tag --list 'v*' --sort=-v:refname | grep -Ev -- '-dev\.' | head -1 || true)"
+            PREV="$(git tag --list 'v*-dev.*' --sort=-v:refname | head -1 || true)"
+          fi
+          if [ -z "$PREV" ]; then
+            PREV="$(git tag --list 'v0.*' --sort=-v:refname | grep -Ev -- '-dev\.' | head -1 || true)"
           fi
           bash tools/release-notes.sh dev "$VERSION" "$PREV" notes.md
           gh release delete dev --yes --cleanup-tag >/dev/null 2>&1 || true
           gh release delete "$TAG" --yes --cleanup-tag >/dev/null 2>&1 || true
           gh release create "$TAG" dist/*.apk --prerelease --latest=false \
-            --target "$GITHUB_SHA" --title "WinScaler $VERSION" --notes-file notes.md
+            --target "$GITHUB_SHA" --title "WinScaler-$VERSION" --notes-file notes.md
           # Old pre-releases are kept by default. Set the repository variable
           # PRERELEASE_KEEP to a positive number to limit how many are kept.
           if [[ "$PRERELEASE_KEEP" =~ ^[0-9]+$ ]] && [ "$PRERELEASE_KEEP" -gt 0 ]; then
@@ -222,7 +255,7 @@ jobs:
         run: |
           set -euo pipefail
           TAG="${GITHUB_REF_NAME}"
-          PREV="$(git tag --list 'v*' --sort=-v:refname | grep -Ev -- '-dev\.' | grep -vx "$TAG" | head -1 || true)"
+          PREV="$(git tag --list 'v0.*' --sort=-v:refname | grep -Ev -- '-dev\.' | grep -vx "$TAG" | head -1 || true)"
           if [ -f "release-notes/$TAG.md" ]; then
             cp "release-notes/$TAG.md" /tmp/notes.md
             printf '\n## Изменения с прошлого стабильного выпуска\n\n' >> /tmp/notes.md
@@ -240,4 +273,4 @@ jobs:
             *-dev.*) PRE="--prerelease" ;;
           esac
           gh release create "$TAG" dist/*.apk $PRE --target "$GITHUB_SHA" \
-            --title "WinScaler $TAG" --notes-file /tmp/notes.md
+            --title "WinScaler-$TAG" --notes-file /tmp/notes.md

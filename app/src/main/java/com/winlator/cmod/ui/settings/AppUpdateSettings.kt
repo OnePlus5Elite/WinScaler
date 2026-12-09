@@ -62,7 +62,7 @@ import java.util.Locale
 fun AppUpdatePreferenceCard() {
     val context = LocalContext.current
     var open by remember { mutableStateOf(false) }
-    val version = remember { AppUpdater.installedVersion(context) }
+    val version = remember { AppUpdater.installedDisplayVersion(context) }
     com.winlator.cmod.ui.glass.GlassPreferenceCard(onClick = { open = true }) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             com.winlator.cmod.ui.glass.GlassIconPlate(Modifier.size(38.dp), RoundedCornerShape(10.dp)) {
@@ -126,7 +126,7 @@ internal fun AppUpdateSheet(start: AppUpdater.Update? = null, onDismiss: () -> U
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(uiStr(R.string.l_upd_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text(uiStr(R.string.l_upd_installed, AppUpdater.installedVersion(context), AppUpdater.flavorLabel),
+            Text(uiStr(R.string.l_upd_installed, AppUpdater.installedDisplayVersion(context), AppUpdater.flavorLabel),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

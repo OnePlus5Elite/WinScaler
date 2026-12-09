@@ -14,8 +14,8 @@ import java.io.File
 
 /**
  * App updates from the GitHub releases of WinScaler. Stable: the latest published release
- * (v1.0.0, v1.1.0…); test builds: the newest pre-release of the same repository (the CI can
- * publish each dev build as a pre-release), with the old rolling "dev" tag still accepted. The
+ * (v0.0.1, v0.0.2…); test builds: the newest pre-release of the same repository (dev.58,
+ * dev.59…), with the old rolling "dev" tag still accepted. The
  * APK of the same variant as the installed one is downloaded (standard, antutu…: each is its own
  * app), with pause / resume / cancel through [DownloadTracker], and handed to Android's package installer.
  */
@@ -27,7 +27,7 @@ object AppUpdater {
     private const val PREF_DEV = "yurn_update_dev_builds"
 
     data class Update(
-        /** What to show: "v0.2.0" or "dev 230". */
+        /** What to show: "v0.0.1" or "dev.60". */
         val version: String,
         val url: String,
         val size: Long,
@@ -64,6 +64,14 @@ object AppUpdater {
     fun installedVersion(context: Context): String = runCatching {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName
     }.getOrNull().orEmpty()
+
+    fun installedDisplayVersion(context: Context): String = displayVersion(installedVersion(context))
+
+    /** Test builds keep the next release base internally ("0.0.1-dev.60"): show only "dev.60". */
+    fun displayVersion(version: String): String {
+        val dev = Version.parse(version).dev ?: return version
+        return "dev.$dev"
+    }
 
     @Suppress("DEPRECATION")
     fun installedBuild(context: Context): Long = runCatching {
@@ -103,10 +111,10 @@ object AppUpdater {
         val release = devRelease() ?: return Check.NoRelease
         val tag = release.optString("tag_name")
         val asset = pickApk(release) ?: return Check.NoRelease
-        // A test build is numbered after the release it follows (1.1.4-dev.35): same comparison
-        // as stable, so the installed 1.1.4-dev.34 hears about dev.35.
+        // A test build is numbered after the release it follows (0.0.1-dev.60): same comparison
+        // as stable, so the installed 0.0.1-dev.59 hears about dev.60.
         if (!Version.parse(tag).newerThan(Version.parse(installedVersion(context)))) return Check.UpToDate
-        val label = Version.parse(tag).dev?.let { "dev $it" } ?: tag.ifBlank { "dev" }
+        val label = Version.parse(tag).dev?.let { "dev.$it" } ?: tag.ifBlank { "dev" }
         return Check.Available(update(asset, label, release.optString("body")))
     }
 
@@ -228,7 +236,7 @@ object AppUpdater {
         )
     }
 
-    /** "v0.2.0", "0.1.0-dev.217": numbers, then a dev build number (a dev build is older than its release). */
+    /** "v0.0.1", "0.0.2-dev.217": numbers, then a dev build number (a dev build follows its base). */
     data class Version(val nums: List<Int>, val dev: Int?) {
         fun newerThan(o: Version): Boolean {
             for (i in 0 until maxOf(nums.size, o.nums.size)) {
