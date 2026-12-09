@@ -77,7 +77,7 @@ fi
 
 curated_section() {
   local title="$1" tag="$2" body
-  body="$(printf '%s\n' "$CURATED" | sed -n "s/^\[$tag\] //p" | awk 'NF && !seen[$0]++')"
+  body="$(printf '%s\n' "$CURATED" | sed -n "s/^\[$tag\] //p" | sed 's/</\&lt;/g; s/>/\&gt;/g' | awk 'NF && !seen[$0]++')"
   if [ -n "$body" ]; then
     printf '## %s\n' "$title"
     printf '%s\n' "$body" | sed 's/^/- /'
@@ -106,12 +106,6 @@ else
 fi
 
 if [ "$BODY_ONLY" != "1" ]; then
-  if [ "$MODE" = "dev" ] && ! printf '%s\n' "$CURATED" | grep -q '^\[issues\] '; then
-    printf '## Известные проблемы\n'
-    printf -- '- Тестовая сборка может работать нестабильно на отдельных играх и устройствах.\n'
-    printf -- '- Если меню или HUD мешают игре, переключите стиль HUD или вернитесь на стабильный выпуск.\n\n'
-  fi
-
   printf '## Как установить\n'
   printf 'Скачайте `WinScaler-standard-%s.apk` и установите поверх WinScaler той же версии. ' "$APK_VERSION"
   printf 'Приложение обновится на месте, данные сохранятся.\n\n'
