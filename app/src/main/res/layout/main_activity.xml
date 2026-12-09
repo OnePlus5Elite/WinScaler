@@ -49,6 +49,13 @@
                 android:layout_height="match_parent" />
         </FrameLayout>
 
+        <com.winlator.cmod.ui.glass.GlassBottomScrimView
+            android:id="@+id/BottomGlassScrim"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:visibility="gone" />
+
         <androidx.compose.ui.platform.ComposeView
             android:id="@+id/LandscapeNavRail"
             android:layout_width="@dimen/landscape_navigation_width"

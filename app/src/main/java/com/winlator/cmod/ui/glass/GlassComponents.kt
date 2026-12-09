@@ -37,11 +37,9 @@ fun GlassHeaderScrim(modifier: Modifier = Modifier) {
             .height(GlassTokens.headerScrimHeight)
             .background(
                 Brush.verticalGradient(
-                    listOf(
-                        GlassTokens.headerScrimTop,
-                        GlassTokens.headerScrimMid,
-                        GlassTokens.headerScrimBottom
-                    )
+                    0f to GlassTokens.headerScrimTop,
+                    GlassTokens.headerScrimSolidEnd to GlassTokens.headerScrimMid,
+                    1f to GlassTokens.headerScrimBottom
                 )
             )
     )

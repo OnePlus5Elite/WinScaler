@@ -98,14 +98,24 @@ object GlassTokens {
     val navBlurRadius: Dp = 16.dp
     const val navRimAlpha: Int = 64
 
-    /** The sliding selected-tab lens. All motion values live here so the look stays consistent. */
-    val navLensRadiusScale: Float = 1.38f
-    const val navLensScale: Float = 1.14f
+    /**
+     * The sliding selected-tab lens. The lens is the selection capsule itself: its rect is the
+     * capsule rect, and the shader only refracts the backdrop inside that capsule.
+     */
+    const val navLensScale: Float = 1.10f
     const val navLensPressScale: Float = 1.10f
     const val navLensSquashMax: Float = 0.18f
-    const val navLensDispersionPx: Float = 1.6f
+    const val navLensDispersionPx: Float = 1.2f
+    const val navLensFeatherPx: Float = 1.4f
     const val navLensDurationMs: Long = 360L
     const val navLensOvershootTension: Float = 1.0f
+    const val navLensFillWhiteAlpha: Int = 24
+    const val navLensFillTintAlpha: Int = 18
+    const val navLensSheenAlpha: Int = 64
+    const val navLensInnerShadowAlpha: Int = 58
+    const val navLensChromaticAlpha: Int = 78
+    const val navLensRimAlpha: Int = 164
+    const val navLensHighlightAlpha: Int = 138
 
     val scrim: Color = Color(0x33000000)
     val danger: Color = Color(0xFFFF6B6B)
@@ -131,11 +141,21 @@ object GlassTokens {
     val switchBorderUnchecked: Color = Color.White.copy(alpha = 0.45f)
     val switchThumbUnchecked: Color = Color.White.copy(alpha = 0.85f)
 
-    /** Fade under the floating portrait header: scrolled content dissolves instead of hitting the title. */
-    val headerScrimHeight: Dp = 96.dp
-    val headerScrimTop: Color = Color(0xE60B0D12)
-    val headerScrimMid: Color = Color(0xB80B0D12)
+    /**
+     * Fade under the floating portrait header: solid behind the 58dp bar, then a 24dp soft tail.
+     * Content scrolls into it and disappears before it can read through the title.
+     */
+    val headerScrimHeight: Dp = 82.dp
+    const val headerScrimSolidEnd: Float = 0.70f
+    val headerScrimTop: Color = Color(0xD90B0D12)
+    val headerScrimMid: Color = Color(0xD90B0D12)
     val headerScrimBottom: Color = Color(0x000B0D12)
+
+    /** Portrait bottom fade: transparent at the top, dense behind the floating nav pill. */
+    val bottomScrimHeight: Dp = 116.dp
+    val bottomScrimTop: Color = Color(0x000B0D12)
+    val bottomScrimMid: Color = Color(0x730B0D12)
+    val bottomScrimBottom: Color = Color(0xE60B0D12)
 }
 
 /** One drifting layer of the ambient backdrop. [periodMs] sets its speed (12–25 s). */

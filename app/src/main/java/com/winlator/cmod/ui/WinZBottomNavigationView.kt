@@ -108,9 +108,9 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     private var lastSelectedId = 0
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
 
-    /** Local coordinates of the lens, consumed by [com.winlator.cmod.ui.glass.NavigationBlur]. */
+    /** Local capsule rect of the lens, consumed by [com.winlator.cmod.ui.glass.NavigationBlur]. */
     fun interface LensListener {
-        fun onLens(x: Float, y: Float, radius: Float, active: Boolean)
+        fun onLens(x: Float, y: Float, halfWidth: Float, halfHeight: Float, active: Boolean)
     }
 
     var lensListener: LensListener? = null
@@ -138,7 +138,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     }
 
     override fun onDetachedFromWindow() {
-        lensListener?.onLens(0f, 0f, 0f, false)
+        lensListener?.onLens(0f, 0f, 0f, 0f, false)
         preferences.unregisterOnSharedPreferenceChangeListener(themeListener)
         super.onDetachedFromWindow()
     }
@@ -148,7 +148,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         if (windowVisibility == View.VISIBLE) {
             post { restoreForCurrentOrientation() }
         } else {
-            lensListener?.onLens(0f, 0f, 0f, false)
+            lensListener?.onLens(0f, 0f, 0f, 0f, false)
         }
     }
 
@@ -301,7 +301,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     private fun refreshPalette() {
         val rawPrimary = WinlatorLegacyTheme.primary(context)
         val glass = GlassPrefs.isEnabled(context)
-        if (!glass) lensListener?.onLens(0f, 0f, 0f, false)
+        if (!glass) lensListener?.onLens(0f, 0f, 0f, 0f, false)
         val primary = if (glass && ColorUtils.calculateLuminance(rawPrimary) < 0.35)
             0xFFFFFFFF.toInt() else rawPrimary
         val density = resources.displayMetrics.density
@@ -344,7 +344,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         capsuleStrokePaint.color = ColorUtils.setAlphaComponent(
             if (light) 0xFF111111.toInt() else 0xFFFFFFFF.toInt(), 70
         )
-        capsuleHighlightPaint.color = ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 150)
+        capsuleHighlightPaint.color = ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), GlassTokens.navLensHighlightAlpha)
         outlinePaint.color = if (glass) ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 46)
             else accentOutlineColor(WinlatorLegacyTheme.outlineVariant(context), primary)
         invalidate()
@@ -362,10 +362,9 @@ class WinZBottomNavigationView @JvmOverloads constructor(
 
     private fun drawSelectedIconHighlight(canvas: Canvas, density: Float) {
         val item = findViewById<View>(selectedItemId) ?: return
-        val icon = item.findViewById<View>(com.google.android.material.R.id.navigation_bar_item_icon_view) ?: return
-        if (item.visibility != View.VISIBLE || icon.width == 0) return
-        icon.getDrawingRect(iconBounds)
-        offsetDescendantRectToMyCoords(icon, iconBounds)
+        if (item.visibility != View.VISIBLE || item.width == 0) return
+        item.getDrawingRect(iconBounds)
+        offsetDescendantRectToMyCoords(item, iconBounds)
         val targetHalfWidth = minOf(NavigationIconHighlightWidth.value * density, item.width - 8f * density) / 2f
         if (targetHalfWidth <= 0f) return
         val targetX = iconBounds.exactCenterX()
@@ -410,16 +409,18 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         val light = !glass && ColorUtils.calculateLuminance(WinlatorLegacyTheme.background(context)) > 0.55
         val lightRim = if (light) 0xFF111111.toInt() else 0xFFFFFFFF.toInt()
         lensListener?.onLens(
-            x, y, halfWidth * GlassTokens.navLensRadiusScale,
+            x, y, halfWidth, halfHeight,
             glass && !simple && !GlassMotion.autoReduced && Build.VERSION.SDK_INT >= 33
         )
 
         capsuleFillPaint.shader = LinearGradient(
             left, top, right, bottom,
             intArrayOf(
-                ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), if (glass) 66 else 58),
-                ColorUtils.setAlphaComponent(primary, if (glass) 62 else 54),
-                ColorUtils.setAlphaComponent(primary, 18)
+                ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(),
+                    if (glass) GlassTokens.navLensFillWhiteAlpha else 58),
+                ColorUtils.setAlphaComponent(primary,
+                    if (glass) GlassTokens.navLensFillTintAlpha else 54),
+                ColorUtils.setAlphaComponent(primary, if (glass) 6 else 18)
             ), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP
         )
         canvas.drawRoundRect(left, top, right, bottom, halfHeight, halfHeight, capsuleFillPaint)
@@ -427,8 +428,8 @@ class WinZBottomNavigationView @JvmOverloads constructor(
             capsuleSheenPaint.shader = RadialGradient(
                 x, top + halfHeight * 0.34f, maxOf(halfHeight * 2.1f, 1f),
                 intArrayOf(
-                    ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 80),
-                    ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 18),
+                    ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), GlassTokens.navLensSheenAlpha),
+                    ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), GlassTokens.navLensSheenAlpha / 4),
                     Color.TRANSPARENT
                 ), floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP
             )
@@ -437,7 +438,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
             capsuleInnerShadowPaint.shader = LinearGradient(
                 left, bottom, left, top,
                 intArrayOf(
-                    ColorUtils.setAlphaComponent(0xFF000000.toInt(), 86),
+                    ColorUtils.setAlphaComponent(0xFF000000.toInt(), GlassTokens.navLensInnerShadowAlpha),
                     Color.TRANSPARENT
                 ), floatArrayOf(0f, 0.72f), Shader.TileMode.CLAMP
             )
@@ -446,9 +447,9 @@ class WinZBottomNavigationView @JvmOverloads constructor(
             capsuleChromaticPaint.shader = LinearGradient(
                 left, top, right, bottom,
                 intArrayOf(
-                    ColorUtils.setAlphaComponent(0xFF74E7FF.toInt(), 92),
+                    ColorUtils.setAlphaComponent(0xFF74E7FF.toInt(), GlassTokens.navLensChromaticAlpha),
                     Color.TRANSPARENT,
-                    ColorUtils.setAlphaComponent(0xFFFF78D0.toInt(), 78)
+                    ColorUtils.setAlphaComponent(0xFFFF78D0.toInt(), GlassTokens.navLensChromaticAlpha)
                 ), floatArrayOf(0f, 0.52f, 1f), Shader.TileMode.CLAMP
             )
             canvas.drawRoundRect(left, top, right, bottom, halfHeight, halfHeight, capsuleChromaticPaint)
@@ -457,7 +458,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         capsuleStrokePaint.shader = LinearGradient(
             left, top, right, bottom,
             intArrayOf(
-                ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 172),
+                ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), GlassTokens.navLensRimAlpha),
                 ColorUtils.setAlphaComponent(lightRim, 34)
             ), floatArrayOf(0f, 1f), Shader.TileMode.CLAMP
         )
