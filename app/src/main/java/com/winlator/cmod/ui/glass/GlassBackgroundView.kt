@@ -50,7 +50,7 @@ class GlassBackgroundView @JvmOverloads constructor(
         }
     }
 
-    private val frameCallback = Choreographer.FrameCallback { frameTimeNanos ->
+    private val frameCallback: Choreographer.FrameCallback = Choreographer.FrameCallback { frameTimeNanos ->
         if (!shouldAnimate()) {
             stopAnimation()
             invalidate()
