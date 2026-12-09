@@ -20,7 +20,7 @@ import java.io.File
  * app), with pause / resume / cancel through [DownloadTracker], and handed to Android's package installer.
  */
 object AppUpdater {
-    const val REPO = "OnePlus5Elite/WinScaler-"
+    const val REPO = "OnePlus5Elite/WinScaler"
     /** Test builds come from the same repository (CI); the release itself is what is read. */
     const val DEV_REPO = REPO
     const val DOWNLOAD_KEY = "app-update"
@@ -46,6 +46,20 @@ object AppUpdater {
     }
 
     val flavor: String get() = BuildConfig.FLAVOR
+
+    /** Human-readable variant name, matching the label suffix in app/build.gradle. */
+    val flavorLabel: String get() = when (val f = flavor) {
+        "standard" -> "Standard"
+        "antutu" -> "AnTuTu"
+        "antutuAlt" -> "AnTuTu Alt"
+        "ludashi" -> "Ludashi"
+        "ludashi2" -> "Ludashi 2"
+        "genshin" -> "Genshin"
+        "pubg" -> "PUBG"
+        "geekbench6" -> "Geekbench 6"
+        "vivo" -> "vivo/iQOO"
+        else -> f
+    }
 
     /** Test builds when chosen in Settings → Update; until a choice is made, whatever is installed
      *  (someone on a test build hears about the next test build, not about the older release). */
@@ -89,10 +103,7 @@ object AppUpdater {
         if (code !in 200..299) return Check.Failed("HTTP $code")
         val release = JSONObject(body)
         val tag = release.optString("tag_name")
-        // Match by variant and extension only: the file's prefix (YurNLator / WinScaler / any
-        // rename) must not matter, and GitHub names are case-insensitive.
-        val asset = assets(release).firstOrNull { it.optString("name").endsWith("-$flavor.apk", ignoreCase = true) }
-            ?: return Check.NoRelease
+        val asset = pickApk(release) ?: return Check.NoRelease
         if (!Version.parse(tag).newerThan(Version.parse(installedVersion(context)))) return Check.UpToDate
         return Check.Available(update(asset, tag, release.optString("body")))
     }
@@ -102,8 +113,7 @@ object AppUpdater {
         // pre-release; the old rolling "dev" tag is still accepted when it exists.
         val release = devRelease() ?: return Check.NoRelease
         val tag = release.optString("tag_name")
-        val asset = assets(release).firstOrNull { it.optString("name").endsWith("-$flavor.apk", ignoreCase = true) }
-            ?: return Check.NoRelease
+        val asset = pickApk(release) ?: return Check.NoRelease
         // A test build is numbered after the release it follows (1.1.4-dev.35): same comparison
         // as stable, so the installed 1.1.4-dev.34 hears about dev.35.
         if (!Version.parse(tag).newerThan(Version.parse(installedVersion(context)))) return Check.UpToDate
@@ -125,6 +135,13 @@ object AppUpdater {
     private fun assets(release: JSONObject): List<JSONObject> {
         val arr = release.optJSONArray("assets") ?: return emptyList()
         return (0 until arr.length()).map { arr.getJSONObject(it) }
+    }
+
+    /** The APK for this variant, or the single APK of a release renamed without a variant. */
+    private fun pickApk(release: JSONObject): JSONObject? {
+        val apks = assets(release).filter { it.optString("name").endsWith(".apk", ignoreCase = true) }
+        return apks.firstOrNull { it.optString("name").endsWith("-$flavor.apk", ignoreCase = true) }
+            ?: apks.singleOrNull()
     }
 
     private fun update(asset: JSONObject, version: String, notes: String) = Update(

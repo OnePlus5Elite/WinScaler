@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/OnePlus5Elite/WinScaler-/actions/workflows/build.yml"><img src="https://github.com/OnePlus5Elite/WinScaler-/actions/workflows/build.yml/badge.svg" alt="Build"></a>
+  <a href="https://github.com/OnePlus5Elite/WinScaler/actions/workflows/build.yml"><img src="https://github.com/OnePlus5Elite/WinScaler/actions/workflows/build.yml/badge.svg" alt="Build"></a>
   <img src="https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white" alt="Android">
   <img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License">
 </p>

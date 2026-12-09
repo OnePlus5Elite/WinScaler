@@ -72,7 +72,7 @@ fun AppUpdatePreferenceCard() {
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
                 Text(uiStr(R.string.l_upd_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
-                Text(uiStr(R.string.l_upd_installed, version, AppUpdater.flavor), style = MaterialTheme.typography.bodySmall,
+                Text(uiStr(R.string.l_upd_installed, version, AppUpdater.flavorLabel), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurface)
@@ -127,7 +127,7 @@ internal fun AppUpdateSheet(start: AppUpdater.Update? = null, onDismiss: () -> U
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(uiStr(R.string.l_upd_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text(uiStr(R.string.l_upd_installed, AppUpdater.installedVersion(context), AppUpdater.flavor),
+            Text(uiStr(R.string.l_upd_installed, AppUpdater.installedVersion(context), AppUpdater.flavorLabel),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
