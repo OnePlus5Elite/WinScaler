@@ -8,6 +8,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +48,7 @@ import androidx.compose.ui.platform.ComposeView
 import com.winlator.cmod.MainActivity
 import com.winlator.cmod.R
 import com.winlator.cmod.ui.glass.GlassPrefs
+import com.winlator.cmod.ui.glass.GlassTokens
 import com.winlator.cmod.ui.glass.GlassSurface
 import com.winlator.cmod.ui.theme.WinZOverlayTheme
 import com.winlator.cmod.ui.theme.accentOutlineColor
@@ -120,15 +124,22 @@ object LandscapeNavRail {
                         val color = if (on) accent
                             else if (glass || onArtwork) Color.White.copy(alpha = .78f)
                             else colors.onSurfaceVariant
+                        val interaction = remember { MutableInteractionSource() }
+                        val pressed by interaction.collectIsPressedAsState()
                         val morph by animateFloatAsState(
                             targetValue = if (on) 1f else .84f,
-                            animationSpec = spring(dampingRatio = .55f, stiffness = Spring.StiffnessMediumLow),
+                            animationSpec = spring(dampingRatio = .65f, stiffness = Spring.StiffnessMediumLow),
                             label = "railCapsule"
+                        )
+                        val press by animateFloatAsState(
+                            targetValue = if (pressed) GlassTokens.navLensPressScale else 1f,
+                            animationSpec = spring(dampingRatio = .6f, stiffness = Spring.StiffnessMediumLow),
+                            label = "railPress"
                         )
                         Column(
                             Modifier
                                 .clip(RoundedCornerShape(14.dp))
-                                .clickable(interactionSource = null, indication = null) {
+                                .clickable(interactionSource = interaction, indication = null) {
                                     if (!on) activity.navigateToMainDestination(tab.id)
                                 }
                                 .padding(horizontal = 2.dp)
@@ -137,7 +148,7 @@ object LandscapeNavRail {
                         ) {
                             Box(
                                 Modifier.width(NavigationIconHighlightWidth).height(NavigationIconHighlightHeight)
-                                    .graphicsLayer { scaleX = morph; scaleY = morph }
+                                    .graphicsLayer { scaleX = morph * press; scaleY = morph * press }
                                     .background(
                                         Brush.linearGradient(
                                             listOf(

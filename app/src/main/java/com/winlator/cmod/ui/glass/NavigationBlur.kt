@@ -10,11 +10,9 @@ import com.winlator.cmod.R
 import org.intellij.lang.annotations.Language
 
 /**
- * Blurs the screen content only under the floating bottom and top bars (portrait), so the glass
- * plates over them show the screen itself softened instead of a flat fill. Every shader sample is
- * clamped inside the viewport, so edges can never repeat or mirror content. Uses a RuntimeShader
- * over the fragment container; on API < 33 there is no such effect and the plates keep their own
- * opaque fill.
+ * Softens the screen content only under the floating bars and draws the moving lens of the bottom
+ * navigation. The shader samples stay clamped inside the viewport, so edges never mirror. API < 33
+ * has no RuntimeShader: the plates keep their own rim and highlight, and the lens still slides.
  */
 class NavigationBlur(
     private val context: Context,
@@ -32,6 +30,11 @@ class NavigationBlur(
         }
     } else null
     private val layoutListener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> apply() }
+    private var lensLocalX = 0f
+    private var lensLocalY = 0f
+    private var lensRadius = 0f
+    private var lensActive = false
+    private var lensSet = false
 
     init {
         container.addOnLayoutChangeListener(layoutListener)
@@ -41,6 +44,28 @@ class NavigationBlur(
         apply()
     }
 
+    /**
+     * Coordinates are local to [bottomBar]; the blur container may sit at a different window
+     * offset, so the offset is resolved here rather than in the view.
+     */
+    fun setLens(x: Float, y: Float, radius: Float, active: Boolean) {
+        lensLocalX = x
+        lensLocalY = y
+        lensRadius = radius
+        lensActive = active
+        if (!lensSet) {
+            lensSet = true
+            apply()
+        } else {
+            updateLensUniforms()
+        }
+    }
+
+    fun clearLens() {
+        lensActive = false
+        updateLensUniforms()
+    }
+
     fun detach() {
         container.removeOnLayoutChangeListener(layoutListener)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) container.setRenderEffect(null)
@@ -48,7 +73,7 @@ class NavigationBlur(
 
     private fun apply() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || shader == null) return
-        if (!GlassPrefs.isEnabled(context) || !GlassPrefs.isLiveBackdrop(context)) {
+        if (!GlassPrefs.isEnabled(context)) {
             container.setRenderEffect(null)
             return
         }
@@ -86,13 +111,39 @@ class NavigationBlur(
 
         try {
             shader.setFloatUniform("size", width.toFloat(), height.toFloat())
-            shader.setFloatUniform("blur", 20f * density)
+            shader.setFloatUniform("blur", GlassTokens.navBlurRadius.value * density)
             shader.setFloatUniform("feather", 24f * density)
             shader.setFloatUniform("bottomEdge", bottomEdge)
             shader.setFloatUniform("topEdge", topEdge)
+            shader.setFloatUniform("lensScale", GlassTokens.navLensScale)
+            shader.setFloatUniform("lensDispersion", GlassTokens.navLensDispersionPx * density)
+            updateLensUniforms()
             container.setRenderEffect(RenderEffect.createRuntimeShaderEffect(shader, "content"))
         } catch (t: Throwable) {
             container.setRenderEffect(null)
+        }
+    }
+
+    private fun updateLensUniforms() {
+        val current = shader ?: return
+        val landscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val barLocation = IntArray(2)
+        val containerLocation = IntArray(2)
+        bottomBar.getLocationInWindow(barLocation)
+        container.getLocationInWindow(containerLocation)
+        val active = lensActive &&
+            bottomBar.visibility == View.VISIBLE &&
+            !landscape &&
+            !GlassPrefs.isSimple(context)
+        val cx = barLocation[0] - containerLocation[0] + lensLocalX
+        val cy = barLocation[1] - containerLocation[1] + lensLocalY
+        try {
+            current.setFloatUniform("lensCenter", cx.toFloat(), cy.toFloat())
+            current.setFloatUniform("lensRadius", lensRadius)
+            current.setFloatUniform("lensStrength", if (active && lensRadius > 0f) 1f else 0f)
+            container.invalidate()
+        } catch (t: Throwable) {
+            // The effect is rebuilt on the next refresh if a uniform is rejected.
         }
     }
 
@@ -105,6 +156,11 @@ uniform float blur;
 uniform float feather;
 uniform float bottomEdge;
 uniform float topEdge;
+uniform float2 lensCenter;
+uniform float lensRadius;
+uniform float lensStrength;
+uniform float lensScale;
+uniform float lensDispersion;
 
 float mask(float2 coord) {
     float m = 0.0;
@@ -120,7 +176,7 @@ float mask(float2 coord) {
 half4 main(float2 coord) {
     float inside = mask(coord);
     float4 base = float4(content.eval(coord));
-    if (inside <= 0.001) return half4(base);
+    if (inside <= 0.001 && lensStrength <= 0.001) return half4(base);
 
     float sigma = blur * 0.62;
     float step = blur * 0.44;
@@ -135,7 +191,30 @@ half4 main(float2 coord) {
             total += weight;
         }
     }
-    return half4(mix(float4(base), sum / total, inside));
+    float4 outColor = mix(base, sum / total, inside);
+
+    if (lensStrength > 0.001 && lensRadius > 0.5) {
+        float2 d = coord - lensCenter;
+        float r = length(d);
+        float k = 1.0 - smoothstep(lensRadius * 0.72, lensRadius, r);
+        if (k > 0.001) {
+            float2 dir = d / max(r, 0.001);
+            float2 uv = lensCenter + d / lensScale;
+            float bend = pow(k, 3.0) * lensStrength * lensRadius * 0.16;
+            uv -= dir * bend;
+            uv = clamp(uv, float2(0.5), size - 0.5);
+            float4 lens = float4(content.eval(uv));
+            float2 dispersion = dir * lensDispersion * k;
+            lens.r = content.eval(clamp(uv + dispersion, float2(0.5), size - 0.5)).r;
+            lens.b = content.eval(clamp(uv - dispersion, float2(0.5), size - 0.5)).b;
+            lens = mix(lens, outColor, k * 0.35);
+            outColor = mix(outColor, lens, clamp(k * 1.05, 0.0, 1.0) * lensStrength);
+            float rim = smoothstep(lensRadius * 0.72, lensRadius, r) *
+                (1.0 - smoothstep(lensRadius, lensRadius + 2.5, r));
+            outColor.rgb += float3(0.16, 0.20, 0.24) * rim * lensStrength;
+        }
+    }
+    return half4(outColor);
 }
 """
     }

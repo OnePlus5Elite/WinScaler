@@ -9,13 +9,19 @@ import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
+import android.graphics.RadialGradient
 import android.graphics.Rect
 import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.util.AttributeSet
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
+import android.view.VelocityTracker
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.animation.OvershootInterpolator
+import kotlin.math.abs
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -80,11 +86,32 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     private val capsuleFillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val capsuleStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val capsuleHighlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val capsuleSheenPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val capsuleInnerShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val capsuleChromaticPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private var morphFromCenter = Float.NaN
     private var morphToCenter = Float.NaN
     private var morphProgress = 1f
     private var morphAnimator: ValueAnimator? = null
+    private var dragCenter = Float.NaN
+    private var dragging = false
+    private var trackingTouch = false
+    private var downX = 0f
+    private var downY = 0f
+    private var velocityTracker: VelocityTracker? = null
+    private var squash = 0f
+    private var pressScale = 1f
+    private var pressTarget = 1f
+    private var lastSelectedId = 0
+    private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+
+    /** Local coordinates of the lens, consumed by [com.winlator.cmod.ui.glass.NavigationBlur]. */
+    fun interface LensListener {
+        fun onLens(x: Float, y: Float, radius: Float, active: Boolean)
+    }
+
+    var lensListener: LensListener? = null
 
     init {
         backgroundTintList = null
@@ -109,6 +136,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     }
 
     override fun onDetachedFromWindow() {
+        lensListener?.onLens(0f, 0f, 0f, false)
         preferences.unregisterOnSharedPreferenceChangeListener(themeListener)
         super.onDetachedFromWindow()
     }
@@ -117,6 +145,8 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         super.onWindowVisibilityChanged(windowVisibility)
         if (windowVisibility == View.VISIBLE) {
             post { restoreForCurrentOrientation() }
+        } else {
+            lensListener?.onLens(0f, 0f, 0f, false)
         }
     }
 
@@ -138,9 +168,138 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         }
     }
 
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (!GlassPrefs.isEnabled(context)) return super.dispatchTouchEvent(ev)
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
+            pressTarget = GlassTokens.navLensPressScale
+            postInvalidateOnAnimation()
+        } else if (ev.actionMasked == MotionEvent.ACTION_UP ||
+            ev.actionMasked == MotionEvent.ACTION_CANCEL ||
+            ev.actionMasked == MotionEvent.ACTION_POINTER_UP) {
+            pressTarget = 1f
+            postInvalidateOnAnimation()
+        }
+        return super.dispatchTouchEvent(ev)
+    }
+
+    override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+        if (!GlassPrefs.isEnabled(context)) return false
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                trackingTouch = true
+                dragging = false
+                downX = ev.x
+                downY = ev.y
+                velocityTracker?.recycle()
+                velocityTracker = VelocityTracker.obtain().apply { addMovement(ev) }
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (trackingTouch && !dragging) {
+                    velocityTracker?.addMovement(ev)
+                    val dx = ev.x - downX
+                    val dy = ev.y - downY
+                    if (abs(dx) > touchSlop && abs(dx) > abs(dy)) {
+                        dragging = true
+                        dragCenter = ev.x.coerceIn(firstTabCenter(), lastTabCenter())
+                        morphAnimator?.cancel()
+                        morphProgress = 1f
+                        parent?.requestDisallowInterceptTouchEvent(true)
+                        postInvalidateOnAnimation()
+                        return true
+                    }
+                }
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                trackingTouch = false
+                velocityTracker?.recycle()
+                velocityTracker = null
+            }
+        }
+        return false
+    }
+
+    override fun onTouchEvent(ev: MotionEvent): Boolean {
+        if (!dragging) return super.onTouchEvent(ev)
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_MOVE -> {
+                velocityTracker?.addMovement(ev)
+                dragCenter = ev.x.coerceIn(firstTabCenter(), lastTabCenter())
+                velocityTracker?.computeCurrentVelocity(1000)
+                val velocity = velocityTracker?.xVelocity ?: 0f
+                squash = (abs(velocity) / 12000f).coerceIn(0f, GlassTokens.navLensSquashMax)
+                postInvalidateOnAnimation()
+                return true
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                finishDrag(ev.actionMasked == MotionEvent.ACTION_UP)
+                return true
+            }
+        }
+        return true
+    }
+
+    private fun finishDrag(fromGesture: Boolean) {
+        val center = if (dragCenter.isNaN()) firstTabCenter() else dragCenter
+        val target = nearestTab(center)
+        dragging = false
+        trackingTouch = false
+        pressTarget = 1f
+        velocityTracker?.recycle()
+        velocityTracker = null
+        if (target != null) {
+            if (target.first != selectedItemId) {
+                selectedItemId = target.first
+            }
+            startMorph(center, target.second)
+        } else {
+            startMorph(center, morphToCenter.takeIf { !it.isNaN() } ?: center)
+        }
+        dragCenter = Float.NaN
+        if (fromGesture) squash = 0f
+        postInvalidateOnAnimation()
+    }
+
+    private fun firstTabCenter(): Float = tabCenters().firstOrNull()?.second ?: (width * 0.125f)
+    private fun lastTabCenter(): Float = tabCenters().lastOrNull()?.second ?: (width * 0.875f)
+
+    private fun nearestTab(x: Float): Pair<Int, Float>? =
+        tabCenters().minByOrNull { abs(it.second - x) }
+
+    private fun tabCenters(): List<Pair<Int, Float>> {
+        val centers = ArrayList<Pair<Int, Float>>(5)
+        val bounds = Rect()
+        for (i in 0 until menu.size()) {
+            val item = menu.getItem(i)
+            if (!item.isVisible) continue
+            val itemView = findViewById<View>(item.itemId) ?: continue
+            if (itemView.visibility != View.VISIBLE || itemView.width == 0) continue
+            itemView.getDrawingRect(bounds)
+            offsetDescendantRectToMyCoords(itemView, bounds)
+            centers += item.itemId to bounds.exactCenterX()
+        }
+        return centers
+    }
+
+    private fun startMorph(from: Float, to: Float) {
+        morphFromCenter = from
+        morphToCenter = to
+        morphProgress = 0f
+        morphAnimator?.cancel()
+        morphAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = GlassTokens.navLensDurationMs
+            interpolator = OvershootInterpolator(GlassTokens.navLensOvershootTension)
+            addUpdateListener {
+                morphProgress = it.animatedValue as Float
+                postInvalidateOnAnimation()
+            }
+            start()
+        }
+    }
+
     private fun refreshPalette() {
         val rawPrimary = WinlatorLegacyTheme.primary(context)
         val glass = GlassPrefs.isEnabled(context)
+        if (!glass) lensListener?.onLens(0f, 0f, 0f, false)
         val primary = if (glass && ColorUtils.calculateLuminance(rawPrimary) < 0.35)
             0xFFFFFFFF.toInt() else rawPrimary
         val density = resources.displayMetrics.density
@@ -154,27 +313,26 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         panelBackground.cornerRadius = NavigationOutlineRadius.value * density
         val background = WinlatorLegacyTheme.background(context)
         val light = !glass && ColorUtils.calculateLuminance(background) > 0.55
-        // The panel floats over the lists: opaque enough that the text scrolling under it can't be
-        // read through, while the rim and the capsule keep the frosted-glass look.
-        // Live blur is opt-in (it can mirror edge content on some GPUs); the stable fallback is a
-        // tinted glass plate over the static scene.
-        val glassBlur = glass && GlassPrefs.isLiveBackdrop(context) && Build.VERSION.SDK_INT >= 33
+        // The panel is a floating 8–12% glass plate; the blur under it comes from NavigationBlur.
+        // On API < 33 there is no RuntimeShader, so the fallback plate stays readable.
+        val glassLive = glass && Build.VERSION.SDK_INT >= 33 && !GlassPrefs.isSimple(context)
         val topFill = when {
-            glassBlur -> ColorUtils.setAlphaComponent(0xFF0B0D12.toInt(), 200)
-            glass -> ColorUtils.setAlphaComponent(GlassTokens.navFillTop, GlassTokens.navFillTopAlpha)
+            glassLive -> ColorUtils.setAlphaComponent(GlassTokens.navGlassTint, GlassTokens.navGlassFillTopAlpha)
+            glass -> ColorUtils.setAlphaComponent(GlassTokens.navGlassTint, GlassTokens.navGlassFallbackAlpha)
             light -> ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 176)
             else -> ColorUtils.setAlphaComponent(background, 198)
         }
         val bottomFill = when {
-            glassBlur -> ColorUtils.setAlphaComponent(0xFF07080C.toInt(), 214)
-            glass -> ColorUtils.setAlphaComponent(GlassTokens.navFillBottom, GlassTokens.navFillBottomAlpha)
+            glassLive -> ColorUtils.setAlphaComponent(GlassTokens.navGlassTint, GlassTokens.navGlassFillBottomAlpha)
+            glass -> ColorUtils.setAlphaComponent(GlassTokens.navGlassTint, GlassTokens.navGlassFallbackAlpha)
             light -> ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 132)
             else -> ColorUtils.setAlphaComponent(background, 226)
         }
         panelBackground.colors = intArrayOf(topFill, bottomFill)
         panelBackground.setStroke(
             Math.max(1, (NavigationOutlineWidth.value * density).toInt()),
-            ColorUtils.setAlphaComponent(if (light) 0xFF111111.toInt() else 0xFFFFFFFF.toInt(), 46)
+            ColorUtils.setAlphaComponent(if (light) 0xFF111111.toInt() else 0xFFFFFFFF.toInt(),
+                if (glass) GlassTokens.navRimAlpha else 46)
         )
         iconHighlightPaint.color = ColorUtils.setAlphaComponent(
             primary, (255 * NavigationIconHighlightAlpha).toInt()
@@ -208,26 +366,34 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         val targetHalfWidth = minOf(NavigationIconHighlightWidth.value * density, item.width - 8f * density) / 2f
         if (targetHalfWidth <= 0f) return
         val targetX = iconBounds.exactCenterX()
-        if (morphToCenter.isNaN() || kotlin.math.abs(morphToCenter - targetX) > 0.5f) {
-            morphFromCenter = if (morphToCenter.isNaN()) targetX else morphToCenter
-            morphToCenter = targetX
-            morphAnimator?.cancel()
-            morphProgress = 0f
-            morphAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = 380L
-                interpolator = OvershootInterpolator(1.15f)
-                addUpdateListener {
-                    morphProgress = it.animatedValue as Float
-                    invalidate()
-                }
-                start()
+        if (!dragging && (morphToCenter.isNaN() || abs(morphToCenter - targetX) > 0.5f)) {
+            startMorph(if (morphToCenter.isNaN()) targetX else morphToCenter, targetX)
+        }
+        if (lastSelectedId != selectedItemId) {
+            if (lastSelectedId != 0 && GlassPrefs.isEnabled(context)) {
+                performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             }
+            lastSelectedId = selectedItemId
         }
         val t = morphProgress.coerceIn(0f, 1.12f)
-        val x = morphFromCenter + (morphToCenter - morphFromCenter) * t
+        val x = if (dragging && !dragCenter.isNaN()) dragCenter
+            else morphFromCenter + (morphToCenter - morphFromCenter) * t
+        if (abs(pressScale - pressTarget) > 0.002f) {
+            pressScale += (pressTarget - pressScale) * 0.22f
+            postInvalidateOnAnimation()
+        } else {
+            pressScale = pressTarget
+        }
+        if (!dragging && abs(squash) > 0.002f) {
+            squash *= 0.82f
+            postInvalidateOnAnimation()
+        } else if (!dragging) {
+            squash = 0f
+        }
         val spring = 0.74f + 0.26f * t
-        val halfWidth = targetHalfWidth * spring
-        val halfHeight = NavigationIconHighlightHeight.value * density * 0.5f * spring
+        val halfWidth = targetHalfWidth * spring * (1f + squash) * pressScale
+        val halfHeight = NavigationIconHighlightHeight.value * density * 0.5f * spring *
+            (1f - squash * 0.5f) * pressScale
         val y = iconBounds.exactCenterY()
         val left = x - halfWidth
         val top = y - halfHeight
@@ -235,20 +401,55 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         val bottom = y + halfHeight
         val rawPrimary = WinlatorLegacyTheme.primary(context)
         val glass = GlassPrefs.isEnabled(context)
+        val simple = glass && GlassPrefs.isSimple(context)
         val primary = if (glass && ColorUtils.calculateLuminance(rawPrimary) < 0.35)
             0xFFFFFFFF.toInt() else rawPrimary
         val light = !glass && ColorUtils.calculateLuminance(WinlatorLegacyTheme.background(context)) > 0.55
         val lightRim = if (light) 0xFF111111.toInt() else 0xFFFFFFFF.toInt()
+        lensListener?.onLens(
+            x, y, halfWidth * GlassTokens.navLensRadiusScale,
+            glass && !simple && Build.VERSION.SDK_INT >= 33
+        )
 
         capsuleFillPaint.shader = LinearGradient(
             left, top, right, bottom,
             intArrayOf(
-                ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 58),
-                ColorUtils.setAlphaComponent(primary, 54),
+                ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), if (glass) 66 else 58),
+                ColorUtils.setAlphaComponent(primary, if (glass) 62 else 54),
                 ColorUtils.setAlphaComponent(primary, 18)
             ), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP
         )
         canvas.drawRoundRect(left, top, right, bottom, halfHeight, halfHeight, capsuleFillPaint)
+        if (glass) {
+            capsuleSheenPaint.shader = RadialGradient(
+                x, top + halfHeight * 0.34f, maxOf(halfHeight * 2.1f, 1f),
+                intArrayOf(
+                    ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 80),
+                    ColorUtils.setAlphaComponent(0xFFFFFFFF.toInt(), 18),
+                    Color.TRANSPARENT
+                ), floatArrayOf(0f, 0.45f, 1f), Shader.TileMode.CLAMP
+            )
+            canvas.drawRoundRect(left, top, right, bottom, halfHeight, halfHeight, capsuleSheenPaint)
+            capsuleInnerShadowPaint.strokeWidth = Math.max(1f, 1.4f * density)
+            capsuleInnerShadowPaint.shader = LinearGradient(
+                left, bottom, left, top,
+                intArrayOf(
+                    ColorUtils.setAlphaComponent(0xFF000000.toInt(), 86),
+                    Color.TRANSPARENT
+                ), floatArrayOf(0f, 0.72f), Shader.TileMode.CLAMP
+            )
+            canvas.drawRoundRect(left, top, right, bottom, halfHeight, halfHeight, capsuleInnerShadowPaint)
+            capsuleChromaticPaint.strokeWidth = Math.max(1f, 1.2f * density)
+            capsuleChromaticPaint.shader = LinearGradient(
+                left, top, right, bottom,
+                intArrayOf(
+                    ColorUtils.setAlphaComponent(0xFF74E7FF.toInt(), 92),
+                    Color.TRANSPARENT,
+                    ColorUtils.setAlphaComponent(0xFFFF78D0.toInt(), 78)
+                ), floatArrayOf(0f, 0.52f, 1f), Shader.TileMode.CLAMP
+            )
+            canvas.drawRoundRect(left, top, right, bottom, halfHeight, halfHeight, capsuleChromaticPaint)
+        }
         capsuleStrokePaint.strokeWidth = Math.max(1f, 1.1f * density)
         capsuleStrokePaint.shader = LinearGradient(
             left, top, right, bottom,

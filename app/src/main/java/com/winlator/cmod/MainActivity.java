@@ -41,6 +41,7 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import com.winlator.cmod.ui.Motion;
+import com.winlator.cmod.ui.WinZBottomNavigationView;
 import com.winlator.cmod.ui.MotionKind;
 import com.winlator.cmod.ui.AppWindowMode;
 import com.winlator.cmod.ui.glass.NavigationBlur;
@@ -166,6 +167,10 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             navigationBlur = new NavigationBlur(this, blurContainer, bottomNavigation, navRail,
                     findViewById(R.id.Toolbar));
             navigationBlur.refresh();
+            if (bottomNavigation instanceof WinZBottomNavigationView) {
+                ((WinZBottomNavigationView) bottomNavigation).setLensListener(
+                        (x, y, radius, active) -> navigationBlur.setLens(x, y, radius, active));
+            }
         }
         com.winlator.cmod.ui.LandscapeNavRail.setBenchVisible(com.winlator.cmod.ui.settings.DeveloperOptions.bundleFinder(this));
         getSupportFragmentManager().addOnBackStackChangedListener(this::updateNavRail);

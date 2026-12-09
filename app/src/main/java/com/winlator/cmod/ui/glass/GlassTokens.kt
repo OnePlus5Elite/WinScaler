@@ -90,6 +90,23 @@ object GlassTokens {
     const val navFillTopAlpha: Int = 242
     const val navFillBottomAlpha: Int = 244
 
+    /** Floating nav pill with the live backdrop: 8–12% fill and a 12–20 dp blur under it. */
+    val navGlassTint: Int = 0xFF0B0D12.toInt()
+    const val navGlassFillTopAlpha: Int = 26
+    const val navGlassFillBottomAlpha: Int = 34
+    const val navGlassFallbackAlpha: Int = 200
+    val navBlurRadius: Dp = 16.dp
+    const val navRimAlpha: Int = 64
+
+    /** The sliding selected-tab lens. All motion values live here so the look stays consistent. */
+    val navLensRadiusScale: Float = 1.38f
+    const val navLensScale: Float = 1.14f
+    const val navLensPressScale: Float = 1.10f
+    const val navLensSquashMax: Float = 0.18f
+    const val navLensDispersionPx: Float = 1.6f
+    const val navLensDurationMs: Long = 360L
+    const val navLensOvershootTension: Float = 1.0f
+
     val scrim: Color = Color(0x33000000)
     val danger: Color = Color(0xFFFF6B6B)
 
