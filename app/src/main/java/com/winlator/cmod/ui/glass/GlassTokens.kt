@@ -77,12 +77,13 @@ object GlassTokens {
      */
     const val inGameSimplified: Boolean = true
     const val inGameSnapshotDivisor: Int = 4
-    /** Strong enough that the white text keeps AA contrast even over a bright scene. */
-    val inGameSnapshotScrimTop: Color = Color(0xB30B0D12)
-    val inGameSnapshotScrimMid: Color = Color(0xCC0B0D12)
-    val inGameSnapshotScrimBottom: Color = Color(0xE80B0D12)
+    /**
+     * One even scrim over the static frame: no light-top / dark-bottom gradient. Kept light enough
+     * to read the game through the panel while white text still keeps AA contrast.
+     */
+    val inGamePanelScrim: Color = Color(0xA60B0D12)
     val inGameFallbackTint: Color = Color(0xFF0B0D12)
-    const val inGameFallbackFillAlpha: Float = 0.72f
+    const val inGameFallbackFillAlpha: Float = 0.58f
 
     /** Off switches on the in-game glass: a lighter thumb and a thin light rim, not a dark blob. */
     val switchTrackUnchecked: Color = Color.White.copy(alpha = 0.10f)

@@ -319,9 +319,9 @@ private fun QuickMenu(bridge: QuickMenuBridge, opened: Int, snapshot: ImageBitma
 
 /**
  * The drawer panel itself. In game it is a single static, already blurred frame of the game under
- * one dark scrim and the glass rim: no live shader and no per-frame blur. If the frame could not be
- * taken it becomes a tinted fill with the same rim and highlight. With Liquid Glass off it is the
- * previous plain background.
+ * one even dark scrim and the glass rim: no live shader, no per-frame blur and no top-to-bottom
+ * gradient. If the frame could not be taken it becomes a tinted fill with the same rim. With
+ * Liquid Glass off it is the previous plain background.
  */
 @Composable
 private fun QuickMenuPanel(
@@ -342,29 +342,12 @@ private fun QuickMenuPanel(
                     modifier = Modifier.matchParentSize(),
                     contentScale = ContentScale.Crop
                 )
-                Box(
-                    Modifier.matchParentSize().background(
-                        Brush.verticalGradient(
-                            listOf(
-                                GlassTokens.inGameSnapshotScrimTop,
-                                GlassTokens.inGameSnapshotScrimMid,
-                                GlassTokens.inGameSnapshotScrimBottom
-                            )
-                        )
-                    )
-                )
+                Box(Modifier.matchParentSize().background(GlassTokens.inGamePanelScrim))
             }
             else ->
                 Box(Modifier.matchParentSize().background(GlassTokens.inGameFallbackTint.copy(alpha = GlassTokens.inGameFallbackFillAlpha)))
         }
         if (glass) {
-            Box(
-                Modifier.matchParentSize().background(
-                    Brush.verticalGradient(
-                        listOf(Color.White.copy(alpha = GlassTokens.highlightAlpha * 0.55f), Color.Transparent, Color.Transparent)
-                    )
-                )
-            )
             Box(
                 Modifier.matchParentSize().border(
                     BorderStroke(
@@ -453,6 +436,7 @@ private fun RailButton(icon: ImageVector, label: String, selected: Boolean, dang
             strong = selected || danger,
             tint = if (danger) scheme.error else scheme.primary,
             backdrop = false,
+            flat = true,
             fillAlphaOverride = when {
                 danger -> 0.18f
                 selected -> 0.24f
@@ -496,8 +480,9 @@ private fun Card(content: @Composable () -> Unit) {
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(22.dp),
             strong = false,
-            tint = GlassTokens.cardTint,
-            fillAlphaOverride = GlassTokens.cardFillAlpha
+            tint = GlassTokens.flatCardTint,
+            fillAlphaOverride = GlassTokens.flatCardFillAlpha,
+            flat = true
         ) {
             Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
         }
@@ -636,6 +621,7 @@ private fun StepButton(label: String, onClick: () -> Unit) {
             shape = RoundedCornerShape(16.dp),
             tint = Color.White,
             backdrop = false,
+            flat = true,
             fillAlphaOverride = GlassTokens.plateFillAlpha,
             onClick = onClick
         ) { Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) { text() } }
