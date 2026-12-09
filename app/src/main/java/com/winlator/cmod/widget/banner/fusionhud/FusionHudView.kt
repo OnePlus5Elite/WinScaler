@@ -11,6 +11,7 @@ import android.text.format.DateFormat
 import android.view.MotionEvent
 import android.view.View
 import com.winlator.cmod.core.KeyValueSet
+import com.winlator.cmod.ui.glass.GlassTokens
 import com.winlator.cmod.widget.banner.HudAccent
 import com.winlator.cmod.widget.banner.FpsCounter
 import com.winlator.cmod.widget.banner.HudLockController
@@ -74,7 +75,7 @@ class FusionHudView(
     // ---- Config -----------------------------------------------------------
     private var size = FusionSize.FULL
     private var scale = HudAccent.DEFAULT_SCALE / 100f
-    private var bgOpacity = 0.8f
+    private var bgOpacity = GlassTokens.inGameHudFillAlpha
     private var outlineIntensity = 0.4f
     private var outlineFollowAccent = true
     private var colorIntensity = 1f
@@ -253,7 +254,7 @@ class FusionHudView(
         outlineIntensity = (parseOutline(cfg.get("hudOutline", "40")) / 100f).coerceIn(0f, 1f)
         outlineFollowAccent = cfg.get("hudOutlineAccent", "1") == "1"
         scale = (parseIntOr(cfg.get("hudScale", "100"), 100).coerceIn(50, 200)) / 100f
-        bgOpacity = (parseIntOr(cfg.get("hudOpacity", "80"), 80).coerceIn(0, 100)) / 100f
+        bgOpacity = (parseIntOr(cfg.get("hudOpacity", "55"), 55).coerceIn(0, 100)) / 100f
 
         rebuildAndInvalidate()
     }

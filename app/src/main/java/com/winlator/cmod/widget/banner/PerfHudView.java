@@ -14,6 +14,7 @@ import android.view.View;
 import android.view.ViewConfiguration;
 
 import com.winlator.cmod.core.KeyValueSet;
+import com.winlator.cmod.ui.glass.GlassTokens;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -71,7 +72,7 @@ public class PerfHudView extends View {
     private float outlineIntensity = 0.4f;   // 0..1 (hudOutline 0..100 / 100); 0 = no stroke
     private boolean outlineFollowAccent = true;   // outline colour: theme accent (true) or light grey (false)
     private float scale = HudAccent.DEFAULT_SCALE / 100f;   // [0.6, 1.4]
-    private float bgOpacity = 0.8f;   // [0, 1]
+    private float bgOpacity = GlassTokens.inGameHudFillAlpha;   // [0, 1]
     private boolean dualBattery = false;
 
     // ---- Live metric values ------------------------------------------------
@@ -452,9 +453,9 @@ public class PerfHudView extends View {
             scale = Math.max(30, Math.min(200, sc)) / 100f; // WinScaler: the quick menu goes below 60 %
         } catch (Exception e) { scale = HudAccent.DEFAULT_SCALE / 100f; }
         try {
-            int op = Integer.parseInt(cfg.get("hudOpacity", "80"));
+            int op = Integer.parseInt(cfg.get("hudOpacity", "55"));
             bgOpacity = Math.max(0, Math.min(100, op)) / 100f;
-        } catch (Exception e) { bgOpacity = 0.8f; }
+        } catch (Exception e) { bgOpacity = GlassTokens.inGameHudFillAlpha; }
 
         buildPaints();
         requestLayout();

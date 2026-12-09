@@ -216,16 +216,18 @@ final class XServerSidebar {
             if (item == null) continue;
             if (itemId == activeId) {
                 GradientDrawable background = new GradientDrawable();
-                background.setColor(Color.parseColor("#0F2D42"));
-                background.setStroke((int) (1.1f * density), Color.parseColor("#0288D1"));
+                background.setColor(Color.argb(166, 11, 13, 18));
+                background.setStroke((int) (1.1f * density), Color.argb(46, 255, 255, 255));
                 background.setCornerRadius(density * 15);
                 item.setBackground(background);
-                item.animate().scaleX(1.025f).scaleY(1.025f).setDuration(105).start();
+                item.setScaleX(1f);
+                item.setScaleY(1f);
             } else {
                 TypedValue outValue = new TypedValue();
                 a.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, outValue, true);
                 item.setBackgroundResource(outValue.resourceId);
-                item.animate().scaleX(1.0f).scaleY(1.0f).setDuration(90).start();
+                item.setScaleX(1f);
+                item.setScaleY(1f);
             }
         }
     }

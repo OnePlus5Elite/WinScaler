@@ -149,15 +149,20 @@ object GlassTokens {
      */
     const val inGameSimplified: Boolean = true
     val inGameMatteTint: Color = Color(0xFF0B0D12)
-    const val inGameMatteFillAlpha: Float = 0.90f
+    const val inGameMatteFillAlpha: Float = 0.52f
+    const val inGameMatteCardFillAlpha: Float = 0.60f
+    const val inGameMatteControlFillAlpha: Float = 0.56f
+    const val inGameMatteStrongFillAlpha: Float = 0.65f
+    const val inGameScrimAlpha: Float = 0.06f
+    const val inGameHudFillAlpha: Float = 0.55f
     const val inGameMatteGrainTilePx: Int = 128
     const val inGameMatteGrainAlpha: Float = 0.055f
-    const val inGameMatteGradientTopAlpha: Float = 0.08f
-    const val inGameMatteGradientBottomAlpha: Float = 0.16f
-    const val inGameMatteHighlightAlpha: Float = 0.10f
-    const val inGameMatteBorderTopAlpha: Float = 0.34f
-    const val inGameMatteBorderSideAlpha: Float = 0.16f
-    const val inGameMatteBorderBottomAlpha: Float = 0.06f
+    const val inGameMatteGradientTopAlpha: Float = 0.06f
+    const val inGameMatteGradientBottomAlpha: Float = 0.12f
+    const val inGameMatteHighlightAlpha: Float = 0.08f
+    const val inGameMatteBorderTopAlpha: Float = 0.30f
+    const val inGameMatteBorderSideAlpha: Float = 0.14f
+    const val inGameMatteBorderBottomAlpha: Float = 0.05f
 
     /** Off switches on the in-game glass: a lighter thumb and a thin light rim, not a dark blob. */
     val switchTrackUnchecked: Color = Color.White.copy(alpha = 0.10f)

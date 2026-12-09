@@ -29,7 +29,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -165,9 +164,9 @@ internal fun AppUpdateSheet(start: AppUpdater.Update? = null, onDismiss: () -> U
                         Text(uiStr(R.string.l_upd_available, u.version), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                         Text(String.format(Locale.US, "%s · %.1f MB", u.fileName, u.size / 1048576.0),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        if (u.notes.isNotBlank()) Surface(
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .45f),
-                            shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth().heightIn(max = 220.dp)
+                        if (u.notes.isNotBlank()) com.winlator.cmod.ui.glass.GlassPreferenceCard(
+                            modifier = Modifier.fillMaxWidth().heightIn(max = 220.dp),
+                            shape = RoundedCornerShape(10.dp)
                         ) {
                             val notesScroll = rememberScrollState()
                             Text(u.notes, Modifier.padding(12.dp).then(sequentialScrollChild(notesScroll)).verticalScroll(notesScroll),

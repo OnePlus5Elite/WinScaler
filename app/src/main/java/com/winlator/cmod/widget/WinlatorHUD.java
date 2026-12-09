@@ -24,6 +24,7 @@ import com.winlator.cmod.container.Container;
 import com.winlator.cmod.container.Shortcut;
 import com.winlator.cmod.core.CPUStatus;
 import com.winlator.cmod.core.GPUInformation;
+import com.winlator.cmod.ui.glass.GlassTokens;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -1006,7 +1007,7 @@ public class WinlatorHUD extends View {
         if (getVisibility() != VISIBLE || banner != null) return;
 
         try {
-            int targetAlpha = (int) (180 * hudAlpha);
+            int targetAlpha = (int) (255 * GlassTokens.inGameHudFillAlpha * hudAlpha);
             if (targetAlpha != lastBgAlpha) {
                 pBg.setAlpha(targetAlpha);
                 lastBgAlpha = targetAlpha;

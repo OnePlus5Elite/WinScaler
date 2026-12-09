@@ -110,15 +110,21 @@ object AppUpdater {
         return Check.Available(update(asset, label, release.optString("body")))
     }
 
-    /** The newest pre-release of [DEV_REPO], or the rolling "dev" tag when present; null if none. */
+    /** The newest pre-release of [DEV_REPO] with this variant's APK; the old rolling "dev" tag is last. */
     private fun devRelease(): JSONObject? {
-        val (devCode, devBody) = get("https://api.github.com/repos/$DEV_REPO/releases/tags/dev")
-        if (devCode in 200..299) runCatching { JSONObject(devBody) }.getOrNull()?.let { return it }
-        val (code, body) = get("https://api.github.com/repos/$DEV_REPO/releases?per_page=10")
-        if (code !in 200..299) return null
-        val list = runCatching { org.json.JSONArray(body) }.getOrNull() ?: return null
-        return (0 until list.length()).mapNotNull { runCatching { list.getJSONObject(it) }.getOrNull() }
-            .firstOrNull { it.optBoolean("prerelease") }
+        val (code, body) = get("https://api.github.com/repos/$DEV_REPO/releases?per_page=20")
+        val releases = if (code in 200..299) {
+            runCatching { org.json.JSONArray(body) }.getOrNull()
+                ?.let { arr -> (0 until arr.length()).mapNotNull { runCatching { arr.getJSONObject(it) }.getOrNull() } }
+                .orEmpty()
+        } else emptyList()
+        releases.firstOrNull { it.optBoolean("prerelease") && pickApk(it) != null }?.let { return it }
+        return releases.firstOrNull { it.optString("tag_name") == "dev" && pickApk(it) != null }
+            ?: run {
+                val (devCode, devBody) = get("https://api.github.com/repos/$DEV_REPO/releases/tags/dev")
+                if (devCode !in 200..299) return null
+                runCatching { JSONObject(devBody) }.getOrNull()?.takeIf { pickApk(it) != null }
+            }
     }
 
     private fun assets(release: JSONObject): List<JSONObject> {
@@ -126,12 +132,22 @@ object AppUpdater {
         return (0 until arr.length()).map { arr.getJSONObject(it) }
     }
 
-    /** The APK for this variant, or the single APK of a release renamed without a variant. */
+    /** The APK for this variant, or the single unlabelled APK for the standard build. */
     private fun pickApk(release: JSONObject): JSONObject? {
         val apks = assets(release).filter { it.optString("name").endsWith(".apk", ignoreCase = true) }
-        return apks.firstOrNull { it.optString("name").endsWith("-$flavor.apk", ignoreCase = true) }
-            ?: apks.singleOrNull()
+        val variant = apks.firstOrNull {
+            val name = it.optString("name").lowercase()
+            name == "$flavor.apk" || name.endsWith("-$flavor.apk") || name.contains("-$flavor-")
+        }
+        if (variant != null || flavor != "standard") return variant
+        return apks.singleOrNull()?.takeIf {
+            val name = it.optString("name").lowercase()
+            variantNames.none { v -> name.contains("-$v") || name.startsWith("$v.") }
+        }
     }
+
+    private val variantNames = listOf("standard", "antutu", "antutu-alt", "ludashi", "ludashi2",
+        "genshin", "pubg", "geekbench6", "vivo")
 
     private fun update(asset: JSONObject, version: String, notes: String) = Update(
         version = version,

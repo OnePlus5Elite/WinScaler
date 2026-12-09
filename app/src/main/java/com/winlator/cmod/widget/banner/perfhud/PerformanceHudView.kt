@@ -19,6 +19,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.winlator.cmod.core.KeyValueSet
+import com.winlator.cmod.ui.glass.GlassTokens
 import com.winlator.cmod.widget.banner.HudAccent
 import com.winlator.cmod.widget.banner.FpsCounter
 import com.winlator.cmod.widget.banner.HudMetrics
@@ -100,7 +101,7 @@ class PerformanceHudView(
     private var showFrameRateGraph = false
     private var showCpuUsageGraph = false
     private var showGpuUsageGraph = false
-    private var backgroundOpacity = 0.72f
+    private var backgroundOpacity = GlassTokens.inGameHudFillAlpha
     private var colorIntensity = 1f
     private var outlineIntensity = 0.4f   // 0..1 (hudOutline 0..100 / 100); 0 = no border
     private var outlineFollowAccent = true   // outline colour: theme accent (true) or light grey (false)
@@ -286,8 +287,8 @@ class PerformanceHudView(
             }
         }
         backgroundOpacity = try {
-            (Integer.parseInt(cfg.get("hudOpacity", "72")) / 100f).coerceIn(0f, 1f)
-        } catch (e: Exception) { 0.72f }
+            (Integer.parseInt(cfg.get("hudOpacity", "55")) / 100f).coerceIn(0f, 1f)
+        } catch (e: Exception) { GlassTokens.inGameHudFillAlpha }
 
         applyAppearance()
         applyLayoutMode()

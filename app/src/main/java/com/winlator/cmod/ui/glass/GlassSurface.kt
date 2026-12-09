@@ -82,6 +82,8 @@ fun GlassSurface(
     backdrop: Boolean = true,
     /** Overrides the plate fill (0..1); used to give small controls and settings cards one shade. */
     fillAlphaOverride: Float? = null,
+    /** In-game matte fill override, for controls that need their own density (idle rail, cards). */
+    inGameFillAlpha: Float? = null,
     /** The darker bottom of the inner gradient; off for round plates where it reads as a crescent. */
     innerShadow: Boolean = true,
     /** Cards: one even plate with the rim only, no vertical highlight/inner-shadow gradient. */
@@ -131,6 +133,21 @@ fun GlassSurface(
         strong -> GlassTokens.fillAlphaStrong
         effectiveSimple -> GlassTokens.fillAlphaSimple
         else -> GlassTokens.fillAlpha
+    }
+
+    if (LocalInGameOverlay.current && enabled) {
+        val matteAlpha = inGameFillAlpha ?: when {
+            strong -> GlassTokens.inGameMatteStrongFillAlpha
+            flat && fillAlphaOverride == null -> GlassTokens.inGameMatteCardFillAlpha
+            else -> GlassTokens.inGameMatteControlFillAlpha
+        }
+        InGameMatteSurface(
+            modifier = modifier.then(clickMod),
+            shape = shape,
+            fillAlpha = matteAlpha,
+            content = content
+        )
+        return
     }
 
     Box(

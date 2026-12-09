@@ -1,9 +1,9 @@
 name: Build WinScaler
 
-# - push to main: builds "standard" and uploads the APK artifact
+# - push to main: builds "standard" and "ludashi2", publishes a pre-release
 # - pull request: builds "standard" only (check)
-# - manual run (Actions -> Build WinScaler -> Run workflow): builds "standard"
-# - pushing a tag v*: builds "standard" and publishes that release
+# - manual run (Actions -> Build WinScaler -> Run workflow): builds "standard" and "ludashi2"
+# - pushing a tag v*: builds "standard" and "ludashi2" and publishes that release
 on:
   push:
     branches: [main]
@@ -95,6 +95,18 @@ jobs:
           set -o pipefail
           ./gradlew assembleStandardRelease --stacktrace 2>&1 | tee build.log
 
+      - name: Build ludashi2
+        if: github.event_name != 'pull_request'
+        env:
+          YURN_VERSION_CODE: ${{ github.run_number }}
+          YURN_VERSION_NAME: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('1.1.4-dev.{0}', github.run_number) }}
+          YURN_KEYSTORE_PASSWORD: ${{ secrets.YURN_KEYSTORE_PASSWORD }}
+          YURN_KEY_ALIAS: ${{ secrets.YURN_KEY_ALIAS }}
+          YURN_KEY_PASSWORD: ${{ secrets.YURN_KEY_PASSWORD }}
+        run: |
+          set -o pipefail
+          ./gradlew assembleLudashi2Release --stacktrace 2>&1 | tee -a build.log
+
       - name: Report build errors
         if: failure()
         run: |
@@ -112,19 +124,71 @@ jobs:
           path: build.log
           retention-days: 3
 
-      - name: Rename APK
+      - name: Rename APKs
+        env:
+          YURN_VERSION_NAME: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('1.1.4-dev.{0}', github.run_number) }}
         run: |
+          set -euo pipefail
           mkdir -p out
-          SHORT="${GITHUB_SHA::7}"
-          cp app/build/outputs/apk/standard/release/*.apk \
-             "out/WinScaler-${SHORT}-standard.apk"
+          VER="${YURN_VERSION_NAME#v}"
+          cp app/build/outputs/apk/standard/release/*.apk "out/WinScaler-standard-${VER}.apk"
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            cp app/build/outputs/apk/ludashi2/release/*.apk "out/WinScaler-ludashi2-${VER}.apk"
+          fi
+          ls -lh out
 
       - uses: actions/upload-artifact@v4
         with:
           name: WinScaler-standard
-          path: out/*.apk
+          path: out/WinScaler-standard-*.apk
           if-no-files-found: error
           retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          name: WinScaler-ludashi2
+          path: out/WinScaler-ludashi2-*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  prerelease:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: WinScaler-*
+          path: dist
+          merge-multiple: true
+
+      - name: Publish test build
+        env:
+          VERSION: 1.1.4-dev.${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          TAG="v${VERSION}"
+          PREV="$(git tag --list 'v*-dev.*' --sort=-v:refname | head -1 || true)"
+          if [ -z "$PREV" ]; then
+            PREV="$(git tag --list 'v*' --sort=-v:refname | grep -Ev -- '-dev\.' | head -1 || true)"
+          fi
+          bash tools/release-notes.sh dev "$VERSION" "$PREV" notes.md
+          gh release delete dev --yes --cleanup-tag >/dev/null 2>&1 || true
+          gh release delete "$TAG" --yes --cleanup-tag >/dev/null 2>&1 || true
+          gh release create "$TAG" dist/*.apk --prerelease --latest=false \
+            --target "$GITHUB_SHA" --title "WinScaler $VERSION" --notes-file notes.md
+          gh release list --limit 100 --json tagName,isPrerelease \
+            --jq '.[] | select(.isPrerelease) | .tagName' | tail -n +11 | while IFS= read -r old; do
+              [ -n "$old" ] && gh release delete "$old" --yes --cleanup-tag >/dev/null 2>&1 || true
+            done
 
   release:
     needs: build
@@ -136,8 +200,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           path: src
-          sparse-checkout: release-notes
+          sparse-checkout: |
+            release-notes
+            tools/release-notes.sh
 
       - uses: actions/download-artifact@v4
         with:
@@ -145,12 +212,27 @@ jobs:
           path: dist
           merge-multiple: true
 
+      - name: Compose release notes
+        working-directory: src
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          PREV="$(git tag --list 'v*' --sort=-v:refname | grep -Ev -- '-dev\.' | grep -vx "$TAG" | head -1 || true)"
+          if [ -f "release-notes/$TAG.md" ]; then
+            cp "release-notes/$TAG.md" /tmp/notes.md
+            printf '\n## Изменения с прошлого стабильного выпуска\n\n' >> /tmp/notes.md
+            RELEASE_NOTES_BODY_ONLY=1 bash tools/release-notes.sh stable "$TAG" "$PREV" >> /tmp/notes.md
+          else
+            bash tools/release-notes.sh stable "$TAG" "$PREV" /tmp/notes.md
+          fi
+
       - name: Versioned release
         run: |
+          set -euo pipefail
           TAG="${GITHUB_REF_NAME}"
-          PRE=""; [[ "$TAG" == *-* ]] && PRE="--prerelease"
-          for f in dist/*.apk; do mv "$f" "dist/WinScaler-$TAG.apk"; done
-          # Hand-written notes in release-notes/<tag>.md when there are any.
-          if [ -f "src/release-notes/$TAG.md" ]; then NOTES=(--notes-file "src/release-notes/$TAG.md"); else NOTES=(--generate-notes); fi
+          PRE=""
+          case "$TAG" in
+            *-dev.*) PRE="--prerelease" ;;
+          esac
           gh release create "$TAG" dist/*.apk $PRE --target "$GITHUB_SHA" \
-            --title "WinScaler $TAG" "${NOTES[@]}"
+            --title "WinScaler $TAG" --notes-file /tmp/notes.md

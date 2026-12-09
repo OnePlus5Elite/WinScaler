@@ -9,6 +9,7 @@ import com.winlator.cmod.ui.glass.GlassPrefs
 import com.winlator.cmod.ui.glass.GlassSurface
 import com.winlator.cmod.ui.glass.GlassTokens
 import com.winlator.cmod.ui.glass.InGameMatteSurface
+import com.winlator.cmod.ui.glass.LocalInGameOverlay
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
 import com.winlator.cmod.ui.components.ToggleTiles
@@ -105,6 +106,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
@@ -158,6 +160,8 @@ private enum class Section(val titleRes: Int, val icon: ImageVector) {
     val title: String get() = uiStr(titleRes)
 }
 
+private val QM_TEXT_SHADOW = Shadow(Color.Black.copy(alpha = 0.72f), Offset(0f, 1f), 2f)
+
 @Composable
 private fun QuickMenu(bridge: QuickMenuBridge, opened: Int) {
     val context = LocalContext.current
@@ -172,14 +176,14 @@ private fun QuickMenu(bridge: QuickMenuBridge, opened: Int) {
         val swipe = rememberSwipeToClose(bridge, opened, with(LocalDensity.current) { panelWidth.toPx() })
         // The panel used to be a Surface, which supplied the content colour; over glass the text
         // and the close icon must stay the theme's (light) on-background colour.
-        CompositionLocalProvider(LocalContentColor provides scheme.onBackground) {
+        CompositionLocalProvider(LocalContentColor provides scheme.onBackground, LocalInGameOverlay provides true) {
             QuickMenuPanel(
                 shape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
                 modifier = Modifier.fillMaxHeight().width(panelWidth).then(swipe)
             ) {
                 Column(Modifier.fillMaxSize()) {
                     Row(Modifier.fillMaxWidth().padding(start = 22.dp, end = 10.dp, top = 12.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(uiStr(R.string.l_qm_quick_menu), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Text(uiStr(R.string.l_qm_quick_menu), style = MaterialTheme.typography.headlineSmall.copy(shadow = QM_TEXT_SHADOW), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                         // Always visible, also on short landscape screens where the rail scrolls.
                         TextButton(onClick = { confirmExit = true }) {
                             Icon(Icons.Outlined.ExitToApp, null, tint = scheme.error, modifier = Modifier.size(20.dp))
@@ -330,6 +334,11 @@ private fun RailButton(icon: ImageVector, label: String, selected: Boolean, dang
                 selected -> 0.24f
                 else -> 0.10f
             },
+            inGameFillAlpha = when {
+                danger -> 0.54f
+                selected -> GlassTokens.inGameMatteCardFillAlpha
+                else -> 0.46f
+            },
             onClick = onClick
         ) {
             Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
@@ -356,7 +365,7 @@ private fun SectionPage(title: String, content: @Composable () -> Unit) {
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 18.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 4.dp, top = 2.dp, bottom = 4.dp))
+        Text(title, style = MaterialTheme.typography.titleLarge.copy(shadow = QM_TEXT_SHADOW), fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 4.dp, top = 2.dp, bottom = 4.dp))
         content()
     }
 }
@@ -387,7 +396,7 @@ private fun Card(content: @Composable () -> Unit) {
 private fun SwitchRow(title: String, subtitle: String? = null, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }, verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+            Text(title, style = MaterialTheme.typography.titleMedium.copy(shadow = QM_TEXT_SHADOW), fontWeight = FontWeight.Medium)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.width(12.dp))
@@ -438,7 +447,7 @@ private fun <T : Any> Chips(options: List<Pair<T, String>>, selected: T, onSelec
 
 @Composable
 private fun Label(text: String) {
-    Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(text, style = MaterialTheme.typography.labelLarge.copy(shadow = QM_TEXT_SHADOW), color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 /**
@@ -462,7 +471,7 @@ private fun StepSlider(
     val commit by rememberUpdatedState(onCommit)
     Card {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+            Text(title, style = MaterialTheme.typography.titleMedium.copy(shadow = QM_TEXT_SHADOW), fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
             Text(valueLabel, style = MaterialTheme.typography.titleSmall, color = scheme.onSurfaceVariant)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -539,7 +548,7 @@ private fun ActionRow(icon: ImageVector, title: String, subtitle: String? = null
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+            Text(title, style = MaterialTheme.typography.titleMedium.copy(shadow = QM_TEXT_SHADOW), fontWeight = FontWeight.Medium)
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -620,7 +629,7 @@ private fun HudSection(bridge: QuickMenuBridge, opened: Int) {
                 bridge.setHudAlpha(f)
             })
             Card {
-                Text(uiStr(R.string.l_qm_shown_in_the_hud), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                Text(uiStr(R.string.l_qm_shown_in_the_hud), style = MaterialTheme.typography.titleMedium.copy(shadow = QM_TEXT_SHADOW), fontWeight = FontWeight.Medium)
                 // Tiles, 3 per row: a lit tile is shown (WinlatorHUD item indices).
                 ToggleTiles(listOf(
                     0 to uiStr(R.string.l_hud_fps), 12 to uiStr(R.string.l_qm_battery_temp), 7 to uiStr(R.string.l_hud_ram),
@@ -783,7 +792,7 @@ private fun PerformanceSection(bridge: QuickMenuBridge, opened: Int) {
 private fun PerfStat(label: String, value: String) {
     Column {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text(value, style = MaterialTheme.typography.titleMedium.copy(shadow = QM_TEXT_SHADOW), fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -849,7 +858,7 @@ private fun ScreenSection(bridge: QuickMenuBridge, opened: Int) {
             Card {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(uiStr(R.string.l_qm_shader), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                        Text(uiStr(R.string.l_qm_shader), style = MaterialTheme.typography.titleMedium.copy(shadow = QM_TEXT_SHADOW), fontWeight = FontWeight.Medium)
                         Text(SHADERS.firstOrNull { it.first == shader }?.second ?: uiStr(R.string.l_qm_off), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     com.winlator.cmod.ui.glass.GlassSwitch(checked = shader != 0, onCheckedChange = { on ->
@@ -903,7 +912,7 @@ private fun ScreenSection(bridge: QuickMenuBridge, opened: Int) {
                         if (adrenoUpscalerUsesDlss) R.string.l_upscale_live_dlss
                         else R.string.l_upscale_live_title
                     ),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMedium.copy(shadow = QM_TEXT_SHADOW),
                     fontWeight = FontWeight.Medium
                 )
                 Text(
@@ -985,7 +994,7 @@ private fun ScreenSection(bridge: QuickMenuBridge, opened: Int) {
             }
         }
         Card {
-            Text(uiStr(R.string.l_qm_image_scaling), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+            Text(uiStr(R.string.l_qm_image_scaling), style = MaterialTheme.typography.titleMedium.copy(shadow = QM_TEXT_SHADOW), fontWeight = FontWeight.Medium)
             Chips(listOf(0 to uiStr(R.string.l_qm_fit), 1 to uiStr(R.string.l_qm_fullscreen), 2 to uiStr(R.string.l_qm_stretch)), scaling) { scaling = it; bridge.setScaling(it) }
         }
         Card {
@@ -1011,7 +1020,7 @@ private fun ControlsSection(bridge: QuickMenuBridge, opened: Int) {
 
     SectionPage(uiStr(R.string.l_qm_controls)) {
         Card {
-            Text(uiStr(R.string.l_qm_on_screen_controls_profile), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+            Text(uiStr(R.string.l_qm_on_screen_controls_profile), style = MaterialTheme.typography.titleMedium.copy(shadow = QM_TEXT_SHADOW), fontWeight = FontWeight.Medium)
             Chips(listOf(0 to uiStr(R.string.l_qm_none)) + profiles.map { it.id to it.name }, profile) { profile = it; bridge.setControlProfile(it) }
             ActionRow(Icons.Outlined.Edit, uiStr(R.string.l_qm_edit_controls), uiStr(R.string.l_qm_open_the_editor_for_this_profile)) { bridge.editControls() }
         }
@@ -1045,7 +1054,7 @@ private fun GamepadApiCard(bridge: QuickMenuBridge, opened: Int) {
     var dinput by remember(opened) { mutableStateOf(bridge.gamepadDinput()) }
     val unity = remember(opened) { bridge.gamepadUnity() }
     Card {
-        Text(uiStr(R.string.l_qm_gamepad_api), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+        Text(uiStr(R.string.l_qm_gamepad_api), style = MaterialTheme.typography.titleMedium.copy(shadow = QM_TEXT_SHADOW), fontWeight = FontWeight.Medium)
         Chips(listOf("auto" to uiStr(R.string.l_qm_auto), "xinput" to "XInput", "both" to "XInput + DirectInput", "pc" to "PC"), mode) {
             mode = it
             bridge.setGamepadApi(it)
@@ -1091,7 +1100,7 @@ private fun OptiScalerSection(bridge: QuickMenuBridge) {
         }
         Card {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(uiStr(R.string.l_os_help_use_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                Text(uiStr(R.string.l_os_help_use_title), style = MaterialTheme.typography.titleMedium.copy(shadow = QM_TEXT_SHADOW), fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                 IconButton(onClick = { help = 2 }) {
                     Icon(Icons.Outlined.HelpOutline, uiStr(R.string.l_os_help_title), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -1141,7 +1150,7 @@ private fun TasksSection(bridge: QuickMenuBridge, opened: Int) {
         }
         Card {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(uiStr(R.string.l_qm_processes_1_d, tasks.processes.size), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                Text(uiStr(R.string.l_qm_processes_1_d, tasks.processes.size), style = MaterialTheme.typography.titleMedium.copy(shadow = QM_TEXT_SHADOW), fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                 TextButton(onClick = { newTask = true }) { Text(uiStr(R.string.l_qm_new_task)) }
             }
             if (tasks.processes.isEmpty()) Text(uiStr(R.string.l_qm_loading), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
@@ -1414,7 +1423,7 @@ private fun FreqRangeRow(
     val scheme = MaterialTheme.colorScheme
     Column {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+            Text(title, style = MaterialTheme.typography.titleMedium.copy(shadow = QM_TEXT_SHADOW), fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
             Text(if (lo == 0 && hi == last) uiStr(R.string.l_frq_system) else "${format(steps[lo])} – ${format(steps[hi])}",
                 style = MaterialTheme.typography.labelLarge, color = if (lo == 0 && hi == last) scheme.onSurfaceVariant else scheme.primary)
         }

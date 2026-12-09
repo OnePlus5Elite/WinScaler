@@ -2,6 +2,7 @@ package com.winlator.cmod;
 
 import com.winlator.cmod.ui.UiStrings;
 import com.winlator.cmod.R;
+import com.winlator.cmod.ui.glass.GlassTokens;
 import com.winlator.cmod.ui.quickmenu.QuickMenuHost;
 import com.winlator.cmod.winhandler.GyroInput;
 
@@ -85,8 +86,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
     DrawerLayout drawerLayout;
     /** Whether the quick menu is currently capping the game's presents (see setupDrawer). */
     private boolean menuThrottleActive = false;
-    /** The drawer's dim (DrawerLayout's default 0x99000000); the quick menu's swipe fades it. */
-    static final int DRAWER_SCRIM_ALPHA = 0x99;
+    /** The quick menu barely dims the game; the swipe fades even that little bit. */
+    static final int DRAWER_SCRIM_ALPHA = Math.round(GlassTokens.inGameScrimAlpha * 255f);
     private ContainerManager containerManager;
     protected Container container;
     XServer xServer;
@@ -340,6 +341,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         drawerLayout.setOnApplyWindowInsetsListener(
                 (view, windowInsets) -> windowInsets.replaceSystemWindowInsets(0, 0, 0, 0));
         drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
+        drawerLayout.setScrimColor(DRAWER_SCRIM_ALPHA << 24);
         drawerLayout.addDrawerListener(new DrawerLayout.SimpleDrawerListener() {
             @Override
             public void onDrawerSlide(View drawerView, float slideOffset) {

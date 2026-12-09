@@ -70,6 +70,42 @@ fun GlassDialog(
         )
         return
     }
+    if (LocalInGameOverlay.current) {
+        Dialog(
+            onDismissRequest = onDismissRequest,
+            properties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
+                dismissOnClickOutside = false
+            )
+        ) {
+            BackHandler { onDismissRequest() }
+            BoxWithConstraints(Modifier.fillMaxSize().imePadding()) {
+                val available = maxHeight - 48.dp
+                Box(
+                    Modifier.fillMaxSize()
+                        .background(Color.Black.copy(alpha = GlassTokens.inGameScrimAlpha))
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = onDismissRequest
+                        )
+                )
+                InGameMatteSurface(
+                    modifier = modifier
+                        .align(Alignment.Center)
+                        .padding(horizontal = 24.dp, vertical = 24.dp)
+                        .widthIn(min = 280.dp, max = 560.dp)
+                        .heightIn(max = available),
+                    shape = shape,
+                    fillAlpha = GlassTokens.inGameMatteCardFillAlpha
+                ) {
+                    DialogBody(icon, title, text, confirmButton, dismissButton)
+                }
+            }
+        }
+        return
+    }
     Dialog(
         onDismissRequest = onDismissRequest,
         properties = DialogProperties(
