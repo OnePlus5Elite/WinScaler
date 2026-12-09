@@ -138,20 +138,22 @@ object GlassTokens {
     val danger: Color = Color(0xFFFF6B6B)
 
     /**
-     * In game the menu is over a running GPU: no live shaders and no per-frame blur. The panel
-     * gets one static frame of the game, scaled to a quarter and blurred once when the drawer
-     * opens; the plates on top stay tinted glass. When that frame can't be taken, the panel is a
-     * plain tinted fill with the same rim and highlight, still without any blur.
+     * In game the menu is over a running GPU: no frame capture, sampling, blur, shader or
+     * refraction. The panel is a static matte plate: a dark fill, one cached 128 x 128 grain tile,
+     * a soft vertical shade, a thin gradient rim and a top-left highlight. The glass controls on
+     * top stay static too; only their normal press feedback remains.
      */
     const val inGameSimplified: Boolean = true
-    const val inGameSnapshotDivisor: Int = 4
-    /**
-     * One even scrim over the static frame: no light-top / dark-bottom gradient. Kept light enough
-     * to read the game through the panel while white text still keeps AA contrast.
-     */
-    val inGamePanelScrim: Color = Color(0xA60B0D12)
-    val inGameFallbackTint: Color = Color(0xFF0B0D12)
-    const val inGameFallbackFillAlpha: Float = 0.58f
+    val inGameMatteTint: Color = Color(0xFF0B0D12)
+    const val inGameMatteFillAlpha: Float = 0.90f
+    const val inGameMatteGrainTilePx: Int = 128
+    const val inGameMatteGrainAlpha: Float = 0.055f
+    const val inGameMatteGradientTopAlpha: Float = 0.08f
+    const val inGameMatteGradientBottomAlpha: Float = 0.16f
+    const val inGameMatteHighlightAlpha: Float = 0.10f
+    const val inGameMatteBorderTopAlpha: Float = 0.34f
+    const val inGameMatteBorderSideAlpha: Float = 0.16f
+    const val inGameMatteBorderBottomAlpha: Float = 0.06f
 
     /** Off switches on the in-game glass: a lighter thumb and a thin light rim, not a dark blob. */
     val switchTrackUnchecked: Color = Color.White.copy(alpha = 0.10f)

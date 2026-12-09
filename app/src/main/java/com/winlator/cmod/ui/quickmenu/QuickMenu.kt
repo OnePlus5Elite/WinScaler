@@ -1,6 +1,5 @@
 package com.winlator.cmod.ui.quickmenu
 
-import android.graphics.Bitmap
 import com.winlator.cmod.core.Fsr4NpuManager
 
 import com.winlator.cmod.ui.glass.GlassChip
@@ -9,13 +8,13 @@ import com.winlator.cmod.ui.glass.GlassIconPlate
 import com.winlator.cmod.ui.glass.GlassPrefs
 import com.winlator.cmod.ui.glass.GlassSurface
 import com.winlator.cmod.ui.glass.GlassTokens
+import com.winlator.cmod.ui.glass.InGameMatteSurface
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
 import com.winlator.cmod.ui.components.ToggleTiles
 import com.winlator.cmod.ui.settings.CpuAffinitySheet
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -102,10 +101,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -140,94 +135,15 @@ object QuickMenuHost {
     /** Bumped every time the drawer opens, so the menu re-reads the live state. */
     private val opened = mutableIntStateOf(0)
 
-    /** One static, already blurred frame of the game; the menu's glass is drawn over it. */
-    private val snapshot = mutableStateOf<ImageBitmap?>(null)
-
     @JvmStatic
     fun attach(view: ComposeView, bridge: QuickMenuBridge) {
         view.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool)
-        view.setContent { QuickMenu(bridge, opened.intValue, snapshot.value) }
+        view.setContent { QuickMenu(bridge, opened.intValue) }
     }
 
     @JvmStatic
     fun onOpened() {
         opened.intValue++
-    }
-
-    @JvmStatic
-    fun setGameSnapshot(bitmap: Bitmap?) {
-        snapshot.value = try { bitmap?.asImageBitmap() } catch (t: Throwable) { null }
-    }
-
-    @JvmStatic
-    fun clearGameSnapshot() {
-        snapshot.value = null
-    }
-
-    /**
-     * Prepares the game frame for the in-game glass: a quarter size (that downscale is most of the
-     * softening) and one box blur. Called off the UI thread; no shader and no per-frame work is
-     * involved later, the result is just an image.
-     */
-    @JvmStatic
-    fun prepareBackdrop(frame: Bitmap): Bitmap? {
-        return try {
-            val divisor = GlassTokens.inGameSnapshotDivisor.coerceAtLeast(1)
-            val w = (frame.width / divisor).coerceAtLeast(1)
-            val h = (frame.height / divisor).coerceAtLeast(1)
-            val small = Bitmap.createScaledBitmap(frame, w, h, true)
-            boxBlur(small, 3)
-            small
-        } catch (t: Throwable) {
-            null
-        }
-    }
-
-    /** A small separable box blur, run once on the quarter-size frame. */
-    private fun boxBlur(bitmap: Bitmap, radius: Int) {
-        val w = bitmap.width
-        val h = bitmap.height
-        if (w < 2 || h < 2 || radius < 1) return
-        val src = IntArray(w * h)
-        bitmap.getPixels(src, 0, w, 0, 0, w, h)
-        val tmp = IntArray(w * h)
-        val dst = IntArray(w * h)
-        val div = radius * 2 + 1
-        for (y in 0 until h) {
-            var a = 0; var r = 0; var g = 0; var b = 0
-            for (i in -radius..radius) {
-                val x = i.coerceIn(0, w - 1)
-                val c = src[y * w + x]
-                a += c ushr 24 and 0xFF; r += c ushr 16 and 0xFF; g += c ushr 8 and 0xFF; b += c and 0xFF
-            }
-            for (x in 0 until w) {
-                tmp[y * w + x] = (a / div shl 24) or (r / div shl 16) or (g / div shl 8) or (b / div)
-                val co = src[y * w + (x + radius + 1).coerceIn(0, w - 1)]
-                val ci = src[y * w + (x - radius).coerceIn(0, w - 1)]
-                a += (co ushr 24 and 0xFF) - (ci ushr 24 and 0xFF)
-                r += (co ushr 16 and 0xFF) - (ci ushr 16 and 0xFF)
-                g += (co ushr 8 and 0xFF) - (ci ushr 8 and 0xFF)
-                b += (co and 0xFF) - (ci and 0xFF)
-            }
-        }
-        for (x in 0 until w) {
-            var a = 0; var r = 0; var g = 0; var b = 0
-            for (i in -radius..radius) {
-                val y = i.coerceIn(0, h - 1)
-                val c = tmp[y * w + x]
-                a += c ushr 24 and 0xFF; r += c ushr 16 and 0xFF; g += c ushr 8 and 0xFF; b += c and 0xFF
-            }
-            for (y in 0 until h) {
-                dst[y * w + x] = (a / div shl 24) or (r / div shl 16) or (g / div shl 8) or (b / div)
-                val co = tmp[(y + radius + 1).coerceIn(0, h - 1) * w + x]
-                val ci = tmp[(y - radius).coerceIn(0, h - 1) * w + x]
-                a += (co ushr 24 and 0xFF) - (ci ushr 24 and 0xFF)
-                r += (co ushr 16 and 0xFF) - (ci ushr 16 and 0xFF)
-                g += (co ushr 8 and 0xFF) - (ci ushr 8 and 0xFF)
-                b += (co and 0xFF) - (ci and 0xFF)
-            }
-        }
-        bitmap.setPixels(dst, 0, w, 0, 0, w, h)
     }
 }
 
@@ -243,7 +159,7 @@ private enum class Section(val titleRes: Int, val icon: ImageVector) {
 }
 
 @Composable
-private fun QuickMenu(bridge: QuickMenuBridge, opened: Int, snapshot: ImageBitmap?) {
+private fun QuickMenu(bridge: QuickMenuBridge, opened: Int) {
     val context = LocalContext.current
     val theme = WinlatorThemeManager.currentTheme(context)
     MaterialTheme(colorScheme = winlatorColorScheme(theme)) {
@@ -258,7 +174,6 @@ private fun QuickMenu(bridge: QuickMenuBridge, opened: Int, snapshot: ImageBitma
         // and the close icon must stay the theme's (light) on-background colour.
         CompositionLocalProvider(LocalContentColor provides scheme.onBackground) {
             QuickMenuPanel(
-                snapshot = snapshot,
                 shape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
                 modifier = Modifier.fillMaxHeight().width(panelWidth).then(swipe)
             ) {
@@ -318,49 +233,22 @@ private fun QuickMenu(bridge: QuickMenuBridge, opened: Int, snapshot: ImageBitma
 }
 
 /**
- * The drawer panel itself. In game it is a single static, already blurred frame of the game under
- * one even dark scrim and the glass rim: no live shader, no per-frame blur and no top-to-bottom
- * gradient. If the frame could not be taken it becomes a tinted fill with the same rim. With
- * Liquid Glass off it is the previous plain background.
+ * The drawer panel itself. In game it is a static matte plate: a dark fill, one cached grain tile,
+ * a soft vertical shade, a gradient rim and a top-left highlight. It never captures the game or
+ * runs a blur/shader. With Liquid Glass off it is the previous plain background.
  */
 @Composable
 private fun QuickMenuPanel(
-    snapshot: ImageBitmap?,
     shape: androidx.compose.ui.graphics.Shape,
     modifier: Modifier,
     content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit
 ) {
     val glass = GlassPrefs.enabled()
     Box(modifier.clip(shape)) {
-        when {
-            !glass || !GlassTokens.inGameSimplified ->
-                Box(Modifier.matchParentSize().background(MaterialTheme.colorScheme.background))
-            snapshot != null -> {
-                Image(
-                    bitmap = snapshot,
-                    contentDescription = null,
-                    modifier = Modifier.matchParentSize(),
-                    contentScale = ContentScale.Crop
-                )
-                Box(Modifier.matchParentSize().background(GlassTokens.inGamePanelScrim))
-            }
-            else ->
-                Box(Modifier.matchParentSize().background(GlassTokens.inGameFallbackTint.copy(alpha = GlassTokens.inGameFallbackFillAlpha)))
-        }
-        if (glass) {
-            Box(
-                Modifier.matchParentSize().border(
-                    BorderStroke(
-                        GlassTokens.borderWidth,
-                        Brush.linearGradient(
-                            0.0f to Color.White.copy(alpha = 0.55f),
-                            0.5f to Color.White.copy(alpha = 0.18f),
-                            1.0f to Color.White.copy(alpha = GlassTokens.borderAlphaBottom)
-                        )
-                    ),
-                    shape
-                )
-            )
+        if (!glass || !GlassTokens.inGameSimplified) {
+            Box(Modifier.matchParentSize().background(MaterialTheme.colorScheme.background))
+        } else {
+            InGameMatteSurface(modifier = Modifier.matchParentSize(), shape = shape) {}
         }
         content()
     }

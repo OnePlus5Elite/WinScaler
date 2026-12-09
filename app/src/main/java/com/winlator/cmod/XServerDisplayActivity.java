@@ -11,7 +11,6 @@ import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
-import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -86,8 +85,6 @@ public class XServerDisplayActivity extends AppCompatActivity {
     DrawerLayout drawerLayout;
     /** Whether the quick menu is currently capping the game's presents (see setupDrawer). */
     private boolean menuThrottleActive = false;
-    /** The menu's static game frame is taken once per open; reset when the drawer closes. */
-    private boolean quickMenuBackdropRequested = false;
     /** The drawer's dim (DrawerLayout's default 0x99000000); the quick menu's swipe fades it. */
     static final int DRAWER_SCRIM_ALPHA = 0x99;
     private ContainerManager containerManager;
@@ -350,9 +347,6 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 // game's presents while the menu is coming on screen so its frame is not left
                 // waiting on a GPU fence (that wait was the input-dispatch ANR).
                 setMenuThrottle(slideOffset > 0f);
-                // A single frame for the menu's static glass, taken while the game is still the
-                // visible layer (no blur or shader runs later).
-                if (slideOffset > 0f) captureQuickMenuBackdrop();
             }
 
             @Override
@@ -366,7 +360,6 @@ public class XServerDisplayActivity extends AppCompatActivity {
             public void onDrawerClosed(View drawerView) {
                 drawerLayout.setScrimColor(DRAWER_SCRIM_ALPHA << 24);
                 setMenuThrottle(false);
-                quickMenuBackdropRequested = false;
                 quickMenuBridge.stopTasks();
                 sidebar.hideAllPanels();
             }
@@ -383,50 +376,6 @@ public class XServerDisplayActivity extends AppCompatActivity {
             int cap = (saved > 0 && saved < XServerRendererView.MENU_THROTTLE_FPS)
                     ? saved : XServerRendererView.MENU_THROTTLE_FPS;
             com.winlator.cmod.session.FpsLimit.applyWayland(on ? cap : saved);
-        }
-    }
-
-    /**
-     * Takes one frame of the running game for the quick menu's static glass. PixelCopy reads the
-     * game's own surface while it is still the visible layer; the frame is scaled to a quarter and
-     * blurred once off the UI thread. Nothing is captured when Liquid Glass is off, and a failed
-     * copy just leaves the menu on its tinted fallback.
-     */
-    private void captureQuickMenuBackdrop() {
-        if (quickMenuBackdropRequested) return;
-        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N) return;
-        if (xServerView == null || xServerView.getHolder() == null
-                || !xServerView.getHolder().getSurface().isValid()) return;
-        if (!com.winlator.cmod.ui.glass.GlassPrefs.isEnabled(this)) return;
-        int w = xServerView.getWidth();
-        int h = xServerView.getHeight();
-        if (w <= 0 || h <= 0) return;
-        final Bitmap frame;
-        try {
-            frame = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-        } catch (Throwable t) {
-            return;
-        }
-        quickMenuBackdropRequested = true;
-        try {
-            android.view.PixelCopy.request(xServerView, frame, result -> {
-                if (result != android.view.PixelCopy.SUCCESS) {
-                    frame.recycle();
-                    quickMenuBackdropRequested = false;
-                    return;
-                }
-                new Thread(() -> {
-                    Bitmap prepared = QuickMenuHost.prepareBackdrop(frame);
-                    frame.recycle();
-                    runOnUiThread(() -> {
-                        if (prepared != null) QuickMenuHost.setGameSnapshot(prepared);
-                        else quickMenuBackdropRequested = false;
-                    });
-                }, "QuickMenuBackdrop").start();
-            }, new Handler(Looper.getMainLooper()));
-        } catch (Throwable t) {
-            frame.recycle();
-            quickMenuBackdropRequested = false;
         }
     }
 
