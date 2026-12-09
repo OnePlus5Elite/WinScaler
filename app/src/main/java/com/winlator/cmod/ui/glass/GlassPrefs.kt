@@ -42,6 +42,7 @@ object GlassPrefs {
         PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
             .edit().putBoolean(GlassTokens.PREF_LIQUID_GLASS, value).apply()
         enabledState.value = value
+        GlassMotion.resetAutoReduced()
     }
 
     fun setSimple(context: Context, value: Boolean) {
@@ -49,6 +50,7 @@ object GlassPrefs {
         PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
             .edit().putBoolean(GlassTokens.PREF_GLASS_SIMPLE, value).apply()
         simpleState.value = value
+        GlassMotion.resetAutoReduced()
     }
 
     fun setLiveBackdrop(context: Context, value: Boolean) {

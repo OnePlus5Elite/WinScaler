@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,6 +78,10 @@ fun GlassDialog(
             dismissOnClickOutside = false
         )
     ) {
+        DisposableEffect(Unit) {
+            GlassMotion.pushDialog()
+            onDispose { GlassMotion.popDialog() }
+        }
         BackHandler { onDismissRequest() }
         BoxWithConstraints(Modifier.fillMaxSize().imePadding()) {
             val available = maxHeight - 48.dp

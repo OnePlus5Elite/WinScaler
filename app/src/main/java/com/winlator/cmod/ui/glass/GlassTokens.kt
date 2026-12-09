@@ -60,6 +60,30 @@ object GlassTokens {
 
     val tintAlpha: Float = 0.18f
 
+    /** The dark base under the ambient blobs, shared by the Compose and XML backdrops. */
+    val ambientBase: Color = Color(0xFF05070D)
+
+    /** Low brightness: the scene must stay a backdrop, not a light source. */
+    const val ambientAlpha: Float = 0.16f
+
+    /** If the animated UI drops below this rate, the background stops and glass loses its shader. */
+    const val ambientMinFps: Float = 50f
+    const val ambientSlowWindows: Int = 2
+    const val ambientFpsWindowNanos: Long = 2_000_000_000L
+
+    /**
+     * Five very soft radial blobs (blue, teal, violet, magenta, deep cyan). Each has its own period
+     * between 12 and 25 seconds and drifts on a Lissajous curve around its home position; the hue
+     * and radius breathe as well. Amplitudes are fractions of the screen, so both orientations work.
+     */
+    val ambientBlobs: List<AmbientBlob> = listOf(
+        AmbientBlob(Color(0xFF245BFF), Color(0xFF4D7CFF), 0.18f, 0.22f, 0.72f, 0.10f, 0.07f, 14_000, 0.0f),
+        AmbientBlob(Color(0xFF12B5C9), Color(0xFF2ED3C6), 0.84f, 0.30f, 0.62f, 0.08f, 0.08f, 19_000, 1.3f),
+        AmbientBlob(Color(0xFF7448FF), Color(0xFF9A63FF), 0.55f, 0.80f, 0.70f, 0.11f, 0.06f, 23_000, 2.1f),
+        AmbientBlob(Color(0xFFD83E8C), Color(0xFFFF6FB0), 0.12f, 0.86f, 0.56f, 0.09f, 0.07f, 17_000, 3.4f),
+        AmbientBlob(Color(0xFF176A93), Color(0xFF2E93C4), 0.92f, 0.78f, 0.52f, 0.06f, 0.05f, 21_000, 4.7f)
+    )
+
     /** Bottom pill: opaque enough that a list scrolling under it can't be read through. */
     val navFillTop: Int = 0xFF0F1118.toInt()
     val navFillBottom: Int = 0xFF080A10.toInt()
@@ -96,3 +120,16 @@ object GlassTokens {
     val headerScrimMid: Color = Color(0xB80B0D12)
     val headerScrimBottom: Color = Color(0x000B0D12)
 }
+
+/** One drifting layer of the ambient backdrop. [periodMs] sets its speed (12–25 s). */
+data class AmbientBlob(
+    val colorA: Color,
+    val colorB: Color,
+    val centerX: Float,
+    val centerY: Float,
+    val radius: Float,
+    val driftX: Float,
+    val driftY: Float,
+    val periodMs: Int,
+    val phase: Float
+)
