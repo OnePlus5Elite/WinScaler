@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="l_upscale_option_power_balanced">Баланс</string>
+    <string name="l_upscale_live_sync">Синхронізація NPU</string>
+</resources>

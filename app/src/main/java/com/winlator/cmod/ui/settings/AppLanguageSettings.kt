@@ -39,10 +39,19 @@ import com.winlator.cmod.ui.components.ChoiceSheet
 /** The app's own language (Android 13+ per-app language; AppCompat stores it on older phones). */
 object AppLanguageSettings {
     /** "" follows the phone's language. */
-    val supportedTags: List<String> = listOf("", "en", "ru")
+    val supportedTags: List<String> = listOf(
+        "", "en", "ru", "de", "es", "fr", "it", "pt", "pt-BR", "ro", "pl", "uk",
+        "tr", "da", "sv", "no", "fi", "hi", "th", "ja", "ko", "zh-CN", "zh-TW"
+    )
 
-    fun current(): String = AppCompatDelegate.getApplicationLocales().toLanguageTags()
-        .substringBefore(',').substringBefore('-').let { if (it in supportedTags) it else "" }
+    fun current(): String {
+        val tag = AppCompatDelegate.getApplicationLocales().toLanguageTags().substringBefore(',')
+        return supportedTags.asSequence()
+            .filter { it.isNotEmpty() }
+            .sortedByDescending { it.length }
+            .firstOrNull { tag.equals(it, ignoreCase = true) || tag.startsWith("$it-", ignoreCase = true) }
+            ?: ""
+    }
 
     fun select(tag: String) {
         require(tag in supportedTags)
@@ -56,11 +65,36 @@ fun AppLanguagePreferenceCard() {
     val configuration = LocalConfiguration.current
     var selected by remember(configuration) { mutableStateOf(AppLanguageSettings.current()) }
     var open by remember { mutableStateOf(false) }
-    val labels = mapOf(
-        "" to stringResource(R.string.app_language_system),
-        "en" to stringResource(R.string.app_language_english),
-        "ru" to stringResource(R.string.app_language_russian)
-    )
+    val labels = AppLanguageSettings.supportedTags.associateWith { tag ->
+        stringResource(
+            when (tag) {
+                "" -> R.string.app_language_system
+                "en" -> R.string.app_language_english
+                "ru" -> R.string.app_language_russian
+                "de" -> R.string.app_language_german
+                "es" -> R.string.app_language_spanish
+                "fr" -> R.string.app_language_french
+                "it" -> R.string.app_language_italian
+                "pt" -> R.string.app_language_portuguese
+                "pt-BR" -> R.string.app_language_brazilian_portuguese
+                "ro" -> R.string.app_language_romanian
+                "pl" -> R.string.app_language_polish
+                "uk" -> R.string.app_language_ukrainian
+                "tr" -> R.string.app_language_turkish
+                "da" -> R.string.app_language_danish
+                "sv" -> R.string.app_language_swedish
+                "no" -> R.string.app_language_norwegian
+                "fi" -> R.string.app_language_finnish
+                "hi" -> R.string.app_language_hindi
+                "th" -> R.string.app_language_thai
+                "ja" -> R.string.app_language_japanese
+                "ko" -> R.string.app_language_korean
+                "zh-CN" -> R.string.app_language_chinese_simplified
+                "zh-TW" -> R.string.app_language_chinese_traditional
+                else -> R.string.app_language_system
+            }
+        )
+    }
     com.winlator.cmod.ui.glass.GlassPreferenceCard(onClick = { open = true }) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             com.winlator.cmod.ui.glass.GlassIconPlate(Modifier.size(40.dp), RoundedCornerShape(10.dp)) {

@@ -66,8 +66,8 @@ object GlassTokens {
     /** Low brightness: the scene must stay a backdrop, not a light source. */
     const val ambientAlpha: Float = 0.16f
 
-    /** Multiplier for all ambient periods; 0.78 is about 28% faster than the previous pace. */
-    const val ambientSpeedScale: Float = 0.78f
+    /** Multiplier for all ambient periods; 0.39 makes the drift twice as fast as 0.78. */
+    const val ambientSpeedScale: Float = 0.39f
 
     /** If the animated UI drops below this rate, the background stops and glass loses its shader. */
     const val ambientMinFps: Float = 50f
