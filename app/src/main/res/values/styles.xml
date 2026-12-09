@@ -166,9 +166,10 @@
         <item name="android:textColorPrimary">@color/ui_text_primary</item>
         <item name="android:textColorSecondary">@color/ui_text_muted</item>
         <item name="colorOnSurface">@color/ui_text_primary</item>
-        <item name="colorSurface">#F20E1016</item>
-        <item name="colorBackgroundFloating">#F20E1016</item>
-        <item name="android:colorBackgroundFloating">#F20E1016</item>
+        <item name="colorSurface">#BE0E1016</item>
+        <item name="colorBackgroundFloating">#BE0E1016</item>
+        <item name="android:colorBackgroundFloating">#BE0E1016</item>
+        <item name="android:backgroundDimAmount">0.42</item>
         <item name="buttonBarPositiveButtonStyle">@style/GlassDialogButton.Accent</item>
         <item name="buttonBarNegativeButtonStyle">@style/GlassDialogButton</item>
         <item name="buttonBarNeutralButtonStyle">@style/GlassDialogButton</item>

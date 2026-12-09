@@ -18,6 +18,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.widget.AppCompatSpinner;
 
 import com.winlator.cmod.R;
+import com.winlator.cmod.ui.glass.GlassPrefs;
 
 public class ModernEffectSpinner extends AppCompatSpinner {
     private int surface;
@@ -80,11 +81,16 @@ public class ModernEffectSpinner extends AppCompatSpinner {
 
         dialog.setOnShowListener(ignored -> {
             if (dialog.getWindow() != null) {
-                GradientDrawable bg = new GradientDrawable();
-                bg.setColor(surface);
-                bg.setCornerRadius(dp(22));
-                bg.setStroke(dp(1), outline);
-                dialog.getWindow().setBackgroundDrawable(bg);
+                if (GlassPrefs.isEnabled(getContext())) {
+                    dialog.getWindow().setBackgroundDrawableResource(R.drawable.ui_glass_dialog);
+                    dialog.getWindow().setDimAmount(0.42f);
+                } else {
+                    GradientDrawable bg = new GradientDrawable();
+                    bg.setColor(surface);
+                    bg.setCornerRadius(dp(22));
+                    bg.setStroke(dp(1), outline);
+                    dialog.getWindow().setBackgroundDrawable(bg);
+                }
             }
             int titleId = getResources().getIdentifier("alertTitle", "id", "android");
             TextView title = dialog.findViewById(titleId);

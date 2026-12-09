@@ -773,7 +773,9 @@ public class ShortcutSettingsDialog extends ContentDialog implements DXVKConfigD
         LinearLayout menu = new LinearLayout(getContext());
         menu.setOrientation(LinearLayout.VERTICAL);
         menu.setPadding(0, dp(4), 0, dp(4));
-        menu.setBackgroundResource(R.drawable.install_choice_popup_background);
+        menu.setBackgroundResource(GlassSupport.enabled(getContext())
+                ? R.drawable.ui_glass_popup
+                : R.drawable.install_choice_popup_background);
         PopupWindow popupWindow = new PopupWindow(menu, width, ViewGroup.LayoutParams.WRAP_CONTENT, true);
         popupWindow.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         popupWindow.setOutsideTouchable(true);

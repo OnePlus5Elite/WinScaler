@@ -59,7 +59,10 @@ public class ContentDialog extends Dialog {
                 ? R.drawable.ui_glass_dialog
                 : (isDarkMode ? R.drawable.dialog_background_dark_blue : R.drawable.content_dialog_background));
 
-        if (getWindow() != null) getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        if (getWindow() != null) {
+            getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            if (glass) getWindow().setDimAmount(0.42f);
+        }
 
         if (glass) {
             int primary = ContextCompat.getColor(context, R.color.ui_text_primary);
