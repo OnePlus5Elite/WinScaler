@@ -1254,7 +1254,7 @@
     <string name="l_runtime_missing_open_components">Open components</string>
     <string name="l_greeting_tap_to_continue">Tap to continue</string>
     <string name="l_pt_title">Performance test</string>
-    <string name="l_pt_intro">The game runs for 9 minutes: three screenshots (at 3, 6 and 9 minutes) and the average FPS, GPU/CPU load, RAM and clocks. The report is saved on the device and can be published to the WinScaler website.</string>
+    <string name="l_pt_intro">The game runs for 9 minutes: three screenshots (at 3, 6 and 9 minutes) and the average FPS, GPU/CPU load, RAM and clocks. The report is saved on the device and published to the WinScaler website.</string>
     <string name="l_pt_start">Run test</string>
     <string name="l_pt_stop">Stop test</string>
     <string name="l_pt_running">Test running: %1$d s of %2$d · screenshots %3$d/3</string>
@@ -1265,16 +1265,14 @@
     <string name="l_pt_result_title">Last result</string>
     <string name="l_pt_open">Open the report</string>
     <string name="l_pt_publish_title">Publishing to the website</string>
-    <string name="l_pt_publish_help">To publish the report on the WinScaler website, set a GitHub token with write access to the site repository (fine-grained: Contents → Read and write). It is stored only on this device and is never included in the app.</string>
-    <string name="l_pt_token">GitHub token</string>
-    <string name="l_pt_token_saved">A token is saved on this device</string>
-    <string name="l_pt_token_change">Change</string>
+    <string name="l_pt_publish_help">The report is published to the WinScaler website automatically at the end of the test. Internet is only needed for publishing.</string>
+    <string name="l_pt_endpoint">Publish service URL</string>
+    <string name="l_pt_no_endpoint">Publishing is not configured: set the publish service URL.</string>
+    <string name="l_pt_not_configured">Not configured</string>
     <string name="l_pt_configure">Configure</string>
-    <string name="l_pt_repo">Repository (owner/name)</string>
     <string name="l_pt_save">Save</string>
     <string name="l_pt_saved_config">Saved</string>
     <string name="l_pt_publish_failed">Could not publish: %1$s</string>
-    <string name="l_pt_no_token">The report was saved on the device. Add a GitHub token to publish it.</string>
     <string name="l_pt_where_title">What is saved</string>
-    <string name="l_pt_where_text">Screenshots and the JSON report are kept in files/perf_tests/&lt;id&gt;/. When published they go to the site repository: imagenes/tests/…, datos/tests/… and the shared list on tests.html.</string>
+    <string name="l_pt_where_text">Screenshots and the JSON report are kept in files/perf_tests/&lt;id&gt;/. When published they are sent to the WinScaler publishing service, which adds them to the site: imagenes/tests/…, datos/tests/… and the shared list on tests.html.</string>
 </resources>

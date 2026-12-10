@@ -1,0 +1,10 @@
+name = "winscaler-tests"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+GITHUB_REPO = "OnePlus5Elite/WinScaler-web"
+GITHUB_BRANCH = "main"
+PUBLIC_BASE = "https://oneplus5elite.github.io/WinScaler-web/"
+MAX_INDEX = "200"
+ALLOWED_ORIGIN = "*"

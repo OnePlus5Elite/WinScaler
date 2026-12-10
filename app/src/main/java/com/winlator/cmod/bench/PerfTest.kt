@@ -53,9 +53,7 @@ object PerfTestRunner {
     private val SHOT_AT = intArrayOf(180, 360, 540)
 
     private const val PREFS = "perf_test"
-    private const val KEY_TOKEN = "publish_token"
-    private const val KEY_REPO = "publish_repo"
-    const val DEFAULT_REPO = "OnePlus5Elite/WinScaler-web"
+    private const val KEY_ENDPOINT = "publish_url"
 
     enum class Phase { IDLE, RUNNING, FINISHING, PUBLISHING, DONE, ERROR, CANCELLED }
 
@@ -86,18 +84,11 @@ object PerfTestRunner {
     private fun prefs(context: Context): SharedPreferences =
         PreferenceManager.getDefaultSharedPreferences(context)
 
-    fun token(context: Context): String =
-        prefs(context).getString(KEY_TOKEN, "").orEmpty().ifBlank { BuildConfig.PERF_PUBLISH_TOKEN }
+    fun publishUrl(context: Context): String =
+        prefs(context).getString(KEY_ENDPOINT, "").orEmpty().ifBlank { BuildConfig.PERF_PUBLISH_URL }
 
-    fun repo(context: Context): String =
-        prefs(context).getString(KEY_REPO, DEFAULT_REPO).orEmpty().ifBlank { DEFAULT_REPO }
-
-    /** [token] null keeps the saved one; a blank string clears it (the build default may still apply). */
-    fun savePublishConfig(context: Context, token: String?, repo: String) {
-        val editor = prefs(context).edit()
-            .putString(KEY_REPO, repo.trim().ifBlank { DEFAULT_REPO })
-        if (token != null) editor.putString(KEY_TOKEN, token.trim())
-        editor.apply()
+    fun savePublishUrl(context: Context, url: String) {
+        prefs(context).edit().putString(KEY_ENDPOINT, url.trim()).apply()
     }
 
     @JvmStatic
@@ -255,14 +246,14 @@ object PerfTestRunner {
             localDir = dir.absolutePath,
         )
 
-        val token = token(app)
-        if (token.isBlank()) {
-            _state.value = _state.value.copy(message = "no-token")
+        val endpoint = publishUrl(app)
+        if (endpoint.isBlank()) {
+            _state.value = _state.value.copy(message = "no-endpoint")
             return
         }
 
         _state.value = _state.value.copy(phase = Phase.PUBLISHING)
-        val result = runCatching { SitePublisher.publish(report, shots, token, repo(app)) }
+        val result = runCatching { SitePublisher.publish(report, shots, endpoint) }
         val published = result.getOrNull()
         if (published != null && published.ok) {
             _state.value = _state.value.copy(

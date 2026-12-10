@@ -32,3 +32,7 @@ captures/
 MEMORIA.md
 .kotlin/
 adjuntos/
+
+# Cloudflare Worker
+node_modules/
+.wrangler/
