@@ -43,11 +43,37 @@ public final class HudController {
     private final Host host;
     private volatile WinlatorHUD modern;
     private boolean mangoHudLaunched;
+    /** The HUD was already on (by the user) when a performance test borrowed its frame counter. */
+    private boolean testHudWasEnabled;
 
     public HudController(Host host) { this.host = host; }
 
     /** Our HUD (also the engine of the Bannerlator styles); null until shown once. */
     public WinlatorHUD modern() { return modern; }
+
+    /**
+     * Performance test: our HUD, created hidden if the user never opened it, counting the game's
+     * frames and running its stats loop. It is never shown here; the UI stays the user's choice.
+     */
+    public WinlatorHUD acquireTestCounter() {
+        XServerRendererView renderer = host.renderer();
+        if (renderer == null || host.root() == null) return null;
+        if (modern == null) create();
+        if (modern == null) return null;
+        testHudWasEnabled = modern.isUserEnabled();
+        renderer.setFrameRating(modern);
+        host.tracker().adoptRendererWindow();
+        modern.measureForTest(!testHudWasEnabled);
+        return modern;
+    }
+
+    /** Performance test done: restores the HUD exactly as the user had it. */
+    public void releaseTestCounter() {
+        WinlatorHUD hud = modern;
+        if (hud == null) return;
+        if (testHudWasEnabled) return;
+        hud.endMeasureForTest();
+    }
 
     /** The session started with MangoHud's layer. */
     public boolean mangoHudLaunched() { return mangoHudLaunched; }

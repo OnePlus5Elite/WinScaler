@@ -165,6 +165,10 @@ interface QuickMenuBridge {
     fun logsAvailable(): Boolean
     fun showLogs()
 
+    // Performance test
+    /** Starts the three-minute in-game test ([com.winlator.cmod.bench.PerfTestRunner]). */
+    fun startPerformanceTest() {}
+
     // Session
     fun isPaused(): Boolean
     fun setPaused(paused: Boolean)

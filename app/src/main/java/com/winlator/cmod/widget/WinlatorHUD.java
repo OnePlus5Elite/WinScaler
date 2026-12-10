@@ -182,6 +182,8 @@ public class WinlatorHUD extends View {
     private float hudAlpha = 1f;
     private volatile boolean userEnabled = false;
     private volatile boolean rendererActive = false;
+    /** Performance test: count frames and keep the stats loop running, without showing the HUD. */
+    private volatile boolean testMode = false;
     private boolean vertical = false;
 
     private final SharedPreferences prefs;
@@ -575,7 +577,7 @@ public class WinlatorHUD extends View {
             readStats();
         } catch (Exception ignored) {}
 
-        if (userEnabled && statsHandler != null) {
+        if ((userEnabled || testMode) && statsHandler != null) {
             statsHandler.postDelayed(statsRunnable, STATS_INTERVAL_MS);
         }
         uiHandler.post(this::invalidateIfChanged);
@@ -1652,6 +1654,33 @@ public class WinlatorHUD extends View {
 
     public boolean isUserEnabled() {
         return userEnabled;
+    }
+
+    /**
+     * Performance test: count the game's frames and keep the stats loop alive. [hidden] is for a HUD
+     * the user did not turn on: it stays invisible (a detected renderer window must not show it),
+     * while the user's own HUD keeps behaving exactly as before.
+     */
+    public void measureForTest(boolean hidden) {
+        rendererActive = true;
+        if (hidden) testMode = true;
+        startStatsThread();
+    }
+
+    /** Ends a performance test. The user's own HUD (if it was on) is left untouched. */
+    public void endMeasureForTest() {
+        testMode = false;
+        if (userEnabled) {
+            rendererActive = true;
+            return;
+        }
+        rendererActive = false;
+        stopStatsThread();
+        uiHandler.post(() -> {
+            uiHandler.removeCallbacks(redrawRunnable);
+            redrawScheduled = false;
+            if (getVisibility() != VISIBLE) setVisibility(GONE);
+        });
     }
 
     public void enableByUser() {

@@ -238,6 +238,7 @@ final class XServerQuickMenuBridge implements QuickMenuBridge, OnGetProcessInfoL
     }
 
     @Override public void setHudMode(int mode) { a.hud.apply(mode); }
+    @Override public void startPerformanceTest() { com.winlator.cmod.bench.PerfTestRunner.start(a); }
     @Override public com.winlator.cmod.session.PerfSession performance() { return a.perf; }
 
     @Override public boolean hudElement(int index) { return a.hud.modern() == null || a.hud.modern().isElementOn(index); }

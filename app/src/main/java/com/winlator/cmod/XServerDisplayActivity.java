@@ -917,6 +917,10 @@ public class XServerDisplayActivity extends AppCompatActivity {
         return xServerView;
     }
 
+    public com.winlator.cmod.session.HudController getHud() {
+        return hud;
+    }
+
     public Container getContainer() {
         return container;
     }

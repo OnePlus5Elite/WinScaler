@@ -1,5 +1,7 @@
 package com.winlator.cmod.ui.quickmenu
 
+import android.content.Intent
+import android.net.Uri
 import com.winlator.cmod.core.Fsr4NpuManager
 
 import com.winlator.cmod.ui.glass.GlassChip
@@ -70,6 +72,7 @@ import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PictureInPicture
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.QueryStats
+import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Tune
@@ -153,6 +156,7 @@ private enum class Section(val titleRes: Int, val icon: ImageVector) {
     OPTISCALER(R.string.l_os_title, Icons.Outlined.Tune),
     HUD(R.string.l_qm_performance_hud, Icons.Outlined.QueryStats),
     PERF(R.string.l_qm_performance, Icons.Outlined.Speed),
+    TEST(R.string.l_pt_title, Icons.Outlined.Science),
     SCREEN(R.string.l_qm_screen_effects, Icons.Outlined.AutoFixHigh),
     CONTROLS(R.string.l_qm_controls, Icons.Outlined.SportsEsports),
     TASKS(R.string.l_qm_task_manager, Icons.Outlined.ListAlt);
@@ -217,6 +221,7 @@ private fun QuickMenu(bridge: QuickMenuBridge, opened: Int) {
                                 Section.OPTISCALER -> OptiScalerSection(bridge)
                                 Section.HUD -> HudSection(bridge, opened)
                                 Section.PERF -> PerformanceSection(bridge, opened)
+                                Section.TEST -> PerfTestSection(bridge, opened)
                                 Section.SCREEN -> ScreenSection(bridge, opened)
                                 Section.CONTROLS -> ControlsSection(bridge, opened)
                                 Section.TASKS -> TasksSection(bridge, opened)
@@ -785,6 +790,142 @@ private fun PerformanceSection(bridge: QuickMenuBridge, opened: Int) {
         }
 
         TextButton(onClick = { perf.resetToDefaults(); rev++ }) { Text(uiStr(R.string.l_qm_use_the_default_settings_for_this)) }
+    }
+}
+
+// ---------- Performance test (3 minutes, screenshots, website) ----------
+
+@Composable
+private fun PerfTestSection(bridge: QuickMenuBridge, opened: Int) {
+    val context = LocalContext.current
+    val st by com.winlator.cmod.bench.PerfTestRunner.state.collectAsState()
+    var token by remember(opened) { mutableStateOf(com.winlator.cmod.bench.PerfTestRunner.token(context)) }
+    var repo by remember(opened) { mutableStateOf(com.winlator.cmod.bench.PerfTestRunner.repo(context)) }
+    var saved by remember(opened) { mutableStateOf(false) }
+    val scheme = MaterialTheme.colorScheme
+
+    fun openUrl(url: String) {
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+    }
+
+    SectionPage(uiStr(R.string.l_pt_title)) {
+        Card {
+            Text(uiStr(R.string.l_pt_intro), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+
+            when {
+                st.phase == com.winlator.cmod.bench.PerfTestRunner.Phase.PUBLISHING ->
+                    Text(uiStr(R.string.l_pt_publishing), style = MaterialTheme.typography.titleSmall, color = scheme.primary)
+
+                st.running -> {
+                    Text(
+                        uiStr(R.string.l_pt_running, st.elapsedSec, st.totalSec, st.shots),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = scheme.primary
+                    )
+                    val fraction = (st.elapsedSec.toFloat() / st.totalSec.coerceAtLeast(1)).coerceIn(0f, 1f)
+                    Box(
+                        Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp))
+                            .background(scheme.onSurface.copy(alpha = 0.12f))
+                    ) {
+                        Box(Modifier.fillMaxHeight().fillMaxWidth(fraction).background(scheme.primary))
+                    }
+                }
+
+                st.phase == com.winlator.cmod.bench.PerfTestRunner.Phase.ERROR ->
+                    Text(
+                        uiStr(R.string.l_pt_error, st.message.ifBlank { "?" }),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = scheme.error
+                    )
+
+                st.phase == com.winlator.cmod.bench.PerfTestRunner.Phase.CANCELLED ->
+                    Text(uiStr(R.string.l_pt_cancelled), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+
+                else ->
+                    Text(uiStr(R.string.l_pt_idle), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+            }
+
+            Surface(
+                onClick = {
+                    if (st.running) com.winlator.cmod.bench.PerfTestRunner.cancel()
+                    else { bridge.startPerformanceTest(); bridge.close() }
+                },
+                shape = RoundedCornerShape(16.dp),
+                color = if (st.running) scheme.error else scheme.primary,
+                contentColor = if (st.running) scheme.onError else scheme.onPrimary,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Box(Modifier.padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
+                    Text(
+                        if (st.running) uiStr(R.string.l_pt_stop) else uiStr(R.string.l_pt_start),
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+
+        val report = st.report
+        if (report != null) {
+            Card {
+                Label(uiStr(R.string.l_pt_result_title))
+                Text(report.summaryLine(), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                when {
+                    st.siteUrl != null ->
+                        TextButton(onClick = { openUrl(st.siteUrl!!) }) { Text(uiStr(R.string.l_pt_open)) }
+
+                    st.publishError != null ->
+                        Text(
+                            uiStr(R.string.l_pt_publish_failed, st.publishError!!),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.error
+                        )
+
+                    st.message == "no-token" ->
+                        Text(
+                            uiStr(R.string.l_pt_no_token),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.onSurfaceVariant
+                        )
+                }
+            }
+        }
+
+        Card {
+            Label(uiStr(R.string.l_pt_publish_title))
+            Text(uiStr(R.string.l_pt_publish_help), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+            OutlinedTextField(
+                value = token,
+                onValueChange = { token = it; saved = false },
+                label = { Text(uiStr(R.string.l_pt_token)) },
+                singleLine = true,
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                modifier = Modifier.fillMaxWidth()
+            )
+            OutlinedTextField(
+                value = repo,
+                onValueChange = { repo = it; saved = false },
+                label = { Text(uiStr(R.string.l_pt_repo)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = {
+                    com.winlator.cmod.bench.PerfTestRunner.savePublishConfig(context, token, repo)
+                    token = com.winlator.cmod.bench.PerfTestRunner.token(context)
+                    repo = com.winlator.cmod.bench.PerfTestRunner.repo(context)
+                    saved = true
+                }) { Text(uiStr(R.string.l_pt_save)) }
+                if (saved) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(uiStr(R.string.l_pt_saved_config), style = MaterialTheme.typography.bodySmall, color = scheme.primary)
+                }
+            }
+        }
+
+        Card {
+            Text(uiStr(R.string.l_pt_where_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
+            Text(uiStr(R.string.l_pt_where_text), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+        }
     }
 }
 
