@@ -87,16 +87,17 @@ object PerfTestRunner {
         PreferenceManager.getDefaultSharedPreferences(context)
 
     fun token(context: Context): String =
-        prefs(context).getString(KEY_TOKEN, "").orEmpty()
+        prefs(context).getString(KEY_TOKEN, "").orEmpty().ifBlank { BuildConfig.PERF_PUBLISH_TOKEN }
 
     fun repo(context: Context): String =
         prefs(context).getString(KEY_REPO, DEFAULT_REPO).orEmpty().ifBlank { DEFAULT_REPO }
 
-    fun savePublishConfig(context: Context, token: String, repo: String) {
-        prefs(context).edit()
-            .putString(KEY_TOKEN, token.trim())
+    /** [token] null keeps the saved one; a blank string clears it (the build default may still apply). */
+    fun savePublishConfig(context: Context, token: String?, repo: String) {
+        val editor = prefs(context).edit()
             .putString(KEY_REPO, repo.trim().ifBlank { DEFAULT_REPO })
-            .apply()
+        if (token != null) editor.putString(KEY_TOKEN, token.trim())
+        editor.apply()
     }
 
     @JvmStatic

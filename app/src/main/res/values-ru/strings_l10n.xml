@@ -1267,6 +1267,8 @@
     <string name="l_pt_publish_title">Публикация на сайте</string>
     <string name="l_pt_publish_help">Чтобы опубликовать отчёт на сайте WinScaler, вставьте токен GitHub с правом записи в репозиторий сайта (fine-grained: Contents → Read and write). Токен хранится только на этом устройстве.</string>
     <string name="l_pt_token">Токен GitHub</string>
+    <string name="l_pt_token_saved">Токен сохранён на этом устройстве</string>
+    <string name="l_pt_token_change">Изменить</string>
     <string name="l_pt_repo">Репозиторий (владелец/имя)</string>
     <string name="l_pt_save">Сохранить</string>
     <string name="l_pt_saved_config">Сохранено</string>

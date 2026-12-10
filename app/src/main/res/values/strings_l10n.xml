@@ -1267,6 +1267,8 @@
     <string name="l_pt_publish_title">Publishing to the website</string>
     <string name="l_pt_publish_help">To publish the report on the WinScaler website, paste a GitHub token with write access to the site repository (fine-grained: Contents → Read and write). The token is stored only on this device.</string>
     <string name="l_pt_token">GitHub token</string>
+    <string name="l_pt_token_saved">A token is saved on this device</string>
+    <string name="l_pt_token_change">Change</string>
     <string name="l_pt_repo">Repository (owner/name)</string>
     <string name="l_pt_save">Save</string>
     <string name="l_pt_saved_config">Saved</string>

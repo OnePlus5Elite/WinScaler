@@ -799,7 +799,9 @@ private fun PerformanceSection(bridge: QuickMenuBridge, opened: Int) {
 private fun PerfTestSection(bridge: QuickMenuBridge, opened: Int) {
     val context = LocalContext.current
     val st by com.winlator.cmod.bench.PerfTestRunner.state.collectAsState()
-    var token by remember(opened) { mutableStateOf(com.winlator.cmod.bench.PerfTestRunner.token(context)) }
+    var hasToken by remember(opened) { mutableStateOf(com.winlator.cmod.bench.PerfTestRunner.token(context).isNotBlank()) }
+    var editingToken by remember(opened) { mutableStateOf(false) }
+    var tokenInput by remember(opened) { mutableStateOf("") }
     var repo by remember(opened) { mutableStateOf(com.winlator.cmod.bench.PerfTestRunner.repo(context)) }
     var saved by remember(opened) { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
@@ -893,14 +895,29 @@ private fun PerfTestSection(bridge: QuickMenuBridge, opened: Int) {
         Card {
             Label(uiStr(R.string.l_pt_publish_title))
             Text(uiStr(R.string.l_pt_publish_help), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
-            OutlinedTextField(
-                value = token,
-                onValueChange = { token = it; saved = false },
-                label = { Text(uiStr(R.string.l_pt_token)) },
-                singleLine = true,
-                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth()
-            )
+            // The saved token is never put back into the UI: only its presence is shown.
+            if (hasToken && !editingToken) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        uiStr(R.string.l_pt_token_saved),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = scheme.onSurfaceVariant,
+                        modifier = Modifier.weight(1f)
+                    )
+                    TextButton(onClick = { editingToken = true; saved = false }) {
+                        Text(uiStr(R.string.l_pt_token_change))
+                    }
+                }
+            } else {
+                OutlinedTextField(
+                    value = tokenInput,
+                    onValueChange = { tokenInput = it; saved = false },
+                    label = { Text(uiStr(R.string.l_pt_token)) },
+                    singleLine = true,
+                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
             OutlinedTextField(
                 value = repo,
                 onValueChange = { repo = it; saved = false },
@@ -910,8 +927,11 @@ private fun PerfTestSection(bridge: QuickMenuBridge, opened: Int) {
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = {
-                    com.winlator.cmod.bench.PerfTestRunner.savePublishConfig(context, token, repo)
-                    token = com.winlator.cmod.bench.PerfTestRunner.token(context)
+                    val newToken = tokenInput.takeIf { it.isNotBlank() }
+                    com.winlator.cmod.bench.PerfTestRunner.savePublishConfig(context, newToken, repo)
+                    tokenInput = ""
+                    hasToken = com.winlator.cmod.bench.PerfTestRunner.token(context).isNotBlank()
+                    editingToken = false
                     repo = com.winlator.cmod.bench.PerfTestRunner.repo(context)
                     saved = true
                 }) { Text(uiStr(R.string.l_pt_save)) }

@@ -111,6 +111,19 @@ android {
         // Test builds (x.y.z-dev.N) and local ones carry features not released yet (root clock editor).
         def yurnVersion = System.getenv("YURN_VERSION_NAME") ?: "0.1.0"
         buildConfigField "boolean", "DEV_FEATURES", (yurnVersion.contains("-dev") || yurnVersion == "0.1.0") ? "true" : "false"
+        // Optional default for the performance-test publisher, for a LOCAL build only: put
+        // perfPublishToken=... in local.properties (gitignored). CI leaves it empty on purpose:
+        // the test APKs are published as releases, so a token inside them would be extractable.
+        // The recommended path is entering the token once in the app (kept on the device).
+        def perfPublishToken = ""
+        def perfLocalProps = rootProject.file("local.properties")
+        if (perfLocalProps.exists()) {
+            def perfProps = new Properties()
+            perfLocalProps.withInputStream { perfProps.load(it) }
+            perfPublishToken = perfProps.getProperty("perfPublishToken", "")
+        }
+        def escapedPerfToken = perfPublishToken.replace("\\", "\\\\").replace("\"", "\\\"")
+        buildConfigField "String", "PERF_PUBLISH_TOKEN", "\"${escapedPerfToken}\""
 
         // External native build from Winlator
         externalNativeBuild {
