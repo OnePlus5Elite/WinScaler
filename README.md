@@ -26,6 +26,51 @@ Based on [YurNLator by YurNayt](https://github.com/YurNayt/YurNLator) by which i
 - Multiple package-name variants that install separately (own containers and data)
 - OptiScaler built-in tool for forced work DLSS FSR 2+ XeSS
 
+## languages
+- English
+
+- Русский
+
+- Deutsch
+
+- Español
+
+- Français
+
+- Italiano
+
+- Português
+
+- Português (Brasil)
+
+- Română
+
+- Polski
+
+- Українська
+
+- Türkçe
+
+- Dansk
+
+- Svenska
+
+- Norsk
+
+- Suomi
+
+- 日本語
+
+- 한국어
+
+- 简体中文
+
+- 繁體中文
+
+- हिन्दी
+
+- ไทย
+
 ## Planned
 
 - GPU profile on first launch (Adreno / Mali / other), changeable later with a warning
