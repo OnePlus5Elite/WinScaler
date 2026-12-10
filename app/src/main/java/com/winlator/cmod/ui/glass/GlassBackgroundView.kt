@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
@@ -134,10 +135,24 @@ class GlassBackgroundView @JvmOverloads constructor(
     }
 
     private fun drawAmbient(canvas: Canvas, seconds: Float?) {
-        canvas.drawColor(GlassTokens.ambientBase.toArgb())
         val w = width.toFloat()
         val h = height.toFloat()
-        if (w <= 0f || h <= 0f) return
+        if (w <= 0f || h <= 0f) {
+            canvas.drawColor(GlassTokens.ambientBase.toArgb())
+            return
+        }
+        paint.shader = LinearGradient(
+            0f, 0f, 0f, h,
+            intArrayOf(
+                GlassTokens.backdropTop.toArgb(),
+                GlassTokens.backdropMid.toArgb(),
+                GlassTokens.backdropBottom.toArgb()
+            ),
+            floatArrayOf(0f, 0.55f, 1f),
+            Shader.TileMode.CLAMP
+        )
+        canvas.drawRect(0f, 0f, w, h, paint)
+        paint.shader = null
         val maxRadius = max(w, h)
         GlassTokens.ambientBlobs.forEachIndexed { index, blob ->
             val t = if (seconds == null) 0f else seconds * TWO_PI * 1000f / blob.motionPeriodMs

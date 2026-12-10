@@ -286,6 +286,9 @@ fun GlassSurface(
             }
         }
 
+        val borderTop = if (flat) GlassTokens.cardBorderTopAlpha else 0.68f
+        val borderSide = if (flat) GlassTokens.cardBorderSideAlpha else 0.24f
+        val borderBottom = if (flat) GlassTokens.cardBorderBottomAlpha else GlassTokens.borderAlphaBottom
         Box(
             Modifier
                 .matchParentSize()
@@ -293,9 +296,9 @@ fun GlassSurface(
                     BorderStroke(
                         GlassTokens.borderWidth,
                         Brush.linearGradient(
-                            0.0f to Color.White.copy(alpha = if (enabled) 0.68f else 0.12f),
-                            0.45f to Color.White.copy(alpha = if (enabled) 0.24f else 0.06f),
-                            1.0f to Color.White.copy(alpha = if (enabled) GlassTokens.borderAlphaBottom else 0.04f)
+                            0.0f to Color.White.copy(alpha = if (enabled) borderTop else 0.12f),
+                            0.45f to Color.White.copy(alpha = if (enabled) borderSide else 0.06f),
+                            1.0f to Color.White.copy(alpha = if (enabled) borderBottom else 0.04f)
                         )
                     ),
                     shape

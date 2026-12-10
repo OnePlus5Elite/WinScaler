@@ -137,15 +137,15 @@ fun WinlatorThemePreferenceCard(modifier: Modifier = Modifier) {
             Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            com.winlator.cmod.ui.glass.GlassIconPlate(Modifier.size(40.dp), RoundedCornerShape(10.dp)) {
+            com.winlator.cmod.ui.glass.GlassIconPlate(Modifier.size(40.dp), RoundedCornerShape(14.dp)) {
                 Icon(Icons.Outlined.Palette, contentDescription = null, modifier = Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurface)
             }
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
-                Text(uiStr(R.string.l_thm_appearance), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                Text(uiStr(R.string.l_thm_appearance), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(uiStr(R.string.l_thm_appearance_summary), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
+            Icon(Icons.Outlined.ChevronRight, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface)
         }
     }
 

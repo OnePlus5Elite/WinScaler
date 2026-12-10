@@ -65,16 +65,16 @@ fun AppUpdatePreferenceCard() {
     val version = remember { AppUpdater.installedDisplayVersion(context) }
     com.winlator.cmod.ui.glass.GlassPreferenceCard(onClick = { open = true }) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            com.winlator.cmod.ui.glass.GlassIconPlate(Modifier.size(38.dp), RoundedCornerShape(10.dp)) {
+            com.winlator.cmod.ui.glass.GlassIconPlate(Modifier.size(38.dp), RoundedCornerShape(14.dp)) {
                 Icon(Icons.Outlined.SystemUpdate, null, modifier = Modifier.size(21.dp), tint = MaterialTheme.colorScheme.onSurface)
             }
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
-                Text(uiStr(R.string.l_upd_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                Text(uiStr(R.string.l_upd_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(uiStr(R.string.l_upd_installed, version, AppUpdater.flavorLabel), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurface)
+            Icon(Icons.Outlined.ChevronRight, null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface)
         }
     }
     if (open) AppUpdateSheet { open = false }

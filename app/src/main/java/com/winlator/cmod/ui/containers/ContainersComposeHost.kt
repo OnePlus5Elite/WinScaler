@@ -147,14 +147,23 @@ private fun ContainersScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Surface(
-                        modifier = Modifier.size(if (landscape) 62.dp else 76.dp),
-                        shape = RoundedCornerShape(18.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Outlined.Dns, null, modifier = Modifier.size(if (landscape) 30.dp else 38.dp))
+                    val emptyPlateSize = if (landscape) 62.dp else 76.dp
+                    val emptyPlateShape = RoundedCornerShape(18.dp)
+                    if (glass) {
+                        com.winlator.cmod.ui.glass.GlassIconPlate(modifier = Modifier.size(emptyPlateSize), shape = emptyPlateShape) {
+                            Icon(Icons.Outlined.Dns, null, modifier = Modifier.size(if (landscape) 30.dp else 38.dp),
+                                tint = androidx.compose.ui.graphics.Color.White)
+                        }
+                    } else {
+                        Surface(
+                            modifier = Modifier.size(emptyPlateSize),
+                            shape = emptyPlateShape,
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(Icons.Outlined.Dns, null, modifier = Modifier.size(if (landscape) 30.dp else 38.dp))
+                            }
                         }
                     }
                     Spacer(Modifier.height(14.dp))
@@ -229,7 +238,7 @@ private fun ContainerCard(
     compact: Boolean
 ) {
     val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(20.dp)
     val body: @Composable () -> Unit = {
         Column {
             Row(
@@ -241,15 +250,24 @@ private fun ContainerCard(
                 ),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Surface(
-                    modifier = Modifier.size(if (compact) 48.dp else 56.dp),
-                    shape = RoundedCornerShape(13.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Outlined.Dns, null, modifier = Modifier.size(if (compact) 25.dp else 30.dp))
+                val plateSize = if (compact) 48.dp else 56.dp
+                val plateShape = RoundedCornerShape(14.dp)
+                if (glass) {
+                    com.winlator.cmod.ui.glass.GlassIconPlate(modifier = Modifier.size(plateSize), shape = plateShape) {
+                        Icon(Icons.Outlined.Dns, null, modifier = Modifier.size(if (compact) 25.dp else 30.dp),
+                            tint = androidx.compose.ui.graphics.Color.White)
+                    }
+                } else {
+                    Surface(
+                        modifier = Modifier.size(plateSize),
+                        shape = plateShape,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(Icons.Outlined.Dns, null, modifier = Modifier.size(if (compact) 25.dp else 30.dp))
+                        }
                     }
                 }
                 Spacer(Modifier.width(13.dp))

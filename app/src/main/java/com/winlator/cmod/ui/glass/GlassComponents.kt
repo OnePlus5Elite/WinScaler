@@ -72,7 +72,7 @@ fun GlassCard(
 @Composable
 fun GlassPreferenceCard(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(16.dp),
+    shape: Shape = RoundedCornerShape(20.dp),
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
@@ -111,7 +111,7 @@ fun GlassPreferenceCard(
 @Composable
 fun GlassIconPlate(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(10.dp),
+    shape: Shape = RoundedCornerShape(14.dp),
     content: @Composable () -> Unit
 ) {
     if (GlassPrefs.enabled()) {

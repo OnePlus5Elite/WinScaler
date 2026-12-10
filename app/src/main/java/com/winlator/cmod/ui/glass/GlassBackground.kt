@@ -36,7 +36,15 @@ fun GlassBackground(
     cover: ImageBitmap? = null,
     accent: Color = GlassTokens.tintB
 ) {
-    Box(modifier.fillMaxSize().background(GlassTokens.ambientBase)) {
+    Box(
+        modifier.fillMaxSize().background(
+            Brush.verticalGradient(
+                0.0f to GlassTokens.backdropTop,
+                0.55f to GlassTokens.backdropMid,
+                1.0f to GlassTokens.backdropBottom
+            )
+        )
+    ) {
         if (cover != null) {
             Image(
                 bitmap = cover,
@@ -99,7 +107,15 @@ private fun DrawScope.drawAmbientBlobs(phases: FloatArray?, accent: Color) {
     val w = size.width
     val h = size.height
     if (w <= 0f || h <= 0f) return
-    drawRect(GlassTokens.ambientBase)
+    drawRect(
+        brush = Brush.verticalGradient(
+            0.0f to GlassTokens.backdropTop,
+            0.55f to GlassTokens.backdropMid,
+            1.0f to GlassTokens.backdropBottom,
+            startY = 0f,
+            endY = h
+        )
+    )
     val maxRadius = max(w, h)
     GlassTokens.ambientBlobs.forEachIndexed { index, blob ->
         val t = phases?.getOrNull(index) ?: 0f

@@ -20,15 +20,21 @@ object GlassTokens {
     val fillAlphaSimple: Float = 0.14f
 
     /** Settings cards: one darker glass shade for every card, whatever is behind it. */
-    const val cardFillAlpha: Float = 0.34f
-    val cardTint: Color = Color(0xFF0A0B10)
+    const val cardFillAlpha: Float = 0.56f
+    val cardTint: Color = Color(0xFF0E1A2C)
 
-    /** Flat tab cards: the OptiScaler plate shade, one even fill and no vertical gradient. */
-    val flatCardTint: Color = Color.White
-    const val flatCardFillAlpha: Float = 0.12f
+    /** Flat tab cards: one even dark-blue glass fill, with a single light outline. */
+    val flatCardTint: Color = Color(0xFF0E1A2C)
+    const val flatCardFillAlpha: Float = 0.64f
 
     /** Small icon plates and card actions: one light glass shade, no per-position scene copy. */
-    const val plateFillAlpha: Float = 0.16f
+    const val plateFillAlpha: Float = 0.18f
+
+    /** Flat cards use a quieter outline than the small glass controls. */
+    const val cardBorderTopAlpha: Float = 0.30f
+    const val cardBorderSideAlpha: Float = 0.18f
+    const val cardBorderBottomAlpha: Float = 0.07f
+    const val cardRimAlpha: Float = 0.16f
 
     val borderWidth: Dp = 1.dp
     val borderAlphaTop: Float = 0.55f
@@ -63,6 +69,14 @@ object GlassTokens {
     /** The dark base under the ambient blobs, shared by the Compose and XML backdrops. */
     val ambientBase: Color = Color(0xFF05070D)
 
+    /**
+     * Reference backdrop: a deep vertical gradient, almost black at the top, saturated navy
+     * blue at the bottom. Painted under the ambient blobs on every screen.
+     */
+    val backdropTop: Color = Color(0xFF05070D)
+    val backdropMid: Color = Color(0xFF0A1734)
+    val backdropBottom: Color = Color(0xFF12356B)
+
     /** Low brightness: the scene must stay a backdrop, not a light source. */
     const val ambientAlpha: Float = 0.16f
 
@@ -95,7 +109,7 @@ object GlassTokens {
     const val navFillBottomAlpha: Int = 244
 
     /** Floating nav pill with the live backdrop: 8–12% fill and a 12–20 dp blur under it. */
-    val navGlassTint: Int = 0xFF0B0D12.toInt()
+    val navGlassTint: Int = 0xFF0E1A2C.toInt()
     const val navGlassFillTopAlpha: Int = 26
     const val navGlassFillBottomAlpha: Int = 34
     const val navGlassFallbackAlpha: Int = 200

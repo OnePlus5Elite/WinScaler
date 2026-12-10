@@ -362,6 +362,11 @@
         <item name="android:textStyle">normal</item>
     </style>
 
+    <!-- The active tab reads stronger: brighter weight, same compact size. -->
+    <style name="BottomNavLabelActive" parent="BottomNavLabel">
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <!-- Square tool buttons with rounded corners (log window). -->
     <style name="ListMenuButton.Square" parent="ListMenuButton">
         <item name="android:layout_width">40dp</item>

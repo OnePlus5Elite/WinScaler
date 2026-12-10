@@ -215,7 +215,7 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
                 },
                 bottom = 104.dp + bottomNavigationContentInset()
             ),
-            verticalArrangement = Arrangement.spacedBy(7.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item("appearance-title") {
                 SectionTitle(uiStr(R.string.l_set_appearance), topPadding = if (landscape) 4.dp else 10.dp)
@@ -401,7 +401,7 @@ private fun GroupCard(content: @Composable () -> Unit) {
     if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
         com.winlator.cmod.ui.glass.GlassSurface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(20.dp),
             strong = false,
             flat = true,
             tint = com.winlator.cmod.ui.glass.GlassTokens.flatCardTint,
@@ -429,16 +429,16 @@ private fun NavigationRow(icon: ImageVector, title: String, subtitle: String?, o
             SmallIcon(icon)
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+                Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            Icon(Icons.Outlined.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurface)
+            Icon(Icons.Outlined.ChevronRight, null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f))
         }
     }
     if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
         com.winlator.cmod.ui.glass.GlassSurface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(20.dp),
             strong = false,
             flat = true,
             tint = com.winlator.cmod.ui.glass.GlassTokens.flatCardTint,
@@ -460,8 +460,8 @@ private fun NavigationRow(icon: ImageVector, title: String, subtitle: String?, o
 private fun SmallIcon(icon: ImageVector) {
     if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
         com.winlator.cmod.ui.glass.GlassIconPlate(
-            modifier = Modifier.size(38.dp),
-            shape = RoundedCornerShape(12.dp)
+            modifier = Modifier.size(40.dp),
+            shape = RoundedCornerShape(14.dp)
         ) {
             Icon(icon, null, modifier = Modifier.size(21.dp), tint = MaterialTheme.colorScheme.onSurface)
         }
@@ -475,7 +475,7 @@ private fun SmallIcon(icon: ImageVector) {
 @Composable
 private fun ToggleRow(title: String, checked: Boolean, onChecked: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(start = 15.dp, end = 11.dp, top = 9.dp, bottom = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
         com.winlator.cmod.ui.glass.GlassSwitch(checked = checked, onCheckedChange = onChecked)
     }
 }
@@ -525,7 +525,7 @@ private fun PresetChoiceRow(
                     SmallIcon(icon)
                     Spacer(Modifier.width(11.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(title, fontWeight = FontWeight.Medium)
+                        Text(title, fontWeight = FontWeight.SemiBold)
                         Text(selected?.name.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Icon(Icons.Outlined.KeyboardArrowDown, null, tint = MaterialTheme.colorScheme.onSurface)
