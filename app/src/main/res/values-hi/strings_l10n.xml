@@ -250,4 +250,8 @@
     <string name="l_sc_change">बदलें</string>
     <string name="affinity_performance">प्रदर्शन</string>
     <string name="affinity_unknown">अज्ञात</string>
+    <string name="l_ob_retry">पुनः प्रयास करें</string>
+    <string name="l_runtime_missing_title">Wine या Proton इंस्टॉल नहीं है</string>
+    <string name="l_runtime_missing_message">कंटेनर बनाने और गेम चलाने के लिए कंपोनेंट्स में Wine या Proton इंस्टॉल करें।</string>
+    <string name="l_runtime_missing_open_components">कंपोनेंट्स खोलें</string>
 </resources>

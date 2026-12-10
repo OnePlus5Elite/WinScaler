@@ -35,6 +35,7 @@ import com.winlator.cmod.contents.ContentProfile;
 import com.winlator.cmod.contents.ContentsManager;
 import com.winlator.cmod.contents.RemoteDriverCatalog;
 import com.winlator.cmod.core.DefaultVersion;
+import com.winlator.cmod.core.GpuProfileManager;
 import com.winlator.cmod.core.OpenGLDriverDefaults;
 import com.winlator.cmod.core.ProtonPackageManager;
 import com.winlator.cmod.core.WineInfo;
@@ -126,6 +127,10 @@ public class OnboardingActivity extends AppCompatActivity {
         ImageFs imageFs = ImageFs.find(this);
         coreReady = imageFs.isValid() && imageFs.getVersion() >= ImageFsInstaller.LATEST_VERSION;
         coreProgress = coreReady ? 100 : 0;
+
+        // The graphics profile is now chosen automatically on the first launch; it stays
+        // editable in Settings. Existing installs get the detected profile persisted too.
+        if (!componentManagerMode) GpuProfileManager.ensureDetected(this);
 
         composeController = OnboardingComposeHost.attach(
                 this,
@@ -961,17 +966,17 @@ public class OnboardingActivity extends AppCompatActivity {
             return;
         }
 
+        // A missing runtime must not block the first launch: the container editor installs
+        // Proton on its own, and the app shows a hint when a game is launched without one.
         String runtime = resolveSelectedRuntime();
-        if (runtime == null) {
-            finishing = false;
-            Toast.makeText(this, "Install and select a Wine or Proton layer first.", Toast.LENGTH_LONG).show();
+        if (!coreReady || runtime == null) {
+            enterMainApp();
             return;
         }
 
         WineInfo wineInfo = WineInfo.fromIdentifier(this, contentsManager, runtime);
         if (wineInfo.path == null || wineInfo.path.isEmpty()) {
-            finishing = false;
-            Toast.makeText(this, "The selected Wine/Proton layer is no longer installed.", Toast.LENGTH_LONG).show();
+            enterMainApp();
             return;
         }
 

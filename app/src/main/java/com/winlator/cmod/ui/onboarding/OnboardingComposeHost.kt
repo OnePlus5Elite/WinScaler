@@ -1,8 +1,5 @@
 package com.winlator.cmod.ui.onboarding
 
-import com.winlator.cmod.ui.uiStr
-import com.winlator.cmod.R
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
@@ -12,21 +9,9 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import com.winlator.cmod.box64.Box64Preset
-import com.winlator.cmod.container.Container
-import com.winlator.cmod.container.ContainerManager
-import com.winlator.cmod.contents.ContentsManager
-import com.winlator.cmod.core.DefaultVersion
-import com.winlator.cmod.core.GpuProfileManager
-import com.winlator.cmod.core.WineInfo
-import com.winlator.cmod.fexcore.FEXCorePreset
 import com.winlator.cmod.ui.applyAppFullscreen
 import com.winlator.cmod.ui.AppWindowMode
-import com.winlator.cmod.ui.settings.cleanContainerEnvironment
 import com.winlator.cmod.ui.theme.WinZTheme
-import org.json.JSONObject
 
 @Immutable
 data class OnboardingComponent @JvmOverloads constructor(
@@ -64,9 +49,7 @@ class OnboardingComposeController internal constructor(
     private val components: MutableState<List<OnboardingComponent>>,
     private val installingId: MutableState<String?>,
     private val installingLabel: MutableState<String?>,
-    private val installingProgress: MutableState<Int>,
-    private val initialContainerPreparing: MutableState<Boolean>,
-    private val initialContainerReady: MutableState<Boolean>
+    private val installingProgress: MutableState<Int>
 ) {
     fun updateCore(ready: Boolean, progress: Int) {
         coreReady.value = ready
@@ -97,11 +80,6 @@ class OnboardingComposeController internal constructor(
         installingLabel.value = label
         installingProgress.value = progress.coerceIn(-1, 100)
     }
-
-    fun updateInitialContainer(preparing: Boolean, ready: Boolean) {
-        initialContainerPreparing.value = preparing
-        initialContainerReady.value = ready
-    }
 }
 
 object OnboardingComposeHost {
@@ -123,8 +101,6 @@ object OnboardingComposeHost {
         val installing = mutableStateOf<String?>(null)
         val installLabel = mutableStateOf<String?>(null)
         val installProgress = mutableStateOf(-1)
-        val containerPreparing = mutableStateOf(false)
-        val containerReady = mutableStateOf(false)
         val controller = OnboardingComposeController(
             ready,
             progress,
@@ -133,16 +109,13 @@ object OnboardingComposeHost {
             components,
             installing,
             installLabel,
-            installProgress,
-            containerPreparing,
-            containerReady
+            installProgress
         )
 
         applyAppFullscreen(activity)
         activity.setContent {
             WinZTheme {
                 OnboardingFlow(
-                    activity,
                     ready,
                     progress,
                     bundledInstalled,
@@ -151,8 +124,6 @@ object OnboardingComposeHost {
                     installing,
                     installLabel,
                     installProgress,
-                    containerPreparing,
-                    containerReady,
                     componentManagerMode,
                     callbacks
                 )
@@ -163,77 +134,10 @@ object OnboardingComposeHost {
     }
 }
 
-private enum class OnboardingPage { Welcome, Theme, Gpu, Components, Runtime, Access }
-
-private fun prepareInitialContainer(
-    activity: ComponentActivity,
-    runtimeIdentifier: String,
-    preparing: MutableState<Boolean>,
-    ready: MutableState<Boolean>
-) {
-    if (preparing.value || ready.value || runtimeIdentifier.isBlank()) return
-
-    val manager = ContainerManager(activity)
-    if (manager.containers.isNotEmpty()) {
-        ready.value = true
-        return
-    }
-
-    val contents = ContentsManager(activity).apply { syncContents() }
-    val wineInfo = WineInfo.fromIdentifier(activity, contents, runtimeIdentifier)
-    if (wineInfo.path.isNullOrBlank()) {
-        Toast.makeText(activity, uiStr(R.string.l_ob_the_selected_wine_proton_layer_is), Toast.LENGTH_LONG).show()
-        return
-    }
-
-    preparing.value = true
-    ready.value = false
-    try {
-        val defaultDriver = GpuProfileManager.defaultGraphicsDriverVersion(activity)
-        val graphicsConfig = GpuProfileManager.defaultGraphicsDriverConfig(activity).replace(
-            ";version=;",
-            ";version=$defaultDriver;"
-        )
-        val data = JSONObject().apply {
-            put("name", "Container-${manager.nextContainerId}")
-            put("screenSize", Container.DEFAULT_SCREEN_SIZE)
-            put("envVars", cleanContainerEnvironment(GpuProfileManager.defaultEnvVars(activity)))
-            put("graphicsDriver", Container.DEFAULT_GRAPHICS_DRIVER)
-            put("graphicsDriverConfig", graphicsConfig)
-            put("rendererNative", false)
-            put("rendererPresentMode", "fifo")
-            put("dxwrapper", Container.DEFAULT_DXWRAPPER)
-            put("dxwrapperConfig", Container.DEFAULT_DXWRAPPERCONFIG)
-            put("audioDriver", Container.DEFAULT_AUDIO_DRIVER)
-            put("emulator", if (wineInfo.isArm64EC) "FEXCore" else "Box64")
-            put("wincomponents", Container.DEFAULT_WINCOMPONENTS)
-            put("drives", Container.DEFAULT_DRIVES)
-            put("box64Version", if (wineInfo.isArm64EC) DefaultVersion.WOWBOX64 else DefaultVersion.BOX64)
-            put("box64Preset", Box64Preset.COMPATIBILITY)
-            put("fexcoreVersion", DefaultVersion.FEXCORE)
-            put("fexcorePreset", FEXCorePreset.INTERMEDIATE)
-            put("wineVersion", runtimeIdentifier)
-        }
-
-        manager.createContainerAsync(data, contents) { created ->
-            preparing.value = false
-            if (created == null) {
-                ready.value = false
-                Toast.makeText(activity, uiStr(R.string.l_ob_unable_to_create_the_first_container), Toast.LENGTH_LONG).show()
-            } else {
-                ready.value = true
-            }
-        }
-    } catch (_: Exception) {
-        preparing.value = false
-        ready.value = false
-        Toast.makeText(activity, uiStr(R.string.l_ob_unable_to_prepare_the_first_container), Toast.LENGTH_LONG).show()
-    }
-}
+private enum class OnboardingPage { Preparing, Components, Access }
 
 @Composable
 private fun OnboardingFlow(
-    activity: ComponentActivity,
     ready: State<Boolean>,
     progress: State<Int>,
     bundledInstalled: State<Boolean>,
@@ -242,61 +146,34 @@ private fun OnboardingFlow(
     installing: State<String?>,
     installingLabel: State<String?>,
     installingProgress: State<Int>,
-    containerPreparing: MutableState<Boolean>,
-    containerReady: MutableState<Boolean>,
     managerMode: Boolean,
     cb: OnboardingCallbacks
 ) {
+    // The first launch is short: detect the GPU silently, wait for the core files, then ask
+    // for the permissions the app needs. The component manager form of this screen is still
+    // reachable from Settings.
     var page by rememberSaveable(managerMode) {
-        mutableStateOf(if (managerMode) OnboardingPage.Components else OnboardingPage.Gpu)
+        mutableStateOf(
+            when {
+                managerMode -> OnboardingPage.Components
+                ready.value -> OnboardingPage.Access
+                else -> OnboardingPage.Preparing
+            }
+        )
     }
 
-    val hasInstalledRuntime = if (managerMode) {
-        components.value.any {
-            it.installed && (it.type == "Wine" || it.type == "Proton") && !it.runtimeIdentifier.isNullOrBlank()
-        }
-    } else {
-        bundledInstalled.value || components.value.any {
-            it.installed && (it.type == "Wine" || it.type == "Proton") &&
-                    !it.runtimeIdentifier.isNullOrBlank() &&
-                    it.runtimeIdentifier != WineInfo.MAIN_WINE_VERSION.identifier()
-        }
-    }
-
-    val runtimeReady = ready.value && hasInstalledRuntime
-
-    // First launch only: the components screen is a waiting room while the bundled
-    // runtime installs, and moves on by itself once a Wine/Proton is ready.
-    LaunchedEffect(runtimeReady, page) {
-        if (!managerMode && page == OnboardingPage.Components && runtimeReady) {
-            page = OnboardingPage.Runtime
-        }
-    }
-
-    LaunchedEffect(containerReady.value, page) {
-        if (!managerMode && page == OnboardingPage.Runtime && containerReady.value) {
+    LaunchedEffect(ready.value, page) {
+        if (!managerMode && page == OnboardingPage.Preparing && ready.value) {
             page = OnboardingPage.Access
         }
     }
 
     when (page) {
-        OnboardingPage.Welcome -> ClassicWinlatorWelcome(
-            ready,
-            progress,
-            start = { page = OnboardingPage.Gpu },
-            skip = { page = OnboardingPage.Runtime },
-            retry = { cb.onRetryCore() }
-        )
-
-        OnboardingPage.Theme -> OnboardingThemeScreen(
-            onContinue = { page = OnboardingPage.Gpu }
-        )
-
-        OnboardingPage.Gpu -> OnboardingGpuScreen(
-            onBack = null,
-            // Downloads are not part of first launch: with a Wine/Proton already installed
-            // (bundled Proton) go straight to the runtime choice.
-            onContinue = { page = if (runtimeReady) OnboardingPage.Runtime else OnboardingPage.Components }
+        OnboardingPage.Preparing -> OnboardingPreparingScreen(
+            progress = progress.value,
+            ready = ready.value,
+            onRetry = { cb.onRetryCore() },
+            onContinue = { page = OnboardingPage.Access }
         )
 
         OnboardingPage.Components -> OnboardingComponentsScreen(
@@ -309,32 +186,13 @@ private fun OnboardingFlow(
             installingLabel = installingLabel.value,
             installingProgress = installingProgress.value,
             managerMode = managerMode,
-            onBack = {
-                if (managerMode) cb.onCloseComponents()
-                else page = OnboardingPage.Gpu
-            },
-            onContinue = {
-                if (managerMode) cb.onCloseComponents()
-                else if (runtimeReady) page = OnboardingPage.Runtime
-            },
+            onBack = { cb.onCloseComponents() },
+            onContinue = { cb.onCloseComponents() },
             cb = cb
         )
 
-        OnboardingPage.Runtime -> OnboardingRuntimeSelectionScreen(
-            components = components.value,
-            bundledInstalled = bundledInstalled.value,
-            preparing = containerPreparing.value,
-            onBack = { page = if (runtimeReady) OnboardingPage.Gpu else OnboardingPage.Components },
-            onContinue = { runtime ->
-                if (runtimeReady && !containerPreparing.value) {
-                    cb.onRuntimeSelected(runtime)
-                    prepareInitialContainer(activity, runtime, containerPreparing, containerReady)
-                }
-            }
-        )
-
         OnboardingPage.Access -> OnboardingAccessScreen(
-            back = { page = OnboardingPage.Runtime },
+            back = null,
             next = { cb.onRequestPermissions() }
         )
     }

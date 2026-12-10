@@ -249,4 +249,8 @@
     <string name="l_sc_change">変更</string>
     <string name="affinity_performance">パフォーマンス</string>
     <string name="affinity_unknown">不明</string>
+    <string name="l_ob_retry">再試行</string>
+    <string name="l_runtime_missing_title">Wine または Proton がインストールされていません</string>
+    <string name="l_runtime_missing_message">コンテナを作成してゲームを起動するには、「コンポーネント」で Wine または Proton をインストールしてください。</string>
+    <string name="l_runtime_missing_open_components">コンポーネントを開く</string>
 </resources>

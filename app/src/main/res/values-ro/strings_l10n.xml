@@ -249,4 +249,8 @@
     <string name="l_sc_change">Schimba</string>
     <string name="affinity_performance">Performanță</string>
     <string name="affinity_unknown">Necunoscut</string>
+    <string name="l_ob_retry">Reîncearcă</string>
+    <string name="l_runtime_missing_title">Wine sau Proton nu este instalat</string>
+    <string name="l_runtime_missing_message">Instalează Wine sau Proton în Componente pentru a crea containere și a lansa jocuri.</string>
+    <string name="l_runtime_missing_open_components">Deschide componentele</string>
 </resources>

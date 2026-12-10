@@ -52,6 +52,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.winlator.cmod.FileManagerFragment;
 import com.winlator.cmod.R;
 import com.winlator.cmod.core.Callback;
+import com.winlator.cmod.core.GpuProfileManager;
 import com.winlator.cmod.core.ImageUtils;
 import com.winlator.cmod.core.PreloaderDialog;
 import com.winlator.cmod.container.ContainerManager;
@@ -134,6 +135,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         // Last crash (also from the game screen), once, with Share / Copy for testers.
         getWindow().getDecorView().post(() -> com.winlator.cmod.core.CrashReports.checkOnLaunch(this));
         updateSystemBars();
+        GpuProfileManager.ensureDetected(this);
 
         if (!sharedPreferences.getBoolean(OnboardingActivity.PREF_ONBOARDING_COMPLETE, false)) {
             startActivity(new Intent(this, OnboardingActivity.class));

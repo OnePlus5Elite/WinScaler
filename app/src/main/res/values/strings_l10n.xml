@@ -1247,4 +1247,8 @@
     <string name="affinity_count">%1$d of %2$d selected</string>
     <string name="component_downloads">Component downloads</string>
     <string name="l_sc_runtime_prepare_failed">Could not prepare the container for %1$s.</string>
+    <string name="l_ob_retry">Retry</string>
+    <string name="l_runtime_missing_title">Wine or Proton is not installed</string>
+    <string name="l_runtime_missing_message">Install Wine or Proton in Components to create containers and launch games.</string>
+    <string name="l_runtime_missing_open_components">Open components</string>
 </resources>

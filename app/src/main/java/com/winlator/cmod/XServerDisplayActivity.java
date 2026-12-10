@@ -1,6 +1,7 @@
 package com.winlator.cmod;
 
 import com.winlator.cmod.ui.UiStrings;
+import com.winlator.cmod.ui.runtime.MissingRuntimeActivity;
 import com.winlator.cmod.R;
 import com.winlator.cmod.ui.glass.GlassTokens;
 import com.winlator.cmod.ui.quickmenu.QuickMenuHost;
@@ -466,7 +467,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         wineInfo = useShortcut ? WineInfo.installedRuntime(this, contentsManager, wineVersion)
                 : WineInfo.fromIdentifier(this, contentsManager, wineVersion);
         if (wineInfo == null || wineInfo.path == null || wineInfo.path.isEmpty()) {
-            Toast.makeText(this, UiStrings.get(R.string.l_ed_selected_wine_proton_is_not_installed), Toast.LENGTH_LONG).show();
+            MissingRuntimeActivity.show(this);
             finish();
             return false;
         }

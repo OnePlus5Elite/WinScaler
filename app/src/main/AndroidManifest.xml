@@ -68,6 +68,13 @@
             android:exported="false" />
 
         <activity
+            android:name="com.winlator.cmod.ui.runtime.MissingRuntimeActivity"
+            android:theme="@style/AppThemeFullscreen.Dark"
+            android:screenOrientation="fullUser"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize|density|navigation"
+            android:exported="false" />
+
+        <activity
             android:name="com.winlator.cmod.ui.settings.ContainersSettingsActivity"
             android:theme="@style/AppThemeFullscreen.Dark"
             android:screenOrientation="fullUser"

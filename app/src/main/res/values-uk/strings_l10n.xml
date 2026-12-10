@@ -249,4 +249,8 @@
     <string name="l_sc_change">Змінити</string>
     <string name="affinity_performance">Продуктивність</string>
     <string name="affinity_unknown">Невідомо</string>
+    <string name="l_ob_retry">Повторити</string>
+    <string name="l_runtime_missing_title">Wine або Proton не встановлено</string>
+    <string name="l_runtime_missing_message">Встановіть Wine або Proton у розділі «Компоненти», щоб створювати контейнери та запускати ігри.</string>
+    <string name="l_runtime_missing_open_components">Відкрити компоненти</string>
 </resources>

@@ -249,4 +249,8 @@
     <string name="l_sc_change">Ändern</string>
     <string name="affinity_performance">Leistung</string>
     <string name="affinity_unknown">Unbekannt</string>
+    <string name="l_ob_retry">Erneut versuchen</string>
+    <string name="l_runtime_missing_title">Wine oder Proton ist nicht installiert</string>
+    <string name="l_runtime_missing_message">Installiere Wine oder Proton unter „Komponenten“, um Container zu erstellen und Spiele zu starten.</string>
+    <string name="l_runtime_missing_open_components">Komponenten öffnen</string>
 </resources>

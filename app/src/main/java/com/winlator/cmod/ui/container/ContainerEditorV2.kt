@@ -23,6 +23,7 @@ import com.winlator.cmod.ui.settings.rememberEditorLandscape
 import com.winlator.cmod.ui.settings.turnipRenderingMode
 import com.winlator.cmod.ui.settings.turnipRenderingModes
 import com.winlator.cmod.ui.settings.withTurnipRenderingMode
+import com.winlator.cmod.ui.runtime.MissingRuntimeActivity
 import com.winlator.cmod.ui.settings.CodecsCard
 import com.winlator.cmod.ui.settings.AdrenoUpscalerCard
 import com.winlator.cmod.core.Fsr4NpuManager
@@ -593,10 +594,14 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
     }
 
     fun createContainer() {
-        if (creating || state.runtime.isBlank()) return
+        if (creating) return
+        if (state.runtime.isBlank()) {
+            MissingRuntimeActivity.show(context)
+            return
+        }
         val wineInfo = WineInfo.fromIdentifier(context, contents, state.runtime)
         if (wineInfo.path.isNullOrBlank()) {
-            Toast.makeText(context, uiStr(R.string.l_ed_selected_wine_proton_is_not_installed), Toast.LENGTH_LONG).show()
+            MissingRuntimeActivity.show(context)
             return
         }
         creating = true

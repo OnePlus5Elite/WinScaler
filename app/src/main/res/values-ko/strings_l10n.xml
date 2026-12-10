@@ -249,4 +249,8 @@
     <string name="l_sc_change">변경</string>
     <string name="affinity_performance">성능</string>
     <string name="affinity_unknown">알 수 없음</string>
+    <string name="l_ob_retry">다시 시도</string>
+    <string name="l_runtime_missing_title">Wine 또는 Proton이 설치되어 있지 않습니다</string>
+    <string name="l_runtime_missing_message">컨테이너를 만들고 게임을 실행하려면 구성 요소에서 Wine 또는 Proton을 설치하세요.</string>
+    <string name="l_runtime_missing_open_components">구성 요소 열기</string>
 </resources>

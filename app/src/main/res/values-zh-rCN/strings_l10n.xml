@@ -249,4 +249,8 @@
     <string name="l_sc_change">更改</string>
     <string name="affinity_performance">性能</string>
     <string name="affinity_unknown">未知</string>
+    <string name="l_ob_retry">重试</string>
+    <string name="l_runtime_missing_title">未安装 Wine 或 Proton</string>
+    <string name="l_runtime_missing_message">请在“组件”中安装 Wine 或 Proton，以创建容器并启动游戏。</string>
+    <string name="l_runtime_missing_open_components">打开组件</string>
 </resources>

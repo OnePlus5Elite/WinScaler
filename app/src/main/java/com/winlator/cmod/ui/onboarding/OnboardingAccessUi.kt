@@ -32,7 +32,7 @@ import com.winlator.cmod.ui.glass.GlassSurface
 import com.winlator.cmod.ui.glass.GlassTokens
 
 @Composable
-internal fun OnboardingAccessScreen(back: () -> Unit, next: () -> Unit) {
+internal fun OnboardingAccessScreen(back: (() -> Unit)?, next: () -> Unit) {
     if (GlassPrefs.enabled()) {
         GlassScene {
             AccessContent(back, next, glass = true)
@@ -43,7 +43,7 @@ internal fun OnboardingAccessScreen(back: () -> Unit, next: () -> Unit) {
 }
 
 @Composable
-private fun AccessContent(back: () -> Unit, next: () -> Unit, glass: Boolean) {
+private fun AccessContent(back: (() -> Unit)?, next: () -> Unit, glass: Boolean) {
     val title = uiStr(R.string.l_ob_permissions)
     val action = uiStr(R.string.l_ob_grant_permissions)
     Box(
@@ -78,8 +78,10 @@ private fun AccessContent(back: () -> Unit, next: () -> Unit, glass: Boolean) {
                     Text(action)
                 }
                 Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = back, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-                    Text(uiStr(R.string.l_lib_back))
+                if (back != null) {
+                    OutlinedButton(onClick = back, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                        Text(uiStr(R.string.l_lib_back))
+                    }
                 }
             }
         }

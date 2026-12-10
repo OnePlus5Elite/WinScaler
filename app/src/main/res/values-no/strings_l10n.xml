@@ -250,4 +250,8 @@
     <string name="l_sc_change">Endre</string>
     <string name="affinity_performance">Ytelse</string>
     <string name="affinity_unknown">Ukjent</string>
+    <string name="l_ob_retry">Prøv igjen</string>
+    <string name="l_runtime_missing_title">Wine eller Proton er ikke installert</string>
+    <string name="l_runtime_missing_message">Installer Wine eller Proton under Komponenter for å opprette containere og starte spill.</string>
+    <string name="l_runtime_missing_open_components">Åpne komponenter</string>
 </resources>

@@ -113,6 +113,12 @@ object GpuProfileManager {
     fun isConfirmed(context: Context): Boolean =
         PreferenceManager.getDefaultSharedPreferences(context).getBoolean(KEY_CONFIRMED, false)
 
+    /** Persists the detected profile once, so the first launch needs no GPU screen. */
+    @JvmStatic
+    fun ensureDetected(context: Context) {
+        if (!isConfirmed(context)) set(context, detect(context).recommendedProfile)
+    }
+
     /** The profile doesn't match the hardware: show the "may not work" warning. */
     @JvmStatic
     fun isMismatch(context: Context, profile: GpuProfile): Boolean =
