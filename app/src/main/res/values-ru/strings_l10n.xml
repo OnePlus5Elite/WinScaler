@@ -1251,4 +1251,5 @@
     <string name="l_runtime_missing_title">Wine или Proton не установлены</string>
     <string name="l_runtime_missing_message">Установите Wine или Proton в разделе «Компоненты», чтобы создавать контейнеры и запускать игры.</string>
     <string name="l_runtime_missing_open_components">Открыть компоненты</string>
+    <string name="l_greeting_tap_to_continue">Нажмите, чтобы продолжить</string>
 </resources>

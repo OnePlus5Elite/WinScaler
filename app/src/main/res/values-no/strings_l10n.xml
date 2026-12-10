@@ -254,4 +254,5 @@
     <string name="l_runtime_missing_title">Wine eller Proton er ikke installert</string>
     <string name="l_runtime_missing_message">Installer Wine eller Proton under Komponenter for å opprette containere og starte spill.</string>
     <string name="l_runtime_missing_open_components">Åpne komponenter</string>
+    <string name="l_greeting_tap_to_continue">Trykk for å fortsette</string>
 </resources>

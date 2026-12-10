@@ -254,4 +254,5 @@
     <string name="l_runtime_missing_title">Wineä tai Protonia ei ole asennettu</string>
     <string name="l_runtime_missing_message">Asenna Wine tai Proton Komponentit-osiossa luodaksesi kontteja ja käynnistääksesi pelejä.</string>
     <string name="l_runtime_missing_open_components">Avaa komponentit</string>
+    <string name="l_greeting_tap_to_continue">Jatka napauttamalla</string>
 </resources>

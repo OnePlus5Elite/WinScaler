@@ -253,4 +253,5 @@
     <string name="l_runtime_missing_title">Wine lub Proton nie jest zainstalowany</string>
     <string name="l_runtime_missing_message">Zainstaluj Wine lub Proton w sekcji Komponenty, aby tworzyć kontenery i uruchamiać gry.</string>
     <string name="l_runtime_missing_open_components">Otwórz komponenty</string>
+    <string name="l_greeting_tap_to_continue">Dotknij, aby kontynuować</string>
 </resources>

@@ -254,4 +254,5 @@
     <string name="l_runtime_missing_title">ไม่ได้ติดตั้ง Wine หรือ Proton</string>
     <string name="l_runtime_missing_message">ติดตั้ง Wine หรือ Proton ในส่วนประกอบเพื่อสร้างคอนเทนเนอร์และเปิดเกม</string>
     <string name="l_runtime_missing_open_components">เปิดส่วนประกอบ</string>
+    <string name="l_greeting_tap_to_continue">แตะเพื่อดำเนินการต่อ</string>
 </resources>

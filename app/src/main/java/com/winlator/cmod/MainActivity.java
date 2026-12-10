@@ -45,6 +45,8 @@ import com.winlator.cmod.ui.WinZBottomNavigationView;
 import com.winlator.cmod.ui.MotionKind;
 import com.winlator.cmod.ui.AppWindowMode;
 import com.winlator.cmod.ui.glass.NavigationBlur;
+import com.winlator.cmod.ui.greeting.GreetingActivity;
+import com.winlator.cmod.ui.greeting.GreetingPrefs;
 import androidx.preference.PreferenceManager;
 
 import com.google.android.material.navigation.NavigationView;
@@ -152,6 +154,11 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         if (isBigPictureModeEnabled) {
             Intent intent = new Intent(MainActivity.this, BigPictureActivity.class);
             startActivity(intent);
+        }
+
+        // Upgrade path: the greeting is new for installs that already finished onboarding.
+        if (!GreetingPrefs.isShown(this) && !GreetingActivity.isShowing()) {
+            GreetingActivity.show(this);
         }
 
         setContentView(R.layout.main_activity);

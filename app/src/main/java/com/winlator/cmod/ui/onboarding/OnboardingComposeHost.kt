@@ -2,6 +2,12 @@ package com.winlator.cmod.ui.onboarding
 
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -9,8 +15,11 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
 import com.winlator.cmod.ui.applyAppFullscreen
 import com.winlator.cmod.ui.AppWindowMode
+import com.winlator.cmod.ui.greeting.GreetingPrefs
+import com.winlator.cmod.ui.greeting.GreetingScreen
 import com.winlator.cmod.ui.theme.WinZTheme
 
 @Immutable
@@ -111,6 +120,7 @@ object OnboardingComposeHost {
             installLabel,
             installProgress
         )
+        val needsGreeting = !componentManagerMode && !GreetingPrefs.isShown(activity)
 
         applyAppFullscreen(activity)
         activity.setContent {
@@ -125,6 +135,7 @@ object OnboardingComposeHost {
                     installLabel,
                     installProgress,
                     componentManagerMode,
+                    needsGreeting,
                     callbacks
                 )
             }
@@ -134,7 +145,7 @@ object OnboardingComposeHost {
     }
 }
 
-private enum class OnboardingPage { Preparing, Components, Access }
+private enum class OnboardingPage { Greeting, Preparing, Components, Access }
 
 @Composable
 private fun OnboardingFlow(
@@ -147,15 +158,18 @@ private fun OnboardingFlow(
     installingLabel: State<String?>,
     installingProgress: State<Int>,
     managerMode: Boolean,
+    needsGreeting: Boolean,
     cb: OnboardingCallbacks
 ) {
-    // The first launch is short: detect the GPU silently, wait for the core files, then ask
-    // for the permissions the app needs. The component manager form of this screen is still
-    // reachable from Settings.
+    val context = LocalContext.current
+    // The first launch is short: one handwritten hello, detect the GPU silently, wait for the
+    // core files, then ask for the permissions the app needs. The component manager form of
+    // this screen is still reachable from Settings.
     var page by rememberSaveable(managerMode) {
         mutableStateOf(
             when {
                 managerMode -> OnboardingPage.Components
+                needsGreeting -> OnboardingPage.Greeting
                 ready.value -> OnboardingPage.Access
                 else -> OnboardingPage.Preparing
             }
@@ -168,32 +182,48 @@ private fun OnboardingFlow(
         }
     }
 
-    when (page) {
-        OnboardingPage.Preparing -> OnboardingPreparingScreen(
-            progress = progress.value,
-            ready = ready.value,
-            onRetry = { cb.onRetryCore() },
-            onContinue = { page = OnboardingPage.Access }
-        )
+    AnimatedContent(
+        targetState = page,
+        transitionSpec = {
+            fadeIn(tween(420, easing = FastOutSlowInEasing)) togetherWith
+                fadeOut(tween(280, easing = FastOutSlowInEasing))
+        },
+        label = "onboardingPage"
+    ) { current ->
+        when (current) {
+            OnboardingPage.Greeting -> GreetingScreen(
+                onContinue = {
+                    GreetingPrefs.markShown(context)
+                    page = if (ready.value) OnboardingPage.Access else OnboardingPage.Preparing
+                }
+            )
 
-        OnboardingPage.Components -> OnboardingComponentsScreen(
-            ready = ready,
-            progress = progress,
-            bundledInstalled = bundledInstalled,
-            bundledInUse = bundledInUse,
-            all = components.value,
-            installing = installing.value,
-            installingLabel = installingLabel.value,
-            installingProgress = installingProgress.value,
-            managerMode = managerMode,
-            onBack = { cb.onCloseComponents() },
-            onContinue = { cb.onCloseComponents() },
-            cb = cb
-        )
+            OnboardingPage.Preparing -> OnboardingPreparingScreen(
+                progress = progress.value,
+                ready = ready.value,
+                onRetry = { cb.onRetryCore() },
+                onContinue = { page = OnboardingPage.Access }
+            )
 
-        OnboardingPage.Access -> OnboardingAccessScreen(
-            back = null,
-            next = { cb.onRequestPermissions() }
-        )
+            OnboardingPage.Components -> OnboardingComponentsScreen(
+                ready = ready,
+                progress = progress,
+                bundledInstalled = bundledInstalled,
+                bundledInUse = bundledInUse,
+                all = components.value,
+                installing = installing.value,
+                installingLabel = installingLabel.value,
+                installingProgress = installingProgress.value,
+                managerMode = managerMode,
+                onBack = { cb.onCloseComponents() },
+                onContinue = { cb.onCloseComponents() },
+                cb = cb
+            )
+
+            OnboardingPage.Access -> OnboardingAccessScreen(
+                back = null,
+                next = { cb.onRequestPermissions() }
+            )
+        }
     }
 }

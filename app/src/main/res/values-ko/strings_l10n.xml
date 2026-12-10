@@ -253,4 +253,5 @@
     <string name="l_runtime_missing_title">Wine 또는 Proton이 설치되어 있지 않습니다</string>
     <string name="l_runtime_missing_message">컨테이너를 만들고 게임을 실행하려면 구성 요소에서 Wine 또는 Proton을 설치하세요.</string>
     <string name="l_runtime_missing_open_components">구성 요소 열기</string>
+    <string name="l_greeting_tap_to_continue">계속하려면 탭하세요</string>
 </resources>

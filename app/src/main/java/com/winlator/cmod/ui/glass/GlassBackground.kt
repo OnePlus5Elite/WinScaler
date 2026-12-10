@@ -34,7 +34,9 @@ private const val TWO_PI = (2.0 * PI).toFloat()
 fun GlassBackground(
     modifier: Modifier = Modifier,
     cover: ImageBitmap? = null,
-    accent: Color = GlassTokens.tintB
+    accent: Color = GlassTokens.tintB,
+    palette: List<AmbientBlob> = GlassTokens.ambientBlobs,
+    blobAlpha: Float = GlassTokens.ambientAlpha
 ) {
     Box(
         modifier.fillMaxSize().background(
@@ -55,55 +57,59 @@ fun GlassBackground(
             )
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
         } else if (rememberAmbientMotionAllowed()) {
-            AnimatedAmbientBlobs(accent)
+            AnimatedAmbientBlobs(accent, palette, blobAlpha)
         } else {
             Canvas(Modifier.fillMaxSize()) {
-                drawAmbientBlobs(null, accent)
+                drawAmbientBlobs(null, accent, palette, blobAlpha)
             }
         }
     }
 }
 
 @Composable
-private fun AnimatedAmbientBlobs(accent: Color) {
+private fun AnimatedAmbientBlobs(accent: Color, blobs: List<AmbientBlob>, alpha: Float) {
     AmbientFrameMonitor()
     val transition = rememberInfiniteTransition(label = "glassAmbient")
-    val blobs = GlassTokens.ambientBlobs
     val p0 by transition.animateFloat(
         0f, TWO_PI,
-        infiniteRepeatable(tween(blobs[0].motionPeriodMs, easing = LinearEasing), RepeatMode.Restart),
+        infiniteRepeatable(tween(blobs.getOrNull(0)?.motionPeriodMs ?: 20_000, easing = LinearEasing), RepeatMode.Restart),
         label = "ambient0"
     )
     val p1 by transition.animateFloat(
         0f, TWO_PI,
-        infiniteRepeatable(tween(blobs[1].motionPeriodMs, easing = LinearEasing), RepeatMode.Restart),
+        infiniteRepeatable(tween(blobs.getOrNull(1)?.motionPeriodMs ?: 20_000, easing = LinearEasing), RepeatMode.Restart),
         label = "ambient1"
     )
     val p2 by transition.animateFloat(
         0f, TWO_PI,
-        infiniteRepeatable(tween(blobs[2].motionPeriodMs, easing = LinearEasing), RepeatMode.Restart),
+        infiniteRepeatable(tween(blobs.getOrNull(2)?.motionPeriodMs ?: 20_000, easing = LinearEasing), RepeatMode.Restart),
         label = "ambient2"
     )
     val p3 by transition.animateFloat(
         0f, TWO_PI,
-        infiniteRepeatable(tween(blobs[3].motionPeriodMs, easing = LinearEasing), RepeatMode.Restart),
+        infiniteRepeatable(tween(blobs.getOrNull(3)?.motionPeriodMs ?: 20_000, easing = LinearEasing), RepeatMode.Restart),
         label = "ambient3"
     )
     val p4 by transition.animateFloat(
         0f, TWO_PI,
-        infiniteRepeatable(tween(blobs[4].motionPeriodMs, easing = LinearEasing), RepeatMode.Restart),
+        infiniteRepeatable(tween(blobs.getOrNull(4)?.motionPeriodMs ?: 20_000, easing = LinearEasing), RepeatMode.Restart),
         label = "ambient4"
     )
     Canvas(Modifier.fillMaxSize()) {
-        drawAmbientBlobs(floatArrayOf(p0, p1, p2, p3, p4), accent)
+        drawAmbientBlobs(floatArrayOf(p0, p1, p2, p3, p4), accent, blobs, alpha)
     }
 }
 
 /**
- * Cheap full-screen backdrop: flat base plus five radial gradients. No blur and no shader.
- * When [phases] is null the blobs are drawn at fixed, non-moving positions.
+ * Cheap full-screen backdrop: flat base plus a handful of radial gradients. No blur and no
+ * shader. When [phases] is null the blobs are drawn at fixed, non-moving positions.
  */
-private fun DrawScope.drawAmbientBlobs(phases: FloatArray?, accent: Color) {
+private fun DrawScope.drawAmbientBlobs(
+    phases: FloatArray?,
+    accent: Color,
+    blobs: List<AmbientBlob>,
+    blobAlpha: Float
+) {
     val w = size.width
     val h = size.height
     if (w <= 0f || h <= 0f) return
@@ -117,7 +123,7 @@ private fun DrawScope.drawAmbientBlobs(phases: FloatArray?, accent: Color) {
         )
     )
     val maxRadius = max(w, h)
-    GlassTokens.ambientBlobs.forEachIndexed { index, blob ->
+    blobs.forEachIndexed { index, blob ->
         val t = phases?.getOrNull(index) ?: 0f
         val center = Offset(
             x = w * (blob.centerX + sin(t + blob.phase) * blob.driftX),
@@ -128,7 +134,7 @@ private fun DrawScope.drawAmbientBlobs(phases: FloatArray?, accent: Color) {
         val hue = 0.5f + 0.5f * sin(t * 0.55f + blob.phase)
         val base = lerp(blob.colorA, blob.colorB, hue)
         val color = if (index == 1) lerp(base, accent, 0.35f) else base
-        val alpha = GlassTokens.ambientAlpha * (0.85f + 0.15f * cos(t * 0.60f + blob.phase))
+        val alpha = blobAlpha * (0.85f + 0.15f * cos(t * 0.60f + blob.phase))
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(

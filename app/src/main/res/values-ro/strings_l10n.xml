@@ -253,4 +253,5 @@
     <string name="l_runtime_missing_title">Wine sau Proton nu este instalat</string>
     <string name="l_runtime_missing_message">Instalează Wine sau Proton în Componente pentru a crea containere și a lansa jocuri.</string>
     <string name="l_runtime_missing_open_components">Deschide componentele</string>
+    <string name="l_greeting_tap_to_continue">Atinge pentru a continua</string>
 </resources>

@@ -8,7 +8,8 @@ import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.ComponentDialog
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.winlator.cmod.R
 import com.winlator.cmod.core.AppUpdater
+import com.winlator.cmod.ui.greeting.GreetingActivity
 import com.winlator.cmod.ui.theme.WinZOverlayTheme
 import com.winlator.cmod.ui.uiStr
 
@@ -65,7 +67,14 @@ object AboutComposeDialog {
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         dialog.setContentView(ComposeView(context).apply {
             setContent {
-                WinZOverlayTheme { AboutContent(version, onDeveloperTap, dialog::dismiss) }
+                WinZOverlayTheme {
+                    AboutContent(
+                        version,
+                        onDeveloperTap,
+                        onReplayGreeting = { GreetingActivity.show(context) },
+                        onClose = dialog::dismiss
+                    )
+                }
             }
         })
         dialog.window?.apply {
@@ -77,8 +86,14 @@ object AboutComposeDialog {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun AboutContent(version: String?, onDeveloperTap: () -> Unit, onClose: () -> Unit) {
+private fun AboutContent(
+    version: String?,
+    onDeveloperTap: () -> Unit,
+    onReplayGreeting: () -> Unit,
+    onClose: () -> Unit
+) {
     Column(Modifier.widthIn(max = 440.dp).fillMaxWidth()) {
         SettingsCard {
             Column(
@@ -94,7 +109,12 @@ private fun AboutContent(version: String?, onDeveloperTap: () -> Unit, onClose: 
                         version?.let {
                             Text(
                                 "${uiStr(R.string.version)} $it",
-                                modifier = Modifier.clickable(onClick = onDeveloperTap).heightIn(min = 40.dp)
+                                modifier = Modifier
+                                    .combinedClickable(
+                                        onClick = onDeveloperTap,
+                                        onLongClick = onReplayGreeting
+                                    )
+                                    .heightIn(min = 40.dp)
                                     .padding(vertical = 9.dp),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

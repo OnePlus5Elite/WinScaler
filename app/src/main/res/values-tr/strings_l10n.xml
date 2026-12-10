@@ -253,4 +253,5 @@
     <string name="l_runtime_missing_title">Wine veya Proton yüklü değil</string>
     <string name="l_runtime_missing_message">Kapsayıcı oluşturmak ve oyun başlatmak için Bileşenler\'de Wine veya Proton yükleyin.</string>
     <string name="l_runtime_missing_open_components">Bileşenleri aç</string>
+    <string name="l_greeting_tap_to_continue">Devam etmek için dokunun</string>
 </resources>

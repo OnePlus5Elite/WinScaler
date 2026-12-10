@@ -1251,4 +1251,5 @@
     <string name="l_runtime_missing_title">Wine or Proton is not installed</string>
     <string name="l_runtime_missing_message">Install Wine or Proton in Components to create containers and launch games.</string>
     <string name="l_runtime_missing_open_components">Open components</string>
+    <string name="l_greeting_tap_to_continue">Tap to continue</string>
 </resources>

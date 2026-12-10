@@ -254,4 +254,5 @@
     <string name="l_runtime_missing_title">Wine या Proton इंस्टॉल नहीं है</string>
     <string name="l_runtime_missing_message">कंटेनर बनाने और गेम चलाने के लिए कंपोनेंट्स में Wine या Proton इंस्टॉल करें।</string>
     <string name="l_runtime_missing_open_components">कंपोनेंट्स खोलें</string>
+    <string name="l_greeting_tap_to_continue">जारी रखने के लिए टैप करें</string>
 </resources>

@@ -45,3 +45,8 @@ Codec settings (session/MediaDecoder) follow Bannerlator's MediaDecoder.
 ## 7-Zip (app/src/main/jniLibs/arm64-v8a/lib7zz.so)
 7-Zip 24.08 console, (c) Igor Pavlov, GNU LGPL with unRAR restriction, built for Android/bionic;
 taken from Bannerlator. See NOTICE_7ZIP.txt.
+
+## Caveat font (app/src/main/res/font/caveat.ttf)
+Caveat variable font, Copyright 2014 The Caveat Project Authors
+(https://github.com/googlefonts/caveat), SIL Open Font License 1.1.
+Full licence text in `OFL-Caveat.txt`.
