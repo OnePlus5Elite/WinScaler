@@ -3,8 +3,9 @@ name: Build WinScaler
 # - push to main: builds "standard" and "ludashi2", publishes a pre-release (WinScaler-dev.N)
 # - pull request: builds "standard" only (check)
 # - manual run (Actions -> Build WinScaler -> Run workflow): builds "standard" and "ludashi2"
-# - pushing a tag v0.0.x: builds "standard" and "ludashi2" and publishes a stable release
+# - pushing a tag v0.0.x: builds "standard" and "ludashi2" and publishes a release
 #   (WinScaler-v0.0.x); the app version itself keeps the next base (0.0.x-dev.N) for updates
+# - pushing a dev tag (v0.0.x-devN): builds the same variants and publishes a pre-release
 on:
   push:
     branches: [main]
@@ -36,7 +37,9 @@ jobs:
             display="$GITHUB_REF_NAME"
             tag="$GITHUB_REF_NAME"
           else
-            latest="$(git tag --list 'v0.*' --sort=-v:refname | grep -Ev -- '-dev\.' | head -1 || true)"
+            # Only three-part release tags (v0.0.1). Older four-part tags (v0.0.0.55) and
+            # all -dev tags are ignored, so test builds always base on 0.0.1 for now.
+            latest="$(git tag --list 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -1 || true)"
             if [ -z "$latest" ]; then
               base="0.0.1"
             else
@@ -207,12 +210,9 @@ jobs:
           PRERELEASE_KEEP: ${{ vars.PRERELEASE_KEEP || '0' }}
         run: |
           set -euo pipefail
-          PREV="$(git tag --list 'v0.*-dev.*' --sort=-v:refname | head -1 || true)"
+          PREV="$(git tag --list 'v0.*-dev*' --sort=-v:refname | head -1 || true)"
           if [ -z "$PREV" ]; then
-            PREV="$(git tag --list 'v*-dev.*' --sort=-v:refname | head -1 || true)"
-          fi
-          if [ -z "$PREV" ]; then
-            PREV="$(git tag --list 'v0.*' --sort=-v:refname | grep -Ev -- '-dev\.' | head -1 || true)"
+            PREV="$(git tag --list 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -1 || true)"
           fi
           bash tools/release-notes.sh dev "$VERSION" "$PREV" notes.md
           gh release delete dev --yes --cleanup-tag >/dev/null 2>&1 || true
@@ -255,13 +255,25 @@ jobs:
         run: |
           set -euo pipefail
           TAG="${GITHUB_REF_NAME}"
-          PREV="$(git tag --list 'v0.*' --sort=-v:refname | grep -Ev -- '-dev\.' | grep -vx "$TAG" | head -1 || true)"
+          case "$TAG" in
+            *-dev*) MODE="dev" ;;
+            *) MODE="stable" ;;
+          esac
+          if [ "$MODE" = "dev" ]; then
+            PREV="$(git tag --list 'v0.*-dev*' --sort=-v:refname | grep -vx "$TAG" | head -1 || true)"
+          else
+            PREV="$(git tag --list 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | grep -vx "$TAG" | head -1 || true)"
+          fi
           if [ -f "release-notes/$TAG.md" ]; then
             cp "release-notes/$TAG.md" /tmp/notes.md
-            printf '\n## Изменения с прошлого стабильного выпуска\n\n' >> /tmp/notes.md
-            RELEASE_NOTES_BODY_ONLY=1 bash tools/release-notes.sh stable "$TAG" "$PREV" >> /tmp/notes.md
+            if [ "$MODE" = "dev" ]; then
+              printf '\n## Изменения с прошлой тестовой сборки\n\n' >> /tmp/notes.md
+            else
+              printf '\n## Изменения с прошлого стабильного выпуска\n\n' >> /tmp/notes.md
+            fi
+            RELEASE_NOTES_BODY_ONLY=1 bash tools/release-notes.sh "$MODE" "$TAG" "$PREV" >> /tmp/notes.md
           else
-            bash tools/release-notes.sh stable "$TAG" "$PREV" /tmp/notes.md
+            bash tools/release-notes.sh "$MODE" "$TAG" "$PREV" /tmp/notes.md
           fi
 
       - name: Versioned release
@@ -270,7 +282,7 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           PRE=""
           case "$TAG" in
-            *-dev.*) PRE="--prerelease" ;;
+            *-dev*) PRE="--prerelease" ;;
           esac
           gh release create "$TAG" dist/*.apk $PRE --target "$GITHUB_SHA" \
             --title "WinScaler-$TAG" --notes-file /tmp/notes.md
