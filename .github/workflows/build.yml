@@ -2,7 +2,7 @@ name: Build WinScaler
 
 # - push to main: builds "standard" and "ludashi2", publishes a pre-release (WinScaler-dev.N)
 # - pull request: builds "standard" only (check)
-# - manual run (Actions -> Build WinScaler -> Run workflow): builds "standard" and "ludashi2"
+# - manual run (Actions -> Build WinScaler -> Run workflow): choose "all", "standard" or "ludashi2"
 # - pushing a tag v0.0.x: builds "standard" and "ludashi2" and publishes a release
 #   (WinScaler-v0.0.x); the app version itself keeps the next base (0.0.x-dev.N) for updates
 # - pushing a dev tag (v0.0.x-devN): builds the same variants and publishes a pre-release
@@ -12,6 +12,16 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      variant:
+        description: 'APK variant'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - standard
+          - ludashi2
 
 permissions:
   contents: write
@@ -115,6 +125,7 @@ jobs:
           fi
 
       - name: Build standard
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.variant != 'ludashi2'
         env:
           YURN_VERSION_CODE: ${{ github.run_number }}
           # A tag is named after the release (v0.0.1); main builds are test builds of
@@ -129,7 +140,7 @@ jobs:
           ./gradlew assembleStandardRelease --stacktrace 2>&1 | tee build.log
 
       - name: Build ludashi2
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || github.event.inputs.variant != 'standard')
         env:
           YURN_VERSION_CODE: ${{ github.run_number }}
           YURN_VERSION_NAME: ${{ steps.app_version.outputs.name }}
@@ -164,13 +175,16 @@ jobs:
           set -euo pipefail
           mkdir -p out
           VER="${DISPLAY_VERSION}"
-          cp app/build/outputs/apk/standard/release/*.apk "out/WinScaler-standard-${VER}.apk"
-          if [ "${{ github.event_name }}" != "pull_request" ]; then
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "${{ github.event.inputs.variant }}" != "ludashi2" ]; then
+            cp app/build/outputs/apk/standard/release/*.apk "out/WinScaler-standard-${VER}.apk"
+          fi
+          if [ "${{ github.event_name }}" != "pull_request" ] && { [ "${{ github.event_name }}" != "workflow_dispatch" ] || [ "${{ github.event.inputs.variant }}" != "standard" ]; }; then
             cp app/build/outputs/apk/ludashi2/release/*.apk "out/WinScaler-ludashi2-${VER}.apk"
           fi
           ls -lh out
 
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.variant != 'ludashi2'
         with:
           name: WinScaler-standard
           path: out/WinScaler-standard-*.apk
@@ -178,7 +192,7 @@ jobs:
           retention-days: 7
 
       - uses: actions/upload-artifact@v4
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || github.event.inputs.variant != 'standard')
         with:
           name: WinScaler-ludashi2
           path: out/WinScaler-ludashi2-*.apk
