@@ -14,7 +14,6 @@ import com.winlator.cmod.contents.AdrenotoolsManager;
 import com.winlator.cmod.core.AppUtils;
 import com.winlator.cmod.core.DownloadProgressDialog;
 import com.winlator.cmod.core.FileUtils;
-import com.winlator.cmod.core.PreloaderDialog;
 import com.winlator.cmod.core.ProtonPackageManager;
 import com.winlator.cmod.core.TarCompressorUtils;
 import com.winlator.cmod.core.WineInfo;
@@ -102,10 +101,6 @@ public abstract class ImageFsInstaller {
             });
 
             if (success) {
-                activity.runOnUiThread(() -> dialog.setMessage(R.string.installing_wine_files));
-                if (!ProtonPackageManager.installBundledPackage(activity)) {
-                    AppUtils.showToast(activity, R.string.unable_to_install_proton);
-                }
                 installDriversFromAssets(dialog, activity);
                 imageFs.createImgVersionFile(LATEST_VERSION);
                 FileUtils.symlink("libSDL2-2.0.so", new File(imageFs.getLibDir(), "libSDL2-2.0.so.0").getAbsolutePath());
@@ -179,23 +174,6 @@ public abstract class ImageFsInstaller {
         
         if (!imageFs.isValid() || imageFs.getVersion() < LATEST_VERSION) {
             installFromAssets(activity, callback);
-            return true;
-        }
-        if (!ProtonPackageManager.isInstalled(activity, ProtonPackageManager.DEFAULT_IDENTIFIER)) {
-            PreloaderDialog dialog = new PreloaderDialog(activity);
-            dialog.show(R.string.installing_wine_files);
-            new Thread(() -> {
-                try {
-                    if (!ProtonPackageManager.installBundledPackage(activity)) {
-                        AppUtils.showToast(activity, R.string.unable_to_install_proton);
-                    }
-                } finally {
-                    activity.runOnUiThread(() -> {
-                        dialog.close();
-                        if (callback != null && !activity.isDestroyed()) callback.call();
-                    });
-                }
-            }, "BundledProton").start();
             return true;
         }
         return false;

@@ -206,7 +206,6 @@ public class OnboardingActivity extends AppCompatActivity {
         // Driver downloads are offered in Components / the container editor, not on first launch.
         if (componentManagerMode) loadRemoteDrivers();
         if (!coreReady) startCoreInstallation();
-        else if (!componentManagerMode && !isDefaultInitialRuntimeInstalled()) installBundledRuntime();
     }
 
     @Override
@@ -231,7 +230,6 @@ public class OnboardingActivity extends AppCompatActivity {
                 composeController.updateCore(coreReady, coreProgress);
                 refreshBundledRuntimeState();
                 syncComposeCatalog();
-                if (success && !componentManagerMode && !isDefaultInitialRuntimeInstalled()) installBundledRuntime();
                 if (!success) {
                     Toast.makeText(OnboardingActivity.this,
                             "WinZ core installation failed. Tap retry to try again.", Toast.LENGTH_LONG).show();
@@ -966,8 +964,8 @@ public class OnboardingActivity extends AppCompatActivity {
             return;
         }
 
-        // A missing runtime must not block the first launch: the container editor installs
-        // Proton on its own, and the app shows a hint when a game is launched without one.
+        // A missing runtime must not block the first launch: the user picks one in the
+        // container editor, and the app shows a hint when a game is launched without one.
         String runtime = resolveSelectedRuntime();
         if (!coreReady || runtime == null) {
             enterMainApp();

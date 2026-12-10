@@ -47,6 +47,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -88,6 +89,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.winlator.cmod.R
@@ -100,7 +102,6 @@ import com.winlator.cmod.core.DefaultVersion
 import com.winlator.cmod.core.FileUtils
 import com.winlator.cmod.core.GPUInformation
 import com.winlator.cmod.core.ImageUtils
-import com.winlator.cmod.core.ProtonPackageManager
 import com.winlator.cmod.core.StringUtils
 import com.winlator.cmod.core.WineInfo
 import com.winlator.cmod.core.WineRegistryEditor
@@ -476,16 +477,6 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
         state.fexPreset = com.winlator.cmod.fexcore.FEXCorePreset.COMPATIBILITY
     }
 
-    LaunchedEffect(editing?.id, runtimeOptions, revision) {
-        if (editing != null || state.runtime.isNotBlank()) return@LaunchedEffect
-        val proton11 = runtimeOptions.firstOrNull { it.id.equals(ProtonPackageManager.DEFAULT_IDENTIFIER, true) }
-            ?: run {
-                state.runtime = runtimeOptions.firstOrNull { it.installed }?.id.orEmpty()
-                return@LaunchedEffect
-            }
-        if (proton11.installed) state.runtime = proton11.id else installWine(proton11)
-    }
-
     fun installDriver(option: DriverOption) {
         val key = "driver:${option.remoteUrl ?: option.id}"
         if (key in installing) return
@@ -763,13 +754,27 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
         bottomBar = {
             if (editing == null) {
                 Surface(color = MaterialTheme.colorScheme.background) {
-                    Button(
-                        onClick = ::createContainer,
-                        enabled = state.runtime.isNotBlank() && !creating,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp).height(50.dp),
-                        shape = RoundedCornerShape(12.dp)
+                    Column(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text(if (creating) uiStr(R.string.l_ed_creating) else uiStr(R.string.l_ed_create_container), fontWeight = FontWeight.SemiBold)
+                        Button(
+                            onClick = ::createContainer,
+                            enabled = state.runtime.isNotBlank() && !creating,
+                            modifier = Modifier.fillMaxWidth().height(50.dp),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(if (creating) uiStr(R.string.l_ed_creating) else uiStr(R.string.l_ed_create_container), fontWeight = FontWeight.SemiBold)
+                        }
+                        if (state.runtime.isBlank()) {
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                uiStr(R.string.l_ed_choose_wine_proton_version),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
+                            )
+                        }
                     }
                 }
             }
