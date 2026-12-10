@@ -1,7 +1,7 @@
 package com.winlator.cmod.ui.library
 
 import com.winlator.cmod.ui.uiStr
-import androidx.compose.foundation.BorderStroke
+import com.winlator.cmod.ui.landscapeRailInset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,14 +9,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -27,7 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.winlator.cmod.MainActivity
 import com.winlator.cmod.R
@@ -54,7 +52,10 @@ internal fun LibraryRootWithoutEmptyDescription(
             Modifier
                 .fillMaxSize()
                 .then(if (glass) Modifier else Modifier.background(MaterialTheme.colorScheme.background))
-                .padding(horizontal = 14.dp)
+                .then(
+                    if (landscape) Modifier.padding(start = 14.dp, end = 14.dp + landscapeRailInset())
+                    else Modifier.padding(horizontal = 14.dp)
+                )
                 .padding(top = if (glass && !landscape) 70.dp else 0.dp)
         ) {
             Row(
@@ -66,59 +67,50 @@ internal fun LibraryRootWithoutEmptyDescription(
                 EmptyFilterChip(uiStr(R.string.l_lib_recent), false)
             }
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                val card: @Composable () -> Unit = {
-                    Column(
-                        Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 28.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        if (glass) {
-                            com.winlator.cmod.ui.glass.GlassIconPlate(
-                                modifier = Modifier.size(72.dp),
-                                shape = RoundedCornerShape(20.dp)
-                            ) {
-                                Icon(Icons.Outlined.Add, null, modifier = Modifier.size(34.dp))
-                            }
-                        } else {
-                            Surface(
-                                modifier = Modifier.size(72.dp),
-                                shape = RoundedCornerShape(20.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(Icons.Outlined.Add, null, modifier = Modifier.size(34.dp))
-                                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    val emptyPlateSize = if (landscape) 62.dp else 76.dp
+                    val emptyPlateShape = RoundedCornerShape(18.dp)
+                    if (glass) {
+                        com.winlator.cmod.ui.glass.GlassIconPlate(
+                            modifier = Modifier.size(emptyPlateSize),
+                            shape = emptyPlateShape
+                        ) {
+                            Icon(
+                                Icons.Outlined.SportsEsports,
+                                null,
+                                modifier = Modifier.size(if (landscape) 30.dp else 38.dp),
+                                tint = androidx.compose.ui.graphics.Color.White
+                            )
+                        }
+                    } else {
+                        Surface(
+                            modifier = Modifier.size(emptyPlateSize),
+                            shape = emptyPlateShape,
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    Icons.Outlined.SportsEsports,
+                                    null,
+                                    modifier = Modifier.size(if (landscape) 30.dp else 38.dp)
+                                )
                             }
                         }
-                        Spacer(Modifier.height(16.dp))
-                        Text(
-                            uiStr(R.string.l_lib_add_games),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold
-                        )
                     }
-                }
-                val cardMod = Modifier.fillMaxWidth(0.90f).widthIn(max = 320.dp)
-                if (glass) {
-                    com.winlator.cmod.ui.glass.GlassSurface(
-                        modifier = cardMod,
-                        shape = RoundedCornerShape(20.dp),
-                        strong = false,
-                        flat = true,
-                        tint = com.winlator.cmod.ui.glass.GlassTokens.flatCardTint,
-                        fillAlphaOverride = com.winlator.cmod.ui.glass.GlassTokens.flatCardFillAlpha,
-                        onClick = { activity?.navigateToMainDestination(R.id.main_menu_file_manager) }
-                    ) { card() }
-                } else {
-                    Surface(
-                        onClick = { activity?.navigateToMainDestination(R.id.main_menu_file_manager) },
-                        modifier = cardMod,
-                        shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                    ) { card() }
+                    Spacer(Modifier.height(14.dp))
+                    Text(uiStr(R.string.l_lib_add_games), style = MaterialTheme.typography.titleLarge)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        uiStr(R.string.l_lib_add_games_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
                 }
             }
         }
+        AddGamesFab(activity, Modifier.align(Alignment.BottomEnd).padding(end = landscapeRailInset()))
         if (glass && !landscape) com.winlator.cmod.ui.glass.GlassHeaderScrim()
     }
 }

@@ -320,7 +320,7 @@ private fun LibraryItemsArea(
 }
 
 @Composable
-private fun AddGamesFab(activity: MainActivity?, modifier: Modifier) {
+internal fun AddGamesFab(activity: MainActivity?, modifier: Modifier) {
     val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
     val simple = com.winlator.cmod.ui.glass.GlassPrefs.simple()
     if (glass) {
