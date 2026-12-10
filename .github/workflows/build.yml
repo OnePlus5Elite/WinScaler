@@ -29,6 +29,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      PERF_PUBLISH_URL: https://game-test.oneplus15-8gen5.workers.dev
     outputs:
       app_version: ${{ steps.app_version.outputs.name }}
       display_version: ${{ steps.app_version.outputs.display }}
