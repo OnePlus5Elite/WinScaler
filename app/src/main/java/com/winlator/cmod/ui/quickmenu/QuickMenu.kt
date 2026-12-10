@@ -895,51 +895,63 @@ private fun PerfTestSection(bridge: QuickMenuBridge, opened: Int) {
         Card {
             Label(uiStr(R.string.l_pt_publish_title))
             Text(uiStr(R.string.l_pt_publish_help), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
-            // The saved token is never put back into the UI: only its presence is shown.
-            if (hasToken && !editingToken) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        uiStr(R.string.l_pt_token_saved),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = scheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f)
-                    )
-                    TextButton(onClick = { editingToken = true; saved = false }) {
-                        Text(uiStr(R.string.l_pt_token_change))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    if (hasToken) uiStr(R.string.l_pt_token_saved) else uiStr(R.string.l_pt_no_token),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(onClick = { editingToken = true; saved = false }) {
+                    Text(uiStr(R.string.l_pt_configure))
+                }
+            }
+            if (saved) {
+                Text(uiStr(R.string.l_pt_saved_config), style = MaterialTheme.typography.bodySmall, color = scheme.primary)
+            }
+        }
+
+        if (editingToken) {
+            GlassDialog(
+                onDismissRequest = { editingToken = false; tokenInput = "" },
+                title = { Text(uiStr(R.string.l_pt_publish_title)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(uiStr(R.string.l_pt_publish_help), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                        OutlinedTextField(
+                            value = tokenInput,
+                            onValueChange = { tokenInput = it; saved = false },
+                            label = { Text(uiStr(R.string.l_pt_token)) },
+                            singleLine = true,
+                            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = repo,
+                            onValueChange = { repo = it; saved = false },
+                            label = { Text(uiStr(R.string.l_pt_repo)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val newToken = tokenInput.takeIf { it.isNotBlank() }
+                        com.winlator.cmod.bench.PerfTestRunner.savePublishConfig(context, newToken, repo)
+                        tokenInput = ""
+                        hasToken = com.winlator.cmod.bench.PerfTestRunner.token(context).isNotBlank()
+                        repo = com.winlator.cmod.bench.PerfTestRunner.repo(context)
+                        editingToken = false
+                        saved = true
+                    }) { Text(uiStr(R.string.l_pt_save)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { editingToken = false; tokenInput = "" }) {
+                        Text(uiStr(R.string.l_qm_cancel))
                     }
                 }
-            } else {
-                OutlinedTextField(
-                    value = tokenInput,
-                    onValueChange = { tokenInput = it; saved = false },
-                    label = { Text(uiStr(R.string.l_pt_token)) },
-                    singleLine = true,
-                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-            OutlinedTextField(
-                value = repo,
-                onValueChange = { repo = it; saved = false },
-                label = { Text(uiStr(R.string.l_pt_repo)) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
             )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = {
-                    val newToken = tokenInput.takeIf { it.isNotBlank() }
-                    com.winlator.cmod.bench.PerfTestRunner.savePublishConfig(context, newToken, repo)
-                    tokenInput = ""
-                    hasToken = com.winlator.cmod.bench.PerfTestRunner.token(context).isNotBlank()
-                    editingToken = false
-                    repo = com.winlator.cmod.bench.PerfTestRunner.repo(context)
-                    saved = true
-                }) { Text(uiStr(R.string.l_pt_save)) }
-                if (saved) {
-                    Spacer(Modifier.width(8.dp))
-                    Text(uiStr(R.string.l_pt_saved_config), style = MaterialTheme.typography.bodySmall, color = scheme.primary)
-                }
-            }
         }
 
         Card {

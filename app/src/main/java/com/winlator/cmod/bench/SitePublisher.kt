@@ -211,7 +211,7 @@ main{max-width:1180px;margin:0 auto;padding:18px 22px 60px;display:grid;gap:18px
 <header>
 <a href="index.html">← WinScaler</a>
 <h1>Performance tests</h1>
-<p>Three minutes of a running game: average FPS, 1% low, GPU / CPU load, RAM and clocks.</p>
+<p>Nine minutes of a running game: average FPS, 1% low, GPU / CPU load, RAM and clocks.</p>
 </header>
 <main id="list"><p class="empty">Loading…</p></main>
 <script>

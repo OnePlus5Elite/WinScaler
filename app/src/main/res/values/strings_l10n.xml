@@ -1254,7 +1254,7 @@
     <string name="l_runtime_missing_open_components">Open components</string>
     <string name="l_greeting_tap_to_continue">Tap to continue</string>
     <string name="l_pt_title">Performance test</string>
-    <string name="l_pt_intro">The game runs for 3 minutes: three screenshots (at 1, 2 and 3 minutes) and the average FPS, GPU/CPU load, RAM and clocks. The report is saved on the device and can be published to the WinScaler website.</string>
+    <string name="l_pt_intro">The game runs for 9 minutes: three screenshots (at 3, 6 and 9 minutes) and the average FPS, GPU/CPU load, RAM and clocks. The report is saved on the device and can be published to the WinScaler website.</string>
     <string name="l_pt_start">Run test</string>
     <string name="l_pt_stop">Stop test</string>
     <string name="l_pt_running">Test running: %1$d s of %2$d · screenshots %3$d/3</string>
@@ -1265,10 +1265,11 @@
     <string name="l_pt_result_title">Last result</string>
     <string name="l_pt_open">Open the report</string>
     <string name="l_pt_publish_title">Publishing to the website</string>
-    <string name="l_pt_publish_help">To publish the report on the WinScaler website, paste a GitHub token with write access to the site repository (fine-grained: Contents → Read and write). The token is stored only on this device.</string>
+    <string name="l_pt_publish_help">To publish the report on the WinScaler website, set a GitHub token with write access to the site repository (fine-grained: Contents → Read and write). It is stored only on this device and is never included in the app.</string>
     <string name="l_pt_token">GitHub token</string>
     <string name="l_pt_token_saved">A token is saved on this device</string>
     <string name="l_pt_token_change">Change</string>
+    <string name="l_pt_configure">Configure</string>
     <string name="l_pt_repo">Repository (owner/name)</string>
     <string name="l_pt_save">Save</string>
     <string name="l_pt_saved_config">Saved</string>

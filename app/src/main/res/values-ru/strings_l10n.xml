@@ -1254,7 +1254,7 @@
     <string name="l_runtime_missing_open_components">Открыть компоненты</string>
     <string name="l_greeting_tap_to_continue">Нажмите, чтобы продолжить</string>
     <string name="l_pt_title">Тест производительности</string>
-    <string name="l_pt_intro">Игра работает 3 минуты: три скриншота (на 1-й, 2-й и 3-й минуте) и средние FPS, загрузка GPU/CPU, ОЗУ и частоты. Отчёт сохраняется на устройстве и может быть опубликован на сайте WinScaler.</string>
+    <string name="l_pt_intro">Игра работает 9 минут: три скриншота (на 3-й, 6-й и 9-й минуте) и средние FPS, загрузка GPU/CPU, ОЗУ и частоты. Отчёт сохраняется на устройстве и может быть опубликован на сайте WinScaler.</string>
     <string name="l_pt_start">Запустить тест</string>
     <string name="l_pt_stop">Остановить тест</string>
     <string name="l_pt_running">Идёт тест: %1$d с из %2$d · скриншоты %3$d/3</string>
@@ -1265,10 +1265,11 @@
     <string name="l_pt_result_title">Последний результат</string>
     <string name="l_pt_open">Открыть отчёт</string>
     <string name="l_pt_publish_title">Публикация на сайте</string>
-    <string name="l_pt_publish_help">Чтобы опубликовать отчёт на сайте WinScaler, вставьте токен GitHub с правом записи в репозиторий сайта (fine-grained: Contents → Read and write). Токен хранится только на этом устройстве.</string>
+    <string name="l_pt_publish_help">Чтобы публиковать отчёты на сайте WinScaler, укажите токен GitHub с правом записи в репозиторий сайта (fine-grained: Contents → Read and write). Он хранится только на этом устройстве и не входит в приложение.</string>
     <string name="l_pt_token">Токен GitHub</string>
     <string name="l_pt_token_saved">Токен сохранён на этом устройстве</string>
     <string name="l_pt_token_change">Изменить</string>
+    <string name="l_pt_configure">Настроить</string>
     <string name="l_pt_repo">Репозиторий (владелец/имя)</string>
     <string name="l_pt_save">Сохранить</string>
     <string name="l_pt_saved_config">Сохранено</string>

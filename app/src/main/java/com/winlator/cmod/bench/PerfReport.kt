@@ -8,7 +8,7 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
- * One performance test: three minutes of a running game, with its frames and the device's load.
+ * One performance test: nine minutes of a running game, with its frames and the device's load.
  *
  * The JSON carries both the fields this app reads back and the field names the WinScaler website
  * uses for its catalog (`juego`, `fps`, `hardware`, …), so the same file can be shown there without

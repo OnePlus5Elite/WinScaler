@@ -37,9 +37,9 @@ import kotlin.math.roundToInt
 
 /**
  * In-game performance test: the game runs for [DURATION_SEC] seconds, the runner samples the same
- * metrics the HUD shows (once a second), takes three screenshots (1, 2 and 3 minutes) and, at the
- * end, saves a report on the device and publishes it to the WinScaler website when a GitHub token
- * is configured.
+ * metrics the HUD shows (once a second), takes three screenshots (at 3, 6 and 9 minutes) and, at
+ * the end, saves a report on the device and publishes it to the WinScaler website when a GitHub
+ * token is configured.
  *
  * The frame counter is [com.winlator.cmod.widget.WinlatorHUD], borrowed through
  * [com.winlator.cmod.session.HudController.acquireTestCounter]: it counts the game's frames with
@@ -49,8 +49,8 @@ import kotlin.math.roundToInt
  * posted to it.
  */
 object PerfTestRunner {
-    const val DURATION_SEC = 180
-    private val SHOT_AT = intArrayOf(60, 120, 180)
+    const val DURATION_SEC = 540
+    private val SHOT_AT = intArrayOf(180, 360, 540)
 
     private const val PREFS = "perf_test"
     private const val KEY_TOKEN = "publish_token"
@@ -158,7 +158,6 @@ object PerfTestRunner {
             val t0 = SystemClock.elapsedRealtime()
             while (true) {
                 val elapsed = ((SystemClock.elapsedRealtime() - t0) / 1000L).toInt()
-                if (elapsed >= DURATION_SEC) break
                 if (activity.isDestroyed || activity.isFinishing) throw IllegalStateException("the game was closed")
 
                 val snap = runCatching { metrics.snapshot() }.getOrNull()
@@ -168,7 +167,7 @@ object PerfTestRunner {
                 }
                 fpsSeries += counter.gameFps().roundToInt().coerceAtLeast(0)
 
-                if (nextShot < 2 && elapsed >= SHOT_AT[nextShot]) {
+                if (nextShot < SHOT_AT.size && elapsed >= SHOT_AT[nextShot]) {
                     val bmp = capture(surface)
                     if (bmp != null) {
                         val file = File(dir, "shot${nextShot + 1}.jpg")
@@ -180,18 +179,19 @@ object PerfTestRunner {
 
                 _state.value = _state.value.copy(
                     phase = Phase.RUNNING,
-                    elapsedSec = elapsed,
+                    elapsedSec = elapsed.coerceAtMost(DURATION_SEC),
                     shots = shots.size,
                     totalSec = DURATION_SEC,
                 )
+                if (elapsed >= DURATION_SEC) break
                 delay(1000L)
             }
 
-            // Third screenshot at the three-minute mark, then stop the FPS measurement.
-            if (nextShot < 3) {
+            // Retry the next pending screenshot once if it could not be taken at its scheduled second.
+            if (nextShot < SHOT_AT.size) {
                 val bmp = capture(surface)
                 if (bmp != null) {
-                    val file = File(dir, "shot3.jpg")
+                    val file = File(dir, "shot${nextShot + 1}.jpg")
                     saveShot(bmp, file)
                     shots += file
                     nextShot++
