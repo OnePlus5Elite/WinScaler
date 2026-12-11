@@ -88,6 +88,9 @@ import androidx.compose.ui.unit.dp
 import com.winlator.cmod.MainActivity
 import com.winlator.cmod.R
 import com.winlator.cmod.ui.LandscapeMainNavigation
+import com.winlator.cmod.ui.profile.ProfileEditorScreen
+import com.winlator.cmod.ui.profile.ProfileSettingsCard
+import com.winlator.cmod.ui.profile.ProfileStore
 import com.winlator.cmod.ui.theme.WinZTheme
 import com.winlator.cmod.ui.theme.WinlatorThemePreferenceCard
 import kotlin.math.roundToInt
@@ -200,6 +203,21 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
     }
 
     val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
+    var profile by remember { mutableStateOf(ProfileStore.load(context)) }
+    var editingProfile by remember { mutableStateOf(false) }
+    if (editingProfile) {
+        ProfileEditorScreen(
+            initial = profile,
+            onCancel = { editingProfile = false },
+            onSave = { saved ->
+                ProfileStore.save(context, saved)
+                profile = saved
+                editingProfile = false
+                Toast.makeText(context, uiStr(R.string.l_profile_saved), Toast.LENGTH_SHORT).show()
+            }
+        )
+        return
+    }
     Box(Modifier.fillMaxSize().then(if (glass) Modifier else Modifier.background(MaterialTheme.colorScheme.background))) {
     Column(Modifier.fillMaxSize()) {
         if (landscape) LandscapeMainNavigation(activity, R.id.main_menu_settings, uiStr(R.string.l_set_settings))
@@ -217,6 +235,11 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
             ),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            item("profile-title") {
+                SectionTitle(uiStr(R.string.l_profile_section), topPadding = if (landscape) 4.dp else 10.dp)
+            }
+            item("profile") { ProfileSettingsCard(profile) { editingProfile = true } }
+
             item("appearance-title") {
                 SectionTitle(uiStr(R.string.l_set_appearance), topPadding = if (landscape) 4.dp else 10.dp)
             }

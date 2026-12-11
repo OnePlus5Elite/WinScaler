@@ -20,6 +20,7 @@ import com.winlator.cmod.ui.applyAppFullscreen
 import com.winlator.cmod.ui.AppWindowMode
 import com.winlator.cmod.ui.greeting.GreetingPrefs
 import com.winlator.cmod.ui.greeting.GreetingScreen
+import com.winlator.cmod.ui.profile.ProfileStore
 import com.winlator.cmod.ui.theme.WinZTheme
 
 @Immutable
@@ -145,7 +146,7 @@ object OnboardingComposeHost {
     }
 }
 
-private enum class OnboardingPage { Greeting, Preparing, Components, Access }
+private enum class OnboardingPage { Greeting, Preparing, Profile, Components, Access }
 
 @Composable
 private fun OnboardingFlow(
@@ -170,15 +171,17 @@ private fun OnboardingFlow(
             when {
                 managerMode -> OnboardingPage.Components
                 needsGreeting -> OnboardingPage.Greeting
-                ready.value -> OnboardingPage.Access
-                else -> OnboardingPage.Preparing
+                !ready.value -> OnboardingPage.Preparing
+                !ProfileStore.hasProfile(context) -> OnboardingPage.Profile
+                else -> OnboardingPage.Access
             }
         )
     }
 
     LaunchedEffect(ready.value, page) {
         if (!managerMode && page == OnboardingPage.Preparing && ready.value) {
-            page = OnboardingPage.Access
+            page = if (ProfileStore.hasProfile(context)) OnboardingPage.Access
+            else OnboardingPage.Profile
         }
     }
 
@@ -194,7 +197,11 @@ private fun OnboardingFlow(
             OnboardingPage.Greeting -> GreetingScreen(
                 onContinue = {
                     GreetingPrefs.markShown(context)
-                    page = if (ready.value) OnboardingPage.Access else OnboardingPage.Preparing
+                    page = when {
+                        !ready.value -> OnboardingPage.Preparing
+                        ProfileStore.hasProfile(context) -> OnboardingPage.Access
+                        else -> OnboardingPage.Profile
+                    }
                 }
             )
 
@@ -202,7 +209,15 @@ private fun OnboardingFlow(
                 progress = progress.value,
                 ready = ready.value,
                 onRetry = { cb.onRetryCore() },
-                onContinue = { page = OnboardingPage.Access }
+                onContinue = {
+                    page = if (ProfileStore.hasProfile(context)) OnboardingPage.Access
+                    else OnboardingPage.Profile
+                }
+            )
+
+            OnboardingPage.Profile -> OnboardingProfileScreen(
+                onDone = { page = OnboardingPage.Access },
+                onSkip = { page = OnboardingPage.Access }
             )
 
             OnboardingPage.Components -> OnboardingComponentsScreen(
