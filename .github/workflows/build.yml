@@ -1,6 +1,6 @@
 name: Build WinScaler
 
-# - push to main: builds "standard" and "ludashi2", publishes a pre-release (WinScaler-dev.N)
+# - push to main: builds "standard" and "ludashi2" and keeps the APKs as CI artifacts only
 # - pull request: builds "standard" only (check)
 # - manual run (Actions -> Build WinScaler -> Run workflow): choose "all", "standard" or "ludashi2"
 # - pushing a tag v0.0.x: builds "standard" and "ludashi2" and publishes a release
@@ -203,7 +203,8 @@ jobs:
 
   prerelease:
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Automatic pre-releases are disabled: push builds stay as CI artifacts.
+    if: false
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
