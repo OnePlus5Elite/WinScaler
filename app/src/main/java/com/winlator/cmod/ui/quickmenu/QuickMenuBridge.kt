@@ -166,7 +166,7 @@ interface QuickMenuBridge {
     fun showLogs()
 
     // Performance test
-    /** Starts the three-minute in-game test ([com.winlator.cmod.bench.PerfTestRunner]). */
+    /** Starts the nine-minute in-game test ([com.winlator.cmod.bench.PerfTestRunner]). */
     fun startPerformanceTest() {}
 
     // Session

@@ -38,8 +38,8 @@ import kotlin.math.roundToInt
 /**
  * In-game performance test: the game runs for [DURATION_SEC] seconds, the runner samples the same
  * metrics the HUD shows (once a second), takes three screenshots (at 3, 6 and 9 minutes) and, at
- * the end, saves a report on the device and publishes it to the WinScaler website when a GitHub
- * token is configured.
+ * the end, saves a report on the device and publishes it to the WinScaler website when a publish
+ * endpoint is configured.
  *
  * The frame counter is [com.winlator.cmod.widget.WinlatorHUD], borrowed through
  * [com.winlator.cmod.session.HudController.acquireTestCounter]: it counts the game's frames with
@@ -54,6 +54,7 @@ object PerfTestRunner {
 
     private const val PREFS = "perf_test"
     private const val KEY_ENDPOINT = "publish_url"
+    private const val DEFAULT_PUBLISH_URL = "https://game-test.oneplus15-8gen5.workers.dev"
 
     enum class Phase { IDLE, RUNNING, FINISHING, PUBLISHING, DONE, ERROR, CANCELLED }
 
@@ -85,7 +86,9 @@ object PerfTestRunner {
         PreferenceManager.getDefaultSharedPreferences(context)
 
     fun publishUrl(context: Context): String =
-        prefs(context).getString(KEY_ENDPOINT, "").orEmpty().ifBlank { BuildConfig.PERF_PUBLISH_URL }
+        prefs(context).getString(KEY_ENDPOINT, "").orEmpty().trim().ifBlank {
+            BuildConfig.PERF_PUBLISH_URL.trim().ifBlank { DEFAULT_PUBLISH_URL }
+        }
 
     fun savePublishUrl(context: Context, url: String) {
         prefs(context).edit().putString(KEY_ENDPOINT, url.trim()).apply()
