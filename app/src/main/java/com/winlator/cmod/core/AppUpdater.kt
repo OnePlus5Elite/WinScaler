@@ -13,21 +13,17 @@ import kotlinx.coroutines.async
 import java.io.File
 
 /**
- * App updates from the GitHub releases of WinScaler. Stable: the latest published release
- * (v0.0.1, v0.0.2…); test builds: the newest pre-release of the same repository (dev.58,
- * dev.59…), with the old rolling "dev" tag still accepted. The
- * APK of the same variant as the installed one is downloaded (standard, antutu…: each is its own
- * app), with pause / resume / cancel through [DownloadTracker], and handed to Android's package installer.
+ * App updates from the GitHub releases of WinScaler. Only the latest published stable release
+ * (v0.0.1, v0.0.2…) is checked. The APK of the same variant as the installed app is downloaded
+ * (standard, antutu…: each is its own app), with pause / resume / cancel through [DownloadTracker],
+ * and handed to Android's package installer.
  */
 object AppUpdater {
     const val REPO = "OnePlus5Elite/WinScaler"
-    /** Test builds come from the same repository (CI); the release itself is what is read. */
-    const val DEV_REPO = REPO
     const val DOWNLOAD_KEY = "app-update"
     private const val PREF_DEV = "yurn_update_dev_builds"
 
     data class Update(
-        /** What to show: "v0.0.1" or "dev.60". */
         val version: String,
         val url: String,
         val size: Long,
@@ -50,16 +46,11 @@ object AppUpdater {
     /** Human-readable variant name: the standard build is the app itself, the rest keep their id. */
     val flavorLabel = if (flavor == "standard") "WinScaler" else flavor
 
-    /** Test builds when chosen in Settings → Update; until a choice is made, whatever is installed
-     *  (someone on a test build hears about the next test build, not about the older release). */
-    fun devChannel(context: Context): Boolean {
+    /** Clears a previously saved test-build channel so update checks always use stable releases. */
+    fun resetDevChannel(context: Context) {
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
-        return if (prefs.contains(PREF_DEV)) prefs.getBoolean(PREF_DEV, false)
-               else installedVersion(context).contains("dev", ignoreCase = true)
+        if (prefs.contains(PREF_DEV)) prefs.edit().remove(PREF_DEV).apply()
     }
-
-    fun setDevChannel(context: Context, on: Boolean) =
-        PreferenceManager.getDefaultSharedPreferences(context).edit().putBoolean(PREF_DEV, on).apply()
 
     fun installedVersion(context: Context): String = runCatching {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName
@@ -81,7 +72,8 @@ object AppUpdater {
 
     /** Blocking (network): call off the main thread. */
     fun check(context: Context): Check = runCatching {
-        if (devChannel(context)) checkDev(context) else checkStable(context)
+        resetDevChannel(context)
+        checkStable(context)
     }.getOrElse { Check.Failed(it.message ?: it.javaClass.simpleName) }
 
     private fun get(url: String): Pair<Int, String> {
@@ -105,35 +97,6 @@ object AppUpdater {
         return Check.Available(update(asset, tag, release.optString("body")))
     }
 
-    private fun checkDev(context: Context): Check {
-        // Test builds live in the same repository now. CI can publish each dev build as a
-        // pre-release; the old rolling "dev" tag is still accepted when it exists.
-        val release = devRelease() ?: return Check.NoRelease
-        val tag = release.optString("tag_name")
-        val asset = pickApk(release) ?: return Check.NoRelease
-        // A test build is numbered after the release it follows (0.0.1-dev.60): same comparison
-        // as stable, so the installed 0.0.1-dev.59 hears about dev.60.
-        if (!Version.parse(tag).newerThan(Version.parse(installedVersion(context)))) return Check.UpToDate
-        val label = Version.parse(tag).dev?.let { "dev.$it" } ?: tag.ifBlank { "dev" }
-        return Check.Available(update(asset, label, release.optString("body")))
-    }
-
-    /** The newest pre-release of [DEV_REPO] with this variant's APK; the old rolling "dev" tag is last. */
-    private fun devRelease(): JSONObject? {
-        val (code, body) = get("https://api.github.com/repos/$DEV_REPO/releases?per_page=20")
-        val releases = if (code in 200..299) {
-            runCatching { org.json.JSONArray(body) }.getOrNull()
-                ?.let { arr -> (0 until arr.length()).mapNotNull { runCatching { arr.getJSONObject(it) }.getOrNull() } }
-                .orEmpty()
-        } else emptyList()
-        releases.firstOrNull { it.optBoolean("prerelease") && pickApk(it) != null }?.let { return it }
-        return releases.firstOrNull { it.optString("tag_name") == "dev" && pickApk(it) != null }
-            ?: run {
-                val (devCode, devBody) = get("https://api.github.com/repos/$DEV_REPO/releases/tags/dev")
-                if (devCode !in 200..299) return null
-                runCatching { JSONObject(devBody) }.getOrNull()?.takeIf { pickApk(it) != null }
-            }
-    }
 
     private fun assets(release: JSONObject): List<JSONObject> {
         val arr = release.optJSONArray("assets") ?: return emptyList()

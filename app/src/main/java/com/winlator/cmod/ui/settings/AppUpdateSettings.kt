@@ -4,7 +4,6 @@ import com.winlator.cmod.ui.components.MotionSheet
 import com.winlator.cmod.ui.components.SequentialScrollColumn
 import com.winlator.cmod.ui.components.sequentialScrollChild
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,7 +46,7 @@ import com.winlator.cmod.core.AppUpdater
 import com.winlator.cmod.ui.components.DownloadProgress
 import com.winlator.cmod.ui.components.KeepDialogFullscreen
 import com.winlator.cmod.ui.uiStr
-import com.winlator.cmod.ui.components.SelectionFilterChip
+import com.winlator.cmod.ui.bottomNavigationContentInset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -55,8 +54,8 @@ import java.io.File
 import java.util.Locale
 
 /**
- * Settings > Update: checks the GitHub releases (stable by default, test builds on request) and
- * installs the same variant as the installed app (standard, AnTuTu…), so it updates in place.
+ * Settings > Update: checks the latest published stable GitHub release and installs the same
+ * variant as the installed app (standard, AnTuTu…), so it updates in place.
  */
 @Composable
 fun AppUpdatePreferenceCard() {
@@ -95,7 +94,6 @@ private sealed class UiState {
 internal fun AppUpdateSheet(start: AppUpdater.Update? = null, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var dev by remember { mutableStateOf(AppUpdater.devChannel(context)) }
     var state by remember { mutableStateOf<UiState>(UiState.Idle) }
 
     fun check() {
@@ -107,7 +105,7 @@ internal fun AppUpdateSheet(start: AppUpdater.Update? = null, onDismiss: () -> U
         if (apk != null && AppUpdater.canInstall(context)) AppUpdater.install(context, apk)
     }
     var started by remember { mutableStateOf(false) }
-    LaunchedEffect(dev) {
+    LaunchedEffect(Unit) {
         // Reopened while the update is downloading: show that download, don't start another.
         val running = AppUpdater.runningDownload()
         if (running != null) { state = UiState.Downloading; finished(running.await()) }
@@ -122,23 +120,14 @@ internal fun AppUpdateSheet(start: AppUpdater.Update? = null, onDismiss: () -> U
     MotionSheet(onDismissRequest = onDismiss) { _ ->
         KeepDialogFullscreen()
         SequentialScrollColumn(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 18.dp, end = 18.dp, bottom = 22.dp),
+            Modifier.fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(start = 18.dp, end = 18.dp, bottom = 22.dp + bottomNavigationContentInset()),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(uiStr(R.string.l_upd_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             Text(uiStr(R.string.l_upd_installed, AppUpdater.installedDisplayVersion(context), AppUpdater.flavorLabel),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SelectionFilterChip(accentFill = false, selected = !dev, onClick = { if (dev) { dev = false; AppUpdater.setDevChannel(context, false) } },
-                    label = { Text(uiStr(R.string.l_upd_stable)) })
-                SelectionFilterChip(accentFill = false, selected = dev, onClick = { if (!dev) { dev = true; AppUpdater.setDevChannel(context, true) } },
-                    label = { Text(uiStr(R.string.l_upd_dev)) })
-            }
-            Text(uiStr(if (dev) R.string.l_upd_dev_hint else R.string.l_upd_stable_hint),
-                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (dev) Text(uiStr(R.string.l_upd_dev_variants), style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
 
             when (val s = state) {
                 UiState.Idle, UiState.Checking -> Row(verticalAlignment = Alignment.CenterVertically) {

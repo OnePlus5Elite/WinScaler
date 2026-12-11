@@ -56,11 +56,10 @@ import com.winlator.cmod.ui.theme.WinZTheme
 import com.winlator.cmod.ui.uiStr
 
 /**
- * "A new version is out". The update channel (stable or test builds, Settings → Update; until
- * chosen, the kind installed) is asked right away when the app starts, then every 30 minutes while
- * the app is in front, until something newer turns up. The card offers Update (downloads and
- * installs right there) or Later. After Later the app asks no more until it is started again: no
- * card every half hour.
+ * "A new version is out". The latest published stable release (Settings → Update) is asked right
+ * away when the app starts, then every 30 minutes while the app is in front, until something newer
+ * turns up. The card offers Update (downloads and installs right there) or Later. After Later the
+ * app asks no more until it is started again: no card every half hour.
  */
 object UpdateNotice {
     private const val EVERY_MS = 30L * 60 * 1000
