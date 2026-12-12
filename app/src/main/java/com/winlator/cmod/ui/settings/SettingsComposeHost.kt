@@ -2,6 +2,7 @@ package com.winlator.cmod.ui.settings
 
 import com.winlator.cmod.core.AppUpdater
 import com.winlator.cmod.ui.bottomNavigationContentInset
+import com.winlator.cmod.ui.components.SiteBrowserDialog
 import com.winlator.cmod.ui.landscapeRailInset
 import com.winlator.cmod.ui.uiStr
 import androidx.preference.PreferenceManager
@@ -44,6 +45,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Speed
@@ -94,6 +96,8 @@ import com.winlator.cmod.ui.profile.ProfileStore
 import com.winlator.cmod.ui.theme.WinZTheme
 import com.winlator.cmod.ui.theme.WinlatorThemePreferenceCard
 import kotlin.math.roundToInt
+
+private const val WINSCALER_WEBSITE_URL = "https://oneplus5elite.github.io/WinScaler-web/"
 
 @Immutable
 data class SettingChoice(val id: String, val name: String)
@@ -186,6 +190,7 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
     var devOptions by remember { mutableStateOf(DeveloperOptions.enabled(context)) }
     var versionTaps by remember { mutableStateOf(0) }
     var showDriverSaver by remember { mutableStateOf(false) }
+    var siteOpen by remember { mutableStateOf(false) }
     val appVersion = remember { AppUpdater.installedDisplayVersion(context) }
     if (showDriverSaver) DriverSaverDialog { showDriverSaver = false }
 
@@ -218,6 +223,13 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
         )
         return
     }
+    if (siteOpen) {
+        SiteBrowserDialog(
+            url = WINSCALER_WEBSITE_URL,
+            title = uiStr(R.string.l_set_website),
+            onClose = { siteOpen = false }
+        )
+    }
     Box(Modifier.fillMaxSize().then(if (glass) Modifier else Modifier.background(MaterialTheme.colorScheme.background))) {
     Column(Modifier.fillMaxSize()) {
         if (landscape) LandscapeMainNavigation(activity, R.id.main_menu_settings, uiStr(R.string.l_set_settings))
@@ -239,6 +251,13 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
                 SectionTitle(uiStr(R.string.l_profile_section), topPadding = if (landscape) 4.dp else 10.dp)
             }
             item("profile") { ProfileSettingsCard(profile) { editingProfile = true } }
+            item("website") {
+                NavigationRow(
+                    Icons.Outlined.Public,
+                    uiStr(R.string.l_set_website),
+                    uiStr(R.string.l_set_website_summary)
+                ) { siteOpen = true }
+            }
 
             item("appearance-title") {
                 SectionTitle(uiStr(R.string.l_set_appearance), topPadding = if (landscape) 4.dp else 10.dp)

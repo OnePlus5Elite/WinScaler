@@ -1,4 +1,4 @@
-package com.winlator.cmod.ui.quickmenu
+package com.winlator.cmod.ui.components
 
 import android.annotation.SuppressLint
 import android.view.ViewGroup
@@ -30,7 +30,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.winlator.cmod.R
-import com.winlator.cmod.ui.components.KeepDialogFullscreen
 import com.winlator.cmod.ui.uiStr
 
 @SuppressLint("SetJavaScriptEnabled")
