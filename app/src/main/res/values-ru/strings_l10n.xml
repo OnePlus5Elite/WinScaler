@@ -1261,6 +1261,8 @@
     <string name="l_pt_error">Тест не удался: %1$s</string>
     <string name="l_pt_result_title">Последний результат</string>
     <string name="l_pt_open">Открыть отчёт</string>
+    <string name="l_pt_open_site">Открыть сайт WinScaler</string>
+    <string name="l_pt_site_title">Сайт WinScaler</string>
     <string name="l_pt_publish_title">Публикация на сайте</string>
     <string name="l_pt_publish_help">Отчёт публикуется на сайте WinScaler автоматически в конце теста. Интернет нужен только для публикации.</string>
     <string name="l_pt_endpoint">Адрес сервиса публикации</string>

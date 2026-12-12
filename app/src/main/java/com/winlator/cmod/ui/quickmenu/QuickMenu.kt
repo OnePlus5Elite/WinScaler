@@ -71,6 +71,7 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PictureInPicture
 import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.QueryStats
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.SportsEsports
@@ -795,6 +796,8 @@ private fun PerformanceSection(bridge: QuickMenuBridge, opened: Int) {
 
 // ---------- Performance test (9 minutes, screenshots, website) ----------
 
+private const val WINSCALER_WEBSITE_URL = "https://oneplus5elite.github.io/WinScaler-web/"
+
 @Composable
 private fun PerfTestSection(bridge: QuickMenuBridge, opened: Int) {
     val context = LocalContext.current
@@ -803,6 +806,7 @@ private fun PerfTestSection(bridge: QuickMenuBridge, opened: Int) {
     var editingEndpoint by remember(opened) { mutableStateOf(false) }
     var endpointInput by remember(opened) { mutableStateOf("") }
     var saved by remember(opened) { mutableStateOf(false) }
+    var siteOpen by remember(opened) { mutableStateOf(false) }
     val scheme = MaterialTheme.colorScheme
 
     fun openUrl(url: String) {
@@ -812,6 +816,24 @@ private fun PerfTestSection(bridge: QuickMenuBridge, opened: Int) {
     SectionPage(uiStr(R.string.l_pt_title)) {
         Card {
             Text(uiStr(R.string.l_pt_intro), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+
+            Surface(
+                onClick = { siteOpen = true },
+                shape = RoundedCornerShape(16.dp),
+                color = scheme.primary.copy(alpha = 0.14f),
+                contentColor = scheme.primary,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    Modifier.padding(vertical = 12.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(Icons.Outlined.Public, null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(uiStr(R.string.l_pt_open_site), fontWeight = FontWeight.SemiBold)
+                }
+            }
 
             when {
                 st.phase == com.winlator.cmod.bench.PerfTestRunner.Phase.PUBLISHING ->
@@ -949,6 +971,14 @@ private fun PerfTestSection(bridge: QuickMenuBridge, opened: Int) {
             Text(uiStr(R.string.l_pt_where_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
             Text(uiStr(R.string.l_pt_where_text), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
         }
+    }
+
+    if (siteOpen) {
+        SiteBrowserDialog(
+            url = WINSCALER_WEBSITE_URL,
+            title = uiStr(R.string.l_pt_site_title),
+            onClose = { siteOpen = false }
+        )
     }
 }
 

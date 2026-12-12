@@ -1261,6 +1261,8 @@
     <string name="l_pt_error">The test failed: %1$s</string>
     <string name="l_pt_result_title">Last result</string>
     <string name="l_pt_open">Open the report</string>
+    <string name="l_pt_open_site">Open the WinScaler website</string>
+    <string name="l_pt_site_title">WinScaler website</string>
     <string name="l_pt_publish_title">Publishing to the website</string>
     <string name="l_pt_publish_help">The report is published to the WinScaler website automatically at the end of the test. Internet is only needed for publishing.</string>
     <string name="l_pt_endpoint">Publish service URL</string>
