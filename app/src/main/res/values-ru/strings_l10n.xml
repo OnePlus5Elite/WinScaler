@@ -796,10 +796,12 @@
     <string name="l_fg_default_engine">Движок по умолчанию</string>
     <string name="l_fg_win_fg_and_wfg_are_built">Win-FG и WFG встроены; LSFG использует ваш Lossless.dll. Генерация кадров включается в игровом меню (рендерер Vulkan); там же контейнер или игра может выбрать свой движок.</string>
     <string name="l_fg_your_lsfg_lossless_dll">Ваш LSFG (Lossless.dll)</string>
-    <string name="l_fg_from_your_own_lossless_scaling_steam">Из вашего Lossless Scaling (Steam): steamapps/common/Lossless Scaling/Lossless.dll. Ничего не встраивается и не скачивается.</string>
+    <string name="l_fg_from_your_own_lossless_scaling_steam">Из вашего Lossless Scaling (Steam): steamapps/common/Lossless Scaling/Lossless.dll. Ничего не встраивается и не скачивается. Чтобы попробовать новую или бета-версию, обновите Lossless Scaling в Steam и нажмите «Найти в Steam».</string>
     <string name="l_fg_replace">Заменить</string>
     <string name="l_fg_import_lossless_dll">Импорт Lossless.dll</string>
-    <string name="l_fg_find">Найти</string>
+    <string name="l_fg_find">Найти в Steam</string>
+    <string name="l_fg_dll_details">Lossless.dll · %1$s · импортирован %2$s</string>
+    <string name="l_fg_already_current">Уже актуально</string>
     <string name="l_fg_not_imported">Не импортирован</string>
     <string name="l_fg_imported_shaders_are_prepared_at_the">Импортирован · шейдеры подготовятся при следующем запуске игры</string>
     <string name="l_fg_could_not_read_the_file">Не удалось прочитать файл</string>

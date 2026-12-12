@@ -3,27 +3,28 @@ package com.winlator.cmod.ui.settings
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
 import android.net.Uri
+import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.FileOpen
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -44,6 +45,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.security.MessageDigest
+import java.text.DateFormat
+import java.util.Date
 
 /**
  * Settings › Frame generation: the default engine (Win-FG built in, or LSFG) and the user's own
@@ -51,6 +55,7 @@ import java.io.File
  * SPIR-V once, on import (a few seconds), then cached ([LsfgNative.cacheFile]).
  * Containers and games can still pick their engine in the in-game menu.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FrameGenPreferenceCard() {
     val context = LocalContext.current
@@ -123,14 +128,26 @@ fun FrameGenPreferenceCard() {
                 Text(status, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium,
                     color = if (LsfgNative.isDllAvailable(context) && !busy) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            lsfgDetailsText(context)?.let { details ->
+                Text(
+                    details,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
                 OutlinedButton(enabled = !busy, onClick = { picker.launch(arrayOf("*/*")) }) {
                     Icon(Icons.Outlined.FileOpen, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(if (LsfgNative.isDllAvailable(context)) uiStr(R.string.l_fg_replace) else uiStr(R.string.l_fg_import_lossless_dll))
                 }
-                if (!LsfgNative.isDllAvailable(context) && !busy) {
-                    TextButton(onClick = { autoFind() }) { Text(uiStr(R.string.l_fg_find)) }
+                TextButton(enabled = !busy, onClick = { autoFind() }) {
+                    Icon(Icons.Outlined.Search, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(uiStr(R.string.l_fg_find))
                 }
                 if (LsfgNative.isDllAvailable(context) && !busy) {
                     TextButton(onClick = {
@@ -155,9 +172,18 @@ private fun lsfgStatusText(context: android.content.Context): String {
     else uiStr(R.string.l_fg_imported_shaders_are_prepared_at_the)
 }
 
+private fun lsfgDetailsText(context: android.content.Context): String? {
+    val dll = LsfgNative.losslessDll(context)
+    if (!dll.isFile) return null
+    val size = Formatter.formatShortFileSize(context, dll.length())
+    val date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(dll.lastModified()))
+    return uiStr(R.string.l_fg_dll_details, size, date)
+}
+
 /**
  * Looks for Lossless.dll where it usually ends up: the containers' Steam folders (Lossless
  * Scaling installed through Steam in a container) and Download / Documents on the phone.
+ * Returns the newest copy, so updating Lossless Scaling in Steam then tapping Find imports it.
  */
 private fun findLossless(context: android.content.Context): File? {
     val roots = mutableListOf<Pair<File, Int>>()
@@ -170,17 +196,17 @@ private fun findLossless(context: android.content.Context): File? {
     }
     val ext = android.os.Environment.getExternalStorageDirectory()
     listOf("Download", "Documents", "Lossless Scaling", "Steam", "SteamLibrary").forEach { roots += File(ext, it) to 4 }
-    for ((dir, depth) in roots) search(dir, depth)?.let { return it }
-    return null
+    val found = LinkedHashMap<String, File>()
+    for ((dir, depth) in roots) collectLossless(dir, depth, found)
+    return found.values.maxByOrNull { it.lastModified() }
 }
 
-private fun search(dir: File, depth: Int): File? {
+private fun collectLossless(dir: File, depth: Int, found: MutableMap<String, File>) {
     val direct = File(dir, "Lossless.dll")
-    if (direct.isFile) return direct
-    if (depth <= 0) return null
-    val kids = runCatching { dir.listFiles() }.getOrNull() ?: return null
-    for (k in kids) if (k.isDirectory && !k.name.startsWith(".")) search(k, depth - 1)?.let { return it }
-    return null
+    if (direct.isFile) found[direct.canonicalPath] = direct
+    if (depth <= 0) return
+    val kids = runCatching { dir.listFiles() }.getOrNull() ?: return
+    for (k in kids) if (k.isDirectory && !k.name.startsWith(".")) collectLossless(k, depth - 1, found)
 }
 
 /** Copies the picked file to a temp name, checks it, builds the cache, then makes it the active DLL. */
@@ -199,6 +225,12 @@ private fun importLosslessFrom(context: android.content.Context, open: () -> jav
             tmp.delete()
             return LsfgNative.explain(valid)
         }
+        if (target.isFile && sameContents(tmp, target)) {
+            tmp.delete()
+            val built = LsfgNative.ensureCache(context, true)
+            return if (built == LsfgNative.STATUS_OK) uiStr(R.string.l_fg_already_current)
+            else LsfgNative.explain(built)
+        }
         LsfgNative.cacheFile(context).delete()
         if (!tmp.renameTo(target)) { tmp.copyTo(target, overwrite = true); tmp.delete() }
         val built = LsfgNative.ensureCache(context, true)
@@ -207,4 +239,21 @@ private fun importLosslessFrom(context: android.content.Context, open: () -> jav
         tmp.delete()
         uiStr(R.string.l_fg_import_failed) + (e.message ?: e.javaClass.simpleName)
     }
+}
+
+private fun sameContents(a: File, b: File): Boolean {
+    if (a.length() != b.length()) return false
+    return MessageDigest.isEqual(sha256(a), sha256(b))
+}
+
+private fun sha256(file: File): ByteArray = MessageDigest.getInstance("SHA-256").run {
+    file.inputStream().use { input ->
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) break
+            update(buffer, 0, read)
+        }
+    }
+    digest()
 }

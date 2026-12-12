@@ -796,10 +796,12 @@
     <string name="l_fg_default_engine">Default engine</string>
     <string name="l_fg_win_fg_and_wfg_are_built">Win-FG and WFG are built in; LSFG uses your Lossless.dll. Turn frame generation on in the in-game menu (Vulkan renderer); a container or game can choose its own engine there.</string>
     <string name="l_fg_your_lsfg_lossless_dll">Your LSFG (Lossless.dll)</string>
-    <string name="l_fg_from_your_own_lossless_scaling_steam">From your own Lossless Scaling (Steam): steamapps/common/Lossless Scaling/Lossless.dll. Nothing is bundled or downloaded.</string>
+    <string name="l_fg_from_your_own_lossless_scaling_steam">From your own Lossless Scaling (Steam): steamapps/common/Lossless Scaling/Lossless.dll. Nothing is bundled or downloaded. To try a newer or beta build, update Lossless Scaling in Steam, then tap Find in Steam.</string>
     <string name="l_fg_replace">Replace</string>
     <string name="l_fg_import_lossless_dll">Import Lossless.dll</string>
-    <string name="l_fg_find">Find</string>
+    <string name="l_fg_find">Find in Steam</string>
+    <string name="l_fg_dll_details">Lossless.dll · %1$s · imported %2$s</string>
+    <string name="l_fg_already_current">Already up to date</string>
     <string name="l_fg_not_imported">Not imported</string>
     <string name="l_fg_imported_shaders_are_prepared_at_the">Imported · shaders are prepared at the next game start</string>
     <string name="l_fg_could_not_read_the_file">Could not read the file</string>
