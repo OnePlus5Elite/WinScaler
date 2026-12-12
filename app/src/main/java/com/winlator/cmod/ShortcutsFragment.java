@@ -47,6 +47,7 @@ import com.winlator.cmod.container.ContainerManager;
 import com.winlator.cmod.container.Shortcut;
 import com.winlator.cmod.contentdialog.ContentDialog;
 import com.winlator.cmod.ui.shortcut.ShortcutSettingsComposeDialog;
+import com.winlator.cmod.ui.knownissues.KnownIssuesDialog;
 import com.winlator.cmod.core.ExeIconExtractor;
 import com.winlator.cmod.core.FileUtils;
 import com.winlator.cmod.core.GameTitleGuess;
@@ -666,6 +667,9 @@ public class ShortcutsFragment extends Fragment {
         }
         else if (LibraryComposeHost.ACTION_PRESETS.equals(action)) {
             com.winlator.cmod.ui.presets.CommunityPresetsDialog.show(context, shortcut);
+        }
+        else if (LibraryComposeHost.ACTION_KNOWN_ISSUES.equals(action)) {
+            KnownIssuesDialog.show(context, shortcut);
         }
     }
 

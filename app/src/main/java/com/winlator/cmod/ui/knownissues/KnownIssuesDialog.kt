@@ -1,0 +1,381 @@
+package com.winlator.cmod.ui.knownissues
+
+import android.content.Context
+import android.widget.Toast
+import androidx.activity.ComponentDialog
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.winlator.cmod.R
+import com.winlator.cmod.community.KnownIssue
+import com.winlator.cmod.community.KnownIssues
+import com.winlator.cmod.community.PresetApply
+import com.winlator.cmod.container.Shortcut
+import com.winlator.cmod.ui.components.SelectionFilterChip
+import com.winlator.cmod.ui.components.showEdgeToEdge
+import com.winlator.cmod.ui.uiStr
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+/**
+ * The known issues of one game, or the whole database when [shortcut] is null.
+ * Recommendations are applied through [PresetApply], with the same backup / undo as a preset.
+ */
+object KnownIssuesDialog {
+    @JvmStatic
+    fun show(context: Context, shortcut: Shortcut?) {
+        val dialog = ComponentDialog(context)
+        dialog.showEdgeToEdge { KnownIssuesScreen(shortcut, dialog::dismiss) }
+    }
+}
+
+@Composable
+private fun KnownIssuesScreen(shortcut: Shortcut?, close: () -> Unit) {
+    val context = LocalContext.current
+    var refreshTick by remember { mutableIntStateOf(0) }
+    var refreshing by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf("all") }
+    var undoState by remember { mutableIntStateOf(0) }
+
+    val issues = remember(shortcut, refreshTick) {
+        if (shortcut != null) KnownIssues.forShortcut(context, shortcut) else KnownIssues.all(context)
+    }
+    val game = remember(shortcut, refreshTick) {
+        if (shortcut != null) KnownIssues.gameTitle(context, shortcut).ifBlank { shortcut.name } else ""
+    }
+    val canUndo = remember(shortcut, undoState) { shortcut != null && PresetApply.canUndo(shortcut) }
+    val appliedLabel = remember(shortcut, undoState) { shortcut?.let(PresetApply::appliedLabel).orEmpty() }
+
+    LaunchedEffect(Unit) {
+        refreshing = true
+        val changed = withContext(Dispatchers.IO) { KnownIssues.refresh(context) }
+        refreshing = false
+        if (changed) refreshTick++
+    }
+
+    val filtered = issues.filter { issue ->
+        (status == "all" || issue.status == status) &&
+            (query.isBlank() ||
+                issue.gameTitle.contains(query, ignoreCase = true) ||
+                issue.title.contains(query, ignoreCase = true) ||
+                issue.description.contains(query, ignoreCase = true))
+    }
+
+    BackHandler { close() }
+
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = close) { Icon(Icons.Outlined.ArrowBack, uiStr(R.string.l_lib_back)) }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    if (shortcut == null) uiStr(R.string.l_ki_database) else uiStr(R.string.l_ki_known_issues),
+                    style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    if (shortcut != null) game else uiStr(R.string.l_ki_count, issues.size),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (refreshing) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+        }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(.5f))
+
+        OutlinedTextField(
+            query,
+            { query = it.take(80) },
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            singleLine = true,
+            leadingIcon = { Icon(Icons.Outlined.Search, null, Modifier.size(20.dp)) },
+            label = { Text(uiStr(R.string.l_ki_search_hint)) }
+        )
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            SelectionFilterChip(selected = status == "all", onClick = { status = "all" }, label = { Text(uiStr(R.string.l_ki_all)) })
+            SelectionFilterChip(selected = status == "works", onClick = { status = "works" }, label = { Text(uiStr(R.string.l_ki_status_works)) })
+            SelectionFilterChip(selected = status == "partial", onClick = { status = "partial" }, label = { Text(uiStr(R.string.l_ki_status_partial)) })
+            SelectionFilterChip(selected = status == "broken", onClick = { status = "broken" }, label = { Text(uiStr(R.string.l_ki_status_broken)) })
+        }
+
+        if (canUndo && shortcut != null) {
+            Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(.35f)) {
+                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(uiStr(R.string.l_ki_active), fontWeight = FontWeight.SemiBold)
+                        Text(appliedLabel, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                    TextButton(onClick = {
+                        if (PresetApply.undo(shortcut)) Toast.makeText(context, uiStr(R.string.l_ki_restored), Toast.LENGTH_SHORT).show()
+                        undoState++
+                    }) { Text(uiStr(R.string.l_ki_undo)) }
+                }
+            }
+        }
+
+        when {
+            issues.isEmpty() -> EmptyState(
+                icon = Icons.Outlined.CheckCircle,
+                title = uiStr(R.string.l_ki_no_known_issues),
+                hint = uiStr(R.string.l_ki_no_known_issues_hint)
+            )
+            filtered.isEmpty() -> EmptyState(
+                icon = Icons.Outlined.Search,
+                title = uiStr(R.string.l_ki_no_results),
+                hint = uiStr(R.string.l_ki_no_results_hint)
+            )
+            else -> LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                item {
+                    Text(uiStr(R.string.l_ki_hint), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                items(filtered, key = { it.id }) { issue ->
+                    IssueCard(shortcut, issue, showGame = shortcut == null, onApplied = { undoState++ })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyState(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, hint: String) {
+    Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(icon, null, Modifier.size(40.dp), tint = MaterialTheme.colorScheme.primary)
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun IssueCard(shortcut: Shortcut?, issue: KnownIssue, showGame: Boolean, onApplied: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val preview = remember(shortcut, issue) {
+        if (shortcut == null) emptyList() else KnownIssues.preview(shortcut, issue)
+    }
+    var busy by remember { mutableStateOf<String?>(null) }
+    var report by remember { mutableStateOf<List<String>?>(null) }
+    var confirm by remember { mutableStateOf(false) }
+    val rec = issue.recommendation
+
+    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (showGame) {
+                Text(issue.gameTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                Metadata(issue)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(statusIcon(issue.status), null, Modifier.size(20.dp), tint = statusColor(issue.status))
+                Text(issue.title, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                if (issue.example) ExampleBadge()
+                StatusBadge(issue.status)
+            }
+            if (!showGame) Metadata(issue)
+            if (issue.description.isNotBlank()) Text(issue.description, style = MaterialTheme.typography.bodyMedium)
+            if (issue.automatic) Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.Build, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(6.dp))
+                Text(uiStr(R.string.l_ki_automatic), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+            }
+
+            if (rec != null) {
+                Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(.55f)) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(uiStr(R.string.l_ki_recommendation), style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (rec.title.isNotBlank()) Text(rec.title, fontWeight = FontWeight.SemiBold)
+                        if (rec.notes.isNotBlank()) Text(rec.notes, style = MaterialTheme.typography.bodyMedium)
+                        if (preview.isNotEmpty()) {
+                            Text(uiStr(R.string.l_ki_changes), style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            preview.forEach { change -> ChangeRow(change.label, change.old, change.new) }
+                        } else if (shortcut == null && rec.settings.isNotEmpty()) {
+                            Text(uiStr(R.string.l_ki_open_game_to_apply), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (shortcut != null) {
+                            Button(
+                                enabled = busy == null && preview.isNotEmpty(),
+                                onClick = { confirm = true }
+                            ) { Text(uiStr(R.string.l_ki_apply)) }
+                        }
+                    }
+                }
+            }
+
+            busy?.let { msg ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Text(msg, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            report?.let { lines ->
+                Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.primaryContainer.copy(.35f)) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        lines.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
+                    }
+                }
+            }
+        }
+    }
+
+    if (confirm && shortcut != null) {
+        AlertDialog(
+            onDismissRequest = { confirm = false },
+            title = { Text(uiStr(R.string.l_ki_confirm_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    rec?.notes?.takeIf { it.isNotBlank() }?.let { Text(it) }
+                    preview.forEach { change -> ChangeRow(change.label, change.old, change.new) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirm = false
+                    val preset = KnownIssues.buildPreset(shortcut, issue)
+                    if (preset == null) {
+                        Toast.makeText(context, uiStr(R.string.l_ki_nothing_to_apply), Toast.LENGTH_SHORT).show()
+                        return@TextButton
+                    }
+                    scope.launch {
+                        busy = uiStr(R.string.l_ki_checking)
+                        report = runCatching {
+                            withContext(Dispatchers.IO) {
+                                PresetApply.apply(context, shortcut, preset, withControls = false) { msg ->
+                                    scope.launch { busy = msg }
+                                }
+                            }
+                        }.getOrElse { listOf(uiStr(R.string.l_ki_failed, it.message ?: it.javaClass.simpleName)) }
+                        busy = null
+                        Toast.makeText(context, uiStr(R.string.l_ki_applied, shortcut.name), Toast.LENGTH_SHORT).show()
+                        onApplied()
+                    }
+                }) { Text(uiStr(R.string.l_ki_apply)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirm = false }) { Text(uiStr(R.string.l_ki_cancel)) }
+            }
+        )
+    }
+}
+
+@Composable
+private fun Metadata(issue: KnownIssue) {
+    val parts = ArrayList<String>()
+    if (issue.gameVersion.isNotBlank() && issue.gameVersion != "any") {
+        parts += uiStr(R.string.l_ki_game_version, issue.gameVersion)
+    }
+    issue.steamAppId?.let { parts += uiStr(R.string.l_ki_appid, it.toString()) }
+    if (issue.checked.isNotBlank()) parts += uiStr(R.string.l_ki_checked, issue.checked)
+    if (parts.isNotEmpty()) {
+        Text(parts.joinToString(" · "), style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun ChangeRow(key: String, old: String, new: String) {
+    Column(Modifier.fillMaxWidth()) {
+        Text(key, style = MaterialTheme.typography.labelMedium, fontFamily = FontFamily.Monospace,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            (old.ifBlank { "—" }) + "  →  " + new.ifBlank { "—" },
+            style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, maxLines = 3, overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun StatusBadge(status: String) {
+    val color = statusColor(status)
+    val text = when (status) {
+        "works" -> uiStr(R.string.l_ki_status_works)
+        "broken" -> uiStr(R.string.l_ki_status_broken)
+        else -> uiStr(R.string.l_ki_status_partial)
+    }
+    Surface(shape = RoundedCornerShape(6.dp), color = color.copy(.18f), contentColor = color) {
+        Text(text, Modifier.padding(horizontal = 6.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun ExampleBadge() {
+    Surface(shape = RoundedCornerShape(6.dp), color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
+        Text(uiStr(R.string.l_ki_example), Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+private fun statusIcon(status: String) = when (status) {
+    "works" -> Icons.Outlined.CheckCircle
+    else -> Icons.Outlined.WarningAmber
+}
+
+private fun statusColor(status: String): Color = when (status) {
+    "works" -> Color(0xFF3FB950)
+    "broken" -> Color(0xFFF85149)
+    else -> Color(0xFFD29922)
+}

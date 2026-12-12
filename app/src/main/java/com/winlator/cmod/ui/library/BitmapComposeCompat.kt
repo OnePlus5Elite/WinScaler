@@ -55,6 +55,7 @@ import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.ViewList
+import androidx.compose.material.icons.outlined.WarningAmber
 import com.winlator.cmod.ui.glass.GlassMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -745,6 +746,15 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
             ) {
                 close()
                 cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_PRESETS)
+            }
+            LibraryActionTileCompat(
+                Icons.Outlined.WarningAmber,
+                uiStr(R.string.l_ki_known_issues),
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                horizontal = landscape
+            ) {
+                close()
+                cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_KNOWN_ISSUES)
             }
             LibraryActionTileCompat(
                 Icons.Outlined.Extension,

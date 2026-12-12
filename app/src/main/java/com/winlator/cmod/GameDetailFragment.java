@@ -29,6 +29,7 @@ import com.winlator.cmod.ui.library.GameDetailCallbacks;
 import com.winlator.cmod.ui.library.GameDetailComposeHost;
 import com.winlator.cmod.ui.shortcut.ShortcutSettingsComposeDialog;
 import com.winlator.cmod.ui.presets.CommunityPresetsDialog;
+import com.winlator.cmod.ui.knownissues.KnownIssuesDialog;
 
 import java.io.File;
 
@@ -123,6 +124,11 @@ public class GameDetailFragment extends Fragment {
                     @Override
                     public void onPresets() {
                         CommunityPresetsDialog.show(requireContext(), shortcut);
+                    }
+
+                    @Override
+                    public void onKnownIssues() {
+                        KnownIssuesDialog.show(requireContext(), shortcut);
                     }
 
                     @Override

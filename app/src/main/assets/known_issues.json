@@ -1,0 +1,227 @@
+{
+  "format": "winscaler-known-issues",
+  "version": 1,
+  "updated": "2026-12-12",
+  "games": [
+    {
+      "id": "the-last-of-us-part-i",
+      "title": "The Last of Us Part I",
+      "title_ru": "The Last of Us Part I",
+      "match": ["the last of us part i", "thelastofusparti", "tlou-i", "tlou-i.exe", "tlou-i-l.exe", "tloui"],
+      "steam_appid": [1888930],
+      "version": "any",
+      "checked": "2026-12-12",
+      "issues": [
+        {
+          "id": "tlou-i-address-space",
+          "status": "partial",
+          "title": "The game closes at startup (address-space reservation)",
+          "title_ru": "Игра закрывается при запуске (резервирование адресного пространства)",
+          "description": "The game reserves 512 GiB of address space at start. Android gives a process 39-bit (512 GiB) user space, so the reservation fails and the game quits before the first frame.",
+          "description_ru": "При запуске игра резервирует 512 ГиБ адресного пространства. Android даёт процессу 39-битное пространство (512 ГиБ), поэтому резервирование не удаётся и игра закрывается до первого кадра.",
+          "severity": "critical",
+          "automatic": true,
+          "recommendation": {
+            "title": "Keep AVX visible to FEX",
+            "title_ru": "Оставить AVX доступным для FEX",
+            "notes": "Adds FEX_HOSTFEATURES=enableavx to this game's environment. WinScaler also patches the executable and installs the address-space hook automatically at launch; this setting makes sure FEX does not stop at the first AVX instruction.",
+            "notes_ru": "Добавляет FEX_HOSTFEATURES=enableavx в переменные окружения этой игры. WinScaler также автоматически патчит исполняемый файл и ставит хук адресного пространства при запуске; эта настройка гарантирует, что FEX не остановится на первой инструкции AVX.",
+            "settings": {
+              "envVars": "FEX_HOSTFEATURES=enableavx"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-last-of-us-part-ii",
+      "title": "The Last of Us Part II Remastered",
+      "title_ru": "The Last of Us Part II Remastered",
+      "match": ["the last of us part ii", "thelastofuspartii", "tlou-ii", "tlou-ii.exe", "tlou-ii-l.exe", "tlouii"],
+      "steam_appid": [2531310],
+      "version": "any",
+      "checked": "2026-12-12",
+      "issues": [
+        {
+          "id": "tlou-ii-address-space",
+          "status": "partial",
+          "title": "The game closes at startup or hangs on the first screen",
+          "title_ru": "Игра закрывается при запуске или зависает на первом экране",
+          "description": "Part II uses the same 512 GiB reservation as Part I. Its own Agility SDK D3D12 also gets in the way of VKD3D, so WinScaler moves it aside before launch.",
+          "description_ru": "Part II использует то же резервирование 512 ГиБ, что и Part I. Её собственный Agility SDK D3D12 также мешает VKD3D, поэтому WinScaler отодвигает его перед запуском.",
+          "severity": "critical",
+          "automatic": true,
+          "recommendation": {
+            "title": "Keep AVX visible to FEX",
+            "title_ru": "Оставить AVX доступным для FEX",
+            "notes": "Adds FEX_HOSTFEATURES=enableavx to this game's environment. The executable patch, the hook and the D3D12 files are handled automatically at launch.",
+            "notes_ru": "Добавляет FEX_HOSTFEATURES=enableavx в переменные окружения этой игры. Патч исполняемого файла, хук и файлы D3D12 обрабатываются автоматически при запуске.",
+            "settings": {
+              "envVars": "FEX_HOSTFEATURES=enableavx"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "example-unreal-engine-5",
+      "title": "Example: Unreal Engine 5 game",
+      "title_ru": "Пример: игра на Unreal Engine 5",
+      "match": [],
+      "version": "any",
+      "checked": "2026-12-12",
+      "example": true,
+      "issues": [
+        {
+          "id": "example-ue5-stutter",
+          "status": "partial",
+          "title": "Stutter during the first minutes",
+          "title_ru": "Подтормаживания в первые минуты",
+          "description": "Shader compilation and asset streaming can cause short stutters while the game warms up. This is a placeholder entry: replace it with a real report.",
+          "description_ru": "Компиляция шейдеров и подгрузка ресурсов могут вызывать короткие подтормаживания, пока игра прогревается. Это запись-заглушка: замените её настоящим отчётом.",
+          "severity": "warning",
+          "checked": "2026-12-12",
+          "example": true,
+          "recommendation": {
+            "title": "Let the game warm up",
+            "title_ru": "Дайте игре прогреться",
+            "notes": "Play for a few minutes before judging performance. Example only: no settings are changed.",
+            "notes_ru": "Поиграйте несколько минут, прежде чем оценивать производительность. Только пример: настройки не меняются.",
+            "settings": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "example-dx12-system-driver",
+      "title": "Example: DirectX 12 game",
+      "title_ru": "Пример: игра с DirectX 12",
+      "match": [],
+      "version": "any",
+      "checked": "2026-12-12",
+      "example": true,
+      "issues": [
+        {
+          "id": "example-dx12-driver",
+          "status": "broken",
+          "title": "Game does not start with the system driver",
+          "title_ru": "Игра не запускается на системном драйвере",
+          "description": "Some DirectX 12 titles need a Turnip driver with the required Vulkan extensions. Placeholder entry: replace it with a real report.",
+          "description_ru": "Некоторым играм с DirectX 12 нужен драйвер Turnip с требуемыми расширениями Vulkan. Запись-заглушка: замените её настоящим отчётом.",
+          "severity": "critical",
+          "checked": "2026-12-12",
+          "example": true,
+          "recommendation": {
+            "title": "Try a Turnip driver",
+            "title_ru": "Попробуйте драйвер Turnip",
+            "notes": "Install a driver from Settings > GPU and select it for the container. Example only.",
+            "notes_ru": "Установите драйвер в Настройках > GPU и выберите его для контейнера. Только пример.",
+            "settings": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "example-unity-title",
+      "title": "Example: Unity game",
+      "title_ru": "Пример: игра на Unity",
+      "match": [],
+      "version": "any",
+      "checked": "2026-12-12",
+      "example": true,
+      "issues": [
+        {
+          "id": "example-unity-works",
+          "status": "works",
+          "title": "Runs without special settings",
+          "title_ru": "Работает без особых настроек",
+          "description": "This placeholder shows how a working game appears in the list. Replace it with a real report.",
+          "description_ru": "Эта заглушка показывает, как рабочая игра выглядит в списке. Замените её настоящим отчётом.",
+          "severity": "info",
+          "checked": "2026-12-12",
+          "example": true
+        }
+      ]
+    },
+    {
+      "id": "example-anti-cheat",
+      "title": "Example: game with anti-cheat",
+      "title_ru": "Пример: игра с античитом",
+      "match": [],
+      "version": "any",
+      "checked": "2026-12-12",
+      "example": true,
+      "issues": [
+        {
+          "id": "example-anti-cheat-online",
+          "status": "broken",
+          "title": "Online mode does not work",
+          "title_ru": "Сетевой режим не работает",
+          "description": "Kernel anti-cheat and some launchers do not run under Wine. Placeholder entry: replace it with a real report.",
+          "description_ru": "Античиты уровня ядра и некоторые лаунчеры не работают под Wine. Запись-заглушка: замените её настоящим отчётом.",
+          "severity": "critical",
+          "checked": "2026-12-12",
+          "example": true,
+          "recommendation": {
+            "title": "Use offline mode only",
+            "title_ru": "Используйте только офлайн-режим",
+            "notes": "Do not try to bypass anti-cheat. Example only.",
+            "notes_ru": "Не пытайтесь обойти античит. Только пример.",
+            "settings": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "example-dx9-video",
+      "title": "Example: older DirectX 9 game",
+      "title_ru": "Пример: старая игра с DirectX 9",
+      "match": [],
+      "version": "any",
+      "checked": "2026-12-12",
+      "example": true,
+      "issues": [
+        {
+          "id": "example-dx9-video",
+          "status": "partial",
+          "title": "Intro videos show a black screen",
+          "title_ru": "Вступительные видео показывают чёрный экран",
+          "description": "Some old codecs do not decode under Wine. Placeholder entry: replace it with a real report.",
+          "description_ru": "Некоторые старые кодеки не декодируются под Wine. Запись-заглушка: замените её настоящим отчётом.",
+          "severity": "warning",
+          "checked": "2026-12-12",
+          "example": true,
+          "recommendation": {
+            "title": "Skip the videos",
+            "title_ru": "Пропустите видео",
+            "notes": "Skip the intro if the game allows it. Example only.",
+            "notes_ru": "Пропустите вступление, если игра это позволяет. Только пример.",
+            "settings": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "example-xinput",
+      "title": "Example: controller game",
+      "title_ru": "Пример: игра с геймпадом",
+      "match": [],
+      "version": "any",
+      "checked": "2026-12-12",
+      "example": true,
+      "issues": [
+        {
+          "id": "example-xinput-works",
+          "status": "works",
+          "title": "Controller works over XInput",
+          "title_ru": "Геймпад работает через XInput",
+          "description": "A placeholder for a game where the controller needs no workaround. Replace it with a real report.",
+          "description_ru": "Заглушка для игры, где геймпад не требует обходного пути. Замените её настоящим отчётом.",
+          "severity": "info",
+          "checked": "2026-12-12",
+          "example": true
+        }
+      ]
+    }
+  ]
+}

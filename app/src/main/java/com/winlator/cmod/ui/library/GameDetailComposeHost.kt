@@ -46,6 +46,7 @@ import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Storefront
+import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -95,6 +96,7 @@ interface GameDetailCallbacks {
     fun onFavorite(favorite: Boolean)
     fun onRemove()
     fun onPresets() {}
+    fun onKnownIssues() {}
     fun onComponents() {}
     fun onInstallOptiScaler() {}
 }
@@ -216,6 +218,7 @@ private fun LandscapeDetail(title: String, subtitle: String, artwork: Bitmap?, f
                         TileAction(Icons.Outlined.Folder, uiStr(R.string.l_lib_game_folder), Modifier.weight(1f), callbacks::onGameFolder)
                     }
                     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TileAction(Icons.Outlined.WarningAmber, uiStr(R.string.l_ki_known_issues), Modifier.weight(1f), callbacks::onKnownIssues)
                         TileAction(Icons.Outlined.DeleteOutline, uiStr(R.string.l_ctr_remove), Modifier.weight(1f), callbacks::onRemove, true)
                     }
                 }
@@ -246,6 +249,7 @@ private fun PortraitDetail(title: String, subtitle: String, artwork: Bitmap?, fa
             DetailAction(Icons.Outlined.Settings, uiStr(R.string.l_lib_configure), callbacks::onConfigure)
             DetailAction(Icons.Outlined.Dns, uiStr(R.string.l_lib_enter_container), callbacks::onArguments)
             DetailAction(Icons.Outlined.Public, uiStr(R.string.l_lib_community_presets), callbacks::onPresets)
+            DetailAction(Icons.Outlined.WarningAmber, uiStr(R.string.l_ki_known_issues), callbacks::onKnownIssues)
             DetailAction(Icons.Outlined.Extension, uiStr(R.string.l_lib_windows_components), callbacks::onComponents)
             DetailAction(Icons.Outlined.Extension, uiStr(R.string.l_os_install), callbacks::onInstallOptiScaler)
             DetailAction(Icons.Outlined.Folder, uiStr(R.string.l_lib_game_folder), callbacks::onGameFolder)

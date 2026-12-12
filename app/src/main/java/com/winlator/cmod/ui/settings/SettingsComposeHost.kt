@@ -51,6 +51,7 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Button
 import com.winlator.cmod.ui.glass.GlassDialog
 import androidx.compose.material3.Checkbox
@@ -280,6 +281,11 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
             }
             item("components") {
                 NavigationRow(Icons.Outlined.Apps, uiStr(R.string.l_set_components), uiStr(R.string.l_set_wine_proton_dxvk_vkd3d_and_runtimes), callbacks::onOpenComponents)
+            }
+            item("known-issues") {
+                NavigationRow(Icons.Outlined.WarningAmber, uiStr(R.string.l_ki_section), uiStr(R.string.l_ki_section_summary)) {
+                    com.winlator.cmod.ui.knownissues.KnownIssuesDialog.show(context, null)
+                }
             }
 
             item("presets-title") { SectionTitle(uiStr(R.string.l_set_presets)) }
