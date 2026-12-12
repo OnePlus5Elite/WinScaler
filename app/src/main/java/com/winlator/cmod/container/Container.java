@@ -66,6 +66,7 @@ public class Container {
     private String cpuListWoW64;
     private boolean syncCpuTopology = false;
     private String desktopTheme = WineThemeManager.DEFAULT_DESKTOP_THEME;
+    private String windowsStyle = WindowsStyle.CLASSIC;
     private String fexcoreVersion;
     private String fexcorePreset = FEXCorePreset.INTERMEDIATE;
     private String box64Preset = Box64Preset.COMPATIBILITY;
@@ -416,6 +417,14 @@ public class Container {
         this.desktopTheme = desktopTheme;
     }
 
+    public String getWindowsStyle() {
+        return windowsStyle;
+    }
+
+    public void setWindowsStyle(String windowsStyle) {
+        this.windowsStyle = WindowsStyle.normalize(windowsStyle);
+    }
+
     public String getMIDISoundFont() {
         return midiSoundFont;
     }
@@ -498,6 +507,7 @@ public class Container {
             data.put("fexcoreVersion", fexcoreVersion);
             data.put("box64Preset", box64Preset);
             data.put("desktopTheme", desktopTheme);
+            data.put("windowsStyle", windowsStyle);
             data.put("extraData", extraData);
             data.put("midiSoundFont", midiSoundFont);
             data.put("lc_all", lc_all);
@@ -610,6 +620,9 @@ public class Container {
                     break;
                 case "desktopTheme" :
                     setDesktopTheme(data.getString(key));
+                    break;
+                case "windowsStyle" :
+                    setWindowsStyle(data.getString(key));
                     break;
                 case "midiSoundFont" :
                     setMidiSoundFont(data.getString(key));

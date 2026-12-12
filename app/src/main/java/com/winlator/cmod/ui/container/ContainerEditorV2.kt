@@ -97,6 +97,7 @@ import com.winlator.cmod.box64.Box64Preset
 import com.winlator.cmod.box64.Box64PresetManager
 import com.winlator.cmod.container.Container
 import com.winlator.cmod.container.ContainerManager
+import com.winlator.cmod.container.WindowsStyle
 import com.winlator.cmod.contents.ContentsManager
 import com.winlator.cmod.core.DefaultVersion
 import com.winlator.cmod.core.FileUtils
@@ -203,6 +204,7 @@ private class ContainerEditorStateV2(
     var fullscreen by mutableStateOf(editing?.isFullscreenStretched ?: false)
     var desktopTheme by mutableStateOf(if (editing?.desktopTheme.orEmpty().startsWith("LIGHT", true)) "Light" else "Dark")
     var desktopBackground by mutableStateOf(if (editing?.desktopTheme.orEmpty().contains(",COLOR,", true)) "Solid Color" else "Image")
+    var windowsStyle by mutableStateOf(WindowsStyle.normalize(editing?.windowsStyle))
     var wallpaperStamp by mutableStateOf(
         WineThemeManager.getUserWallpaperFile(context).takeIf { it.isFile }?.lastModified() ?: 0L
     )
@@ -355,7 +357,7 @@ private class ContainerEditorStateV2(
 
     fun fingerprint(): String = listOf(
         name, screen, audio, oboeProfile, oboeApi, oboeAdaptive, oboeExclusive, hudMode, showFps, showCpu, showGpu, showBatt, showRam, showRenderer, showGpuName, showCpuTemp, showBatteryTemp, showChargeState, showCpuClock, showGpuTemp, showGpuClock, showLows, locale, soundFont,
-        fullscreen, desktopTheme, desktopBackground, wallpaperStamp, mouseWarp,
+        fullscreen, desktopTheme, desktopBackground, wallpaperStamp, windowsStyle, mouseWarp,
         renderer, rendererPresentMode, rendererDriver, rendererDriverFollowsVulkan, filterMode, upscalerMode, upscalerBackend, upscalerSharpness, surfaceFormat, trueDisplayX, displayBackend,
         displayXPerformanceMode, displayXPresentAtRefreshRate, graphicsDriver, graphicsConfig,
         wrapper, wrapperConfig, emulator, fexVersion, boxVersion, fexPreset, boxPreset, exclusive, xinput, dinput, padApi, runAsAdmin,
@@ -553,6 +555,7 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
         container.setFEXCoreVersion(state.fexVersion)
         container.setFEXCorePreset(state.fexPreset)
         container.setDesktopTheme(containerDesktopThemeValueV2(state.desktopTheme, state.desktopBackground, state.wallpaperStamp))
+        container.setWindowsStyle(state.windowsStyle)
         container.setMidiSoundFont(state.soundFont)
         container.setLC_ALL(state.locale)
         container.putExtra("hudMode", state.hudMode.toString())
@@ -630,6 +633,7 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
                 put("fexcoreVersion", state.fexVersion)
                 put("fexcorePreset", state.fexPreset)
                 put("desktopTheme", containerDesktopThemeValueV2(state.desktopTheme, state.desktopBackground, state.wallpaperStamp))
+                put("windowsStyle", state.windowsStyle)
                 put("wineVersion", state.runtime)
                 put("midiSoundFont", state.soundFont)
                 put("lc_all", state.locale)
@@ -1029,6 +1033,18 @@ private fun ContainerCategoryV2(
                 SettingToggle("Fullscreen Stretched", s.fullscreen) { s.fullscreen = it }
                 SettingsDivider()
                 SettingChoice("Mouse Warp Override", s.mouseWarp, listOf("disable", "enable", "force")) { s.mouseWarp = it }
+            }
+            SettingsCard {
+                val styleLabels = linkedMapOf(
+                    WindowsStyle.CLASSIC to uiStr(R.string.l_ws_classic),
+                    WindowsStyle.DARK to uiStr(R.string.l_ws_dark),
+                    WindowsStyle.WINDOWS11 to uiStr(R.string.l_ws_win11)
+                )
+                SettingMappedChoice(
+                    uiStr(R.string.l_ws_title),
+                    styleLabels.getValue(s.windowsStyle),
+                    styleLabels
+                ) { s.windowsStyle = it }
             }
             // Drive letters (D:–Z: → phone folders); for a new container they can be set once it exists.
             s.editing?.let { ShortcutDriveLettersEditorV2(it) }

@@ -450,6 +450,10 @@
     <string name="l_ed_done">Готово</string>
     <string name="l_ed_choose_wine_proton_version">Выберите версию Wine/Proton</string>
     <string name="l_ed_selected_wine_proton_is_not_installed">Выбранный Wine/Proton не установлен.</string>
+    <string name="l_ws_title">Стиль Windows</string>
+    <string name="l_ws_classic">Классический</string>
+    <string name="l_ws_dark">Тёмный</string>
+    <string name="l_ws_win11">Похожий на Windows 11</string>
     <string name="l_ed_unable_to_create_container">Не удалось создать контейнер.</string>
     <string name="l_ed_switching">Переключение…</string>
     <string name="l_ed_switch">Переключить</string>

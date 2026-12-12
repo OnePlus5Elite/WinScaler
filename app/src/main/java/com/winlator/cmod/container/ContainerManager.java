@@ -216,6 +216,7 @@ public class ContainerManager {
         dstContainer.setStartupSelection(srcContainer.getStartupSelection());
         dstContainer.setBox64Preset(srcContainer.getBox64Preset());
         dstContainer.setDesktopTheme(srcContainer.getDesktopTheme());
+        dstContainer.setWindowsStyle(srcContainer.getWindowsStyle());
         dstContainer.setWineVersion(srcContainer.getWineVersion());
         dstContainer.saveData();
         com.winlator.cmod.components.ComponentInstallRecords.copy(context, srcContainer.id, id);
