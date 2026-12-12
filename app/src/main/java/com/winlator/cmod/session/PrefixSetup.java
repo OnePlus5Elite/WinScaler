@@ -4,6 +4,7 @@ import android.content.Context;
 import android.util.Log;
 
 import com.winlator.cmod.container.Container;
+import com.winlator.cmod.container.WindowsStyle;
 import com.winlator.cmod.core.EnvVars;
 import com.winlator.cmod.core.OnExtractFileListener;
 import com.winlator.cmod.core.TarCompressorUtils;
@@ -90,7 +91,10 @@ public final class PrefixSetup {
         }
 
         String desktopTheme = container.getDesktopTheme();
-        if (!(desktopTheme + "," + screen).equals(container.getExtra("desktopTheme"))) {
+        // The Windows style owns Control Panel colors and the wallpaper, so the global desktop
+        // theme must not overwrite them on launch.
+        if (WindowsStyle.CLASSIC.equals(container.getWindowsStyle())
+                && !(desktopTheme + "," + screen).equals(container.getExtra("desktopTheme"))) {
             WineThemeManager.apply(context, new WineThemeManager.ThemeInfo(desktopTheme), screen);
             container.putExtra("desktopTheme", desktopTheme + "," + screen);
             changed = true;

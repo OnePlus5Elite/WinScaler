@@ -765,6 +765,18 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
                                 state.emulator = if (toArm) "FEXCore" else "Box64"
                                 state.boxVersion = if (toArm) DefaultVersion.WOWBOX64 else DefaultVersion.BOX64
                             }
+                            if (state.windowsStyle != WindowsStyle.CLASSIC) {
+                                val styleApplied = withContext(Dispatchers.IO) {
+                                    WindowsStyleManager.apply(context, container, state.windowsStyle, state.windowsWallpaperUri)
+                                }
+                                if (!styleApplied) {
+                                    container.setWindowsStyle(WindowsStyle.CLASSIC)
+                                    state.windowsStyle = WindowsStyle.CLASSIC
+                                    appliedWindowsStyle = WindowsStyle.CLASSIC
+                                    withContext(Dispatchers.IO) { runCatching { container.saveData() } }
+                                    Toast.makeText(context, uiStr(R.string.l_ws_apply_failed_saved), Toast.LENGTH_LONG).show()
+                                }
+                            }
                             Toast.makeText(context, uiStr(R.string.l_ed_now_using_1_s, labelOf(target)), Toast.LENGTH_SHORT).show()
                         } else {
                             state.runtime = from
