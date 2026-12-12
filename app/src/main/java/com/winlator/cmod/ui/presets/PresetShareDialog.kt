@@ -80,6 +80,7 @@ import kotlinx.coroutines.withContext
 /** Share a preset/controls code, or import one after an explicit preview. */
 object PresetShareDialog {
     @JvmStatic
+    @JvmOverloads
     fun show(context: Context, shortcut: Shortcut?, initialData: String? = null) {
         val dialog = ComponentDialog(context)
         dialog.showEdgeToEdge { PresetShareScreen(shortcut, initialData, dialog::dismiss) }
