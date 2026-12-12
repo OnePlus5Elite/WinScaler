@@ -131,6 +131,15 @@ data class CommunityPreset(
         /** Env vars that must never leave the device (tokens, account ids, passwords). */
         private val SECRET_ENV = Regex("(TOKEN|SECRET|PASSW|PASSWD|API_?KEY|AUTH|COOKIE|SESSION|STEAM_?ID|STEAM_?USER|ACCOUNT|EMAIL|LOGIN)", RegexOption.IGNORE_CASE)
 
+        /** System variables a shared preset may never override: loader/runtime paths and identity. */
+        private val SYSTEM_ENV = setOf(
+            "PATH", "LD_PRELOAD", "LD_LIBRARY_PATH", "LD_AUDIT", "LD_DEBUG", "LD_BIND_NOW",
+            "HOME", "TMPDIR", "TMP", "TEMP", "USER", "SHELL", "PWD", "HOSTNAME",
+            "WINEPREFIX", "WINELOADER", "WINESERVER", "DISPLAY", "XDG_RUNTIME_DIR",
+            "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME", "ANDROID_ROOT", "ANDROID_DATA",
+            "ANDROID_STORAGE", "ANDROID_ART_ROOT", "ANDROID_I18N_ROOT", "ANDROID_TZDATA_ROOT",
+        )
+
         fun newToken(): String {
             val b = ByteArray(16).also { SecureRandom().nextBytes(it) }
             return b.joinToString("") { "%02x".format(it) }
@@ -155,6 +164,11 @@ data class CommunityPreset(
         fun scrubEnv(env: String): String = env.trim().split(Regex("\\s+")).filter { it.isNotBlank() }.filterNot { token ->
             val name = token.substringBefore('=')
             SECRET_ENV.containsMatchIn(name)
+        }.joinToString(" ")
+
+        /** [scrubEnv] and also drops variables that would override the system runtime. */
+        fun sanitizeEnv(env: String): String = scrubEnv(env).split(Regex("\\s+")).filter { it.isNotBlank() }.filterNot { token ->
+            token.substringBefore('=').trim().uppercase() in SYSTEM_ENV
         }.joinToString(" ")
 
         /** The shortcut's current value for [key], as the game would run with it. */
@@ -237,7 +251,7 @@ data class CommunityPreset(
             if (includeSettings) for (key in ALLOWED_KEYS) {
                 if (key == "execArgs" && !includeArgs) continue
                 val v = effective(shortcut, key) ?: continue
-                settings[key] = if (key == "envVars") scrubEnv(v) else v
+                settings[key] = if (key == "envVars") sanitizeEnv(v) else v
             }
             settings["envVars"]?.let { if (it.isBlank()) settings.remove("envVars") }
 
@@ -297,7 +311,9 @@ data class CommunityPreset(
             val drv = req.optJSONObject("driver") ?: JSONObject()
             val s = json.optJSONObject("settings") ?: JSONObject()
             val settings = LinkedHashMap<String, String>()
-            s.keys().forEach { k -> if (k in ALLOWED_KEYS) settings[k] = s.optString(k).take(4000) }
+            s.keys().forEach { k ->
+                if (k in ALLOWED_KEYS) settings[k] = if (k == "envVars") sanitizeEnv(s.optString(k)) else s.optString(k).take(4000)
+            }
             return CommunityPreset(
                 id = json.optString("id").filter { it.isLetterOrDigit() }.take(32),
                 game = json.optString("game").take(120),

@@ -145,7 +145,9 @@ internal object PresetApply {
         progress("Applying…")
         // Backup of what the preset changes, once per apply (an earlier backup is kept on re-apply).
         backup(shortcut)
-        settings.forEach { (k, v) -> if (k in CommunityPreset.ALLOWED_KEYS) shortcut.putExtra(k, v) }
+        settings.forEach { (k, v) ->
+            if (k in CommunityPreset.ALLOWED_KEYS) shortcut.putExtra(k, if (k == "envVars") CommunityPreset.sanitizeEnv(v) else v)
+        }
         val controls = if (withControls && p.controls != null) importControls(context, shortcut, p) else null
         shortcut.putExtra(APPLIED, (p.title.ifBlank { p.id }).take(80) + " · " + p.author.ifBlank { "anonymous" })
         shortcut.saveData()

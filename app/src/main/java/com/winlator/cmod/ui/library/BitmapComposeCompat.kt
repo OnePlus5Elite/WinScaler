@@ -50,6 +50,7 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Photo
 import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.PlayArrow
@@ -751,6 +752,15 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
             ) {
                 close()
                 cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_PRESETS)
+            }
+            LibraryActionTileCompat(
+                Icons.Outlined.QrCode2,
+                uiStr(R.string.l_ps_share_code),
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                horizontal = landscape
+            ) {
+                close()
+                cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_SHARE_PRESET)
             }
             LibraryActionTileCompat(
                 Icons.Outlined.WarningAmber,

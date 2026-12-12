@@ -618,6 +618,11 @@ public class SettingsFragment extends Fragment {
             }
 
             @Override
+            public void onImportSharedPreset() {
+                com.winlator.cmod.ui.presets.PresetShareDialog.show(requireContext(), null);
+            }
+
+            @Override
             public void onContentsUrlChanged(@NonNull String value) {
                 String normalized = value.trim();
                 if (normalized.isEmpty()) normalized = ContentsManager.REMOTE_PROFILES;

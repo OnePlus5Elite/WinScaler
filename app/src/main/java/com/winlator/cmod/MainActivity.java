@@ -259,6 +259,24 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
             ImageFsInstaller.installIfNeeded(this, this::requestAppPermissions);
         }
+        handleShareImport(getIntent());
+    }
+
+    private void handleShareImport(Intent intent) {
+        if (intent == null || intent.getData() == null) return;
+        Uri data = intent.getData();
+        if (!"winscaler".equals(data.getScheme()) || !"import".equals(data.getHost())) return;
+        String packed = data.getQueryParameter("data");
+        if (packed == null || packed.isEmpty()) return;
+        intent.setData(null);
+        com.winlator.cmod.ui.presets.PresetShareDialog.show(this, null, packed);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleShareImport(intent);
     }
 
     private void updateStorageFooter() {

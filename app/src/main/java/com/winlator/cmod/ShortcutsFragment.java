@@ -528,6 +528,9 @@ public class ShortcutsFragment extends Fragment {
         else if (LibraryComposeHost.ACTION_UPDATE_COVER.equals(action)) {
             updateCover(shortcut);
         }
+        else if (LibraryComposeHost.ACTION_SHARE_PRESET.equals(action)) {
+            com.winlator.cmod.ui.presets.PresetShareDialog.show(context, shortcut);
+        }
     }
 
     private void exportShortcut(Shortcut shortcut) {

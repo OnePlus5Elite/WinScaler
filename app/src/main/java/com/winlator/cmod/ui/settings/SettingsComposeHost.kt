@@ -52,6 +52,7 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material.icons.outlined.Storage
+import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Button
 import com.winlator.cmod.ui.glass.GlassDialog
@@ -150,6 +151,7 @@ interface SettingsCallbacks {
     fun onCustomApiKeyChanged(value: String)
     fun onCoverSourceChanged(value: String)
     fun onUpdateAllCovers()
+    fun onImportSharedPreset()
     fun onContentsUrlChanged(value: String)
     fun onWineDebugChannelsChanged(value: String)
     fun onReinstallImageFs()
@@ -290,6 +292,9 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
                 NavigationRow(Icons.Outlined.WarningAmber, uiStr(R.string.l_ki_section), uiStr(R.string.l_ki_section_summary)) {
                     com.winlator.cmod.ui.knownissues.KnownIssuesDialog.show(context, null)
                 }
+            }
+            item("preset-share") {
+                NavigationRow(Icons.Outlined.QrCode2, uiStr(R.string.l_ps_section), uiStr(R.string.l_ps_section_summary), callbacks::onImportSharedPreset)
             }
 
             item("presets-title") { SectionTitle(uiStr(R.string.l_set_presets)) }
