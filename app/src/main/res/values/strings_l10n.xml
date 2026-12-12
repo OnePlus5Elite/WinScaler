@@ -454,6 +454,8 @@
     <string name="l_ws_classic">Classic</string>
     <string name="l_ws_dark">Dark</string>
     <string name="l_ws_win11">Windows 11-like</string>
+    <string name="l_ws_apply_failed_saved">Unable to apply the Windows style. Other settings were saved.</string>
+    <string name="l_ws_apply_failed_created">Unable to apply the Windows style. The container was created with the classic style.</string>
     <string name="l_ed_unable_to_create_container">Unable to create container.</string>
     <string name="l_ed_switching">Switching…</string>
     <string name="l_ed_switch">Switch</string>

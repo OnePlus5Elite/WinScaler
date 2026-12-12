@@ -98,6 +98,7 @@ import com.winlator.cmod.box64.Box64PresetManager
 import com.winlator.cmod.container.Container
 import com.winlator.cmod.container.ContainerManager
 import com.winlator.cmod.container.WindowsStyle
+import com.winlator.cmod.container.WindowsStyleManager
 import com.winlator.cmod.contents.ContentsManager
 import com.winlator.cmod.core.DefaultVersion
 import com.winlator.cmod.core.FileUtils
@@ -374,6 +375,9 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
     val editing = remember(editId) { editId?.let(manager::getContainerById) }
     val state = remember(editing?.id) { ContainerEditorStateV2(context, manager, editing) }
     val scope = rememberCoroutineScope()
+    var appliedWindowsStyle by remember(editing?.id) {
+        mutableStateOf(WindowsStyle.normalize(editing?.windowsStyle))
+    }
 
     var category by remember { mutableStateOf("General") }
     val categories = editorCategories
@@ -584,7 +588,23 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
 
     val fingerprint = state.fingerprint()
     LaunchedEffect(editing?.id, fingerprint, arm64) {
-        if (editing != null) runCatching { saveExisting(editing) }
+        if (editing != null) {
+            withContext(Dispatchers.IO) { runCatching { saveExisting(editing) } }
+            if (state.windowsStyle != appliedWindowsStyle) {
+                val applied = withContext(Dispatchers.IO) {
+                    WindowsStyleManager.apply(editing, state.windowsStyle)
+                }
+                if (applied) {
+                    appliedWindowsStyle = state.windowsStyle
+                } else {
+                    editing.setWindowsStyle(WindowsStyle.CLASSIC)
+                    runCatching { editing.saveData() }
+                    state.windowsStyle = WindowsStyle.CLASSIC
+                    appliedWindowsStyle = WindowsStyle.CLASSIC
+                    Toast.makeText(context, uiStr(R.string.l_ws_apply_failed_saved), Toast.LENGTH_LONG).show()
+                }
+            }
+        }
     }
 
     fun createContainer() {
@@ -681,7 +701,21 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
                 if (created == null) Toast.makeText(context, uiStr(R.string.l_ed_unable_to_create_container), Toast.LENGTH_LONG).show()
                 else {
                     applyMouseWarp(created)
-                    onCreated()
+                    if (state.windowsStyle == WindowsStyle.CLASSIC) {
+                        onCreated()
+                    } else {
+                        scope.launch {
+                            val applied = withContext(Dispatchers.IO) {
+                                WindowsStyleManager.apply(created, state.windowsStyle)
+                            }
+                            if (!applied) {
+                                created.setWindowsStyle(WindowsStyle.CLASSIC)
+                                runCatching { created.saveData() }
+                                Toast.makeText(context, uiStr(R.string.l_ws_apply_failed_created), Toast.LENGTH_LONG).show()
+                            }
+                            onCreated()
+                        }
+                    }
                 }
             }
         } catch (_: Exception) {

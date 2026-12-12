@@ -454,6 +454,8 @@
     <string name="l_ws_classic">Классический</string>
     <string name="l_ws_dark">Тёмный</string>
     <string name="l_ws_win11">Похожий на Windows 11</string>
+    <string name="l_ws_apply_failed_saved">Не удалось применить стиль Windows. Остальные настройки сохранены.</string>
+    <string name="l_ws_apply_failed_created">Не удалось применить стиль Windows. Контейнер создан с классическим стилем.</string>
     <string name="l_ed_unable_to_create_container">Не удалось создать контейнер.</string>
     <string name="l_ed_switching">Переключение…</string>
     <string name="l_ed_switch">Переключить</string>
