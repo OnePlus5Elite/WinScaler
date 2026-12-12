@@ -7,6 +7,8 @@ import com.winlator.cmod.ui.components.MotionSheet
 import com.winlator.cmod.ui.uiStr
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -48,6 +50,7 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Photo
 import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Settings
@@ -589,8 +592,10 @@ private fun ArtworkCompat(path: String?, fallback: Bitmap?, modifier: Modifier) 
         if (cached != null) { value = cached; return@produceState }
         value = withContext(Dispatchers.IO) { ArtworkCache.load(path) ?: fallback }
     }
-    if (bitmap != null) Image(bitmap!!.asImageBitmap(), null, modifier, contentScale = ContentScale.Crop)
-    else Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant))
+    Crossfade(targetState = bitmap, animationSpec = tween(220)) { shown ->
+        if (shown != null) Image(shown.asImageBitmap(), null, modifier, contentScale = ContentScale.Crop)
+        else Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant))
+    }
 }
 
 @Composable
@@ -755,6 +760,15 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
             ) {
                 close()
                 cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_KNOWN_ISSUES)
+            }
+            LibraryActionTileCompat(
+                Icons.Outlined.Refresh,
+                uiStr(R.string.l_cov_update_cover),
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                horizontal = landscape
+            ) {
+                close()
+                cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_UPDATE_COVER)
             }
             LibraryActionTileCompat(
                 Icons.Outlined.Extension,

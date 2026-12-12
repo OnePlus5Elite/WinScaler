@@ -38,33 +38,20 @@ import androidx.documentfile.provider.DocumentFile;
 import androidx.fragment.app.Fragment;
 import androidx.preference.PreferenceManager;
 
-import com.winlator.cmod.bigpicture.steamgrid.SteamGridDBApi;
-import com.winlator.cmod.bigpicture.steamgrid.SteamGridGridsResponse;
-import com.winlator.cmod.bigpicture.steamgrid.SteamGridGridsResponseDeserializer;
-import com.winlator.cmod.bigpicture.steamgrid.SteamGridSearchResponse;
 import com.winlator.cmod.container.Container;
 import com.winlator.cmod.container.ContainerManager;
 import com.winlator.cmod.container.Shortcut;
 import com.winlator.cmod.contentdialog.ContentDialog;
 import com.winlator.cmod.ui.shortcut.ShortcutSettingsComposeDialog;
 import com.winlator.cmod.ui.knownissues.KnownIssuesDialog;
+import com.winlator.cmod.core.CoverPipeline;
 import com.winlator.cmod.core.ExeIconExtractor;
 import com.winlator.cmod.core.FileUtils;
-import com.winlator.cmod.core.GameTitleGuess;
 import com.winlator.cmod.ui.library.LibraryCallbacks;
 import com.winlator.cmod.ui.library.LibraryComposeBinding;
 import com.winlator.cmod.ui.library.LibraryComposeController;
 import com.winlator.cmod.ui.library.LibraryComposeHost;
 import com.winlator.cmod.ui.library.LibraryItem;
-
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import okhttp3.OkHttpClient;
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
-import retrofit2.Retrofit;
-import retrofit2.converter.gson.GsonConverterFactory;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -74,14 +61,9 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
-import java.util.concurrent.Executors;
 
 public class ShortcutsFragment extends Fragment {
     private static final String TAG = "ShortcutsFragment";
@@ -94,16 +76,12 @@ public class ShortcutsFragment extends Fragment {
     private static final int MENU_HORIZONTAL_MODE = 7;
     private static final int MENU_GROUP_LOCK = 8;
     private static final int MENU_GROUP_ORIENTATION_MODE = 9;
-    private static final String STEAMGRID_BASE_URL = "https://www.steamgriddb.com/api/v2/";
-    private static String STEAMGRID_API_KEY = "0324c52513634547a7b32d6d323635d0";
-
     private ContainerManager manager;
     private SharedPreferences preferences;
     private LibraryComposeController libraryController;
     
     private boolean isGridView = false;
     private final ArrayList<Shortcut> allShortcuts = new ArrayList<>();
-    private final Set<String> artworkRequests = Collections.synchronizedSet(new HashSet<>());
 
     private Shortcut shortcutForIconUpdate;
     private ActivityResultLauncher<String> iconPickerLauncher;
@@ -282,150 +260,13 @@ public class ShortcutsFragment extends Fragment {
         }
     }
 
-    private void fetchCoverFromSteamGrid(Shortcut shortcut, File destFile,
-                                          Runnable onSuccess, Runnable onFail) {
-        fetchArtworkFromSteamGrid(shortcut, destFile, "600x900", onSuccess, onFail);
-    }
-
-    private void fetchBannerFromSteamGrid(Shortcut shortcut, File destFile,
-                                           Runnable onSuccess, Runnable onFail) {
-        fetchArtworkFromSteamGrid(shortcut, destFile, "460x215", onSuccess, onFail);
-    }
-
-    private void fetchArtworkFromSteamGrid(Shortcut shortcut, File destFile, String dimensions,
-                                            Runnable onSuccess, Runnable onFail) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(requireContext());
-        if (prefs.getBoolean("enable_custom_api_key", false)) {
-            String custom = prefs.getString("custom_api_key", "");
-            if (custom != null && !custom.isEmpty()) STEAMGRID_API_KEY = custom;
-        }
-        if (STEAMGRID_API_KEY.isEmpty()) {
-            if (onFail != null) onFail.run();
-            return;
-        }
-
-        Retrofit retrofit = new Retrofit.Builder()
-                .baseUrl(STEAMGRID_BASE_URL)
-                .client(new OkHttpClient())
-                .addConverterFactory(GsonConverterFactory.create())
-                .build();
-
-        SteamGridDBApi api = retrofit.create(SteamGridDBApi.class);
-        // The exe name alone misleads ("speed2.exe" -> Speedball 2): try the exe's product name and
-        // the game folder first, and accept a result only if its name really matches.
-        Executors.newSingleThreadExecutor().execute(() -> {
-            String key = shortcut.file.getPath();
-            Integer known = matchedGameIds.get(key);
-            if (known != null) {
-                fetchSteamGridArtwork(known, destFile, dimensions, onSuccess, onFail);
-                return;
-            }
-            File exe = resolveExeFile(shortcut);
-            boolean answered = false;
-            for (String query : GameTitleGuess.candidates(shortcut.name, exe)) {
-                try {
-                    Response<SteamGridSearchResponse> response = api.searchGame("Bearer " + STEAMGRID_API_KEY, query).execute();
-                    if (!response.isSuccessful() || response.body() == null) continue;
-                    answered = true;
-                    List<SteamGridSearchResponse.GameData> data = response.body().data;
-                    if (data == null || data.isEmpty()) continue;
-                    ArrayList<String> names = new ArrayList<>();
-                    for (SteamGridSearchResponse.GameData d : data) names.add(d.name != null ? d.name : "");
-                    int best = GameTitleGuess.best(query, names);
-                    if (best < 0) continue;
-                    Log.d(TAG, "SteamGridDB: '" + query + "' -> " + names.get(best));
-                    matchedGameIds.put(key, data.get(best).id);
-                    fetchSteamGridArtwork(data.get(best).id, destFile, dimensions, onSuccess, onFail);
-                    return;
-                } catch (Exception e) {
-                    Log.e(TAG, "SteamGridDB search failed: " + e.getMessage());
-                }
-            }
-            // Searched and nothing fits: remember that, so the library doesn't ask again every time.
-            if (answered) {
-                destFile.delete(); // an old cover from the exe-name search may be of another game
-                markArtworkChecked(destFile, "");
-            }
-            if (onFail != null) onFail.run();
-        });
-    }
-
-    private final java.util.Map<String, Integer> matchedGameIds = new java.util.concurrent.ConcurrentHashMap<>();
-
-    /** Cover / banner files fetched with the title matching above carry a ".match" marker. */
+    /** Old library artwork from earlier versions carries a ".match" marker: still show it. */
     private static File artworkMarker(File artwork) {
         return new File(artwork.getPath() + ".match");
     }
 
-    private static void markArtworkChecked(File artwork, String title) {
-        try { FileUtils.writeString(artworkMarker(artwork), title); } catch (Exception ignored) {}
-    }
-
     private static boolean artworkChecked(File artwork) {
         return artworkMarker(artwork).isFile();
-    }
-
-    private void fetchSteamGridArtwork(int gameId, File destFile, String dimensions,
-                                        Runnable onSuccess, Runnable onFail) {
-        Gson gson = new GsonBuilder()
-                .registerTypeAdapter(SteamGridGridsResponse.class,
-                        new SteamGridGridsResponseDeserializer())
-                .create();
-
-        Retrofit retrofit = new Retrofit.Builder()
-                .baseUrl(STEAMGRID_BASE_URL)
-                .client(new OkHttpClient())
-                .addConverterFactory(GsonConverterFactory.create(gson))
-                .build();
-
-        SteamGridDBApi api = retrofit.create(SteamGridDBApi.class);
-        api.getGridsByGameId("Bearer " + STEAMGRID_API_KEY, gameId,
-                "alternate", dimensions, "static")
-                .enqueue(new Callback<SteamGridGridsResponse>() {
-                    @Override
-                    public void onResponse(Call<SteamGridGridsResponse> call,
-                                           Response<SteamGridGridsResponse> response) {
-                        if (response.isSuccessful() && response.body() != null
-                                && response.body().data != null
-                                && !response.body().data.isEmpty()) {
-                            downloadAndSaveCover(response.body().data.get(0).url,
-                                    destFile, onSuccess, onFail);
-                        } else if (onFail != null) {
-                            onFail.run();
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(Call<SteamGridGridsResponse> call, Throwable error) {
-                        Log.e(TAG, "SteamGridDB artwork failed: " + error.getMessage());
-                        if (onFail != null) onFail.run();
-                    }
-                });
-    }
-
-    private void downloadAndSaveCover(String url, File destFile,
-                                       Runnable onSuccess, Runnable onFail) {
-        Executors.newSingleThreadExecutor().execute(() -> {
-            try {
-                HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
-                conn.connect();
-                Bitmap bmp = BitmapFactory.decodeStream(conn.getInputStream());
-                if (bmp == null) { if (onFail != null) onFail.run(); return; }
-
-                if (destFile.getParentFile() != null) destFile.getParentFile().mkdirs();
-
-                try (FileOutputStream fos = new FileOutputStream(destFile)) {
-                    bmp.compress(Bitmap.CompressFormat.PNG, 100, fos);
-                }
-                bmp.recycle();
-                markArtworkChecked(destFile, url);
-                Log.d(TAG, "SteamGridDB artwork saved: " + destFile.getAbsolutePath());
-                if (onSuccess != null) onSuccess.run();
-            } catch (Exception e) {
-                Log.e(TAG, "Falha ao baixar cover do SteamGridDB: " + e.getMessage());
-                if (onFail != null) onFail.run();
-            }
-        });
     }
 
     private File getImagesDir(boolean isCover) {
@@ -472,23 +313,32 @@ public class ShortcutsFragment extends Fragment {
 
     private void publishLibraryItems() {
         if (libraryController == null) return;
+        Context context = requireContext();
+        boolean automatic = !"manual".equals(CoverPipeline.source(context));
         ArrayList<LibraryItem> items = new ArrayList<>();
         for (Shortcut shortcut : allShortcuts) {
             String baseName = FileUtils.getBasename(shortcut.file.getPath());
             File userIcon = new File(getImagesDir(false), baseName + ".user.png");
             File autoIcon = new File(getImagesDir(false), baseName + ".png");
-            File cover = new File(getImagesDir(true), baseName + ".png");
-            File banner = new File(getBannerDir(), baseName + ".png");
+            File legacyCover = new File(getImagesDir(true), baseName + ".png");
+            File legacyBanner = new File(getBannerDir(), baseName + ".png");
             String iconPath = userIcon.exists() ? userIcon.getPath() :
                     (autoIcon.exists() ? autoIcon.getPath() : null);
+
+            File cover = CoverPipeline.cached(context, shortcut, CoverPipeline.KIND_COVER);
+            File banner = CoverPipeline.cached(context, shortcut, CoverPipeline.KIND_BANNER);
+            String coverPath = cover != null ? cover.getPath()
+                    : (automatic && legacyCover.exists() && artworkChecked(legacyCover) ? legacyCover.getPath() : null);
+            String bannerPath = banner != null ? banner.getPath()
+                    : (automatic && legacyBanner.exists() && artworkChecked(legacyBanner) ? legacyBanner.getPath() : null);
 
             items.add(new LibraryItem(
                     shortcut.getRecordId(),
                     shortcut.file.getPath(),
-                    com.winlator.cmod.store.GameMetadata.displayName(requireContext(), shortcut),
+                    com.winlator.cmod.store.GameMetadata.displayName(context, shortcut),
                     shortcut.container != null ? shortcut.container.getName() : "",
-                    cover.exists() && artworkChecked(cover) ? cover.getPath() : null,
-                    banner.exists() && artworkChecked(banner) ? banner.getPath() : null,
+                    coverPath,
+                    bannerPath,
                     iconPath,
                     shortcut.icon,
                     "1".equals(shortcut.getExtra("favorite", "0")),
@@ -499,44 +349,48 @@ public class ShortcutsFragment extends Fragment {
     }
 
     private void requestArtwork(Shortcut shortcut, String kind) {
+        Context context = getContext();
+        if (context == null) return;
+        if (CoverPipeline.cached(context, shortcut, kind) != null) return;
         String baseName = FileUtils.getBasename(shortcut.file.getPath());
         File autoIcon = new File(getImagesDir(false), baseName + ".png");
-        File cover = new File(getImagesDir(true), baseName + ".png");
-        File banner = new File(getBannerDir(), baseName + ".png");
-
-        if ("cover".equals(kind)) {
-            requestCover(shortcut, cover, autoIcon);
-        } else if ("banner".equals(kind)) {
-            requestBanner(shortcut, banner);
-        }
-    }
-
-    private void requestCover(Shortcut shortcut, File cover, File autoIcon) {
-        final String coverKey = "cover:" + shortcut.file.getPath();
-        if (!artworkChecked(cover) && artworkRequests.add(coverKey)) {
-            fetchCoverFromSteamGrid(shortcut, cover, () -> {
-                artworkRequests.remove(coverKey);
-                if (getActivity() != null) getActivity().runOnUiThread(this::publishLibraryItems);
-            }, () -> {
-                artworkRequests.remove(coverKey);
+        CoverPipeline.request(context, shortcut, kind, false, file -> {
+            if (getActivity() != null) getActivity().runOnUiThread(this::publishLibraryItems);
+            if (file == null && "cover".equals(kind)) {
                 File exeFile = resolveExeFile(shortcut);
                 if (exeFile != null && !autoIcon.exists()) {
                     ExeIconExtractor.extractAsync(exeFile, autoIcon, false, () -> {
                         if (getActivity() != null) getActivity().runOnUiThread(this::publishLibraryItems);
                     });
                 }
-            });
-        }
+            }
+        });
     }
 
-    private void requestBanner(Shortcut shortcut, File banner) {
-        final String bannerKey = "banner:" + shortcut.file.getPath();
-        if (!artworkChecked(banner) && artworkRequests.add(bannerKey)) {
-            fetchBannerFromSteamGrid(shortcut, banner, () -> {
-                artworkRequests.remove(bannerKey);
-                if (getActivity() != null) getActivity().runOnUiThread(this::publishLibraryItems);
-            }, () -> artworkRequests.remove(bannerKey));
-        }
+    private void updateCover(Shortcut shortcut) {
+        Context context = getContext();
+        if (context == null) return;
+        CoverPipeline.invalidate(context, shortcut);
+        String baseName = FileUtils.getBasename(shortcut.file.getPath());
+        File legacyCover = new File(getImagesDir(true), baseName + ".png");
+        File legacyBanner = new File(getBannerDir(), baseName + ".png");
+        legacyCover.delete();
+        legacyBanner.delete();
+        artworkMarker(legacyCover).delete();
+        artworkMarker(legacyBanner).delete();
+
+        CoverPipeline.request(context, shortcut, CoverPipeline.KIND_COVER, true, file -> {
+            if (getActivity() != null) {
+                getActivity().runOnUiThread(() -> {
+                    Toast.makeText(context, UiStrings.get(file != null
+                            ? R.string.l_cov_updated : R.string.l_cov_failed), Toast.LENGTH_SHORT).show();
+                    publishLibraryItems();
+                });
+            }
+        });
+        CoverPipeline.request(context, shortcut, CoverPipeline.KIND_BANNER, true, file -> {
+            if (getActivity() != null) getActivity().runOnUiThread(this::publishLibraryItems);
+        });
     }
 
     private void openGameDetails(Shortcut shortcut) {
@@ -670,6 +524,9 @@ public class ShortcutsFragment extends Fragment {
         }
         else if (LibraryComposeHost.ACTION_KNOWN_ISSUES.equals(action)) {
             KnownIssuesDialog.show(context, shortcut);
+        }
+        else if (LibraryComposeHost.ACTION_UPDATE_COVER.equals(action)) {
+            updateCover(shortcut);
         }
     }
 

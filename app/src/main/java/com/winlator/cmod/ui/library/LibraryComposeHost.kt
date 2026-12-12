@@ -91,6 +91,7 @@ object LibraryComposeHost {
     const val ACTION_FAVORITE = "favorite"
     const val ACTION_PRESETS = "presets"
     const val ACTION_KNOWN_ISSUES = "known_issues"
+    const val ACTION_UPDATE_COVER = "update_cover"
     const val ACTION_RUN_ADMIN = "run_admin"
     const val ACTION_INSTALL_OPTISCALER = "install_optiscaler"
 

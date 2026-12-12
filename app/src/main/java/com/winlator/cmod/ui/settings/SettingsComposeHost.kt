@@ -46,6 +46,7 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Photo
 import androidx.compose.material.icons.outlined.MusicNote
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Speed
@@ -131,7 +132,8 @@ data class SettingsModel(
     val customApiKeyEnabled: Boolean,
     val customApiKey: String,
     val contentsUrl: String,
-    val wineDebugOptions: List<String>
+    val wineDebugOptions: List<String>,
+    val coverSource: String
 )
 
 @Stable
@@ -146,6 +148,8 @@ interface SettingsCallbacks {
     fun onBooleanChanged(key: String, value: Boolean)
     fun onCursorSpeedChanged(percent: Int)
     fun onCustomApiKeyChanged(value: String)
+    fun onCoverSourceChanged(value: String)
+    fun onUpdateAllCovers()
     fun onContentsUrlChanged(value: String)
     fun onWineDebugChannelsChanged(value: String)
     fun onReinstallImageFs()
@@ -338,6 +342,21 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
             }
             if (model.customApiKeyEnabled) {
                 item("api-key") { EditableValueCard(uiStr(R.string.l_set_steamgriddb_api_key), model.customApiKey, callbacks::onCustomApiKeyChanged) }
+            }
+
+            item("covers-title") { SectionTitle(uiStr(R.string.l_cov_section)) }
+            item("covers") {
+                GroupCard {
+                    CoverSourceRow(model.coverSource, callbacks::onCoverSourceChanged)
+                }
+            }
+            item("covers-refresh") {
+                NavigationRow(
+                    Icons.Outlined.Refresh,
+                    uiStr(R.string.l_cov_update_all),
+                    uiStr(R.string.l_cov_update_all_summary),
+                    callbacks::onUpdateAllCovers
+                )
             }
 
             item("xserver-title") { SectionTitle(stringResource(R.string.xserver)) }
@@ -542,6 +561,49 @@ private fun CursorSpeedRow(value: Int, onChanged: (Int) -> Unit) {
             onValueChangeFinished = { onChanged(draft.roundToInt()) },
             valueRange = 10f..500f
         )
+    }
+}
+
+@Composable
+private fun CoverSourceRow(selectedId: String, onSelected: (String) -> Unit) {
+    val choices = listOf(
+        SettingChoice("auto", uiStr(R.string.l_cov_source_auto)),
+        SettingChoice("steamgrid", uiStr(R.string.l_cov_source_steamgrid)),
+        SettingChoice("steamcdn", uiStr(R.string.l_cov_source_steamcdn)),
+        SettingChoice("manual", uiStr(R.string.l_cov_source_manual))
+    )
+    var expanded by remember { mutableStateOf(false) }
+    val selected = choices.firstOrNull { it.id == selectedId } ?: choices.first()
+    Box {
+        Surface(
+            onClick = { expanded = !expanded },
+            modifier = Modifier.fillMaxWidth(),
+            color = androidx.compose.ui.graphics.Color.Transparent
+        ) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = 14.dp, top = 11.dp, bottom = 11.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                SmallIcon(Icons.Outlined.Photo)
+                Spacer(Modifier.width(11.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(uiStr(R.string.l_cov_source_title), fontWeight = FontWeight.SemiBold)
+                    Text(selected.name, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Icon(Icons.Outlined.KeyboardArrowDown, null, tint = MaterialTheme.colorScheme.onSurface)
+            }
+        }
+        GlassMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            choices.forEach { choice ->
+                DropdownMenuItem(
+                    text = { Text(choice.name) },
+                    onClick = {
+                        expanded = false
+                        onSelected(choice.id)
+                    }
+                )
+            }
+        }
     }
 }
 

@@ -1338,4 +1338,18 @@
     <string name="l_ki_open_game_to_apply">Откройте карточку игры, чтобы применить рекомендацию.</string>
     <string name="l_ki_section">Совместимость</string>
     <string name="l_ki_section_summary">Известные проблемы игр и способы их обхода</string>
+    <string name="l_cov_section">Обложки</string>
+    <string name="l_cov_section_summary">Источник обложек для библиотеки игр</string>
+    <string name="l_cov_source_title">Источник обложек</string>
+    <string name="l_cov_source_auto">Автоматически (SteamGridDB, затем Steam)</string>
+    <string name="l_cov_source_steamgrid">Только SteamGridDB</string>
+    <string name="l_cov_source_steamcdn">Только Steam</string>
+    <string name="l_cov_source_manual">Только мои обложки</string>
+    <string name="l_cov_update_all">Обновить все обложки</string>
+    <string name="l_cov_update_all_summary">Загрузить свежие обложки для всех игр библиотеки</string>
+    <string name="l_cov_updating">Обновление обложек…</string>
+    <string name="l_cov_update_all_done">Обложек обновлено: %1$d</string>
+    <string name="l_cov_update_cover">Обновить обложку</string>
+    <string name="l_cov_updated">Обложка обновлена</string>
+    <string name="l_cov_failed">Обложка не найдена</string>
 </resources>

@@ -1338,4 +1338,18 @@
     <string name="l_ki_open_game_to_apply">Open the game card to apply this recommendation.</string>
     <string name="l_ki_section">Compatibility</string>
     <string name="l_ki_section_summary">Known issues and workarounds for games</string>
+    <string name="l_cov_section">Covers</string>
+    <string name="l_cov_section_summary">Artwork source for the game library</string>
+    <string name="l_cov_source_title">Cover source</string>
+    <string name="l_cov_source_auto">Automatic (SteamGridDB, then Steam)</string>
+    <string name="l_cov_source_steamgrid">SteamGridDB only</string>
+    <string name="l_cov_source_steamcdn">Steam only</string>
+    <string name="l_cov_source_manual">Only my own covers</string>
+    <string name="l_cov_update_all">Refresh all covers</string>
+    <string name="l_cov_update_all_summary">Download fresh artwork for every game in the library</string>
+    <string name="l_cov_updating">Updating covers…</string>
+    <string name="l_cov_update_all_done">Covers updated: %1$d</string>
+    <string name="l_cov_update_cover">Refresh cover</string>
+    <string name="l_cov_updated">Cover updated</string>
+    <string name="l_cov_failed">No cover found</string>
 </resources>

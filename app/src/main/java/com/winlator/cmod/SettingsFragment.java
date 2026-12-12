@@ -46,11 +46,14 @@ import com.google.android.material.navigation.NavigationView;
 import com.winlator.cmod.box64.Box64EditPresetDialog;
 import com.winlator.cmod.box64.Box64Preset;
 import com.winlator.cmod.box64.Box64PresetManager;
+import com.winlator.cmod.container.ContainerManager;
+import com.winlator.cmod.container.Shortcut;
 import com.winlator.cmod.contentdialog.ContentDialog;
 import com.winlator.cmod.contents.ContentsManager;
 import com.winlator.cmod.core.AppUtils;
 import com.winlator.cmod.core.ArrayUtils;
 import com.winlator.cmod.core.Callback;
+import com.winlator.cmod.core.CoverPipeline;
 import com.winlator.cmod.core.FileUtils;
 import com.winlator.cmod.core.PreloaderDialog;
 import com.winlator.cmod.core.TarCompressorUtils;
@@ -467,7 +470,8 @@ public class SettingsFragment extends Fragment {
                 preferences.getBoolean("enable_custom_api_key", false),
                 preferences.getString("custom_api_key", ""),
                 preferences.getString("downloadable_contents_url", ContentsManager.REMOTE_PROFILES),
-                wineDebugOptions
+                wineDebugOptions,
+                CoverPipeline.source(context)
         );
     }
 
@@ -581,6 +585,36 @@ public class SettingsFragment extends Fragment {
             public void onCustomApiKeyChanged(@NonNull String value) {
                 preferences.edit().putString("custom_api_key", value.trim()).apply();
                 refreshCompose();
+            }
+
+            @Override
+            public void onCoverSourceChanged(@NonNull String value) {
+                String normalized = value.trim();
+                if (!normalized.matches("auto|steamgrid|steamcdn|manual")) normalized = "auto";
+                preferences.edit().putString("cover_source", normalized).apply();
+                refreshCompose();
+            }
+
+            @Override
+            public void onUpdateAllCovers() {
+                Context context = requireContext();
+                PreloaderDialog dialog = new PreloaderDialog(requireActivity());
+                dialog.show(R.string.l_cov_updating);
+                Executors.newSingleThreadExecutor().execute(() -> {
+                    ArrayList<Shortcut> shortcuts = new ContainerManager(context).loadShortcuts();
+                    int updated = 0;
+                    for (Shortcut shortcut : shortcuts) {
+                        if (CoverPipeline.updateNow(context, shortcut, CoverPipeline.KIND_COVER, true) != null) updated++;
+                        CoverPipeline.updateNow(context, shortcut, CoverPipeline.KIND_BANNER, true);
+                    }
+                    int total = updated;
+                    if (getActivity() != null) {
+                        getActivity().runOnUiThread(() -> {
+                            dialog.close();
+                            AppUtils.showToast(context, getString(R.string.l_cov_update_all_done, total));
+                        });
+                    }
+                });
             }
 
             @Override
