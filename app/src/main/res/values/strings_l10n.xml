@@ -456,6 +456,12 @@
     <string name="l_ws_win11">Windows 11-like</string>
     <string name="l_ws_apply_failed_saved">Unable to apply the Windows style. Other settings were saved.</string>
     <string name="l_ws_apply_failed_created">Unable to apply the Windows style. The container was created with the classic style.</string>
+    <string name="l_ws_wallpaper">Windows 11 wallpaper</string>
+    <string name="l_ws_wallpaper_custom">Custom image</string>
+    <string name="l_ws_wallpaper_none">No wallpaper</string>
+    <string name="l_ws_wallpaper_choose">Choose</string>
+    <string name="l_ws_win11_hint">The Start menu and taskbar remain the Wine versions. Third-party shells are not installed.</string>
+    <string name="l_ws_dark_hint">Dark colors and font smoothing. The Windows 11 accent and wallpaper are not applied.</string>
     <string name="l_ed_unable_to_create_container">Unable to create container.</string>
     <string name="l_ed_switching">Switching…</string>
     <string name="l_ed_switch">Switch</string>

@@ -38,6 +38,7 @@ import com.winlator.cmod.contents.ContentFileImport
 import com.winlator.cmod.core.GpuProfileManager
 
 import android.content.Context
+import android.net.Uri
 import android.graphics.Bitmap
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -206,6 +207,9 @@ private class ContainerEditorStateV2(
     var desktopTheme by mutableStateOf(if (editing?.desktopTheme.orEmpty().startsWith("LIGHT", true)) "Light" else "Dark")
     var desktopBackground by mutableStateOf(if (editing?.desktopTheme.orEmpty().contains(",COLOR,", true)) "Solid Color" else "Image")
     var windowsStyle by mutableStateOf(WindowsStyle.normalize(editing?.windowsStyle))
+    var windowsWallpaperUri by mutableStateOf<Uri?>(null)
+    var windowsWallpaperToken by mutableIntStateOf(0)
+    var windowsWallpaperStamp by mutableStateOf(WindowsStyleManager.wallpaperStamp(editing))
     var wallpaperStamp by mutableStateOf(
         WineThemeManager.getUserWallpaperFile(context).takeIf { it.isFile }?.lastModified() ?: 0L
     )
@@ -358,7 +362,7 @@ private class ContainerEditorStateV2(
 
     fun fingerprint(): String = listOf(
         name, screen, audio, oboeProfile, oboeApi, oboeAdaptive, oboeExclusive, hudMode, showFps, showCpu, showGpu, showBatt, showRam, showRenderer, showGpuName, showCpuTemp, showBatteryTemp, showChargeState, showCpuClock, showGpuTemp, showGpuClock, showLows, locale, soundFont,
-        fullscreen, desktopTheme, desktopBackground, wallpaperStamp, windowsStyle, mouseWarp,
+        fullscreen, desktopTheme, desktopBackground, wallpaperStamp, windowsStyle, windowsWallpaperToken, mouseWarp,
         renderer, rendererPresentMode, rendererDriver, rendererDriverFollowsVulkan, filterMode, upscalerMode, upscalerBackend, upscalerSharpness, surfaceFormat, trueDisplayX, displayBackend,
         displayXPerformanceMode, displayXPresentAtRefreshRate, graphicsDriver, graphicsConfig,
         wrapper, wrapperConfig, emulator, fexVersion, boxVersion, fexPreset, boxPreset, exclusive, xinput, dinput, padApi, runAsAdmin,
@@ -592,10 +596,11 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
             withContext(Dispatchers.IO) { runCatching { saveExisting(editing) } }
             if (state.windowsStyle != appliedWindowsStyle) {
                 val applied = withContext(Dispatchers.IO) {
-                    WindowsStyleManager.apply(editing, state.windowsStyle)
+                    WindowsStyleManager.apply(context, editing, state.windowsStyle, state.windowsWallpaperUri)
                 }
                 if (applied) {
                     appliedWindowsStyle = state.windowsStyle
+                    state.windowsWallpaperStamp = WindowsStyleManager.wallpaperStamp(editing)
                 } else {
                     editing.setWindowsStyle(WindowsStyle.CLASSIC)
                     runCatching { editing.saveData() }
@@ -706,7 +711,7 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
                     } else {
                         scope.launch {
                             val applied = withContext(Dispatchers.IO) {
-                                WindowsStyleManager.apply(created, state.windowsStyle)
+                                WindowsStyleManager.apply(context, created, state.windowsStyle, state.windowsWallpaperUri)
                             }
                             if (!applied) {
                                 created.setWindowsStyle(WindowsStyle.CLASSIC)
@@ -933,6 +938,12 @@ private fun ContainerCategoryV2(
             }
         }
     }
+    val windowsWallpaperPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            s.windowsWallpaperUri = uri
+            s.windowsWallpaperToken++
+        }
+    }
 
     when (category) {
         "General" -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -1079,6 +1090,46 @@ private fun ContainerCategoryV2(
                     styleLabels.getValue(s.windowsStyle),
                     styleLabels
                 ) { s.windowsStyle = it }
+                if (s.windowsStyle == WindowsStyle.WINDOWS11) {
+                    SettingsDivider()
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 8.dp, top = 5.dp, bottom = 5.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                uiStr(R.string.l_ws_wallpaper),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                if (s.windowsWallpaperUri != null || s.windowsWallpaperStamp > 0L)
+                                    uiStr(R.string.l_ws_wallpaper_custom)
+                                else uiStr(R.string.l_ws_wallpaper_none),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                        TextButton(onClick = { windowsWallpaperPicker.launch("image/*") }) {
+                            Text(uiStr(R.string.l_ws_wallpaper_choose))
+                        }
+                    }
+                    SettingsDivider()
+                    Text(
+                        uiStr(R.string.l_ws_win11_hint),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
+                    )
+                } else if (s.windowsStyle == WindowsStyle.DARK) {
+                    SettingsDivider()
+                    Text(
+                        uiStr(R.string.l_ws_dark_hint),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
+                    )
+                }
             }
             // Drive letters (D:–Z: → phone folders); for a new container they can be set once it exists.
             s.editing?.let { ShortcutDriveLettersEditorV2(it) }

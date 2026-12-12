@@ -1,7 +1,12 @@
 package com.winlator.cmod.container;
 
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.net.Uri;
 import android.util.Log;
 
+import com.winlator.cmod.core.ImageUtils;
+import com.winlator.cmod.core.MSBitmap;
 import com.winlator.cmod.core.WineRegistryEditor;
 
 import java.io.File;
@@ -13,10 +18,13 @@ public final class WindowsStyleManager {
     private static final String COLORS_KEY = "Control Panel\\Colors";
     private static final String DESKTOP_KEY = "Control Panel\\Desktop";
     private static final String FONT_SUBSTITUTES_KEY = "Software\\Microsoft\\Windows NT\\CurrentVersion\\FontSubstitutes";
+    private static final String DWM_KEY = "Software\\Microsoft\\Windows\\Dwm";
+    private static final String WALLPAPER_FILE_NAME = "windows-wallpaper.bmp";
+    private static final String WALLPAPER_REGISTRY_PATH = "C:\\WinScaler\\" + WALLPAPER_FILE_NAME;
 
     private WindowsStyleManager() {}
 
-    public static boolean apply(Container container, String style) {
+    public static boolean apply(Context context, Container container, String style, Uri wallpaperUri) {
         style = WindowsStyle.normalize(style);
         if (style.equals(WindowsStyle.CLASSIC)) return true;
 
@@ -24,10 +32,17 @@ public final class WindowsStyleManager {
         if (!userReg.isFile()) return false;
 
         try (WineRegistryEditor registry = new WineRegistryEditor(userReg)) {
-            writePersonalization(registry, style);
+            writePersonalization(registry);
             writeColors(registry);
+            writeAccent(registry, style);
             writeFontSmoothing(registry);
             writeFontSubstitutes(registry, container);
+            if (WindowsStyle.isWindows11(style)) {
+                File wallpaper = prepareWallpaper(context, container, wallpaperUri);
+                if (wallpaper != null) {
+                    registry.setStringValue(DESKTOP_KEY, "Wallpaper", WALLPAPER_REGISTRY_PATH);
+                }
+            }
             return true;
         } catch (Exception e) {
             Log.e(TAG, "Unable to apply Windows style " + style + " to container " + container.id, e);
@@ -35,9 +50,49 @@ public final class WindowsStyleManager {
         }
     }
 
-    private static void writePersonalization(WineRegistryEditor registry, String style) {
+    public static long wallpaperStamp(Container container) {
+        File file = getWallpaperFile(container);
+        return file.isFile() ? file.lastModified() : 0L;
+    }
+
+    private static File getWallpaperFile(Container container) {
+        return new File(container.getRootDir(), ".wine/drive_c/WinScaler/" + WALLPAPER_FILE_NAME);
+    }
+
+    private static File prepareWallpaper(Context context, Container container, Uri wallpaperUri) {
+        File target = getWallpaperFile(container);
+        if (wallpaperUri == null) return target.isFile() ? target : null;
+        if (context == null) return target.isFile() ? target : null;
+
+        Bitmap bitmap = null;
+        File temp = new File(target.getParentFile(), WALLPAPER_FILE_NAME + ".tmp");
+        try {
+            bitmap = ImageUtils.getBitmapFromUri(context, wallpaperUri, 2560);
+            if (bitmap == null) return target.isFile() ? target : null;
+            target.getParentFile().mkdirs();
+            if (!MSBitmap.create(bitmap, temp)) return target.isFile() ? target : null;
+            if (!temp.renameTo(target)) return target.isFile() ? target : null;
+            return target;
+        } catch (Exception e) {
+            Log.w(TAG, "Unable to copy Windows style wallpaper for container " + container.id, e);
+            return target.isFile() ? target : null;
+        } finally {
+            if (bitmap != null) bitmap.recycle();
+            if (temp.exists() && !temp.equals(target)) temp.delete();
+        }
+    }
+
+    private static void writePersonalization(WineRegistryEditor registry) {
         registry.setDwordValue(PERSONALIZE_KEY, "AppsUseLightTheme", 0);
         registry.setDwordValue(PERSONALIZE_KEY, "SystemUsesLightTheme", 0);
+    }
+
+    private static void writeAccent(WineRegistryEditor registry, String style) {
+        if (!WindowsStyle.isWindows11(style)) return;
+        registry.setDwordValue(PERSONALIZE_KEY, "EnableTransparency", 1);
+        registry.setDwordValue(DWM_KEY, "ColorPrevalence", 0);
+        registry.setDwordValue(DWM_KEY, "AccentColor", 0xFFD47800);
+        registry.setDwordValue(DWM_KEY, "ColorizationColor", 0xC40078D4);
     }
 
     private static void writeColors(WineRegistryEditor registry) {
