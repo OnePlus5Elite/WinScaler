@@ -704,7 +704,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         boolean landscape = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
         boolean eligible = fragment instanceof ShortcutsFragment || fragment instanceof ContainersFragment
                 || fragment instanceof SettingsFragment || fragment instanceof OptiScalerFragment
-                || fragment instanceof InputControlsFragment;
+                || fragment instanceof InputControlsFragment || fragment instanceof FileManagerFragment;
         boolean glass = com.winlator.cmod.ui.glass.GlassPrefs.INSTANCE.isEnabled(this);
         setLibraryGlassHeader(glass && !landscape && eligible);
     }

@@ -38,7 +38,7 @@ import androidx.appcompat.widget.ListPopupWindow;
 import androidx.core.content.ContextCompat;
 import androidx.appcompat.widget.Toolbar;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -151,6 +151,12 @@ public class FileManagerFragment extends Fragment {
                 ? getResources().getDimensionPixelSize(R.dimen.landscape_navigation_width) : 0;
         recyclerView.setPadding(recyclerView.getPaddingLeft(), recyclerView.getPaddingTop(),
                 recyclerView.getPaddingRight() + railInset, recyclerView.getPaddingBottom() + bottomInset);
+        View fileContent = view.findViewById(R.id.FileManagerContent);
+        if (fileContent != null && orientation != android.content.res.Configuration.ORIENTATION_LANDSCAPE
+                && com.winlator.cmod.ui.glass.GlassPrefs.INSTANCE.isEnabled(requireContext())) {
+            fileContent.setPadding(fileContent.getPaddingLeft(), fileContent.getPaddingTop() + dp(58),
+                    fileContent.getPaddingRight(), fileContent.getPaddingBottom());
+        }
         if (fabPaste != null) {
             FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) fabPaste.getLayoutParams();
             params.bottomMargin += bottomInset;
@@ -159,7 +165,9 @@ public class FileManagerFragment extends Fragment {
             fabPaste.setOnClickListener(v -> startPasteOperation());
         }
 
-        recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        int spanCount = orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+                && getResources().getConfiguration().screenWidthDp >= 600 ? 2 : 1;
+        recyclerView.setLayoutManager(new GridLayoutManager(requireContext(), spanCount));
 
         Bundle args = getArguments();
         File startDir = null;

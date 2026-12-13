@@ -48,8 +48,8 @@
                 android:id="@+id/TVFileName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:ellipsize="middle"
-                android:maxLines="1"
+                android:ellipsize="end"
+                android:maxLines="2"
                 android:text="FolderName"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -59,6 +59,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
+                android:ellipsize="end"
                 android:maxLines="2"
                 android:text="Folder"
                 android:textSize="11sp" />
