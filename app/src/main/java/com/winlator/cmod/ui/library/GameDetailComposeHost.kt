@@ -14,17 +14,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateBottomPadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -74,7 +76,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -82,6 +83,9 @@ import com.winlator.cmod.MainActivity
 import com.winlator.cmod.container.Shortcut
 import com.winlator.cmod.ui.KeepLandscapeChromeHidden
 import com.winlator.cmod.ui.applyAppFullscreen
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
+import com.winlator.cmod.ui.glass.GlassPrefs
 import com.winlator.cmod.ui.theme.WinZTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -202,27 +206,22 @@ private fun LandscapeDetail(title: String, subtitle: String, artwork: Bitmap?, f
             val available = (maxWidth - 54.dp - railInset).coerceAtLeast(200.dp)
             val panelWidth = minOf(available * .55f, if (compact) 360.dp else 440.dp)
             val statsWidth = (available - panelWidth).coerceAtLeast(100.dp)
+            val gestureBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
             Surface(
-                Modifier.align(Alignment.BottomEnd).padding(start = 18.dp, top = 18.dp, bottom = 18.dp, end = 18.dp + railInset).width(panelWidth).heightIn(max = (maxHeight - 116.dp).coerceAtLeast(100.dp)),
+                Modifier.align(Alignment.BottomEnd).padding(start = 18.dp, top = 18.dp, bottom = 18.dp + gestureBottom, end = 18.dp + railInset).width(panelWidth).heightIn(max = (maxHeight - 116.dp).coerceAtLeast(100.dp)),
                 shape = RoundedCornerShape(22.dp), color = Color.Black.copy(.48f), border = BorderStroke(1.dp, Color.White.copy(.18f))
             ) {
-                Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     PlayRow(callbacks, onArtwork = true)
                     SteamNote(shortcut, resumeTick)
-                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TileAction(Icons.Outlined.Settings, uiStr(R.string.l_lib_configure), Modifier.weight(1f), callbacks::onConfigure)
-                        TileAction(Icons.Outlined.Dns, uiStr(R.string.l_gd_container), Modifier.weight(1f), callbacks::onArguments)
-                        TileAction(Icons.Outlined.Public, uiStr(R.string.l_gd_presets), Modifier.weight(1f), callbacks::onPresets)
-                    }
-                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TileAction(Icons.Outlined.Extension, uiStr(R.string.l_gd_components), Modifier.weight(1f), callbacks::onComponents)
-                        TileAction(Icons.Outlined.Extension, uiStr(R.string.l_os_install), Modifier.weight(1f), callbacks::onInstallOptiScaler)
-                        TileAction(Icons.Outlined.Folder, uiStr(R.string.l_lib_game_folder), Modifier.weight(1f), callbacks::onGameFolder)
-                    }
-                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TileAction(Icons.Outlined.WarningAmber, uiStr(R.string.l_ki_known_issues), Modifier.weight(1f), callbacks::onKnownIssues)
-                        TileAction(Icons.Outlined.DeleteOutline, uiStr(R.string.l_ctr_remove), Modifier.weight(1f), callbacks::onRemove, true)
-                    }
+                    DetailAction(Icons.Outlined.Settings, uiStr(R.string.l_lib_configure), callbacks::onConfigure)
+                    DetailAction(Icons.Outlined.Dns, uiStr(R.string.l_gd_container), callbacks::onArguments)
+                    DetailAction(Icons.Outlined.Public, uiStr(R.string.l_gd_presets), callbacks::onPresets)
+                    DetailAction(Icons.Outlined.Extension, uiStr(R.string.l_gd_components), callbacks::onComponents)
+                    DetailAction(Icons.Outlined.Extension, uiStr(R.string.l_os_install), callbacks::onInstallOptiScaler)
+                    DetailAction(Icons.Outlined.Folder, uiStr(R.string.l_lib_game_folder), callbacks::onGameFolder)
+                    DetailAction(Icons.Outlined.WarningAmber, uiStr(R.string.l_ki_known_issues), callbacks::onKnownIssues)
+                    DetailAction(Icons.Outlined.DeleteOutline, uiStr(R.string.l_lib_remove_from_library), callbacks::onRemove, true)
                 }
             }
             Column(
@@ -256,8 +255,9 @@ private fun PortraitDetail(title: String, subtitle: String, artwork: Bitmap?, fa
             DetailAction(Icons.Outlined.Extension, uiStr(R.string.l_lib_windows_components), callbacks::onComponents)
             DetailAction(Icons.Outlined.Extension, uiStr(R.string.l_os_install), callbacks::onInstallOptiScaler)
             DetailAction(Icons.Outlined.Folder, uiStr(R.string.l_lib_game_folder), callbacks::onGameFolder)
-            DetailAction(Icons.Outlined.DeleteOutline, uiStr(R.string.l_ctr_remove), callbacks::onRemove, true)
-            Spacer(Modifier.height(bottomNavigationContentInset()))
+            DetailAction(Icons.Outlined.DeleteOutline, uiStr(R.string.l_lib_remove_from_library), callbacks::onRemove, true)
+            val gestureBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+            Spacer(Modifier.height(maxOf(bottomNavigationContentInset(), gestureBottom) + 24.dp))
         }
     }
 }
@@ -311,24 +311,23 @@ private fun PlayRow(callbacks: GameDetailCallbacks, onArtwork: Boolean) {
 }
 
 @Composable
-private fun TileAction(icon: ImageVector, label: String, modifier: Modifier, click: () -> Unit, destructive: Boolean = false) {
-    Surface(click, modifier.fillMaxHeight(), shape = RoundedCornerShape(12.dp), color = Color.White.copy(.10f),
-        contentColor = if (destructive) MaterialTheme.colorScheme.error else Color.White, border = BorderStroke(1.dp, Color.White.copy(.16f))) {
-        Column(Modifier.padding(horizontal = 3.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            Icon(icon, null, Modifier.size(23.dp))
-            Text(label, style = MaterialTheme.typography.labelSmall, maxLines = 2, textAlign = TextAlign.Center)
-        }
-    }
-}
-
-@Composable
 private fun DetailAction(icon: ImageVector, label: String, click: () -> Unit, destructive: Boolean = false) {
-    Surface(click, Modifier.fillMaxWidth().heightIn(min = 54.dp), shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant,
-        contentColor = if (destructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null); Spacer(Modifier.width(12.dp)); Text(label, fontWeight = FontWeight.SemiBold)
-        }
+    GlassButton(
+        onClick = click,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+        enabled = GlassPrefs.enabled(),
+        style = if (destructive) GlassButtonStyle.Danger else GlassButtonStyle.Neutral
+    ) {
+        Icon(icon, null, Modifier.size(22.dp))
+        Spacer(Modifier.width(12.dp))
+        Text(
+            label,
+            modifier = Modifier.weight(1f),
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            color = if (destructive) MaterialTheme.colorScheme.error else LocalContentColor.current
+        )
     }
 }
 
