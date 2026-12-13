@@ -222,6 +222,34 @@
           "example": true
         }
       ]
+    },
+    {
+      "id": "forza-horizon-5",
+      "title": "Forza Horizon 5",
+      "title_ru": "Forza Horizon 5",
+      "match": ["forza horizon 5", "forzahorizon5", "forzahorizon5.exe"],
+      "steam_appid": [1551360],
+      "version": "any",
+      "checked": "2026-12-13",
+      "issues": [
+        {
+          "id": "forza-horizon-5-steam-client",
+          "status": "partial",
+          "title": "The game closes at startup without Steam",
+          "title_ru": "Игра закрывается при запуске без Steam",
+          "description": "The Steam version calls SteamAPI_Init and closes when the Steam client is not installed in the container.",
+          "description_ru": "Steam-версия вызывает SteamAPI_Init и закрывается, если клиент Steam не установлен в контейнере.",
+          "severity": "warning",
+          "checked": "2026-12-13",
+          "recommendation": {
+            "title": "Start the game through Steam",
+            "title_ru": "Запускайте игру через Steam",
+            "notes": "Forza Horizon 5 (Steam): start it through Steam in the container, sign in, and open the game from the Steam library. Without Steam the game closes at SteamAPI_Init. Install the official Steam client in the container; third-party DLLs and emulators will not work.",
+            "notes_ru": "Forza Horizon 5 (Steam): запускайте через Steam в контейнере, войдите в аккаунт и откройте игру из библиотеки Steam. Без Steam игра закрывается при SteamAPI_Init. Установите официальный клиент Steam в контейнер; сторонние DLL и эмуляторы не подойдут.",
+            "settings": {}
+          }
+        }
+      ]
     }
   ]
 }

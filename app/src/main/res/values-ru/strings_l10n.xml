@@ -1417,5 +1417,8 @@
     <string name="l_steam_run_anyway">Запустить без Steam</string>
     <string name="l_steam_run_anyway_warning">Игра может закрыться при запуске без Steam.</string>
     <string name="l_steam_cancel">Отмена</string>
+    <string name="l_steam_card_title">Steam</string>
+    <string name="l_steam_card_body">Forza Horizon 5 (Steam): запускайте через Steam в контейнере, войдите в аккаунт и откройте игру из библиотеки Steam. Без Steam игра закрывается при SteamAPI_Init.</string>
+    <string name="l_steam_card_install">Steam не найден в контейнере. Установите официальный клиент Steam; сторонние DLL и эмуляторы не подойдут.</string>
     <string name="l_steam_crash_reason">Причина: игра использует Steam, но клиент Steam не найден в контейнере.\nУстановите официальный клиент Steam в контейнер и запустите игру из библиотеки Steam. Без Steam игра закрывается при SteamAPI_Init.</string>
 </resources>

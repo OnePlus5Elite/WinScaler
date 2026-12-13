@@ -1417,5 +1417,8 @@
     <string name="l_steam_run_anyway">Run without Steam</string>
     <string name="l_steam_run_anyway_warning">The game may close when it starts without Steam.</string>
     <string name="l_steam_cancel">Cancel</string>
+    <string name="l_steam_card_title">Steam</string>
+    <string name="l_steam_card_body">Forza Horizon 5 (Steam): start it through Steam in the container, sign in, and open the game from the Steam library. Without Steam the game closes at SteamAPI_Init.</string>
+    <string name="l_steam_card_install">Steam was not found in the container. Install the official Steam client; third-party DLLs and emulators will not work.</string>
     <string name="l_steam_crash_reason">Cause: the game uses Steam, but the Steam client was not found in the container.\nInstall the official Steam client in the container and start the game from the Steam library. Without Steam the game closes at SteamAPI_Init.</string>
 </resources>

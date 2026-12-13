@@ -152,8 +152,8 @@ private fun GameDetailScreen(title: String, subtitle: String, artworkPath: Strin
     }
     var favorite by remember(initialFavorite) { mutableStateOf(initialFavorite) }
     val toggle = { favorite = !favorite; callbacks.onFavorite(favorite) }
-    if (landscape) LandscapeDetail(title, subtitle, artwork, favorite, stats, callbacks, toggle)
-    else PortraitDetail(title, subtitle, artwork, favorite, stats, callbacks, toggle)
+    if (landscape) LandscapeDetail(title, subtitle, artwork, favorite, stats, shortcut, resumed, callbacks, toggle)
+    else PortraitDetail(title, subtitle, artwork, favorite, stats, shortcut, resumed, callbacks, toggle)
 }
 
 @Composable
@@ -182,7 +182,7 @@ private fun ArtButton(onClick: () -> Unit, content: @Composable () -> Unit) {
 
 @Composable
 private fun LandscapeDetail(title: String, subtitle: String, artwork: Bitmap?, favorite: Boolean, stats: GameStats,
-                            callbacks: GameDetailCallbacks, toggle: () -> Unit) {
+                            shortcut: Shortcut?, resumeTick: Int, callbacks: GameDetailCallbacks, toggle: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         Artwork(artwork, Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color.Black.copy(.55f), Color.Transparent, Color.Black.copy(.45f)))))
@@ -207,6 +207,7 @@ private fun LandscapeDetail(title: String, subtitle: String, artwork: Bitmap?, f
             ) {
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     PlayRow(callbacks, onArtwork = true)
+                    SteamNote(shortcut, resumeTick)
                     Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TileAction(Icons.Outlined.Settings, uiStr(R.string.l_lib_configure), Modifier.weight(1f), callbacks::onConfigure)
                         TileAction(Icons.Outlined.Dns, uiStr(R.string.l_gd_container), Modifier.weight(1f), callbacks::onArguments)
@@ -233,7 +234,7 @@ private fun LandscapeDetail(title: String, subtitle: String, artwork: Bitmap?, f
 
 @Composable
 private fun PortraitDetail(title: String, subtitle: String, artwork: Bitmap?, favorite: Boolean, stats: GameStats,
-                           callbacks: GameDetailCallbacks, toggle: () -> Unit) {
+                           shortcut: Shortcut?, resumeTick: Int, callbacks: GameDetailCallbacks, toggle: () -> Unit) {
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState())) {
         Box(Modifier.fillMaxWidth().aspectRatio(1.28f)) {
             Artwork(artwork, Modifier.fillMaxSize())
@@ -246,6 +247,7 @@ private fun PortraitDetail(title: String, subtitle: String, artwork: Bitmap?, fa
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             StatsGrid(stats, Modifier.fillMaxWidth())
             PlayRow(callbacks, onArtwork = false)
+            SteamNote(shortcut, resumeTick)
             DetailAction(Icons.Outlined.Settings, uiStr(R.string.l_lib_configure), callbacks::onConfigure)
             DetailAction(Icons.Outlined.Dns, uiStr(R.string.l_lib_enter_container), callbacks::onArguments)
             DetailAction(Icons.Outlined.Public, uiStr(R.string.l_lib_community_presets), callbacks::onPresets)
@@ -255,6 +257,36 @@ private fun PortraitDetail(title: String, subtitle: String, artwork: Bitmap?, fa
             DetailAction(Icons.Outlined.Folder, uiStr(R.string.l_lib_game_folder), callbacks::onGameFolder)
             DetailAction(Icons.Outlined.DeleteOutline, uiStr(R.string.l_ctr_remove), callbacks::onRemove, true)
             Spacer(Modifier.height(bottomNavigationContentInset()))
+        }
+    }
+}
+
+/** The Steam note for Forza Horizon 5, with the install hint when the container has no client. */
+@Composable
+private fun SteamNote(shortcut: Shortcut?, resumeTick: Int) {
+    if (shortcut == null) return
+    val status by produceState<com.winlator.cmod.session.SteamClientCheck.Status?>(
+        null, shortcut.file.path, resumeTick
+    ) {
+        value = withContext(Dispatchers.IO) {
+            com.winlator.cmod.session.SteamClientCheck.check(shortcut.container, shortcut)
+        }
+    }
+    val s = status ?: return
+    if (s.error != null || !s.steamGame || s.emulated || !s.forza) return
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.errorContainer.copy(.55f),
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(.35f))) {
+        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Icon(Icons.Outlined.WarningAmber, null, Modifier.size(20.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(uiStr(R.string.l_steam_card_title), fontWeight = FontWeight.SemiBold)
+                Text(uiStr(R.string.l_steam_card_body), style = MaterialTheme.typography.bodySmall)
+                if (!s.clientInstalled) {
+                    Text(uiStr(R.string.l_steam_card_install), style = MaterialTheme.typography.bodySmall)
+                }
+            }
         }
     }
 }
