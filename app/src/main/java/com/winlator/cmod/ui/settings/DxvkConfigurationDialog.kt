@@ -29,12 +29,8 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
-import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -45,7 +41,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.onSizeChanged
@@ -66,6 +61,10 @@ import com.winlator.cmod.ui.components.DownloadProgress
 import com.winlator.cmod.ui.components.MotionSheet
 import com.winlator.cmod.ui.components.SequentialScrollColumn
 import com.winlator.cmod.ui.components.rememberScrollViewport
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
+import com.winlator.cmod.ui.glass.GlassChip
+import com.winlator.cmod.ui.glass.GlassSurface
 import com.winlator.cmod.ui.uiStr
 
 /** Edits only the keys touched in this dialog, leaving the rest of dxwrapperConfig intact. */
@@ -128,7 +127,7 @@ internal fun DxvkConfigurationSetting(
     useVersionRules: Boolean = true
 ) {
     var open by remember { mutableStateOf(false) }
-    Surface(onClick = { open = true }, modifier = Modifier.fillMaxWidth(), color = Color.Transparent) {
+    GlassSurface(onClick = { open = true }, modifier = Modifier.fillMaxWidth(), strong = false) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -250,14 +249,12 @@ private fun DxvkConfigurationDialog(
             Modifier.fillMaxHeight().imePadding().padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                DxComponent.entries.forEachIndexed { index, component ->
-                    SegmentedButton(
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DxComponent.entries.forEach { component ->
+                    GlassChip(
+                        label = component.key,
                         selected = tab == component,
-                        onClick = { tab = component },
-                        shape = SegmentedButtonDefaults.itemShape(index, DxComponent.entries.size, dxvkControlShape),
-                        colors = tabColors,
-                        label = { Text(component.key) }
+                        onClick = { tab = component }
                     )
                 }
             }
@@ -315,8 +312,8 @@ internal fun ConfigurationSheetActions(
     modifier: Modifier = Modifier
 ) {
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        TextButton(onClick = onDismiss, enabled = !importing) { Text(uiStr(R.string.l_qm_cancel)) }
-        TextButton(onClick = onApply, enabled = !installing) { Text(uiStr(android.R.string.ok)) }
+        GlassButton(onClick = onDismiss, enabled = !importing, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_qm_cancel)) }
+        GlassButton(onClick = onApply, enabled = !installing) { Text(uiStr(android.R.string.ok)) }
     }
 }
 
@@ -429,7 +426,7 @@ private fun InlineVersionPicker(
                     captionStyle = MaterialTheme.typography.bodySmall,
                     optionBorder = border,
                     pinnedHeader = {
-                        Surface(color = MaterialTheme.colorScheme.surface) {
+                        GlassSurface(strong = true) {
                             Column {
                                 versionHeader()
                                 SettingsDivider()

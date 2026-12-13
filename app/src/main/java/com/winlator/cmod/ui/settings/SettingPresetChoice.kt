@@ -35,16 +35,19 @@ import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.Lock
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
+import com.winlator.cmod.ui.glass.GlassChip
 import com.winlator.cmod.ui.glass.GlassDialog
+import com.winlator.cmod.ui.glass.GlassSurface
+import com.winlator.cmod.ui.glass.GlassSwitch
+import com.winlator.cmod.ui.glass.GlassTextField
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -267,40 +270,27 @@ private fun PresetSheet(
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
                     items(presets, key = { it.id }) { p ->
                         val sel = p.id == preset?.id
-                        Surface(
+                        GlassChip(
+                            label = displayName(p, slotName),
+                            selected = sel,
                             onClick = { onSelected(p.id) },
-                            shape = RoundedCornerShape(50),
-                            color = if (sel) scheme.primary else scheme.surface,
-                            contentColor = if (sel) scheme.onPrimary else scheme.onSurface,
-                            border = scheme.selectionTileBorder(sel)
-                        ) {
-                            Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                if (!p.custom) {
-                                    Icon(Icons.Outlined.Lock, null, Modifier.size(14.dp))
-                                    Spacer(Modifier.width(5.dp))
-                                }
-                                Text(displayName(p, slotName), style = MaterialTheme.typography.labelLarge, maxLines = 1)
-                            }
-                        }
+                            leadingIcon = if (!p.custom) {
+                                { Icon(Icons.Outlined.Lock, null, Modifier.size(14.dp)) }
+                            } else null
+                        )
                     }
                     item(key = "+new") {
-                        Surface(
+                        GlassChip(
+                            label = uiStr(R.string.l_pre_new),
+                            selected = false,
                             onClick = {
                                 val newId = store.nextId()
                                 store.save(null, "My preset", envOf(values))
                                 onSelected(newId)
                                 onChanged()
                             },
-                            shape = RoundedCornerShape(50),
-                            color = scheme.surface,
-                            border = BorderStroke(1.dp, scheme.outlineVariant)
-                        ) {
-                            Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Outlined.Add, null, Modifier.size(16.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text(uiStr(R.string.l_pre_new), style = MaterialTheme.typography.labelLarge)
-                            }
-                        }
+                            leadingIcon = { Icon(Icons.Outlined.Add, null, Modifier.size(16.dp)) }
+                        )
                     }
                 }
             }
@@ -319,13 +309,13 @@ private fun PresetSheet(
             if (preset?.custom == true && preset.name != slotName) {
                 item(key = "name") {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        OutlinedTextField(
+                        GlassTextField(
                             value = name,
                             onValueChange = {
                                 name = it.replace(Regex("[,|]+"), "")
                                 if (name.isNotBlank()) { store.save(preset.id, name, envOf(values)); onChanged() }
                             },
-                            label = { Text(uiStr(R.string.l_lbl_name)) },
+                            label = uiStr(R.string.l_lbl_name),
                             singleLine = true,
                             modifier = Modifier.weight(1f)
                         )
@@ -340,7 +330,7 @@ private fun PresetSheet(
     }
 
     help?.let { text ->
-        GlassDialog(onDismissRequest = { help = null }, confirmButton = { TextButton(onClick = { help = null }) { Text("OK") } }, text = { Text(text) })
+        GlassDialog(onDismissRequest = { help = null }, confirmButton = { GlassButton(onClick = { help = null }, style = GlassButtonStyle.Neutral) { Text("OK") } }, text = { Text(text) })
     }
     if (confirmDelete && preset != null) {
         GlassDialog(
@@ -348,14 +338,14 @@ private fun PresetSheet(
             title = { Text(uiStr(R.string.l_pre_delete_1_s, displayName(preset, slotName))) },
             text = { Text(uiStr(R.string.l_pre_containers_and_games_using_it_switch)) },
             confirmButton = {
-                TextButton(onClick = {
+                GlassButton(onClick = {
                     confirmDelete = false
                     store.remove(preset.id)
                     onSelected(store.kind.defaultId)
                     onChanged()
-                }) { Text(uiStr(R.string.l_set_delete)) }
+                }, style = GlassButtonStyle.Danger) { Text(uiStr(R.string.l_set_delete)) }
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(uiStr(R.string.l_qm_cancel)) } }
+            dismissButton = { GlassButton(onClick = { confirmDelete = false }, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_qm_cancel)) } }
         )
     }
 }
@@ -364,34 +354,32 @@ private fun PresetSheet(
 @Composable
 private fun VariableCard(v: PresetVar, value: String, onHelp: () -> Unit, onChange: (String) -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    Surface(
+    GlassSurface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        color = scheme.surface,
-        border = BorderStroke(1.dp, scheme.outlineVariant)
+        strong = false
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    v.name.removePrefix("FEX_").removePrefix("BOX64_"),
+                    v.name.removePrefix("FEX_").removePrefix("BOX64_").replace("_", "_\u200B"),
                     modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    maxLines = 2
                 )
                 if (!v.help.isNullOrBlank()) {
                     IconButton(onClick = onHelp, modifier = Modifier.size(32.dp)) {
                         Icon(Icons.Outlined.HelpOutline, uiStr(R.string.l_pre_help), Modifier.size(18.dp), tint = scheme.onSurfaceVariant)
                     }
                 }
-                if (v.toggle) Switch(checked = value == "1", onCheckedChange = { onChange(if (it) "1" else "0") })
+                if (v.toggle) GlassSwitch(checked = value == "1", onCheckedChange = { onChange(if (it) "1" else "0") })
             }
             when {
                 v.toggle -> Unit
                 v.text -> {
                     var text by remember(value) { mutableStateOf(value) }
-                    OutlinedTextField(
+                    GlassTextField(
                         value = text,
                         onValueChange = { text = it; if (it.isNotBlank()) onChange(it.trim()) },
                         singleLine = true,
@@ -406,24 +394,7 @@ private fun VariableCard(v: PresetVar, value: String, onHelp: () -> Unit, onChan
                     contentPadding = PaddingValues(bottom = 6.dp)
                 ) {
                     items(v.choices, key = { it }) { c ->
-                        val sel = c == value
-                        val shape = RoundedCornerShape(8.dp)
-                        Box(
-                            modifier = Modifier
-                                .defaultMinSize(minWidth = 40.dp)
-                                .clip(shape)
-                                .background(if (sel) scheme.primary else scheme.onSurface.copy(alpha = 0.11f))
-                                .border(scheme.selectionTileBorder(sel), shape)
-                                .clickable(role = Role.RadioButton) { if (!sel) onChange(c) },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                c,
-                                Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                                color = if (sel) scheme.onPrimary else scheme.onSurface,
-                                style = MaterialTheme.typography.labelLarge
-                            )
-                        }
+                        GlassChip(label = c, selected = c == value, onClick = { if (c != value) onChange(c) })
                     }
                 }
             }

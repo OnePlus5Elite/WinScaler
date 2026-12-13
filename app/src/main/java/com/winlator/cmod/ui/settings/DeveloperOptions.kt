@@ -2,6 +2,13 @@ package com.winlator.cmod.ui.settings
 
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
+import com.winlator.cmod.ui.landscapeRailInset
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
+import com.winlator.cmod.ui.glass.GlassChip
+import com.winlator.cmod.ui.glass.GlassScreen
+import com.winlator.cmod.ui.glass.GlassSurface
+import com.winlator.cmod.ui.glass.GlassTextField
 import android.content.ContentValues
 import android.content.Context
 import android.os.Build
@@ -35,8 +42,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -58,7 +63,6 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.preference.PreferenceManager
 import com.winlator.cmod.contents.RemoteDriverCatalog
 import com.winlator.cmod.ui.components.KeepDialogFullscreen
-import com.winlator.cmod.ui.components.SelectionFilterChip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -163,8 +167,8 @@ internal fun DriverSaverDialog(onDismiss: () -> Unit) {
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         KeepDialogFullscreen()
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            Column(Modifier.fillMaxSize()) {
+        GlassScreen(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().padding(end = landscapeRailInset())) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = onDismiss) { Icon(Icons.Outlined.ArrowBack, uiStr(R.string.l_lib_back)) }
                     Column(Modifier.weight(1f)) {
@@ -185,16 +189,15 @@ internal fun DriverSaverDialog(onDismiss: () -> Unit) {
                 }
                 val authors = remember(list) { list.map { it.repository }.distinct() }
                 LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    item { SelectionFilterChip(accentFill = false, selected = author == null, onClick = { author = null }, label = { Text(uiStr(R.string.l_dev_all_1_s, list.size)) }) }
-                    items(authors) { a -> SelectionFilterChip(accentFill = false, selected = author == a, onClick = { author = a }, label = { Text(a) }) }
+                    item { GlassChip(selected = author == null, onClick = { author = null }, label = uiStr(R.string.l_dev_all_1_s, list.size)) }
+                    items(authors) { a -> GlassChip(selected = author == a, onClick = { author = a }, label = a) }
                 }
-                OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), singleLine = true,
-                    leadingIcon = { Icon(Icons.Outlined.Search, null) }, placeholder = { Text("Turnip 26, v805, Mesa…") })
+                GlassTextField(query, { query = it }, Modifier.fillMaxWidth().padding(horizontal = 16.dp), singleLine = true,
+                    leadingIcon = { Icon(Icons.Outlined.Search, null) }, placeholder = "Turnip 26, v805, Mesa…")
                 val shown = list.filter { (author == null || it.repository == author) && (query.isBlank() || it.name.contains(query, true)) }
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(shown, key = { it.url }) { e ->
-                        Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+                        GlassSurface(shape = RoundedCornerShape(12.dp), strong = false) {
                             Column(Modifier.fillMaxWidth().padding(12.dp)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f)) {
@@ -206,7 +209,7 @@ internal fun DriverSaverDialog(onDismiss: () -> Unit) {
                                     when {
                                         e.url in progress -> CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
                                         saved[e.url] == true -> Text(uiStr(R.string.l_dev_saved), color = MaterialTheme.colorScheme.primary)
-                                        else -> OutlinedButton(onClick = {
+                                        else -> GlassButton(style = GlassButtonStyle.Neutral, onClick = {
                                             progress[e.url] = 0f
                                             scope.launch {
                                                 val fileName = e.url.substringAfterLast('/').substringBefore('?').ifBlank { e.name }

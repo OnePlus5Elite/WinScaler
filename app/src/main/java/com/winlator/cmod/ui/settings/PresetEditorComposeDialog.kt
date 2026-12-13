@@ -31,7 +31,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.HelpOutline
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
 import com.winlator.cmod.ui.glass.GlassDialog
+import com.winlator.cmod.ui.glass.GlassScreen
+import com.winlator.cmod.ui.glass.GlassSurface
+import com.winlator.cmod.ui.glass.GlassSwitch
+import com.winlator.cmod.ui.glass.GlassTextField
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -132,15 +138,15 @@ private fun PresetEditorScreen(
     var pickerIndex by remember { mutableStateOf<Int?>(null) }
     var helpText by remember { mutableStateOf<String?>(null) }
 
+    GlassScreen(modifier = Modifier.fillMaxSize()) {
     Box(
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.12f)).padding(18.dp),
         contentAlignment = Alignment.Center
     ) {
-        Surface(
+        GlassSurface(
             modifier = Modifier.fillMaxWidth().widthIn(max = 560.dp).heightIn(max = 760.dp),
             shape = RoundedCornerShape(14.dp),
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            strong = true
         ) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp)) {
                 Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
@@ -150,12 +156,12 @@ private fun PresetEditorScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 2.dp, bottom = 12.dp)
                 )
-                OutlinedTextField(
+                GlassTextField(
                     value = name,
                     onValueChange = { name = it },
                     enabled = !readOnly,
                     singleLine = true,
-                    label = { Text(uiStr(R.string.l_pre_preset)) },
+                    label = uiStr(R.string.l_pre_preset),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Text(
@@ -164,11 +170,11 @@ private fun PresetEditorScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 18.dp, bottom = 7.dp)
                 )
-                Surface(
+                GlassSurface(
                     modifier = Modifier.fillMaxWidth().weight(1f),
                     shape = RoundedCornerShape(10.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.22f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+                    strong = false,
+                    fillAlphaOverride = 0.14f
                 ) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
@@ -196,8 +202,8 @@ private fun PresetEditorScreen(
                     modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    TextButton(onClick = onCancel, modifier = Modifier.weight(1f)) { Text(uiStr(R.string.l_qm_cancel)) }
-                    Button(
+                    GlassButton(onClick = onCancel, modifier = Modifier.weight(1f), style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_qm_cancel)) }
+                    GlassButton(
                         onClick = {
                             val cleanName = name.trim().replace(Regex("[,|]+"), "")
                             if (cleanName.isNotEmpty()) onSave(cleanName, values.toMap())
@@ -208,6 +214,7 @@ private fun PresetEditorScreen(
                 }
             }
         }
+    }
     }
 
     pickerIndex?.let { index ->
@@ -224,13 +231,14 @@ private fun PresetEditorScreen(
                         modifier = Modifier.padding(vertical = 8.dp)
                     )
                     variable.values.forEach { option ->
-                        Surface(
+                        GlassSurface(
                             onClick = {
                                 values[variable.name] = option
                                 pickerIndex = null
                             },
-                            color = androidx.compose.ui.graphics.Color.Transparent,
-                            shape = RoundedCornerShape(10.dp)
+                            shape = RoundedCornerShape(10.dp),
+                            strong = false,
+                            fillAlphaOverride = 0.10f
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 13.dp),
@@ -252,7 +260,7 @@ private fun PresetEditorScreen(
         GlassDialog(
             onDismissRequest = { helpText = null },
             confirmButton = {
-                TextButton(onClick = { helpText = null }) { Text("OK") }
+                GlassButton(onClick = { helpText = null }, style = GlassButtonStyle.Neutral) { Text("OK") }
             },
             text = { Text(message) }
         )
@@ -271,12 +279,11 @@ private fun PresetVariableRow(
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                variable.name,
+                variable.name.replace("_", "_\u200B"),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Medium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                maxLines = 2
             )
             if (!variable.help.isNullOrBlank()) {
                 IconButton(onClick = onHelp, modifier = Modifier.size(36.dp)) {
@@ -290,7 +297,7 @@ private fun PresetVariableRow(
             }
             if (variable.toggle) {
                 Spacer(Modifier.width(8.dp))
-                Switch(
+                GlassSwitch(
                     checked = value == "1",
                     enabled = !readOnly,
                     onCheckedChange = { onValueChange(if (it) "1" else "0") }
@@ -300,7 +307,7 @@ private fun PresetVariableRow(
         if (!variable.toggle) {
             Spacer(Modifier.size(6.dp))
             if (variable.editable) {
-                OutlinedTextField(
+                GlassTextField(
                     value = value,
                     onValueChange = onValueChange,
                     enabled = !readOnly,
@@ -308,13 +315,13 @@ private fun PresetVariableRow(
                     modifier = Modifier.fillMaxWidth()
                 )
             } else {
-                Surface(
+                GlassSurface(
                     onClick = onChoose,
                     enabled = !readOnly,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(9.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    strong = false,
+                    fillAlphaOverride = 0.12f
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp, vertical = 11.dp),

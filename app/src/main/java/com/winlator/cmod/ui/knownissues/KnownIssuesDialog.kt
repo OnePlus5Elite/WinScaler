@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -49,6 +50,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
@@ -60,8 +62,15 @@ import com.winlator.cmod.community.KnownIssue
 import com.winlator.cmod.community.KnownIssues
 import com.winlator.cmod.community.PresetApply
 import com.winlator.cmod.container.Shortcut
-import com.winlator.cmod.ui.components.SelectionFilterChip
 import com.winlator.cmod.ui.components.showEdgeToEdge
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
+import com.winlator.cmod.ui.glass.GlassChip
+import com.winlator.cmod.ui.glass.GlassDialog
+import com.winlator.cmod.ui.glass.GlassScreen
+import com.winlator.cmod.ui.landscapeRailInset
+import com.winlator.cmod.ui.glass.GlassSurface
+import com.winlator.cmod.ui.glass.GlassTextField
 import com.winlator.cmod.ui.uiStr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -114,7 +123,8 @@ private fun KnownIssuesScreen(shortcut: Shortcut?, close: () -> Unit) {
 
     BackHandler { close() }
 
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    GlassScreen(modifier = Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().padding(end = landscapeRailInset())) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = close) { Icon(Icons.Outlined.ArrowBack, uiStr(R.string.l_lib_back)) }
             Column(Modifier.weight(1f)) {
@@ -132,36 +142,42 @@ private fun KnownIssuesScreen(shortcut: Shortcut?, close: () -> Unit) {
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(.5f))
 
-        OutlinedTextField(
-            query,
-            { query = it.take(80) },
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        GlassTextField(
+            value = query,
+            onValueChange = { query = it.take(80) },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             singleLine = true,
             leadingIcon = { Icon(Icons.Outlined.Search, null, Modifier.size(20.dp)) },
-            label = { Text(uiStr(R.string.l_ki_search_hint)) }
+            label = uiStr(R.string.l_ki_search_hint)
         )
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            SelectionFilterChip(selected = status == "all", onClick = { status = "all" }, label = { Text(uiStr(R.string.l_ki_all)) })
-            SelectionFilterChip(selected = status == "works", onClick = { status = "works" }, label = { Text(uiStr(R.string.l_ki_status_works)) })
-            SelectionFilterChip(selected = status == "partial", onClick = { status = "partial" }, label = { Text(uiStr(R.string.l_ki_status_partial)) })
-            SelectionFilterChip(selected = status == "broken", onClick = { status = "broken" }, label = { Text(uiStr(R.string.l_ki_status_broken)) })
+        Box(Modifier.fillMaxWidth()) {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 42.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                GlassChip(label = uiStr(R.string.l_ki_all), selected = status == "all", onClick = { status = "all" })
+                GlassChip(label = uiStr(R.string.l_ki_status_works), selected = status == "works", onClick = { status = "works" })
+                GlassChip(label = uiStr(R.string.l_ki_status_partial), selected = status == "partial", onClick = { status = "partial" })
+                GlassChip(label = uiStr(R.string.l_ki_status_broken), selected = status == "broken", onClick = { status = "broken" })
+            }
+            Box(
+                Modifier.align(Alignment.CenterEnd).width(30.dp).height(38.dp)
+                    .background(Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFF05070D))))
+            )
         }
 
         if (canUndo && shortcut != null) {
-            Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.primaryContainer.copy(.35f)) {
+            GlassSurface(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), shape = RoundedCornerShape(12.dp),
+                strong = false) {
                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(uiStr(R.string.l_ki_active), fontWeight = FontWeight.SemiBold)
                         Text(appliedLabel, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
-                    TextButton(onClick = {
+                    GlassButton(onClick = {
                         if (PresetApply.undo(shortcut)) Toast.makeText(context, uiStr(R.string.l_ki_restored), Toast.LENGTH_SHORT).show()
                         undoState++
-                    }) { Text(uiStr(R.string.l_ki_undo)) }
+                    }, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_ki_undo)) }
                 }
             }
         }
@@ -191,6 +207,7 @@ private fun KnownIssuesScreen(shortcut: Shortcut?, close: () -> Unit) {
                 }
             }
         }
+        }
     }
 }
 
@@ -217,8 +234,7 @@ private fun IssueCard(shortcut: Shortcut?, issue: KnownIssue, showGame: Boolean,
     var confirm by remember { mutableStateOf(false) }
     val rec = issue.recommendation
 
-    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+    GlassSurface(shape = RoundedCornerShape(12.dp), strong = false) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (showGame) {
                 Text(issue.gameTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
@@ -239,7 +255,7 @@ private fun IssueCard(shortcut: Shortcut?, issue: KnownIssue, showGame: Boolean,
             }
 
             if (rec != null) {
-                Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(.55f)) {
+                GlassSurface(shape = RoundedCornerShape(10.dp), strong = false, fillAlphaOverride = 0.22f) {
                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(uiStr(R.string.l_ki_recommendation), style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -254,7 +270,7 @@ private fun IssueCard(shortcut: Shortcut?, issue: KnownIssue, showGame: Boolean,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (shortcut != null) {
-                            Button(
+                            GlassButton(
                                 enabled = busy == null && preview.isNotEmpty(),
                                 onClick = { confirm = true }
                             ) { Text(uiStr(R.string.l_ki_apply)) }
@@ -271,7 +287,7 @@ private fun IssueCard(shortcut: Shortcut?, issue: KnownIssue, showGame: Boolean,
                 }
             }
             report?.let { lines ->
-                Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.primaryContainer.copy(.35f)) {
+                GlassSurface(shape = RoundedCornerShape(10.dp), strong = false, fillAlphaOverride = 0.20f) {
                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         lines.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
                     }
@@ -281,7 +297,7 @@ private fun IssueCard(shortcut: Shortcut?, issue: KnownIssue, showGame: Boolean,
     }
 
     if (confirm && shortcut != null) {
-        AlertDialog(
+        GlassDialog(
             onDismissRequest = { confirm = false },
             title = { Text(uiStr(R.string.l_ki_confirm_title)) },
             text = {
@@ -291,12 +307,12 @@ private fun IssueCard(shortcut: Shortcut?, issue: KnownIssue, showGame: Boolean,
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
+                GlassButton(onClick = {
                     confirm = false
                     val preset = KnownIssues.buildPreset(shortcut, issue)
                     if (preset == null) {
                         Toast.makeText(context, uiStr(R.string.l_ki_nothing_to_apply), Toast.LENGTH_SHORT).show()
-                        return@TextButton
+                        return@GlassButton
                     }
                     scope.launch {
                         busy = uiStr(R.string.l_ki_checking)
@@ -314,7 +330,7 @@ private fun IssueCard(shortcut: Shortcut?, issue: KnownIssue, showGame: Boolean,
                 }) { Text(uiStr(R.string.l_ki_apply)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirm = false }) { Text(uiStr(R.string.l_ki_cancel)) }
+                GlassButton(onClick = { confirm = false }, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_ki_cancel)) }
             }
         )
     }

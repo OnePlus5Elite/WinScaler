@@ -22,12 +22,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.SystemUpdate
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,6 +40,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.winlator.cmod.R
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
 import com.winlator.cmod.core.AppUpdater
 import com.winlator.cmod.ui.components.DownloadProgress
 import com.winlator.cmod.ui.components.KeepDialogFullscreen
@@ -138,15 +138,15 @@ internal fun AppUpdateSheet(start: AppUpdater.Update? = null, onDismiss: () -> U
                 is UiState.Result -> when (val c = s.check) {
                     is AppUpdater.Check.UpToDate -> {
                         Text(uiStr(R.string.l_upd_up_to_date), fontWeight = FontWeight.SemiBold)
-                        OutlinedButton(onClick = { check() }) { Text(uiStr(R.string.l_upd_check_again)) }
+                        GlassButton(onClick = { check() }, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_upd_check_again)) }
                     }
                     is AppUpdater.Check.NoRelease -> {
                         Text(uiStr(R.string.l_upd_no_release), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        OutlinedButton(onClick = { check() }) { Text(uiStr(R.string.l_upd_check_again)) }
+                        GlassButton(onClick = { check() }, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_upd_check_again)) }
                     }
                     is AppUpdater.Check.Failed -> {
                         Text(uiStr(R.string.l_upd_failed, c.reason), color = MaterialTheme.colorScheme.error)
-                        OutlinedButton(onClick = { check() }) { Text(uiStr(R.string.l_upd_check_again)) }
+                        GlassButton(onClick = { check() }, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_upd_check_again)) }
                     }
                     is AppUpdater.Check.Available -> {
                         val u = c.update
@@ -161,7 +161,7 @@ internal fun AppUpdateSheet(start: AppUpdater.Update? = null, onDismiss: () -> U
                             Text(u.notes, Modifier.padding(12.dp).then(sequentialScrollChild(notesScroll)).verticalScroll(notesScroll),
                                 style = MaterialTheme.typography.bodySmall)
                         }
-                        Button(onClick = {
+                        GlassButton(onClick = {
                             state = UiState.Downloading
                             scope.launch { finished(AppUpdater.startDownload(context, u).await()) }
                         }, modifier = Modifier.fillMaxWidth()) { Text(uiStr(R.string.l_upd_download_install)) }
@@ -173,16 +173,16 @@ internal fun AppUpdateSheet(start: AppUpdater.Update? = null, onDismiss: () -> U
                 }
                 UiState.DownloadFailed -> {
                     Text(uiStr(R.string.l_upd_download_failed), color = MaterialTheme.colorScheme.error)
-                    OutlinedButton(onClick = { check() }) { Text(uiStr(R.string.l_upd_check_again)) }
+                    GlassButton(onClick = { check() }, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_upd_check_again)) }
                 }
                 is UiState.Ready -> {
                     Text(uiStr(R.string.l_upd_ready), fontWeight = FontWeight.SemiBold)
                     if (!AppUpdater.canInstall(context)) {
                         Text(uiStr(R.string.l_upd_need_permission), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        OutlinedButton(onClick = { AppUpdater.openInstallPermission(context) }) { Text(uiStr(R.string.l_upd_allow)) }
+                        GlassButton(onClick = { AppUpdater.openInstallPermission(context) }, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_upd_allow)) }
                     }
-                    Button(onClick = { AppUpdater.install(context, s.apk) }, modifier = Modifier.fillMaxWidth()) {
+                    GlassButton(onClick = { AppUpdater.install(context, s.apk) }, modifier = Modifier.fillMaxWidth()) {
                         Text(uiStr(R.string.l_upd_install))
                     }
                 }

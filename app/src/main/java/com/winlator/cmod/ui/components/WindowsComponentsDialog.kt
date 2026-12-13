@@ -4,6 +4,11 @@ import com.winlator.cmod.core.DownloadTracker
 import com.winlator.cmod.core.GameFiles
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
+import com.winlator.cmod.ui.glass.GlassChip
+import com.winlator.cmod.ui.glass.GlassSurface
+import com.winlator.cmod.ui.glass.GlassTextField
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.Configuration
@@ -326,10 +331,13 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
     }
 
     val search: @Composable (Modifier) -> Unit = { modifier ->
-        OutlinedTextField(
-            query, { query = it }, modifier, singleLine = true,
+        GlassTextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = modifier,
+            singleLine = true,
             leadingIcon = { Icon(Icons.Outlined.Search, null) },
-            placeholder = { Text("vcredist, dotnet, d3dx9, physx…", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            placeholder = "vcredist, dotnet, d3dx9, physx…"
         )
     }
 
@@ -402,10 +410,10 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         val todo = selected.filterNot { DependencyDetector.isSatisfied(it, installed) }
-                        Button(enabled = !busy && todo.isNotEmpty(), onClick = { install(todo) }) {
+                        GlassButton(enabled = !busy && todo.isNotEmpty(), onClick = { install(todo) }) {
                             Text(uiStr(R.string.l_wc_install_selected_1_s, todo.size))
                         }
-                        TextButton(enabled = job == null, onClick = close) { Text(uiStr(R.string.l_wc_not_now)) }
+                        GlassButton(enabled = job == null, onClick = close, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_wc_not_now)) }
                     }
                 }
                 item { HorizontalDivider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(.5f)) }
@@ -417,8 +425,8 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
             if (!landscape) item { search(Modifier.fillMaxWidth()) }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SelectionFilterChip(selected = !onlyInstalled, onClick = { onlyInstalled = false }, label = { Text(uiStr(R.string.l_lib_all)) })
-                    SelectionFilterChip(selected = onlyInstalled, onClick = { onlyInstalled = true }, label = { Text(uiStr(R.string.l_wc_installed_1_s, installed.size)) })
+                    GlassChip(label = uiStr(R.string.l_lib_all), selected = !onlyInstalled, onClick = { onlyInstalled = false })
+                    GlassChip(label = uiStr(R.string.l_wc_installed_1_s, installed.size), selected = onlyInstalled, onClick = { onlyInstalled = true })
                 }
             }
             val shown = list.filter { c ->
@@ -456,8 +464,7 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
 @Composable
 private fun ComponentRow(c: Component, installed: Boolean, idle: Boolean, nativeSetup: Boolean, install: () -> Unit, remove: () -> Unit) {
     val blocked = if (nativeSetup) null else remember(c) { ComponentInstaller.blockedReason(c) }
-    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, if (installed) MaterialTheme.colorScheme.primary.copy(.45f) else MaterialTheme.colorScheme.outlineVariant)) {
+    GlassSurface(shape = RoundedCornerShape(12.dp), strong = installed) {
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 val label = DependencyDetector.labelOf(c.name)
@@ -471,8 +478,8 @@ private fun ComponentRow(c: Component, installed: Boolean, idle: Boolean, native
             }
             Spacer(Modifier.width(8.dp))
             when {
-                installed -> TextButton(enabled = idle, onClick = remove) { Text(uiStr(R.string.l_ctr_remove)) }
-                blocked == null -> OutlinedButton(enabled = idle, onClick = install) { Text(uiStr(R.string.l_ob_install)) }
+                installed -> GlassButton(enabled = idle, onClick = remove, style = GlassButtonStyle.Danger) { Text(uiStr(R.string.l_ctr_remove)) }
+                blocked == null -> GlassButton(enabled = idle, onClick = install, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_ob_install)) }
             }
         }
     }

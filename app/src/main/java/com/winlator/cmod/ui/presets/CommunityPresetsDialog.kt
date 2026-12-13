@@ -44,19 +44,15 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -79,7 +75,13 @@ import com.winlator.cmod.community.PresetApply
 import com.winlator.cmod.community.PresetHub
 import com.winlator.cmod.container.Shortcut
 import com.winlator.cmod.ui.components.showEdgeToEdge
-import com.winlator.cmod.ui.components.SelectionFilterChip
+import com.winlator.cmod.ui.landscapeRailInset
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
+import com.winlator.cmod.ui.glass.GlassChip
+import com.winlator.cmod.ui.glass.GlassScreen
+import com.winlator.cmod.ui.glass.GlassSurface
+import com.winlator.cmod.ui.glass.GlassTextField
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -189,7 +191,8 @@ private fun PresetsScreen(shortcut: Shortcut, close: () -> Unit) {
 
     BackHandler { if (page is Page.List) close() else page = Page.List }
 
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    GlassScreen(Modifier.fillMaxSize()) {
+      Column(Modifier.fillMaxSize().padding(end = landscapeRailInset())) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { if (page is Page.List) close() else page = Page.List }) { Icon(Icons.Outlined.ArrowBack, uiStr(R.string.l_lib_back)) }
             Column(Modifier.weight(1f)) {
@@ -214,6 +217,7 @@ private fun PresetsScreen(shortcut: Shortcut, close: () -> Unit) {
                 is Page.Share -> ShareForm(shortcut, p.controls, p.controlsFile, done = { page = Page.List; reload++ })
             }
         }
+      }
     }
 }
 
@@ -243,41 +247,41 @@ private fun PresetList(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
-            Button(onClick = share, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(12.dp)) {
+            GlassButton(onClick = share, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(12.dp)) {
                 Icon(Icons.Outlined.CloudUpload, null)
                 Spacer(Modifier.width(8.dp))
                 Text(uiStr(R.string.l_pre_share_my_settings_for_this_game), fontWeight = FontWeight.SemiBold)
             }
         }
         if (undoState >= 0 && PresetApply.canUndo(shortcut)) item {
-            Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primaryContainer.copy(.35f)) {
+            GlassSurface(shape = RoundedCornerShape(12.dp), tint = MaterialTheme.colorScheme.primary, strong = true) {
                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(uiStr(R.string.l_pre_preset_applied), fontWeight = FontWeight.SemiBold)
                         Text(PresetApply.appliedLabel(shortcut), style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
-                    TextButton(onClick = {
+                    GlassButton(onClick = {
                         if (PresetApply.undo(shortcut)) Toast.makeText(context, uiStr(R.string.l_pre_your_previous_settings_are_back), Toast.LENGTH_SHORT).show()
                         undoState++
-                    }) { Text(uiStr(R.string.l_pre_undo)) }
+                    }, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_pre_undo)) }
                 }
             }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                SelectionFilterChip(selected = !everything, onClick = { everything = false }, label = { Text(uiStr(R.string.l_pre_this_game)) })
-                SelectionFilterChip(selected = everything, onClick = { everything = true }, label = { Text(uiStr(R.string.l_pre_all_games)) })
-                SelectionFilterChip(selected = controlsOnly, onClick = { controlsOnly = !controlsOnly },
+                GlassChip(selected = !everything, onClick = { everything = false }, label = uiStr(R.string.l_pre_this_game))
+                GlassChip(selected = everything, onClick = { everything = true }, label = uiStr(R.string.l_pre_all_games))
+                GlassChip(selected = controlsOnly, onClick = { controlsOnly = !controlsOnly },
                     leadingIcon = { Icon(Icons.Outlined.SportsEsports, null, Modifier.size(16.dp)) },
-                    label = { Text(uiStr(R.string.l_pre_chip_controls)) })
+                    label = uiStr(R.string.l_pre_chip_controls))
                 Spacer(Modifier.weight(1f))
                 if (loading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
             }
         }
         if (everything) item {
-            OutlinedTextField(
+            GlassTextField(
                 value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(), singleLine = true,
-                leadingIcon = { Icon(Icons.Outlined.Search, null) }, placeholder = { Text(uiStr(R.string.l_pre_game_preset_or_exe)) },
+                leadingIcon = { Icon(Icons.Outlined.Search, null) }, placeholder = uiStr(R.string.l_pre_game_preset_or_exe),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search)
             )
         }
@@ -307,9 +311,9 @@ private fun Badge(text: String, color: Color) {
 
 @Composable
 private fun PresetCard(e: PresetHub.IndexEntry, sameChip: Boolean, sameGpu: Boolean, mine: Boolean, showGame: Boolean, social: PresetHub.Social?, onClick: () -> Unit) {
-    Surface(
-        Modifier.fillMaxWidth().clickable(onClick = onClick), shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    GlassSurface(
+        Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp),
+        strong = false, onClick = onClick
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -390,12 +394,12 @@ private fun PresetDetail(
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (otherGame) Text(uiStr(R.string.l_pre_made_for_another_game_apply_it), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-        if (p.notes.isNotBlank()) Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+        if (p.notes.isNotBlank()) GlassSurface(shape = RoundedCornerShape(12.dp), strong = false) {
             Text(p.notes, Modifier.fillMaxWidth().padding(12.dp))
         }
 
         val hasSettings = p.settings.isNotEmpty()
-        if (p.controls != null) Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+        if (p.controls != null) GlassSurface(shape = RoundedCornerShape(12.dp), strong = false) {
             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.SportsEsports, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.secondary)
@@ -407,12 +411,12 @@ private fun PresetDetail(
                     Checkbox(withControls, { withControls = it })
                     Text(uiStr(R.string.l_pre_also_set_controls), style = MaterialTheme.typography.bodyMedium)
                 }
-                if (hasSettings) TextButton(enabled = busy == null, onClick = {
+                if (hasSettings) GlassButton(enabled = busy == null, onClick = {
                     scope.launch {
                         val name = withContext(Dispatchers.IO) { runCatching { PresetApply.applyControls(context, shortcut, p) }.getOrNull() }
                         Toast.makeText(context, if (name != null) uiStr(R.string.l_pre_controls_set, name, shortcut.name) else uiStr(R.string.l_pre_controls_failed), Toast.LENGTH_LONG).show()
                     }
-                }) { Text(uiStr(R.string.l_pre_controls_only_btn)) }
+                }, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_pre_controls_only_btn)) }
             }
         }
 
@@ -441,13 +445,13 @@ private fun PresetDetail(
             }
         }
         result?.let { lines ->
-            Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.primaryContainer.copy(.35f)) {
+            GlassSurface(shape = RoundedCornerShape(12.dp), tint = MaterialTheme.colorScheme.primary, strong = true) {
                 Column(Modifier.fillMaxWidth().padding(12.dp)) { lines.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) } }
             }
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(enabled = busy == null && r != null, onClick = {
+            GlassButton(enabled = busy == null && r != null, onClick = {
                 scope.launch {
                     busy = uiStr(R.string.l_pre_preparing)
                     result = runCatching {
@@ -464,7 +468,7 @@ private fun PresetDetail(
             }) }
             if (entry != null && hasService) {
                 val liked = social?.liked == true
-                OutlinedButton(onClick = {
+                GlassButton(style = GlassButtonStyle.Neutral, onClick = {
                     scope.launch {
                         val r = withContext(Dispatchers.IO) { PresetHub.toggleLike(context, entry.id) }
                         if (r == null) Toast.makeText(context, uiStr(R.string.l_pre_no_connection), Toast.LENGTH_SHORT).show()
@@ -475,15 +479,15 @@ private fun PresetDetail(
                     Spacer(Modifier.width(6.dp))
                     Text("${entry.likes + (social?.likes ?: 0)}")
                 }
-            } else if (p.issue > 0) OutlinedButton(onClick = { openUrl(context, PresetHub.issueUrl(p.issue)) }) {
+            } else if (p.issue > 0) GlassButton(style = GlassButtonStyle.Neutral, onClick = { openUrl(context, PresetHub.issueUrl(p.issue)) }) {
                 Icon(Icons.Outlined.ThumbUp, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(uiStr(R.string.l_pre_like_comment))
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { shareText(context, "WinScaler preset: ${p.game}", PresetHub.exportText(p)) }) {
+            GlassButton(style = GlassButtonStyle.Neutral, onClick = { shareText(context, "WinScaler preset: ${p.game}", PresetHub.exportText(p)) }) {
                 Icon(Icons.Outlined.Share, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp)); Text(uiStr(R.string.l_pre_send))
             }
-            if (mine && entry != null) TextButton(enabled = busy == null, onClick = {
+            if (mine && entry != null) GlassButton(enabled = busy == null, onClick = {
                 scope.launch {
                     busy = uiStr(R.string.l_pre_removing)
                     val res = withContext(Dispatchers.IO) { PresetHub.delete(context, p.id) }
@@ -494,9 +498,9 @@ private fun PresetDetail(
                         is PresetHub.Publish.Failed -> Toast.makeText(context, res.reason, Toast.LENGTH_LONG).show()
                     }
                 }
-            }) {
-                Icon(Icons.Outlined.DeleteOutline, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.error); Spacer(Modifier.width(6.dp))
-                Text(uiStr(R.string.l_lib_remove_from_library), color = MaterialTheme.colorScheme.error)
+            }, style = GlassButtonStyle.Danger) {
+                Icon(Icons.Outlined.DeleteOutline, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
+                Text(uiStr(R.string.l_lib_remove_from_library))
             }
         }
 
@@ -578,12 +582,12 @@ private fun ShareForm(shortcut: Shortcut, fileControls: JSONObject?, fileControl
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(uiStr(R.string.l_pre_everyone_with_winscaler_will_be_able, shortcut.name),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedTextField(title, { title = it.take(80) }, Modifier.fillMaxWidth(), singleLine = true,
-            label = { Text(uiStr(R.string.l_pre_preset_name)) }, placeholder = { Text(uiStr(R.string.l_pre_e_g_stable_60_fps_medium)) })
-        OutlinedTextField(notes, { notes = it.take(1500) }, Modifier.fillMaxWidth().height(150.dp),
-            label = { Text(uiStr(R.string.l_pre_notes)) }, placeholder = { Text(uiStr(R.string.l_pre_fps_you_get_in_game_settings)) })
-        OutlinedTextField(author, { author = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true,
-            label = { Text(uiStr(R.string.l_pre_your_name_optional)) })
+        GlassTextField(title, { title = it.take(80) }, Modifier.fillMaxWidth(), singleLine = true,
+            label = uiStr(R.string.l_pre_preset_name), placeholder = uiStr(R.string.l_pre_e_g_stable_60_fps_medium))
+        GlassTextField(notes, { notes = it.take(1500) }, Modifier.fillMaxWidth().height(150.dp),
+            label = uiStr(R.string.l_pre_notes), placeholder = uiStr(R.string.l_pre_fps_you_get_in_game_settings), minLines = 3)
+        GlassTextField(author, { author = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true,
+            label = uiStr(R.string.l_pre_your_name_optional))
         Text(uiStr(R.string.l_pre_share_what), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { includeSettings = !includeSettings }) {
             Checkbox(includeSettings, { includeSettings = it })
@@ -594,7 +598,7 @@ private fun ShareForm(shortcut: Shortcut, fileControls: JSONObject?, fileControl
         if (gameProfileName != null) ControlsChoice(controlsFrom == 1, uiStr(R.string.l_pre_share_controls_game, gameProfileName)) { controlsFrom = 1 }
         ControlsChoice(controlsFrom == 2, if (file != null) uiStr(R.string.l_pre_share_controls_from_file, pickedName.ifBlank { file?.optString("name").orEmpty() })
             else uiStr(R.string.l_pre_share_controls_file)) { if (file != null) controlsFrom = 2 else picker.launch(arrayOf("*/*")) }
-        if (file != null) TextButton(onClick = { picker.launch(arrayOf("*/*")) }) { Text(uiStr(R.string.l_pre_share_controls_other_file)) }
+        if (file != null) GlassButton(style = GlassButtonStyle.Neutral, onClick = { picker.launch(arrayOf("*/*")) }) { Text(uiStr(R.string.l_pre_share_controls_other_file)) }
         if (controlsFrom != 0) Text(uiStr(R.string.l_pre_controls_no_icons), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (!canShare) Text(uiStr(R.string.l_pre_share_nothing), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
 
@@ -603,7 +607,7 @@ private fun ShareForm(shortcut: Shortcut, fileControls: JSONObject?, fileControl
             Text(uiStr(R.string.l_pre_include_launch_arguments_1_s, shortcut.getExtra("execArgs").take(60)), style = MaterialTheme.typography.bodyMedium)
         }
 
-        Button(enabled = !busy && canShare, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(12.dp), onClick = {
+        GlassButton(enabled = !busy && canShare, modifier = Modifier.fillMaxWidth().height(50.dp), shape = RoundedCornerShape(12.dp), onClick = {
             scope.launch {
                 busy = true
                 PresetHub.saveAuthor(context, author)
@@ -631,13 +635,13 @@ private fun ShareForm(shortcut: Shortcut, fileControls: JSONObject?, fileControl
         Text(uiStr(R.string.l_pre_publishing_uses_github_github_com_1, PresetHub.REPO),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(enabled = !busy && canShare, onClick = {
+            GlassButton(style = GlassButtonStyle.Neutral, enabled = !busy && canShare, onClick = {
                 scope.launch {
                     val b = build(); built = b
                     saver.launch(shortcut.name.replace(Regex("[^A-Za-z0-9 _.-]"), "_") + ".yurnpreset.json")
                 }
             }) { Text(uiStr(R.string.l_pre_save_to_file)) }
-            OutlinedButton(enabled = !busy && canShare, onClick = {
+            GlassButton(style = GlassButtonStyle.Neutral, enabled = !busy && canShare, onClick = {
                 scope.launch {
                     val b = build(); built = b
                     shareText(context, "WinScaler preset: ${shortcut.name}", PresetHub.exportText(b.first))
@@ -671,8 +675,7 @@ private fun CommentsSection(id: String, comments: List<PresetHub.Comment>?, onAd
             comments.isEmpty() -> Text(uiStr(R.string.l_pre_no_comments_yet_tried_it_say),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             else -> comments.forEach { c ->
-                Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, if (c.mine) MaterialTheme.colorScheme.primary.copy(.5f) else MaterialTheme.colorScheme.outlineVariant)) {
+                GlassSurface(shape = RoundedCornerShape(10.dp), strong = c.mine) {
                     Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(listOf(c.name + if (c.mine) uiStr(R.string.l_pre_you) else "", c.hw, date(c.created)).filter { it.isNotBlank() }.joinToString(" · "),
                             style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -681,9 +684,9 @@ private fun CommentsSection(id: String, comments: List<PresetHub.Comment>?, onAd
                 }
             }
         }
-        OutlinedTextField(text, { text = it.take(1000) }, Modifier.fillMaxWidth(), label = { Text(uiStr(R.string.l_pre_your_comment)) },
-            placeholder = { Text(uiStr(R.string.l_pre_fps_what_works_what_to_change)) }, minLines = 2)
-        Button(enabled = !sending && text.trim().length >= 2, onClick = {
+        GlassTextField(text, { text = it.take(1000) }, Modifier.fillMaxWidth(), label = uiStr(R.string.l_pre_your_comment),
+            placeholder = uiStr(R.string.l_pre_fps_what_works_what_to_change), minLines = 2)
+        GlassButton(enabled = !sending && text.trim().length >= 2, onClick = {
             scope.launch {
                 sending = true
                 val (c, err) = withContext(Dispatchers.IO) {

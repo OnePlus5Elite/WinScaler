@@ -22,7 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -36,6 +35,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.winlator.cmod.R
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
 import com.winlator.cmod.core.AppUpdater
 import com.winlator.cmod.ui.greeting.GreetingActivity
 import com.winlator.cmod.ui.theme.WinZOverlayTheme
@@ -141,7 +142,7 @@ private fun AboutContent(
                     Text(uiStr(R.string.glibc_exp_edition), style = MaterialTheme.typography.titleSmall)
                     AboutLinks("""longjunyu2's <a href="https://github.com/longjunyu2/winlator/tree/use-glibc-instead-of-proot">(GLIBC Fork)</a>""")
                 }
-                TextButton(onClick = onClose, modifier = Modifier.align(Alignment.End)) {
+                GlassButton(onClick = onClose, modifier = Modifier.align(Alignment.End), style = GlassButtonStyle.Neutral) {
                     Text(uiStr(R.string.l_qm_close))
                 }
             }

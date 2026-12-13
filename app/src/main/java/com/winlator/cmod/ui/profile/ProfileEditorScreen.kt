@@ -29,10 +29,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,9 +47,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.winlator.cmod.R
+import com.winlator.cmod.ui.landscapeRailInset
 import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
 import com.winlator.cmod.ui.glass.GlassCard
 import com.winlator.cmod.ui.glass.GlassPrefs
+import com.winlator.cmod.ui.glass.GlassTextField
 import com.winlator.cmod.ui.uiStr
 import kotlinx.coroutines.launch
 
@@ -131,6 +131,7 @@ fun ProfileEditorScreen(
     Column(
         Modifier
             .fillMaxSize()
+            .padding(end = landscapeRailInset())
             .verticalScroll(rememberScrollState())
             .imePadding()
             .padding(horizontal = 18.dp, vertical = 16.dp),
@@ -218,7 +219,8 @@ fun ProfileEditorScreen(
                     }
                     Spacer(Modifier.height(8.dp))
                 }
-                OutlinedButton(
+                GlassButton(
+                    style = GlassButtonStyle.Neutral,
                     onClick = {
                         picker.launch(
                             PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
@@ -236,7 +238,7 @@ fun ProfileEditorScreen(
 
         GlassCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
-                OutlinedTextField(
+                GlassTextField(
                     value = name,
                     onValueChange = {
                         name = it
@@ -244,7 +246,7 @@ fun ProfileEditorScreen(
                     },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    label = { Text(uiStr(R.string.l_profile_name)) },
+                    label = uiStr(R.string.l_profile_name),
                     supportingText = { Text(uiStr(R.string.l_profile_name_hint)) }
                 )
             }
@@ -252,7 +254,7 @@ fun ProfileEditorScreen(
 
         GlassCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp)) {
-                OutlinedTextField(
+                GlassTextField(
                     value = nickname,
                     onValueChange = {
                         if (!nicknameLocked) {
@@ -264,7 +266,7 @@ fun ProfileEditorScreen(
                     enabled = !nicknameLocked,
                     singleLine = true,
                     isError = error == uiStr(R.string.l_profile_nickname_invalid),
-                    label = { Text(uiStr(R.string.l_profile_nickname)) },
+                    label = uiStr(R.string.l_profile_nickname),
                     supportingText = {
                         Text(
                             uiStr(
@@ -281,28 +283,19 @@ fun ProfileEditorScreen(
             Text(error.orEmpty(), color = MaterialTheme.colorScheme.error)
         }
 
-        if (GlassPrefs.enabled()) {
-            GlassButton(
-                onClick = ::submit,
-                modifier = Modifier.fillMaxWidth().height(50.dp)
-            ) {
-                Text(
-                    uiStr(if (onboarding) R.string.l_profile_done else R.string.l_profile_save),
-                    color = Color.White,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-        } else {
-            Button(
-                onClick = ::submit,
-                modifier = Modifier.fillMaxWidth().height(50.dp),
-                enabled = !importing
-            ) {
-                Text(uiStr(if (onboarding) R.string.l_profile_done else R.string.l_profile_save))
-            }
+        GlassButton(
+            onClick = ::submit,
+            modifier = Modifier.fillMaxWidth().height(50.dp),
+            enabled = !importing
+        ) {
+            Text(
+                uiStr(if (onboarding) R.string.l_profile_done else R.string.l_profile_save),
+                fontWeight = FontWeight.SemiBold
+            )
         }
 
-        TextButton(
+        GlassButton(
+            style = GlassButtonStyle.Neutral,
             onClick = { (onSkip ?: onCancel)() },
             modifier = Modifier.fillMaxWidth()
         ) {

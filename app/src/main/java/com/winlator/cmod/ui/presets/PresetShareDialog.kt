@@ -72,6 +72,12 @@ import com.winlator.cmod.community.PresetShareCode
 import com.winlator.cmod.container.ContainerManager
 import com.winlator.cmod.container.Shortcut
 import com.winlator.cmod.ui.components.showEdgeToEdge
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
+import com.winlator.cmod.ui.glass.GlassScreen
+import com.winlator.cmod.ui.glass.GlassSurface
+import com.winlator.cmod.ui.glass.GlassSwitch
+import com.winlator.cmod.ui.glass.GlassTextField
 import com.winlator.cmod.ui.uiStr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -146,7 +152,8 @@ private fun PresetShareScreen(shortcut: Shortcut?, initialData: String?, close: 
 
     BackHandler { close() }
 
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+    GlassScreen(modifier = Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = close) { Icon(Icons.Outlined.ArrowBack, uiStr(R.string.l_lib_back)) }
             Column(Modifier.weight(1f)) {
@@ -171,24 +178,24 @@ private fun PresetShareScreen(shortcut: Shortcut?, initialData: String?, close: 
             Text(uiStr(R.string.l_ps_import), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(uiStr(R.string.l_ps_import_hint), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(
-                importText,
-                { importText = it.take(PresetShareCode.MAX_TEXT + 1) },
-                Modifier.fillMaxWidth().heightIn(min = 96.dp, max = 220.dp),
-                label = { Text(uiStr(R.string.l_ps_code)) },
+            GlassTextField(
+                value = importText,
+                onValueChange = { importText = it.take(PresetShareCode.MAX_TEXT + 1) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp, max = 220.dp),
+                label = uiStr(R.string.l_ps_code),
                 textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = ::paste, modifier = Modifier.weight(1f)) {
+                GlassButton(onClick = ::paste, modifier = Modifier.weight(1f), style = GlassButtonStyle.Neutral) {
                     Icon(Icons.Outlined.ContentPaste, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-                    Text(uiStr(R.string.l_ps_paste))
+                    Text(uiStr(R.string.l_ps_paste), maxLines = 1)
                 }
-                OutlinedButton(onClick = { qrPicker.launch("image/*") }, modifier = Modifier.weight(1f)) {
+                GlassButton(onClick = { qrPicker.launch("image/*") }, modifier = Modifier.weight(1f), style = GlassButtonStyle.Neutral) {
                     Icon(Icons.Outlined.QrCodeScanner, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
-                    Text(uiStr(R.string.l_ps_pick_qr))
+                    Text(uiStr(R.string.l_ps_pick_qr), maxLines = 1)
                 }
             }
-            Button(onClick = ::decode, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(12.dp)) {
+            GlassButton(onClick = ::decode, modifier = Modifier.fillMaxWidth().height(48.dp), shape = RoundedCornerShape(12.dp)) {
                 Text(uiStr(R.string.l_ps_parse), fontWeight = FontWeight.SemiBold)
             }
             error?.let { Text(errorText(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
@@ -203,12 +210,11 @@ private fun PresetShareScreen(shortcut: Shortcut?, initialData: String?, close: 
                         if (games.isEmpty()) Text(uiStr(R.string.l_ps_no_games), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                         games.forEach { g ->
-                            Surface(
+                            GlassSurface(
                                 onClick = { target = g },
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(10.dp),
-                                color = MaterialTheme.colorScheme.surface,
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                                strong = false
                             ) {
                                 Column(Modifier.fillMaxWidth().padding(10.dp)) {
                                     Text(g.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -228,7 +234,7 @@ private fun PresetShareScreen(shortcut: Shortcut?, initialData: String?, close: 
                                     Text(progress.ifBlank { uiStr(R.string.l_ps_applying) }, style = MaterialTheme.typography.bodySmall)
                                 }
                             }
-                            Button(
+                            GlassButton(
                                 enabled = !applying,
                                 onClick = {
                                     scope.launch {
@@ -260,6 +266,7 @@ private fun PresetShareScreen(shortcut: Shortcut?, initialData: String?, close: 
             }
             Spacer(Modifier.height(16.dp))
         }
+        }
     }
 }
 
@@ -280,34 +287,34 @@ private fun ExportSection(shortcut: Shortcut) {
     Text(uiStr(R.string.l_ps_export), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
     Text(uiStr(R.string.l_ps_export_hint), style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { includeSettings = !includeSettings }) {
-        Checkbox(includeSettings, { includeSettings = it })
-        Text(uiStr(R.string.l_ps_settings), style = MaterialTheme.typography.bodyMedium)
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text(uiStr(R.string.l_ps_settings), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        GlassSwitch(checked = includeSettings, onCheckedChange = { includeSettings = it })
     }
     if (controlsId > 0) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { includeControls = !includeControls }) {
-            Checkbox(includeControls, { includeControls = it })
-            Text(uiStr(R.string.l_ps_controls), style = MaterialTheme.typography.bodyMedium)
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text(uiStr(R.string.l_ps_controls), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            GlassSwitch(checked = includeControls, onCheckedChange = { includeControls = it })
         }
     }
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().clickable { includeAuthor = !includeAuthor }) {
-        Checkbox(includeAuthor, { includeAuthor = it })
-        Text(uiStr(R.string.l_ps_author), style = MaterialTheme.typography.bodyMedium)
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text(uiStr(R.string.l_ps_author), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+        GlassSwitch(checked = includeAuthor, onCheckedChange = { includeAuthor = it })
     }
     if (includeAuthor) {
-        OutlinedTextField(author, { author = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true,
-            label = { Text(uiStr(R.string.l_ps_author_name)) })
+        GlassTextField(author, { author = it.take(40) }, Modifier.fillMaxWidth(), singleLine = true,
+            label = uiStr(R.string.l_ps_author_name))
     }
-    Button(
+    GlassButton(
         enabled = !busy,
         onClick = {
             if (!includeSettings && !includeControls) {
                 message = uiStr(R.string.l_ps_error_no_data)
-                return@Button
+                return@GlassButton
             }
             if (includeAuthor && author.isBlank()) {
                 message = uiStr(R.string.l_ps_author_missing)
-                return@Button
+                return@GlassButton
             }
             message = ""
             busy = true
@@ -346,24 +353,25 @@ private fun ExportSection(shortcut: Shortcut) {
     if (message.isNotBlank()) Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
 
     if (code.isNotBlank()) {
-        OutlinedTextField(
-            code, {},
-            Modifier.fillMaxWidth().heightIn(min = 80.dp, max = 160.dp),
+        GlassTextField(
+            value = code,
+            onValueChange = {},
+            modifier = Modifier.fillMaxWidth().heightIn(min = 80.dp, max = 160.dp),
             readOnly = true,
-            label = { Text(uiStr(R.string.l_ps_code)) },
+            label = uiStr(R.string.l_ps_code),
             textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = {
+            GlassButton(onClick = {
                 context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(
                     ClipData.newPlainText("WinScaler preset", code)
                 )
                 Toast.makeText(context, uiStr(R.string.l_ps_copied), Toast.LENGTH_SHORT).show()
-            }, modifier = Modifier.weight(1f)) {
+            }, modifier = Modifier.weight(1f), style = GlassButtonStyle.Neutral) {
                 Icon(Icons.Outlined.ContentCopy, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
                 Text(uiStr(R.string.l_ps_copy))
             }
-            OutlinedButton(onClick = { qr = if (qr == null) PresetShareCode.qr(code) else null }, modifier = Modifier.weight(1f)) {
+            GlassButton(onClick = { qr = if (qr == null) PresetShareCode.qr(code) else null }, modifier = Modifier.weight(1f), style = GlassButtonStyle.Neutral) {
                 Icon(Icons.Outlined.QrCode2, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
                 Text(uiStr(R.string.l_ps_qr))
             }
@@ -391,8 +399,7 @@ private fun PreviewCard(pkg: PresetShareCode.Package, target: Shortcut?) {
         pkg.hasControls -> uiStr(R.string.l_ps_type_controls)
         else -> uiStr(R.string.l_ps_type_preset)
     }
-    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+    GlassSurface(shape = RoundedCornerShape(12.dp), strong = false) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(uiStr(R.string.l_ps_preview), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
             Text(pkg.name.ifBlank { "—" }, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)

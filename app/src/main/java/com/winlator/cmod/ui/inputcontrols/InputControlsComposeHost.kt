@@ -66,9 +66,15 @@ import androidx.compose.ui.unit.dp
 import com.winlator.cmod.MainActivity
 import com.winlator.cmod.R
 import com.winlator.cmod.ui.LandscapeMainNavigation
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
+import com.winlator.cmod.ui.glass.GlassIconPlate
 import com.winlator.cmod.ui.glass.GlassMenu
 import com.winlator.cmod.ui.glass.GlassPreferenceCard
 import com.winlator.cmod.ui.glass.GlassScreen
+import com.winlator.cmod.ui.glass.GlassSlider
+import com.winlator.cmod.ui.glass.GlassSurface
+import com.winlator.cmod.ui.landscapeRailInset
 import com.winlator.cmod.ui.theme.WinZTheme
 import kotlin.math.roundToInt
 
@@ -134,6 +140,7 @@ private fun InputControlsScreen(model: InputControlsModel, callbacks: InputContr
     val configuration = LocalConfiguration.current
     val landscape = configuration.screenWidthDp > configuration.screenHeightDp
     val activity = LocalContext.current as? MainActivity
+    val railInset = landscapeRailInset()
 
     DisposableEffect(activity, landscape) {
         if (landscape) {
@@ -152,7 +159,7 @@ private fun InputControlsScreen(model: InputControlsModel, callbacks: InputContr
         if (landscape) LandscapeMainNavigation(activity, activity?.selectedDestination ?: R.id.main_menu_settings, uiStr(R.string.l_set_input_controls))
         if (landscape) {
             Row(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp),
+                modifier = Modifier.fillMaxSize().padding(start = 14.dp, end = 14.dp + railInset, top = 10.dp, bottom = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 LazyColumn(
@@ -234,28 +241,27 @@ private fun ProfileSection(model: InputControlsModel, selectedName: String, call
 @Composable
 private fun TransferActions(callbacks: InputControlsCallbacks) {
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        OutlinedButton(
+        GlassButton(
             onClick = callbacks::onImportProfile,
             modifier = Modifier.weight(1f).height(48.dp),
             shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            style = GlassButtonStyle.Neutral
         ) { Icon(Icons.Outlined.FileDownload, null); Spacer(Modifier.width(8.dp)); Text(uiStr(R.string.l_ic_import)) }
-        OutlinedButton(
+        GlassButton(
             onClick = callbacks::onExportProfile,
             modifier = Modifier.weight(1f).height(48.dp),
             shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            style = GlassButtonStyle.Neutral
         ) { Icon(Icons.Outlined.FileUpload, null); Spacer(Modifier.width(8.dp)); Text(uiStr(R.string.l_ic_export)) }
     }
 }
 
 @Composable
 private fun EditorButton(callbacks: InputControlsCallbacks) {
-    Button(
+    GlassButton(
         onClick = callbacks::onOpenEditor,
         modifier = Modifier.fillMaxWidth().height(52.dp),
-        shape = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
+        shape = RoundedCornerShape(14.dp)
     ) {
         Icon(Icons.Outlined.SportsEsports, null)
         Spacer(Modifier.width(10.dp))
@@ -278,12 +284,12 @@ private fun SettingsCard(title: String, content: @Composable () -> Unit) {
 private fun ProfilePicker(model: InputControlsModel, selectedName: String, callbacks: InputControlsCallbacks) {
     var expanded by remember { mutableStateOf(false) }
     Box {
-        Surface(
+        GlassSurface(
             onClick = { expanded = true },
             modifier = Modifier.fillMaxWidth().height(50.dp),
             shape = RoundedCornerShape(12.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+            strong = false,
+            fillAlphaOverride = 0.18f
         ) {
             Row(modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(selectedName, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -304,12 +310,11 @@ private fun ProfilePicker(model: InputControlsModel, selectedName: String, callb
 
 @Composable
 private fun RoundAction(icon: androidx.compose.ui.graphics.vector.ImageVector, description: String, onClick: () -> Unit) {
-    Surface(
+    GlassSurface(
         onClick = onClick,
         modifier = Modifier.size(44.dp),
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary
+        tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.34f)
     ) {
         Box(contentAlignment = Alignment.Center) { Icon(icon, description) }
     }
@@ -320,7 +325,7 @@ private fun OpacityCard(initialPercent: Int, onOpacityChanged: (Int) -> Unit) {
     var opacity by remember(initialPercent) { mutableFloatStateOf(initialPercent.toFloat()) }
     SettingsCard(title = uiStr(R.string.l_ic_overlay_opacity)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Slider(
+            GlassSlider(
                 value = opacity,
                 onValueChange = { opacity = (it / 5f).roundToInt() * 5f },
                 onValueChangeFinished = { onOpacityChanged(opacity.roundToInt()) },
@@ -350,10 +355,8 @@ private fun ControllerCard(controller: InputControllerItem, callbacks: InputCont
         shape = RoundedCornerShape(16.dp)
     ) {
         Row(modifier = Modifier.padding(start = 14.dp, top = 10.dp, bottom = 10.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(modifier = Modifier.size(42.dp), shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Gamepad, null, tint = if (controller.connected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error)
-                }
+            GlassIconPlate(modifier = Modifier.size(42.dp), shape = RoundedCornerShape(12.dp)) {
+                Icon(Icons.Outlined.Gamepad, null, tint = if (controller.connected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.error)
             }
             Spacer(Modifier.width(13.dp))
             Column(Modifier.weight(1f)) {

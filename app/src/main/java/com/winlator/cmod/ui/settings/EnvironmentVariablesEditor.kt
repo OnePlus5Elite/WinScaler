@@ -22,7 +22,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.graphicsLayer
@@ -46,18 +45,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
 import com.winlator.cmod.ui.glass.GlassDialog
-import androidx.compose.material3.AlertDialogDefaults
+import com.winlator.cmod.ui.glass.GlassSurface
+import com.winlator.cmod.ui.glass.GlassSwitch
+import com.winlator.cmod.ui.glass.GlassTextField
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -185,10 +184,10 @@ fun EnvironmentVariablesEditor(
             }
             SettingsDivider()
             Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), contentAlignment = Alignment.Center) {
-                TextButton(
+                GlassButton(
                     onClick = { addOpen = true },
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
+                    style = GlassButtonStyle.Neutral
                 ) {
                     Icon(Icons.Outlined.Add, null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface)
                     Spacer(Modifier.size(7.dp))
@@ -203,17 +202,17 @@ fun EnvironmentVariablesEditor(
             onDismissRequest = { pendingRemoval = null },
             title = { Text(uiStr(R.string.l_env_remove_variable, name)) },
             confirmButton = {
-                TextButton(onClick = {
+                GlassButton(onClick = {
                     val index = rows.indexOfFirst { it.name == name }
                     if (index >= 0) {
                         rows.removeAt(index)
                         commit()
                     }
                     pendingRemoval = null
-                }) { Text(uiStr(R.string.l_ctr_remove)) }
+                }, style = GlassButtonStyle.Danger) { Text(uiStr(R.string.l_ctr_remove)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingRemoval = null }) { Text(uiStr(R.string.l_qm_cancel)) }
+                GlassButton(onClick = { pendingRemoval = null }, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_qm_cancel)) }
             }
         )
     }
@@ -265,10 +264,10 @@ private fun EnvironmentVariableRow(
                 EnvironmentVariableSwitch(row.name, row.value, spec.options, onValue)
         }
         if (spec.kind == EnvValueKind.NUMBER || spec.kind == EnvValueKind.TEXT) {
-            OutlinedTextField(
+            GlassTextField(
                 value = row.value,
                 onValueChange = { onValue(if (spec.kind == EnvValueKind.NUMBER) it.filter(Char::isDigit) else it) },
-                label = { Text(uiStr(R.string.l_lbl_value)) },
+                label = uiStr(R.string.l_lbl_value),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 3.dp),
                 singleLine = true,
                 shape = RoundedCornerShape(10.dp)
@@ -293,7 +292,7 @@ private fun EnvironmentVariableRow(
 @Composable
 private fun EnvironmentVariableSwitch(name: String, value: String, options: List<String>, onValue: (String) -> Unit) {
     val (off, on) = options
-    Switch(
+    GlassSwitch(
         checked = value.equals(on, ignoreCase = true),
         onCheckedChange = { onValue(if (it) on else off) },
         modifier = Modifier.semantics { contentDescription = name }
@@ -310,12 +309,12 @@ private fun MultiEnvironmentChoice(options: List<String>, value: String, onChang
     GlassDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = {
+            GlassButton(onClick = {
                 onChanged(selected.joinToString(","))
                 onDismiss()
             }) { Text(uiStr(R.string.l_ed_done)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(uiStr(R.string.l_qm_cancel)) } },
+        dismissButton = { GlassButton(onClick = onDismiss, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_qm_cancel)) } },
         title = { Text(uiStr(R.string.l_env_select_values)) },
         text = {
             LazyColumn(Modifier.heightIn(max = 420.dp)) {
@@ -374,7 +373,7 @@ private fun AddEnvironmentVariableDialog(
     }
     val title = uiStr(R.string.l_lbl_add_environment_variable)
     val confirm: @Composable () -> Unit = {
-        TextButton(
+        GlassButton(
             enabled = canAdd,
             onClick = {
                 val typed = value.trim().replace(" ", "")
@@ -391,7 +390,7 @@ private fun AddEnvironmentVariableDialog(
         ) { Text(uiStr(R.string.l_lbl_add)) }
     }
     val cancel: @Composable () -> Unit = {
-        TextButton(onClick = onDismiss) { Text(uiStr(R.string.l_qm_cancel)) }
+        GlassButton(onClick = onDismiss, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_qm_cancel)) }
     }
     val form: @Composable () -> Unit = {
         val arrowTurn by animateFloatAsState(
@@ -399,10 +398,10 @@ private fun AddEnvironmentVariableDialog(
             if (suggestionsOpen) Motion.tween(MotionKind.VAR_LIST) else Motion.exitTween(MotionKind.VAR_LIST),
             label = "arrow"
         )
-        OutlinedTextField(
+        GlassTextField(
             value = name,
             onValueChange = { name = it },
-            label = { Text(uiStr(R.string.env_add_name)) },
+            label = uiStr(R.string.env_add_name),
             singleLine = true,
             isError = duplicate,
             supportingText = if (duplicate) ({ Text(uiStr(R.string.env_add_already_added)) }) else null,
@@ -426,11 +425,9 @@ private fun AddEnvironmentVariableDialog(
             exit = shrinkVertically(Motion.exitTween(MotionKind.VAR_LIST), shrinkTowards = Alignment.Top) +
                 fadeOut(Motion.exitTween(MotionKind.VAR_LIST))
         ) {
-            Surface(
+            GlassSurface(
                 shape = RoundedCornerShape(10.dp),
-                // Outline and fill as the fields around it: the window's grey, the fields' outline.
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                color = AlertDialogDefaults.containerColor,
+                strong = false,
                 modifier = Modifier.padding(top = 6.dp).fillMaxWidth()
             ) {
                 val listState = rememberLazyListState()
@@ -470,10 +467,10 @@ private fun AddEnvironmentVariableDialog(
                 entries = shaderModels,
                 inline = true
             ) { value = it }
-            else -> OutlinedTextField(
+            else -> GlassTextField(
                 value = value,
                 onValueChange = { value = it },
-                label = { Text(uiStr(R.string.l_lbl_value)) },
+                label = uiStr(R.string.l_lbl_value),
                 singleLine = true,
                 supportingText = if (optionsHint != null) ({ Text(optionsHint) }) else null,
                 shape = RoundedCornerShape(10.dp),

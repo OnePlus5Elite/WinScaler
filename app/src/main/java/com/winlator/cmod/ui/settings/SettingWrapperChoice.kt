@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.winlator.cmod.contents.WrapperManager
+import com.winlator.cmod.ui.glass.GlassScreen
 import com.winlator.cmod.ui.components.ALL_COMPONENT_TYPES
 import com.winlator.cmod.ui.components.ComponentBrowser
 import com.winlator.cmod.ui.components.PickerAction
@@ -114,7 +115,7 @@ internal fun SettingWrapperChoice(selected: String, onSelected: (String) -> Unit
 
     if (downloads) {
         Dialog(onDismissRequest = { downloads = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            GlassScreen(modifier = Modifier.fillMaxSize()) {
                 KeepDialogFullscreen()
                 ComponentBrowser(
                     items = wrappers.items,

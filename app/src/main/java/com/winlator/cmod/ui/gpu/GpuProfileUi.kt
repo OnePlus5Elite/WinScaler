@@ -3,7 +3,6 @@ package com.winlator.cmod.ui.gpu
 import com.winlator.cmod.ui.L10nDict
 import com.winlator.cmod.ui.uiStr
 import com.winlator.cmod.R
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,12 +22,13 @@ import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.DeveloperBoard
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.WarningAmber
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
 import com.winlator.cmod.ui.glass.GlassDialog
+import com.winlator.cmod.ui.glass.GlassSurface
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -47,10 +48,11 @@ import com.winlator.cmod.ui.components.selectionTileBorder
 /** Card showing what the device reports: "ARM Mali · Mali-G57 MC2". */
 @Composable
 fun DetectedGpuCard(detected: DetectedGpu, modifier: Modifier = Modifier) {
-    Surface(
+    GlassSurface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+        tint = MaterialTheme.colorScheme.primary,
+        strong = true
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -107,10 +109,10 @@ fun GpuProfileOptions(
                 )
             },
             confirmButton = {
-                TextButton(onClick = { onSelected(profile); pendingMismatch = null }) { Text(uiStr(R.string.l_gpu_use_anyway)) }
+                GlassButton(onClick = { onSelected(profile); pendingMismatch = null }) { Text(uiStr(R.string.l_gpu_use_anyway)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingMismatch = null }) { Text(uiStr(R.string.l_qm_cancel)) }
+                GlassButton(onClick = { pendingMismatch = null }, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_qm_cancel)) }
             }
         )
     }
@@ -119,12 +121,12 @@ fun GpuProfileOptions(
 @Composable
 private fun ProfileOption(profile: GpuProfile, selected: Boolean, recommended: Boolean, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    Surface(
+    GlassSurface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        color = if (selected) scheme.secondaryContainer else scheme.surface,
-        border = scheme.selectionTileBorder(selected)
+        tint = if (selected) scheme.primary else Color.White,
+        strong = selected
     ) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -211,7 +213,7 @@ fun GpuProfilePreferenceCard(modifier: Modifier = Modifier) {
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { open = false }) { Text(uiStr(R.string.l_ed_done)) } }
+            confirmButton = { GlassButton(onClick = { open = false }) { Text(uiStr(R.string.l_ed_done)) } }
         )
     }
 }

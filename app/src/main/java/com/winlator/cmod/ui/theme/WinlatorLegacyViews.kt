@@ -104,7 +104,7 @@ class ThemedFileManagerLayout @JvmOverloads constructor(
             button.imageTintList = ColorStateList.valueOf(onBg)
             button.background = ripple(primary, Color.TRANSPARENT)
         }
-        findViewById<View>(R.id.LLDriveSelect)?.background = outlinedCard(context, primary, surface, outline, 14f)
+        findViewById<View>(R.id.LLDriveSelect)?.background = cardDrawable()
 
         findViewById<FloatingActionButton>(R.id.fabPaste)?.let { fab ->
             fab.backgroundTintList = ColorStateList.valueOf(primary)

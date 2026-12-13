@@ -17,7 +17,6 @@ import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
 import com.winlator.cmod.ui.glass.GlassIconPlate
 import com.winlator.cmod.ui.glass.GlassScene
 import com.winlator.cmod.ui.glass.GlassSurface
@@ -74,7 +74,7 @@ internal fun MissingRuntimeScreen(
                             fontWeight = FontWeight.SemiBold
                         )
                     }
-                    TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
+                    GlassButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth(), style = GlassButtonStyle.Neutral) {
                         Text(uiStr(R.string.l_qm_cancel))
                     }
                 }

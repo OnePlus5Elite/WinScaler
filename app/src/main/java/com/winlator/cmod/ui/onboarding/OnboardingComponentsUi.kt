@@ -8,7 +8,11 @@ import com.winlator.cmod.ui.components.ComponentBrowser
 import com.winlator.cmod.ui.components.componentTypeTitle
 import com.winlator.cmod.ui.components.rememberWrapperItems
 import com.winlator.cmod.ui.components.WrapperItems
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
+import com.winlator.cmod.ui.glass.GlassChip
 import com.winlator.cmod.ui.glass.GlassScreen
+import com.winlator.cmod.ui.glass.GlassSurface
 import com.winlator.cmod.contents.WrapperManager
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -36,12 +40,10 @@ import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.InsertDriveFile
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -268,7 +270,7 @@ internal fun OnboardingComponentsScreen(
                     CategorySelector(category, categories) { category = it }
                     if (category == "GPU driver") {
                         Spacer(Modifier.height(10.dp))
-                        OutlinedButton(onClick = { cb.onBrowseDriver() }, modifier = Modifier.fillMaxWidth()) {
+                        GlassButton(style = GlassButtonStyle.Neutral, onClick = { cb.onBrowseDriver() }, modifier = Modifier.fillMaxWidth()) {
                             Text(uiStr(R.string.l_ob_install_local_driver))
                         }
                     }
@@ -328,7 +330,7 @@ internal fun OnboardingComponentsScreen(
                     CategorySelector(category, categories) { category = it }
                     if (category == "GPU driver") {
                         Spacer(Modifier.height(8.dp))
-                        OutlinedButton(onClick = { cb.onBrowseDriver() }) { Text(uiStr(R.string.l_ob_install_local_driver)) }
+                        GlassButton(style = GlassButtonStyle.Neutral, onClick = { cb.onBrowseDriver() }) { Text(uiStr(R.string.l_ob_install_local_driver)) }
                     }
                     if (showBundled) {
                         Spacer(Modifier.height(10.dp))
@@ -390,7 +392,7 @@ private fun ComponentList(
     LazyColumn(modifier, contentPadding = PaddingValues(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (loading) item { LoadingCard() }
         else if (list.isEmpty()) item {
-            Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface) {
+            GlassSurface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), strong = false) {
                 Text(
                     uiStr(R.string.l_ob_no_components_available_in_this_category),
                     Modifier.padding(16.dp),
@@ -413,11 +415,10 @@ private fun ComponentList(
 
 @Composable
 private fun SourceSelector(local: () -> Unit) {
-    Surface(
+    GlassSurface(
         Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        strong = false
     ) {
         Row(Modifier.height(56.dp)) {
             SourcePart(Icons.Outlined.Dns, uiStr(R.string.l_ob_winlator_servers), true, {}, Modifier.weight(1f))
@@ -428,10 +429,11 @@ private fun SourceSelector(local: () -> Unit) {
 
 @Composable
 private fun SourcePart(icon: ImageVector, label: String, selected: Boolean, click: () -> Unit, modifier: Modifier) {
-    Surface(
+    GlassSurface(
         onClick = click,
         modifier = modifier.fillMaxHeight(),
-        color = if (selected) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent
+        strong = selected,
+        tint = Color.White
     ) {
         Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, null)
@@ -448,14 +450,11 @@ private fun CategorySelector(selected: String, categories: List<String>, select:
         horizontalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         categories.forEach {
-            Surface(
-                onClick = { select(it) },
-                shape = RoundedCornerShape(10.dp),
-                color = if (selected == it) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-            ) {
-                Text(com.winlator.cmod.ui.L10nDict.t(it), Modifier.padding(horizontal = 13.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge)
-            }
+            GlassChip(
+                label = com.winlator.cmod.ui.L10nDict.t(it),
+                selected = selected == it,
+                onClick = { select(it) }
+            )
         }
     }
 }
@@ -471,11 +470,10 @@ private fun CoreComponentCard(
     onInstall: () -> Unit,
     onRemove: () -> Unit
 ) {
-    Surface(
+    GlassSurface(
         Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        strong = false
     ) {
         Column(Modifier.padding(13.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -494,12 +492,12 @@ private fun CoreComponentCard(
                 }
                 when {
                     busy || (!ready.value && !installed) -> CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
-                    installed -> OutlinedButton(onClick = onRemove, enabled = !locked && !inUse) {
+                    installed -> GlassButton(style = GlassButtonStyle.Danger, onClick = onRemove, enabled = !locked && !inUse) {
                         Icon(Icons.Outlined.DeleteOutline, null)
                         Spacer(Modifier.width(5.dp))
                         Text(if (inUse) uiStr(R.string.l_ob_in_use) else uiStr(R.string.l_set_delete))
                     }
-                    else -> OutlinedButton(onClick = onInstall, enabled = !locked) {
+                    else -> GlassButton(style = GlassButtonStyle.Neutral, onClick = onInstall, enabled = !locked) {
                         Icon(Icons.Outlined.Download, null)
                         Spacer(Modifier.width(5.dp))
                         Text(uiStr(R.string.l_ob_install))
@@ -520,11 +518,10 @@ private fun ComponentCard(
     installingProgress: Int,
     cb: OnboardingCallbacks
 ) {
-    Surface(
+    GlassSurface(
         Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        strong = false
     ) {
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -547,13 +544,13 @@ private fun ComponentCard(
                 }
                 if (busy) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
                 else if (item.installed && item.removable) {
-                    OutlinedButton(onClick = { cb.onRemove(item.id) }, enabled = !locked && !item.inUse) {
+                    GlassButton(style = GlassButtonStyle.Danger, onClick = { cb.onRemove(item.id) }, enabled = !locked && !item.inUse) {
                         Icon(Icons.Outlined.DeleteOutline, null)
                         Spacer(Modifier.width(5.dp))
                         Text(if (item.inUse) uiStr(R.string.l_ob_in_use) else uiStr(R.string.l_set_delete))
                     }
                 } else if (!item.installed) {
-                    OutlinedButton(onClick = { cb.onInstall(item.id) }, enabled = !locked) { Text(uiStr(R.string.l_lbl_download)) }
+                    GlassButton(style = GlassButtonStyle.Neutral, onClick = { cb.onInstall(item.id) }, enabled = !locked) { Text(uiStr(R.string.l_lbl_download)) }
                 } else Icon(Icons.Outlined.Check, null)
             }
             val trackKey = "cmp:" + item.id
@@ -578,11 +575,11 @@ private fun ComponentCard(
 
 @Composable
 private fun InstallProgressCard(label: String?, progress: Int) {
-    Surface(
+    GlassSurface(
         Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = .55f))
+        strong = true,
+        tint = MaterialTheme.colorScheme.primary
     ) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -616,7 +613,7 @@ private fun InstallProgressCard(label: String?, progress: Int) {
 
 @Composable
 private fun LoadingCard() {
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface) {
+    GlassSurface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), strong = false) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 3.dp)
             Spacer(Modifier.width(12.dp))
@@ -633,9 +630,9 @@ private fun ComponentsFooter(
     nextEnabled: Boolean,
     nextLabel: String
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.background,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .45f))
+    GlassSurface(
+        shape = RoundedCornerShape(0.dp),
+        strong = true
     ) {
         Row(
             Modifier.fillMaxWidth().padding(
@@ -644,12 +641,13 @@ private fun ComponentsFooter(
             ),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            OutlinedButton(
+            GlassButton(
+                style = GlassButtonStyle.Neutral,
                 onClick = back,
                 modifier = Modifier.weight(1f).height(48.dp),
                 shape = RoundedCornerShape(12.dp)
             ) { Text(uiStr(R.string.l_lib_back)) }
-            Button(
+            GlassButton(
                 onClick = next,
                 enabled = nextEnabled,
                 modifier = Modifier.weight(1f).height(48.dp),

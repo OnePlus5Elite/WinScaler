@@ -5,9 +5,11 @@ import com.winlator.cmod.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
 import com.winlator.cmod.ui.glass.GlassDialog
+import com.winlator.cmod.ui.glass.GlassTextField
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,14 +36,14 @@ fun AddDriverSourceDialog(onDismiss: () -> Unit, onAdded: (String) -> Unit = {})
         title = { Text(uiStr(R.string.l_ds_add_driver_author)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(
+                GlassTextField(
                     value = name, onValueChange = { name = it; error = null },
-                    label = { Text(uiStr(R.string.l_lbl_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth()
+                    label = uiStr(R.string.l_lbl_name), singleLine = true, modifier = Modifier.fillMaxWidth()
                 )
-                OutlinedTextField(
+                GlassTextField(
                     value = link, onValueChange = { link = it; error = null },
-                    label = { Text(uiStr(R.string.l_ds_github_owner_repo_or_json_link)) },
-                    placeholder = { Text("owner/repo") },
+                    label = uiStr(R.string.l_ds_github_owner_repo_or_json_link),
+                    placeholder = "owner/repo",
                     singleLine = true, modifier = Modifier.fillMaxWidth()
                 )
                 Text(
@@ -53,7 +55,7 @@ fun AddDriverSourceDialog(onDismiss: () -> Unit, onAdded: (String) -> Unit = {})
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            GlassButton(onClick = {
                 val feed = DriverSources.parseFeed(link)
                 if (feed == null) {
                     error = uiStr(R.string.l_ds_use_owner_repo_a_github_com)
@@ -66,7 +68,7 @@ fun AddDriverSourceDialog(onDismiss: () -> Unit, onAdded: (String) -> Unit = {})
                 }
             }) { Text(uiStr(R.string.l_lbl_add)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(uiStr(R.string.l_qm_cancel)) } }
+        dismissButton = { GlassButton(onClick = onDismiss, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_qm_cancel)) } }
     )
 }
 
@@ -79,8 +81,8 @@ fun RemoveDriverSourceDialog(source: DriverSource, onDismiss: () -> Unit) {
         title = { Text(uiStr(R.string.l_ds_remove_1_s, source.name)) },
         text = { Text(uiStr(R.string.l_ds_its_drivers_disappear_from_downloads_drivers)) },
         confirmButton = {
-            TextButton(onClick = { DriverSources.removeCustom(context, source); onDismiss() }) { Text(uiStr(R.string.l_ctr_remove)) }
+            GlassButton(onClick = { DriverSources.removeCustom(context, source); onDismiss() }) { Text(uiStr(R.string.l_ctr_remove)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(uiStr(R.string.l_qm_cancel)) } }
+        dismissButton = { GlassButton(onClick = onDismiss, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_qm_cancel)) } }
     )
 }

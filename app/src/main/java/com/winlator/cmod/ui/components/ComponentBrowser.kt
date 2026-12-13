@@ -77,9 +77,15 @@ import com.winlator.cmod.core.GpuProfileManager
 import com.winlator.cmod.core.LocalInstalls
 import com.winlator.cmod.core.MaliCompat
 import com.winlator.cmod.core.VersionGroups
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
 import com.winlator.cmod.ui.glass.GlassCard
+import com.winlator.cmod.ui.glass.GlassChip
+import com.winlator.cmod.ui.glass.GlassIconPlate
 import com.winlator.cmod.ui.glass.GlassPreferenceCard
 import com.winlator.cmod.ui.glass.GlassPrefs
+import com.winlator.cmod.ui.glass.GlassTokens
+import com.winlator.cmod.ui.landscapeRailInset
 import com.winlator.cmod.ui.settings.AddDriverSourceDialog
 import com.winlator.cmod.ui.settings.RemoveDriverSourceDialog
 
@@ -195,7 +201,7 @@ fun ComponentBrowser(
                 drawerState = drawerState,
                 gesturesEnabled = drawerState.isOpen,
                 drawerContent = {
-                    ModalDrawerSheet(drawerContainerColor = MaterialTheme.colorScheme.background) {
+                    ModalDrawerSheet(drawerContainerColor = if (GlassPrefs.enabled()) GlassTokens.cardTint.copy(alpha = 0.97f) else MaterialTheme.colorScheme.background) {
                         LazyColumn(
                             contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 16.dp, bottom = 24.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -255,7 +261,7 @@ private fun TypeList(
     onOpen: (ComponentType) -> Unit
 ) {
     LazyColumn(
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp + landscapeRailInset(), top = 12.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
@@ -288,10 +294,9 @@ private fun TypeCard(type: ComponentType, items: List<BrowserItem>, loading: Boo
         strong = selected
     ) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(42.dp).background(scheme.surfaceVariant, RoundedCornerShape(10.dp)),
-                contentAlignment = Alignment.Center
-            ) { Icon(type.icon, null, tint = if (selected) scheme.primary else scheme.onSurface) }
+            GlassIconPlate(modifier = Modifier.size(42.dp), shape = RoundedCornerShape(10.dp)) {
+                Icon(type.icon, null, tint = if (selected) scheme.primary else scheme.onSurface)
+            }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(L10nDict.t(type.title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -326,6 +331,7 @@ private fun TypePage(
     header: @Composable () -> Unit
 ) {
     val context = LocalContext.current
+    val railInset = landscapeRailInset()
     val sourcesRev = DriverSources.revision.intValue
     var author by rememberSaveable(type.key) { mutableStateOf(AUTHOR_ALL) }
     var adding by remember { mutableStateOf(false) }
@@ -429,7 +435,7 @@ private fun TypePage(
 
         // Author selector, scrolls sideways.
         if (authors.isNotEmpty()) LazyRow(
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp + railInset, top = 8.dp, bottom = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(authors, key = { it }) { name ->
@@ -450,11 +456,11 @@ private fun TypePage(
 
         LazyColumn(
             modifier = Modifier.weight(1f).fillMaxWidth(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp + railInset, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             item(key = "local") {
-                OutlinedButton(onClick = onLocalPackage, modifier = Modifier.fillMaxWidth()) {
+                GlassButton(onClick = onLocalPackage, modifier = Modifier.fillMaxWidth(), style = GlassButtonStyle.Neutral) {
                     Icon(Icons.Outlined.FileOpen, null)
                     Spacer(Modifier.width(8.dp))
                     Text(
@@ -519,21 +525,13 @@ private fun AuthorChip(
     icon: ImageVector? = null
 ) {
     val scheme = MaterialTheme.colorScheme
-    Surface(
-        modifier = Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick),
-        shape = RoundedCornerShape(50),
-        color = if (selected) scheme.primary else scheme.surface,
-        contentColor = if (selected) scheme.onPrimary else scheme.onSurface,
-        border = scheme.selectionTileBorder(selected)
-    ) {
-        Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (icon != null) {
-                Icon(icon, null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(4.dp))
-            }
-            Text(L10nDict.t(label), style = MaterialTheme.typography.labelLarge, maxLines = 1)
-        }
-    }
+    GlassChip(
+        label = L10nDict.t(label),
+        selected = selected,
+        onClick = onClick,
+        onLongClick = onLongClick,
+        leadingIcon = icon?.let { { Icon(it, null, Modifier.size(18.dp)) } }
+    )
 }
 
 /** Arrow on a family row: how many other versions it hides and whether they're shown. */
@@ -594,12 +592,16 @@ private fun ItemCard(
                 when {
                     tracked -> {}
                     busy -> CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
-                    item.installed && item.removable -> OutlinedButton(onClick = { onRemove(item) }, enabled = !locked && !item.inUse) {
+                    item.installed && item.removable -> GlassButton(
+                        onClick = { onRemove(item) },
+                        enabled = !locked && !item.inUse,
+                        style = GlassButtonStyle.Danger
+                    ) {
                         Icon(Icons.Outlined.DeleteOutline, null)
                         Spacer(Modifier.width(5.dp))
                         Text(if (item.inUse) uiStr(R.string.l_ob_in_use) else uiStr(R.string.l_set_delete))
                     }
-                    !item.installed -> OutlinedButton(onClick = { onInstall(item) }, enabled = !locked) { Text(uiStr(R.string.l_lbl_download)) }
+                    !item.installed -> GlassButton(onClick = { onInstall(item) }, enabled = !locked, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_lbl_download)) }
                     else -> Icon(Icons.Outlined.Check, null)
                 }
                 if (group != null) {

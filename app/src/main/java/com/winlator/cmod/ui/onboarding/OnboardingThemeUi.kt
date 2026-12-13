@@ -1,6 +1,8 @@
 package com.winlator.cmod.ui.onboarding
 
 import com.winlator.cmod.ui.uiStr
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
 import com.winlator.cmod.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,9 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -112,11 +112,11 @@ private fun ThemeNavigationButtons(
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         if (onBack != null) {
-            OutlinedButton(onClick = onBack, modifier = Modifier.weight(1f)) {
+            GlassButton(style = GlassButtonStyle.Neutral, onClick = onBack, modifier = Modifier.weight(1f)) {
                 Text(uiStr(R.string.l_lib_back))
             }
         }
-        Button(onClick = onContinue, modifier = Modifier.weight(1f)) {
+        GlassButton(onClick = onContinue, modifier = Modifier.weight(1f)) {
             Text(uiStr(R.string.l_ob_continue))
         }
     }

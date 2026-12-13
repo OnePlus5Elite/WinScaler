@@ -1,6 +1,8 @@
 package com.winlator.cmod.ui.onboarding
 
 import com.winlator.cmod.ui.uiStr
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
 import com.winlator.cmod.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -15,10 +17,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Security
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -72,14 +72,14 @@ private fun AccessContent(back: (() -> Unit)?, next: () -> Unit, glass: Boolean)
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(20.dp))
-                Button(onClick = next, modifier = Modifier.fillMaxWidth().height(50.dp)) {
+                GlassButton(onClick = next, modifier = Modifier.fillMaxWidth().height(50.dp)) {
                     Icon(Icons.Outlined.NotificationsNone, null)
                     Spacer(Modifier.size(8.dp))
                     Text(action)
                 }
                 Spacer(Modifier.height(8.dp))
                 if (back != null) {
-                    OutlinedButton(onClick = back, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                    GlassButton(style = GlassButtonStyle.Neutral, onClick = back, modifier = Modifier.fillMaxWidth().height(48.dp)) {
                         Text(uiStr(R.string.l_lib_back))
                     }
                 }

@@ -9,16 +9,16 @@ import com.winlator.cmod.contents.DriverSources
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
 import com.winlator.cmod.ui.glass.GlassDialog
+import com.winlator.cmod.ui.glass.GlassScreen
 import com.winlator.cmod.core.LocalInstalls
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -88,7 +88,7 @@ internal fun DriverDownloadsDialog(
     }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        GlassScreen(Modifier.fillMaxSize()) {
             KeepDialogFullscreen()
             ComponentBrowser(
                 items = items,
@@ -114,7 +114,7 @@ internal fun DriverDownloadsDialog(
             title = { Text(uiStr(R.string.l_pre_delete_1_s, DriverNames.parse(item.name).title)) },
             text = { Text(uiStr(R.string.l_dd_the_driver_files_are_removed_containers)) },
             confirmButton = {
-                TextButton(onClick = {
+                GlassButton(onClick = {
                     val id = item.id
                     removing = null
                     scope.launch {
@@ -123,9 +123,9 @@ internal fun DriverDownloadsDialog(
                         if (id.equals(selected, ignoreCase = true)) onSelected(GpuProfileManager.defaultGraphicsDriverVersion(context))
                         DriverSources.revision.intValue++ // editors reload their driver list
                     }
-                }) { Text(uiStr(R.string.l_set_delete)) }
+                }, style = GlassButtonStyle.Danger) { Text(uiStr(R.string.l_set_delete)) }
             },
-            dismissButton = { TextButton(onClick = { removing = null }) { Text(uiStr(R.string.l_qm_cancel)) } }
+            dismissButton = { GlassButton(onClick = { removing = null }, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_qm_cancel)) } }
         )
     }
 }
