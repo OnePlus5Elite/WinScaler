@@ -145,10 +145,12 @@ public class FileManagerFragment extends Fragment {
         if (llDriveSelect != null) llDriveSelect.setOnClickListener(v -> toggleDriveOptions());
 
         fabPaste = view.findViewById(R.id.fabPaste);
-        int bottomInset = WinZBottomNavigationView.contentInsetPx(
-                requireContext(), getResources().getConfiguration().orientation);
+        int orientation = getResources().getConfiguration().orientation;
+        int bottomInset = WinZBottomNavigationView.contentInsetPx(requireContext(), orientation);
+        int railInset = orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+                ? getResources().getDimensionPixelSize(R.dimen.landscape_navigation_width) : 0;
         recyclerView.setPadding(recyclerView.getPaddingLeft(), recyclerView.getPaddingTop(),
-                recyclerView.getPaddingRight(), recyclerView.getPaddingBottom() + bottomInset);
+                recyclerView.getPaddingRight() + railInset, recyclerView.getPaddingBottom() + bottomInset);
         if (fabPaste != null) {
             FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) fabPaste.getLayoutParams();
             params.bottomMargin += bottomInset;

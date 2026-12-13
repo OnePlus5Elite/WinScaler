@@ -117,7 +117,6 @@ internal fun LibraryRoot(
     var filterName by rememberSaveable { mutableStateOf(LibraryFilter.All.name) }
     val filter = LibraryFilter.valueOf(filterName)
     val glassEnabled = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
-    val glassSimple = com.winlator.cmod.ui.glass.GlassPrefs.simple()
     // Every game's cover and background read ahead into memory: switching grid / list / the
     // landscape artwork view then shows them at once instead of each popping in a moment later.
     LaunchedEffect(items) {
@@ -327,7 +326,6 @@ private fun LibraryItemsArea(
 @Composable
 internal fun AddGamesFab(activity: MainActivity?, modifier: Modifier) {
     val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
-    val simple = com.winlator.cmod.ui.glass.GlassPrefs.simple()
     if (glass) {
         com.winlator.cmod.ui.glass.GlassFab(
             icon = Icons.Outlined.Add,
@@ -335,7 +333,6 @@ internal fun AddGamesFab(activity: MainActivity?, modifier: Modifier) {
             onClick = { activity?.navigateToMainDestination(R.id.main_menu_file_manager) },
             modifier = modifier.padding(bottom = bottomNavigationContentInset()).padding(18.dp),
             enabled = true,
-            simple = simple,
             tint = MaterialTheme.colorScheme.primary
         )
     } else {
@@ -489,7 +486,6 @@ private fun LibraryFilterChip(label: String, selected: Boolean, onArtwork: Boole
 internal fun CompactArtworkCard(item: LibraryItem, cb: LibraryCallbacks) {
     RequestArtworkCompat(item, cb)
     val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
-    val simple = com.winlator.cmod.ui.glass.GlassPrefs.simple()
     val shape = RoundedCornerShape(15.dp)
     val cardMod = Modifier.fillMaxWidth().height(92.dp).combinedClickable(
         onClick = { cb.onOpen(item.shortcutPath) },
@@ -535,7 +531,7 @@ internal fun CompactArtworkCard(item: LibraryItem, cb: LibraryCallbacks) {
         }
     }
     if (glass) {
-        com.winlator.cmod.ui.glass.GlassSurface(modifier = cardMod, shape = shape, enabled = true, simple = simple, strong = false, flat = true) { content() }
+        com.winlator.cmod.ui.glass.GlassSurface(modifier = cardMod, shape = shape, enabled = true, strong = false, flat = true) { content() }
     } else {
         Surface(modifier = cardMod, shape = shape, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) { content() }
     }
@@ -546,7 +542,6 @@ internal fun CompactArtworkCard(item: LibraryItem, cb: LibraryCallbacks) {
 internal fun CoverArtworkCard(item: LibraryItem, cb: LibraryCallbacks) {
     RequestArtworkCompat(item, cb)
     val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
-    val simple = com.winlator.cmod.ui.glass.GlassPrefs.simple()
     val shape = RoundedCornerShape(16.dp)
     val cardMod = Modifier.fillMaxWidth().combinedClickable(
         onClick = { cb.onOpen(item.shortcutPath) },
@@ -570,7 +565,7 @@ internal fun CoverArtworkCard(item: LibraryItem, cb: LibraryCallbacks) {
         }
     }
     if (glass) {
-        com.winlator.cmod.ui.glass.GlassSurface(modifier = cardMod, shape = shape, enabled = true, simple = simple, strong = false, flat = true) { content() }
+        com.winlator.cmod.ui.glass.GlassSurface(modifier = cardMod, shape = shape, enabled = true, strong = false, flat = true) { content() }
     } else {
         Surface(modifier = cardMod, shape = shape, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) { content() }
     }
@@ -602,13 +597,11 @@ private fun ArtworkCompat(path: String?, fallback: Bitmap?, modifier: Modifier) 
 @Composable
 private fun PlayCompat(item: LibraryItem, cb: LibraryCallbacks, overlay: Boolean) {
     val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
-    val simple = com.winlator.cmod.ui.glass.GlassPrefs.simple()
     if (glass) {
         com.winlator.cmod.ui.glass.GlassSurface(
             modifier = Modifier.size(42.dp),
             shape = CircleShape,
             enabled = true,
-            simple = simple,
             strong = true,
             tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
             onClick = { cb.onRun(item.shortcutPath) }
@@ -643,7 +636,6 @@ private fun MenuButtonCompat(item: LibraryItem, cb: LibraryCallbacks, light: Boo
 internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, close: () -> Unit) {
     val landscape = LocalConfiguration.current.screenWidthDp > LocalConfiguration.current.screenHeightDp
     val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
-    val simple = com.winlator.cmod.ui.glass.GlassPrefs.simple()
     val activity = LocalContext.current as? MainActivity
     // Portrait: the bar floats over the screen; hide it while the sheet is up so it never shows
     // through the glass or covers the last tiles. Landscape has no bottom bar to worry about.
@@ -663,8 +655,7 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
                     modifier = Modifier.padding(top = 10.dp, bottom = 8.dp).size(width = 44.dp, height = 5.dp),
                     shape = RoundedCornerShape(50),
                     enabled = true,
-                    simple = simple,
-                    strong = false,
+                            strong = false,
                     tint = Color.White.copy(alpha = .22f)
                 ) {}
             } else {
@@ -836,8 +827,7 @@ private fun LibraryActionTileCompat(
                 label,
                 style = if (horizontal) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
                 color = tint,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                maxLines = 2
             )
         }
     }
@@ -846,8 +836,7 @@ private fun LibraryActionTileCompat(
             modifier = modifier,
             shape = RoundedCornerShape(13.dp),
             strong = false,
-            simple = com.winlator.cmod.ui.glass.GlassPrefs.simple(),
-            tint = if (destructive) MaterialTheme.colorScheme.error.copy(alpha = .24f)
+                        tint = if (destructive) MaterialTheme.colorScheme.error.copy(alpha = .24f)
             else Color.White.copy(alpha = .10f),
             onClick = click
         ) { row() }
