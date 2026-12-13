@@ -75,7 +75,6 @@ fun GlassSurface(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(GlassTokens.cornerRadius),
     enabled: Boolean = GlassPrefs.enabled(),
-    simple: Boolean = GlassPrefs.simple(),
     strong: Boolean = false,
     tint: Color = Color.White,
     /** When false the plate is transparent over what is behind it instead of drawing its own scene. */
@@ -94,11 +93,11 @@ fun GlassSurface(
     val scene = LocalGlassScene.current
     val density = LocalDensity.current
     val reduced = GlassMotion.autoReduced
-    val effectiveSimple = simple || reduced
+    val effectiveSimple = reduced
     var posInRoot by remember { mutableStateOf(Offset.Zero) }
     var sizePx by remember { mutableStateOf(Size.Zero) }
     val blurPx: Float = with(density) {
-        (if (effectiveSimple) GlassTokens.blurRadiusSimple else GlassTokens.blurRadius).toPx()
+        (if (effectiveSimple) GlassTokens.blurRadiusReduced else GlassTokens.blurRadius).toPx()
     }
     val cornerPx: Float = with(density) { GlassTokens.cornerRadius.toPx() }
     val edgePx: Float = GlassTokens.refractionEdge * density.density
@@ -131,7 +130,7 @@ fun GlassSurface(
     val fillAlpha = fillAlphaOverride ?: when {
         !enabled -> 0.92f
         strong -> GlassTokens.fillAlphaStrong
-        effectiveSimple -> GlassTokens.fillAlphaSimple
+        effectiveSimple -> GlassTokens.fillAlphaReduced
         else -> GlassTokens.fillAlpha
     }
 

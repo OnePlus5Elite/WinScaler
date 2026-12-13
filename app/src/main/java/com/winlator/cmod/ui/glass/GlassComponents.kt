@@ -2,6 +2,8 @@ package com.winlator.cmod.ui.glass
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -50,7 +52,6 @@ fun GlassCard(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(GlassTokens.cardRadius),
     enabled: Boolean = GlassPrefs.enabled(),
-    simple: Boolean = GlassPrefs.simple(),
     strong: Boolean = false,
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
@@ -59,7 +60,6 @@ fun GlassCard(
         modifier = modifier,
         shape = shape,
         enabled = enabled,
-        simple = simple,
         strong = strong,
         flat = true,
         onClick = onClick
@@ -133,23 +133,31 @@ fun GlassIconPlate(
     }
 }
 
+enum class GlassButtonStyle { Accent, Neutral, Danger }
+
 @Composable
 fun GlassButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = GlassPrefs.enabled(),
-    simple: Boolean = GlassPrefs.simple(),
     shape: Shape = RoundedCornerShape(GlassTokens.smallRadius),
     strong: Boolean = true,
+    style: GlassButtonStyle? = null,
     content: @Composable RowScope.() -> Unit
 ) {
+    val resolved = style ?: if (strong) GlassButtonStyle.Accent else GlassButtonStyle.Neutral
+    val tint = when (resolved) {
+        GlassButtonStyle.Accent -> GlassTokens.tintA.copy(alpha = 0.30f)
+        GlassButtonStyle.Neutral -> Color.White.copy(alpha = 0.12f)
+        GlassButtonStyle.Danger -> GlassTokens.danger.copy(alpha = 0.30f)
+    }
     GlassSurface(
         modifier = modifier,
         shape = shape,
         enabled = enabled,
-        simple = simple,
-        strong = strong,
-        tint = Color.White,
+        strong = resolved != GlassButtonStyle.Neutral,
+        tint = tint,
+        fillAlphaOverride = if (resolved == GlassButtonStyle.Neutral) 0.14f else null,
         onClick = onClick
     ) {
         Row(
@@ -161,6 +169,7 @@ fun GlassButton(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun GlassChip(
     label: String,
@@ -168,16 +177,19 @@ fun GlassChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = GlassPrefs.enabled(),
-    simple: Boolean = GlassPrefs.simple(),
+    onLongClick: (() -> Unit)? = null,
+    leadingIcon: (@Composable () -> Unit)? = null,
     /** Over a game's artwork: keep the glass rim but let the picture tint the plate itself. */
     onArtwork: Boolean = false
 ) {
     val shape = RoundedCornerShape(GlassTokens.chipRadius)
+    val chipModifier = if (onLongClick != null) {
+        modifier.combinedClickable(enabled = enabled, onClick = onClick, onLongClick = onLongClick)
+    } else modifier
     GlassSurface(
-        modifier = modifier,
+        modifier = chipModifier,
         shape = shape,
         enabled = enabled,
-        simple = simple,
         strong = selected && !onArtwork,
         tint = when {
             !onArtwork -> Color.White
@@ -186,9 +198,16 @@ fun GlassChip(
         },
         backdrop = !onArtwork,
         fillAlphaOverride = if (onArtwork) (if (selected) 0.84f else 0.34f) else null,
-        onClick = onClick
+        onClick = if (onLongClick == null) onClick else null
     ) {
-        Box(Modifier.padding(horizontal = 15.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+        Row(
+            Modifier.padding(horizontal = 15.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (leadingIcon != null) {
+                leadingIcon()
+                Box(Modifier.size(4.dp))
+            }
             Text(
                 label,
                 style = MaterialTheme.typography.labelLarge,
@@ -209,14 +228,12 @@ fun GlassFab(
     modifier: Modifier = Modifier,
     size: Dp = 56.dp,
     enabled: Boolean = GlassPrefs.enabled(),
-    simple: Boolean = GlassPrefs.simple(),
     tint: Color = MaterialTheme.colorScheme.primary
 ) {
     GlassSurface(
         modifier = modifier.size(size),
         shape = CircleShape,
         enabled = enabled,
-        simple = simple,
         strong = true,
         tint = tint.copy(alpha = 0.28f),
         innerShadow = false,

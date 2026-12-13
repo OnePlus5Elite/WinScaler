@@ -21,8 +21,7 @@ import androidx.lifecycle.LifecycleEventObserver
 
 /**
  * Shared running state for the ambient backdrop. The background only moves while the app screen
- * is actually in front, no full-screen glass dialog is open, the user has not asked for the
- * simplified glass and the system is not saving power. [autoReduced] turns the motion off when the
+ * is actually in front, no full-screen glass dialog is open and the system is not saving power. [autoReduced] turns the motion off when the
  * UI itself cannot keep up; the glass then keeps its static backdrop and drops the live shaders.
  */
 object GlassMotion {
@@ -89,7 +88,6 @@ internal fun rememberAmbientMotionAllowed(): Boolean {
     return resumed &&
         !powerSave &&
         GlassPrefs.enabled() &&
-        !GlassPrefs.simple() &&
         !GlassMotion.autoReduced &&
         GlassMotion.dialogsOpen == 0
 }

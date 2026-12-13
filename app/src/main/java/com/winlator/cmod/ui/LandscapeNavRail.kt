@@ -237,7 +237,6 @@ object LandscapeNavRail {
                     modifier = Modifier.fillMaxWidth(),
                     shape = shape,
                     enabled = true,
-                    simple = GlassPrefs.simple(),
                     strong = true,
                     tint = Color.Black,
                     backdrop = false,

@@ -6,18 +6,17 @@ import androidx.compose.ui.unit.dp
 
 object GlassTokens {
     const val PREF_LIQUID_GLASS = "winlator_liquid_glass"
-    const val PREF_GLASS_SIMPLE = "winlator_glass_simple"
     const val PREF_LIVE_BACKDROP_BLUR = "winlator_live_backdrop_blur"
 
     /** Live backdrop blur stays off until the tiled/mirrored edge artefacts are ruled out. */
     const val liveBackdropBlur: Boolean = false
 
     val blurRadius: Dp = 24.dp
-    val blurRadiusSimple: Dp = 18.dp
+    val blurRadiusReduced: Dp = 18.dp
 
     val fillAlpha: Float = 0.11f
     val fillAlphaStrong: Float = 0.16f
-    val fillAlphaSimple: Float = 0.14f
+    val fillAlphaReduced: Float = 0.14f
 
     /** Settings cards: one darker glass shade for every card, whatever is behind it. */
     const val cardFillAlpha: Float = 0.56f

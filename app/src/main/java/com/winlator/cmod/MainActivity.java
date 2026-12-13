@@ -627,6 +627,10 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
     private void applyThemedToolbarChrome() {
         if (!(mainToolbar instanceof androidx.appcompat.widget.Toolbar)) return;
+        if (com.winlator.cmod.ui.glass.GlassPrefs.INSTANCE.isEnabled(this)) {
+            applyGlassToolbarChrome();
+            return;
+        }
         androidx.appcompat.widget.Toolbar toolbar = (androidx.appcompat.widget.Toolbar) mainToolbar;
         toolbar.setBackgroundColor(com.winlator.cmod.ui.theme.WinlatorLegacyTheme.surface(this));
         int onSurface = com.winlator.cmod.ui.theme.ThemeColors.onSurface(this);

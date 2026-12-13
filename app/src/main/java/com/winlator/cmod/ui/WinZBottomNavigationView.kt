@@ -314,8 +314,8 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         val background = WinlatorLegacyTheme.background(context)
         val light = !glass && ColorUtils.calculateLuminance(background) > 0.55
         // The panel is a floating glass plate; the drawn capsule is the only selected indicator.
-        // On API < 33 or in simple mode the fallback plate stays readable.
-        val glassLive = glass && Build.VERSION.SDK_INT >= 33 && !GlassPrefs.isSimple(context) &&
+        // On API < 33 or when motion is reduced the fallback plate stays readable.
+        val glassLive = glass && Build.VERSION.SDK_INT >= 33 &&
             !GlassMotion.autoReduced
         val topFill = when {
             glassLive -> ColorUtils.setAlphaComponent(GlassTokens.navGlassTint, GlassTokens.navGlassFillTopAlpha)
@@ -399,14 +399,13 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         val bottom = y + halfHeight
         val rawPrimary = WinlatorLegacyTheme.primary(context)
         val glass = GlassPrefs.isEnabled(context)
-        val simple = glass && GlassPrefs.isSimple(context)
         val primary = if (glass && ColorUtils.calculateLuminance(rawPrimary) < 0.35)
             0xFFFFFFFF.toInt() else rawPrimary
         val light = !glass && ColorUtils.calculateLuminance(WinlatorLegacyTheme.background(context)) > 0.55
         val lightRim = if (light) 0xFF111111.toInt() else 0xFFFFFFFF.toInt()
         lensListener?.onLens(
             x, y, halfWidth, halfHeight,
-            glass && !simple && !GlassMotion.autoReduced && Build.VERSION.SDK_INT >= 33
+            glass && !GlassMotion.autoReduced && Build.VERSION.SDK_INT >= 33
         )
 
         capsuleFillPaint.shader = LinearGradient(

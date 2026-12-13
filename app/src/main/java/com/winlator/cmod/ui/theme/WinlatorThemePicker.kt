@@ -177,7 +177,6 @@ fun WinlatorThemePreferenceCard(modifier: Modifier = Modifier) {
 @Composable
 private fun GlassPalette(context: android.content.Context) {
     var glassEnabled by remember { mutableStateOf(com.winlator.cmod.ui.glass.GlassPrefs.isEnabled(context)) }
-    var glassSimple by remember { mutableStateOf(com.winlator.cmod.ui.glass.GlassPrefs.isSimple(context)) }
     Text(uiStr(R.string.l_thm_liquid_glass), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
     Text(
         uiStr(R.string.l_thm_liquid_glass_hint),
@@ -193,17 +192,6 @@ private fun GlassPalette(context: android.content.Context) {
             glassEnabled = it
             com.winlator.cmod.ui.glass.GlassPrefs.setEnabled(context, it)
             (context as? com.winlator.cmod.MainActivity)?.refreshGlassHeader()
-        }
-    )
-    Spacer(Modifier.size(8.dp))
-    GlassToggleRow(
-        title = uiStr(R.string.l_thm_glass_simple),
-        subtitle = uiStr(R.string.l_thm_glass_simple_hint),
-        checked = glassSimple,
-        enabled = glassEnabled,
-        onCheckedChange = {
-            glassSimple = it
-            com.winlator.cmod.ui.glass.GlassPrefs.setSimple(context, it)
         }
     )
 }

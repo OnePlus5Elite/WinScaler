@@ -116,7 +116,6 @@ class GlassBackgroundView @JvmOverloads constructor(
             visibility == VISIBLE &&
             !powerSave &&
             GlassPrefs.isEnabled(context) &&
-            !GlassPrefs.isSimple(context) &&
             !GlassMotion.autoReduced &&
             GlassMotion.dialogsOpen == 0
 

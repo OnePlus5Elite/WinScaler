@@ -93,7 +93,7 @@ class NavigationBlur(
         }
         if (!lensActive || lensHalfWidth <= 0f || lensHalfHeight <= 0f || landscape ||
             bottomBar.visibility != View.VISIBLE ||
-            !GlassPrefs.isEnabled(context) || GlassPrefs.isSimple(context) || GlassMotion.autoReduced) {
+            !GlassPrefs.isEnabled(context) || GlassMotion.autoReduced) {
             clearEffect()
             return
         }
