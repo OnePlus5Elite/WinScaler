@@ -237,7 +237,7 @@
     <string name="diag_verbose_logs">Подробные логи</string>
     <string name="diag_verbose_warning">Подробные логи замедляют игру и занимают больше места.</string>
     <string name="diag_save_logs">Сохранять логи</string>
-    <string name="diag_save_logs_summary">Хранить папку каждого запуска, чтобы можно было разобрать краш.</string>
+    <string name="diag_save_logs_summary">Хранить папку каждого запуска в Download/WinScaler/logs, чтобы можно было разобрать краш.</string>
     <string name="diag_export_all">Экспорт всех логов</string>
     <string name="diag_export_all_summary">Собрать последние логи всех игр в один ZIP-архив.</string>
     <string name="diag_clear_logs">Очистить логи</string>

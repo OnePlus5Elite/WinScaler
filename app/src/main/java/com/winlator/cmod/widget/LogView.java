@@ -1,24 +1,18 @@
 package com.winlator.cmod.widget;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.PointF;
-import android.net.Uri;
-import android.os.Environment;
 import android.text.format.DateFormat;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
 
 import androidx.annotation.Nullable;
-import androidx.preference.PreferenceManager;
 
 import com.winlator.cmod.R;
-import com.winlator.cmod.SettingsFragment;
 import com.winlator.cmod.contentdialog.DebugDialog;
-import com.winlator.cmod.core.FileUtils;
 import com.winlator.cmod.core.UnitUtils;
 import com.winlator.cmod.session.SessionLogger;
 import com.winlator.cmod.math.Mathf;
@@ -244,18 +238,8 @@ public class LogView extends View {
         File sessionDir = SessionLogger.currentDirectory();
         if (sessionDir != null) return new File(sessionDir, "console.txt");
 
-        SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
-        String winlatorPath = sp.getString("winlator_path_uri", null);
-        File logsDir;
-
-        if (winlatorPath != null) {
-            Uri winlatorUri = Uri.parse(winlatorPath);
-            logsDir = new File(FileUtils.getFilePathFromUri(context, winlatorUri), "logs");
-        }
-        else {
-            logsDir = new File(SettingsFragment.DEFAULT_WINLATOR_PATH, "logs");
-        }
-
+        File logsDir = SessionLogger.logsRoot(context);
+        if (logsDir == null) logsDir = new File(context.getFilesDir(), "logs");
         if (!logsDir.exists())
             logsDir.mkdirs();
 

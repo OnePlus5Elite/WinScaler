@@ -2,17 +2,15 @@ package com.winlator.cmod.session;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.text.TextUtils;
 import android.util.Log;
 
 import androidx.preference.PreferenceManager;
 
 import com.winlator.cmod.BuildConfig;
-import com.winlator.cmod.SettingsFragment;
 import com.winlator.cmod.container.Shortcut;
-import com.winlator.cmod.core.FileUtils;
 import com.winlator.cmod.core.WineInfo;
 
 import java.io.BufferedWriter;
@@ -145,16 +143,11 @@ public final class SessionLogger {
         }
     }
 
-    /** "WinScaler/logs" from Settings, or the default WinScaler folder. */
+    /** Public Download/WinScaler/logs, so each launch is visible without exporting a ZIP. */
     public static File logsRoot(Context context) {
         try {
-            SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(context);
-            String stored = sp.getString("winlator_path_uri", null);
-            if (stored != null) {
-                String path = FileUtils.getFilePathFromUri(context, Uri.parse(stored));
-                if (!TextUtils.isEmpty(path)) return new File(path, "logs");
-            }
-            return new File(SettingsFragment.DEFAULT_WINLATOR_PATH, "logs");
+            File downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+            return new File(downloads, "WinScaler/logs");
         } catch (Throwable t) {
             Log.w(TAG, "cannot resolve logs folder", t);
             return null;

@@ -282,7 +282,7 @@
     <string name="diag_verbose_logs">Verbose logs</string>
     <string name="diag_verbose_warning">Verbose logs slow the game down and use more space.</string>
     <string name="diag_save_logs">Save logs</string>
-    <string name="diag_save_logs_summary">Keep a folder for each launch so a crash can be investigated.</string>
+    <string name="diag_save_logs_summary">Keep a folder for each launch in Download/WinScaler/logs so a crash can be investigated.</string>
     <string name="diag_export_all">Export all logs</string>
     <string name="diag_export_all_summary">Pack the latest logs of every game into one ZIP archive.</string>
     <string name="diag_clear_logs">Clear logs</string>
