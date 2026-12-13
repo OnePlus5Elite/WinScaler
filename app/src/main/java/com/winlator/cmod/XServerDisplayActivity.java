@@ -337,9 +337,47 @@ public class XServerDisplayActivity extends AppCompatActivity {
             return false;
         }
         if (!status.getSteamGame() || status.getEmulated() || status.getClientInstalled()) return false;
-        Log.i("SteamClientCheck", "Steam game without steamclient64.dll; asking before launch");
-        showSteamMissingDialog(enableLogs);
+        Log.i("SteamClientCheck", "Steam game without steamclient64.dll; preparing the Steam DLLs");
+        prepareSteamDlls(status, enableLogs);
         return true;
+    }
+
+    /**
+     * The game is outside the Steam library: the app's emulator goes into the game's own folder
+     * before launch, so the game starts without the official client. If that fails, the dialog
+     * still offers the official client. The download and the file copy run off the UI thread.
+     */
+    private void prepareSteamDlls(com.winlator.cmod.session.SteamClientCheck.Status status, boolean enableLogs) {
+        if (status.getAppId() <= 0 || shortcut == null) {
+            showSteamMissingDialog(enableLogs);
+            return;
+        }
+        Toast.makeText(this, UiStrings.get(R.string.l_steam_preparing), Toast.LENGTH_LONG).show();
+        final android.content.Context app = getApplicationContext();
+        final Shortcut sc = shortcut;
+        final int appId = status.getAppId();
+        Executors.newSingleThreadExecutor().execute(() -> {
+            boolean applied = false;
+            try {
+                applied = com.winlator.cmod.store.steam.Goldberg.INSTANCE.ensure(app, p -> kotlin.Unit.INSTANCE)
+                        && com.winlator.cmod.store.steam.Goldberg.INSTANCE.applyToDirs(app,
+                        com.winlator.cmod.session.SteamClientCheck.gameDirs(sc), appId)
+                        == com.winlator.cmod.store.steam.Goldberg.Result.APPLIED;
+            } catch (Throwable t) {
+                Log.w("SteamClientCheck", "cannot prepare the Steam DLLs", t);
+            }
+            final boolean ok = applied;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (ok) {
+                    Log.i("SteamClientCheck", "Steam DLLs prepared in the game folder");
+                    beginLaunch(enableLogs);
+                } else {
+                    Log.w("SteamClientCheck", "could not prepare the Steam DLLs; asking");
+                    showSteamMissingDialog(enableLogs);
+                }
+            });
+        });
     }
 
     private void showSteamMissingDialog(boolean enableLogs) {

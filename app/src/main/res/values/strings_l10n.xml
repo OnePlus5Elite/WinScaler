@@ -1410,15 +1410,16 @@
     <string name="l_ps_other_game">The code is for %1$s. Apply it to %2$s anyway?</string>
     <string name="l_ps_share_code">Share code</string>
     <string name="l_ps_done">Close</string>
-    <string name="l_steam_missing_title">Steam is not installed in this container</string>
-    <string name="l_steam_missing_text">This game uses Steam, but Steam is not installed in this container.\n\nInstall the official Steam client in the container, sign in, and start the game from the Steam library. Third-party DLLs and Steam emulators are not a substitute.</string>
+    <string name="l_steam_missing_title">Could not prepare the Steam DLLs</string>
+    <string name="l_steam_missing_text">This game uses Steam, but WinScaler could not prepare the Steam DLLs in the game folder.\n\nInstall the official Steam client in the container, sign in, and start the game from the Steam library. Third-party DLLs and Steam emulators are not a substitute for online play.</string>
     <string name="l_steam_install">Install Steam in the container</string>
     <string name="l_steam_install_then_restart">Install Steam in the container, then start the game again.</string>
     <string name="l_steam_run_anyway">Run without Steam</string>
     <string name="l_steam_run_anyway_warning">The game may close when it starts without Steam.</string>
     <string name="l_steam_cancel">Cancel</string>
+    <string name="l_steam_preparing">Preparing the Steam DLLs…</string>
     <string name="l_steam_card_title">Steam</string>
-    <string name="l_steam_card_body">Forza Horizon 5 (Steam): start it through Steam in the container, sign in, and open the game from the Steam library. Without Steam the game closes at SteamAPI_Init.</string>
-    <string name="l_steam_card_install">Steam was not found in the container. Install the official Steam client; third-party DLLs and emulators will not work.</string>
+    <string name="l_steam_card_body">Forza Horizon 5 (Steam): WinScaler prepares the Steam DLLs in the game folder before launch. Online play needs the official Steam client in the container.</string>
+    <string name="l_steam_card_install">The Steam DLLs are not prepared yet; they are installed automatically on the first launch. This is offline emulation, not the official client.</string>
     <string name="l_steam_crash_reason">Cause: the game uses Steam, but the Steam client was not found in the container.\nInstall the official Steam client in the container and start the game from the Steam library. Without Steam the game closes at SteamAPI_Init.</string>
 </resources>

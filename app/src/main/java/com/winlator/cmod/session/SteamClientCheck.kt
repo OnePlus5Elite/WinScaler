@@ -15,6 +15,7 @@ import java.util.Locale
 object SteamClientCheck {
     private const val TAG = "SteamClientCheck"
     private const val CLIENT_DLL = "steamclient64.dll"
+    private const val FH5_APP_ID = 1551360
     private val CLIENT_DIRS = listOf(
         "Program Files (x86)/Steam",
         "Program Files/Steam",
@@ -48,12 +49,14 @@ object SteamClientCheck {
             val fileAppId = appIdFile?.let {
                 runCatching { File(it, "steam_appid.txt").readText().trim().toInt() }.getOrNull() ?: 0
             } ?: 0
-            val appId = shortcutAppId.takeIf { it > 0 } ?: fileAppId
             val path = shortcut.path.lowercase(Locale.ROOT).replace('\\', '/')
             val steamApi = dirs.any(::hasSteamApi)
             val steamAppId = appIdFile != null
             val emulated = dirs.any(::isGoldbergApplied)
             val forza = isForza(shortcut, exe)
+            val appId = shortcutAppId.takeIf { it > 0 }
+                ?: fileAppId.takeIf { it > 0 }
+                ?: if (forza) FH5_APP_ID else 0
             val steamGame = appId > 0 ||
                 path.contains("steamapps/common/") ||
                 steamApi ||
@@ -77,6 +80,11 @@ object SteamClientCheck {
         }
         return CLIENT_DIRS.any { File(File(driveC, it), CLIENT_DLL).isFile }
     }
+
+    /** The game's own folders for the automatic Steam DLL preparation. */
+    @JvmStatic
+    fun gameDirs(shortcut: Shortcut?): List<File> =
+        if (shortcut == null) emptyList() else gameDirs(GameFiles.executable(shortcut))
 
     /** The exe's folder and up to two above it (Unreal games keep the dll above Binaries/Win64). */
     private fun gameDirs(exe: File?): List<File> {

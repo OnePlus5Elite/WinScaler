@@ -183,8 +183,25 @@ object Goldberg {
     enum class Result { APPLIED, NO_STEAM_API, NO_EMULATOR, FAILED }
 
     /** Puts Goldberg into the game (blocking). */
-    fun apply(context: Context, inst: SteamInstaller.Installed): Result {
-        val ts = targets(File(inst.dir))
+    fun apply(context: Context, inst: SteamInstaller.Installed): Result =
+        applyTargets(context, targets(File(inst.dir)), inst.appId)
+
+    /**
+     * Puts Goldberg only into the steam_api dlls of these folders, for a shortcut whose game is
+     * outside the Steam library. No recursive walk: the caller passes the game's own folders.
+     */
+    fun applyToDirs(context: Context, dirs: List<File>, appId: Int): Result {
+        val ts = ArrayList<Target>()
+        for (dir in dirs.distinctBy { it.absolutePath }) {
+            for (name in listOf("steam_api64.dll", "steam_api.dll")) {
+                val dll = File(dir, name)
+                if (dll.isFile) ts += Target(dll, peX64(dll) ?: (name == "steam_api64.dll"))
+            }
+        }
+        return applyTargets(context, ts, appId)
+    }
+
+    private fun applyTargets(context: Context, ts: List<Target>, appId: Int): Result {
         if (ts.isEmpty()) return Result.NO_STEAM_API
         if (!downloaded(context)) return Result.NO_EMULATOR
         for (t in ts) {
@@ -201,8 +218,8 @@ object Goldberg {
             }.getOrDefault(emptyList())
             runCatching {
                 if (interfaces.isNotEmpty()) File(settings, "steam_interfaces.txt").writeText(interfaces.joinToString("\n") + "\n")
-                File(settings, "steam_appid.txt").writeText(inst.appId.toString())
-                File(t.dir, "steam_appid.txt").writeText(inst.appId.toString())
+                File(settings, "steam_appid.txt").writeText(appId.toString())
+                File(t.dir, "steam_appid.txt").writeText(appId.toString())
                 val user = File(settings, "configs.user.ini")
                 if (!user.exists() || user.readText().startsWith(MARK)) {
                     val name = SteamSession.account.ifBlank { "Player" }
@@ -217,14 +234,16 @@ object Goldberg {
                 }
             }
             val src = File(dir(context), "regular/" + (if (t.x64) "x64/steam_api64.dll" else "x86/steam_api.dll"))
-            if (!src.isFile || !copy(src, t.dll)) { restore(inst); return Result.FAILED }
+            if (!src.isFile || !copy(src, t.dll)) { restoreTargets(ts); return Result.FAILED }
         }
         return Result.APPLIED
     }
 
     /** Puts the game's own steam_api dlls back and removes what Goldberg added. */
-    fun restore(inst: SteamInstaller.Installed) {
-        for (t in targets(File(inst.dir))) {
+    fun restore(inst: SteamInstaller.Installed) = restoreTargets(targets(File(inst.dir)))
+
+    private fun restoreTargets(ts: List<Target>) {
+        for (t in ts) {
             if (t.bak.isFile && t.bak.length() > 0 && copy(t.bak, t.dll)) t.bak.delete()
             File(t.dir, "steam_settings").takeIf { it.isDirectory && !Files.isSymbolicLink(it.toPath()) }?.deleteRecursively()
         }

@@ -242,10 +242,10 @@
           "severity": "warning",
           "checked": "2026-12-13",
           "recommendation": {
-            "title": "Start the game through Steam",
-            "title_ru": "Запускайте игру через Steam",
-            "notes": "Forza Horizon 5 (Steam): start it through Steam in the container, sign in, and open the game from the Steam library. Without Steam the game closes at SteamAPI_Init. Install the official Steam client in the container; third-party DLLs and emulators will not work.",
-            "notes_ru": "Forza Horizon 5 (Steam): запускайте через Steam в контейнере, войдите в аккаунт и откройте игру из библиотеки Steam. Без Steam игра закрывается при SteamAPI_Init. Установите официальный клиент Steam в контейнер; сторонние DLL и эмуляторы не подойдут.",
+            "title": "Automatic Steam DLLs",
+            "title_ru": "Автоматические DLL Steam",
+            "notes": "Forza Horizon 5 (Steam): WinScaler prepares the Steam DLLs in the game folder before launch, so the game starts without the official client. This is offline emulation; online play needs the official Steam client in the container.",
+            "notes_ru": "Forza Horizon 5 (Steam): WinScaler подготовит DLL Steam в папке игры перед запуском, и игра запустится без официального клиента. Это офлайн-эмуляция; для онлайна нужен официальный клиент Steam в контейнере.",
             "settings": {}
           }
         }

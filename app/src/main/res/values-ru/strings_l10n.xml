@@ -1410,15 +1410,16 @@
     <string name="l_ps_other_game">Код для игры %1$s. Всё равно применить к %2$s?</string>
     <string name="l_ps_share_code">Поделиться кодом</string>
     <string name="l_ps_done">Закрыть</string>
-    <string name="l_steam_missing_title">Steam не установлен в контейнере</string>
-    <string name="l_steam_missing_text">Игра использует Steam, но Steam не установлен в этом контейнере.\n\nУстановите официальный клиент Steam в контейнер, войдите в аккаунт и запустите игру из библиотеки Steam. Сторонние DLL и эмуляторы Steam не подойдут.</string>
+    <string name="l_steam_missing_title">Не удалось подготовить DLL Steam</string>
+    <string name="l_steam_missing_text">Игра использует Steam, но WinScaler не смог подготовить DLL Steam в папке игры.\n\nУстановите официальный клиент Steam в контейнер, войдите в аккаунт и запустите игру из библиотеки Steam. Сторонние DLL и эмуляторы Steam не подойдут для онлайна.</string>
     <string name="l_steam_install">Установить Steam в контейнер</string>
     <string name="l_steam_install_then_restart">Установите Steam в контейнер и запустите игру снова.</string>
     <string name="l_steam_run_anyway">Запустить без Steam</string>
     <string name="l_steam_run_anyway_warning">Игра может закрыться при запуске без Steam.</string>
     <string name="l_steam_cancel">Отмена</string>
+    <string name="l_steam_preparing">Подготовка DLL Steam…</string>
     <string name="l_steam_card_title">Steam</string>
-    <string name="l_steam_card_body">Forza Horizon 5 (Steam): запускайте через Steam в контейнере, войдите в аккаунт и откройте игру из библиотеки Steam. Без Steam игра закрывается при SteamAPI_Init.</string>
-    <string name="l_steam_card_install">Steam не найден в контейнере. Установите официальный клиент Steam; сторонние DLL и эмуляторы не подойдут.</string>
+    <string name="l_steam_card_body">Forza Horizon 5 (Steam): WinScaler подготовит DLL Steam в папке игры перед запуском. Для онлайна нужен официальный клиент Steam в контейнере.</string>
+    <string name="l_steam_card_install">DLL Steam ещё не подготовлены: они установятся автоматически при первом запуске. Это офлайн-эмуляция, а не официальный клиент.</string>
     <string name="l_steam_crash_reason">Причина: игра использует Steam, но клиент Steam не найден в контейнере.\nУстановите официальный клиент Steam в контейнер и запустите игру из библиотеки Steam. Без Steam игра закрывается при SteamAPI_Init.</string>
 </resources>
