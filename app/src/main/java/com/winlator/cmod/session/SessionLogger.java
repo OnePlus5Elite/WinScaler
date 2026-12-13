@@ -10,6 +10,7 @@ import android.util.Log;
 import androidx.preference.PreferenceManager;
 
 import com.winlator.cmod.BuildConfig;
+import com.winlator.cmod.R;
 import com.winlator.cmod.container.Shortcut;
 import com.winlator.cmod.core.WineInfo;
 
@@ -277,14 +278,28 @@ public final class SessionLogger {
                     if (!TextUtils.isEmpty(reason)) sb.append("Finished: ").append(reason).append('\n');
                     sb.append("Ended: ").append(new Date()).append('\n');
                     sb.append("DXVK: ").append(dxvkBuild).append("  API: ").append(api)
-                            .append("  Driver: ").append(driver).append("\n\n");
-                    sb.append("Last ").append(TAIL_LINES).append(" stderr lines:\n");
+                            .append("  Driver: ").append(driver).append("\n");
+                    if (steamClientFailure()) {
+                        sb.append('\n').append(com.winlator.cmod.ui.UiStrings.get(R.string.l_steam_crash_reason)).append("\n");
+                    }
+                    sb.append('\n').append("Last ").append(TAIL_LINES).append(" stderr lines:\n");
                     for (String line : stderrTail) sb.append(line).append('\n');
                     writeText("crash_summary.txt", sb.toString());
                 }
             } catch (Throwable t) {
                 Log.w(TAG, "cannot write session summary", t);
             }
+        }
+
+        /** The game called SteamAPI_Init and could not load the Steam client. */
+        private boolean steamClientFailure() {
+            for (String line : stderrTail) {
+                String s = line.toLowerCase(Locale.ROOT);
+                if (s.contains("steamapi_init") && (s.contains("fail") || s.contains("error"))) return true;
+                if (s.contains("steamclient64.dll")
+                        && (s.contains("not found") || s.contains("failed") || s.contains("c0000135"))) return true;
+            }
+            return false;
         }
 
         private String gameName() {

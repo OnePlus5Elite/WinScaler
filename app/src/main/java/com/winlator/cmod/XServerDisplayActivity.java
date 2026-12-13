@@ -13,6 +13,7 @@ import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -27,6 +28,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
@@ -215,6 +217,16 @@ public class XServerDisplayActivity extends AppCompatActivity {
 
         if (!resolveContainerAndShortcut()) return;
 
+        // A Steam game in a container without a Steam client: ask before starting (group 1).
+        if (confirmSteamClient(enableLogs)) return;
+        beginLaunch(enableLogs);
+    }
+
+    /** Starts the launch after the Steam client check. */
+    private void beginLaunch(boolean enableLogs) {
+        playtime.countLaunch();
+        playtime.resume();
+
         // Settings of this launch: the game's own where set, else the container's (session/LaunchConfig).
         launchConfig = com.winlator.cmod.session.LaunchConfig.resolve(container, shortcut);
         final com.winlator.cmod.session.LaunchConfig lc = launchConfig;
@@ -307,6 +319,55 @@ public class XServerDisplayActivity extends AppCompatActivity {
             runnable.run();
     }
 
+    /**
+     * A Steam game in a container with no Steam client gets a dialog instead of a silent launch:
+     * install Steam, run anyway, or cancel. Non-Steam games and check errors return false (start
+     * normally); a check error is only logged.
+     */
+    private boolean confirmSteamClient(boolean enableLogs) {
+        com.winlator.cmod.session.SteamClientCheck.Status status;
+        try {
+            status = com.winlator.cmod.session.SteamClientCheck.check(container, shortcut);
+        } catch (Throwable t) {
+            Log.w("SteamClientCheck", "cannot check the Steam client; launching anyway", t);
+            return false;
+        }
+        if (status.getError() != null) {
+            Log.w("SteamClientCheck", "check failed, launching anyway: " + status.getError());
+            return false;
+        }
+        if (!status.getSteamGame() || status.getEmulated() || status.getClientInstalled()) return false;
+        showSteamMissingDialog(enableLogs);
+        return true;
+    }
+
+    private void showSteamMissingDialog(boolean enableLogs) {
+        new AlertDialog.Builder(this)
+                .setTitle(UiStrings.get(R.string.l_steam_missing_title))
+                .setMessage(UiStrings.get(R.string.l_steam_missing_text))
+                .setCancelable(false)
+                .setPositiveButton(R.string.l_steam_install, (dialog, which) -> {
+                    openSteamDownloadPage();
+                    Toast.makeText(this, UiStrings.get(R.string.l_steam_install_then_restart), Toast.LENGTH_LONG).show();
+                    finish();
+                })
+                .setNeutralButton(R.string.l_steam_run_anyway, (dialog, which) -> {
+                    Toast.makeText(this, UiStrings.get(R.string.l_steam_run_anyway_warning), Toast.LENGTH_LONG).show();
+                    beginLaunch(enableLogs);
+                })
+                .setNegativeButton(R.string.l_steam_cancel, (dialog, which) -> finish())
+                .show();
+    }
+
+    /** The official Steam download page; this app does not put any Steam files into the prefix. */
+    private void openSteamDownloadPage() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://store.steampowered.com/about/")));
+        } catch (Throwable t) {
+            Log.w("SteamClientCheck", "cannot open the Steam download page", t);
+        }
+    }
+
     /** Stage 1: full screen, screen kept on, the display's highest refresh rate, the layout. */
     private void setupWindow() {
         AppUtils.hideSystemUI(this);
@@ -327,7 +388,6 @@ public class XServerDisplayActivity extends AppCompatActivity {
         cursorLock = preferences.getBoolean("cursor_lock", true);
 
         playtime = new com.winlator.cmod.session.Playtime(this);
-        playtime.resume();
 
         // On-screen controls: ui/ingame/TouchControls (WinScaler base, part 10).
         touchControls = new com.winlator.cmod.ui.ingame.TouchControls(preferences, timeoutHandler,
@@ -440,7 +500,6 @@ public class XServerDisplayActivity extends AppCompatActivity {
         container = target.container;
         shortcut = target.shortcut;
         playtime.setName(target.shortcutName);
-        playtime.countLaunch();
         containerManager.activateContainer(container);
 
         // Bundle finder run: end the session by itself when YurnBench is done, crashed or hung.
