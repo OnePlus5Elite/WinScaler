@@ -321,7 +321,7 @@ private fun RoundAction(icon: androidx.compose.ui.graphics.vector.ImageVector, d
         shape = RoundedCornerShape(12.dp),
         tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.34f)
     ) {
-        Box(contentAlignment = Alignment.Center) { Icon(icon, description) }
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Icon(icon, description) }
     }
 }
 
