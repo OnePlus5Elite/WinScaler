@@ -16,6 +16,11 @@ import java.io.File
  * C:\windows) has been left for [GRACE_POLLS] polls in a row. A launcher that starts the real game
  * and quits keeps the session alive while the game runs; a game restarting itself has the grace
  * period. A shortcut whose .exe never shows up (a .lnk, another name) never ends anything.
+ *
+ * A game can also hide its Windows processes for a while during the first loading screens and
+ * shader compilation (Forza Horizon 5 was closed 43 s in, while it was still loading). The first
+ * [START_GRACE_MS] of the session are therefore never treated as "the game closed"; after that the
+ * absence must last [GRACE_POLLS] polls (20 s), not the old 6 s.
  */
 class GameExitWatcher(private val exeName: String, private val onGameGone: () -> Unit) {
     @Volatile private var thread: Thread? = null
@@ -35,6 +40,7 @@ class GameExitWatcher(private val exeName: String, private val onGameGone: () ->
         val begin = System.currentTimeMillis()
         var seen = false
         var emptyPolls = 0
+        var graceLogged = false
         try {
             while (!Thread.currentThread().isInterrupted) {
                 Thread.sleep(POLL_MS)
@@ -51,7 +57,21 @@ class GameExitWatcher(private val exeName: String, private val onGameGone: () ->
                 }
                 emptyPolls = if (programs.isEmpty()) emptyPolls + 1 else 0
                 if (emptyPolls >= GRACE_POLLS) {
-                    Log.i(TAG, "$exeName and its programs closed: ending the session")
+                    if (System.currentTimeMillis() - begin < START_GRACE_MS) {
+                        if (!graceLogged) {
+                            val line = "GameExitWatcher: no Windows programs yet during the " +
+                                "start-up grace (${START_GRACE_MS / 1000} s); keeping the session"
+                            Log.i(TAG, line)
+                            SessionLogger.onLine(line, false)
+                            graceLogged = true
+                        }
+                        emptyPolls = 0
+                        continue
+                    }
+                    val line = "GameExitWatcher: $exeName and its programs closed for " +
+                        "${GRACE_POLLS * POLL_MS / 1000} s; ending the session"
+                    Log.i(TAG, line)
+                    SessionLogger.onLine(line, false)
                     onGameGone()
                     return
                 }
@@ -106,7 +126,9 @@ class GameExitWatcher(private val exeName: String, private val onGameGone: () ->
     companion object {
         private const val TAG = "GameExitWatcher"
         private const val POLL_MS = 2000L
-        private const val GRACE_POLLS = 3
+        private const val GRACE_POLLS = 10
+        /** Loading screens can hide the game's processes; never end the session before this. */
+        private const val START_GRACE_MS = 120_000L
         /** A game that takes longer than this to start (installers, first-run setup) isn't watched. */
         private const val FIND_LIMIT_MS = 10 * 60 * 1000L
 
