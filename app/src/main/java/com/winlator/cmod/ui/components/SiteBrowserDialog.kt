@@ -31,6 +31,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.winlator.cmod.R
 import com.winlator.cmod.ui.uiStr
+import com.winlator.cmod.ui.glass.GlassScreen
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -52,7 +53,8 @@ fun SiteBrowserDialog(
             val view = webView
             if (view != null && view.canGoBack()) view.goBack() else onClose()
         }
-        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        GlassScreen(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -85,6 +87,7 @@ fun SiteBrowserDialog(
                     }
                 }
             )
+        }
         }
     }
 }
