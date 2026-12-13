@@ -3,6 +3,10 @@ package com.winlator.cmod.ui.container
 import com.winlator.cmod.ui.L10nDict
 import com.winlator.cmod.ui.components.ChoiceOption
 import com.winlator.cmod.ui.components.ChoiceSheet
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
+import com.winlator.cmod.ui.glass.GlassSurface
+import com.winlator.cmod.ui.glass.GlassTextField
 import android.graphics.Color as AndroidColor
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -103,13 +107,12 @@ internal fun ContainerSystemInline(containerId: Int, callbacks: ContainerInlineC
     SSPanel {
         SSReadOnly("Wine", container.getWineVersion())
         SSDivider()
-        OutlinedTextField(
+        GlassTextField(
             value = name,
             onValueChange = { name = it },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp),
-            label = { Text(L10nDict.t("Container name")) },
-            singleLine = true,
-            shape = RoundedCornerShape(10.dp)
+            label = L10nDict.t("Container name"),
+            singleLine = true
         )
         SSDivider()
         SSChoice("HUD", arrayOf("Off", "Classic", "Modern")[hudMode.coerceIn(0, 2)], arrayOf("Off", "Classic", "Modern")) {
@@ -125,16 +128,15 @@ internal fun ContainerSystemInline(containerId: Int, callbacks: ContainerInlineC
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(wallpaperLabel, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedButton(onClick = { imagePicker.launch("image/*") }) { Text(L10nDict.t("Choose image")) }
+                GlassButton(style = GlassButtonStyle.Neutral, onClick = { imagePicker.launch("image/*") }) { Text(L10nDict.t("Choose image")) }
             }
         } else {
-            OutlinedTextField(
+            GlassTextField(
                 value = backgroundColor,
                 onValueChange = { backgroundColor = it.take(7) },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp),
-                label = { Text(L10nDict.t("Background color")) },
-                singleLine = true,
-                shape = RoundedCornerShape(10.dp)
+                label = L10nDict.t("Background color"),
+                singleLine = true
             )
         }
         SSDivider()
@@ -205,27 +207,27 @@ internal fun ContainerStorageInline(containerId: Int, callbacks: ContainerInline
                     )
                     SSCompactChoice(drive.letter, letters) { drives[index] = drive.copy(letter = it) }
                 }
-                OutlinedTextField(
+                GlassTextField(
                     value = drive.path,
                     onValueChange = { drives[index] = drive.copy(path = it) },
                     modifier = Modifier.weight(1f),
-                    label = { Text(L10nDict.t("Target Path")) },
-                    singleLine = true,
-                    shape = RoundedCornerShape(10.dp)
+                    label = L10nDict.t("Target Path"),
+                    singleLine = true
                 )
-                OutlinedButton(
+                GlassButton(
+                    style = GlassButtonStyle.Neutral,
                     onClick = { browseIndex = index; picker.launch(null) },
-                    modifier = Modifier.size(42.dp),
-                    contentPadding = PaddingValues(0.dp)
+                    modifier = Modifier.size(42.dp)
                 ) { Icon(Icons.Outlined.Folder, "Browse") }
-                OutlinedButton(
+                GlassButton(
+                    style = GlassButtonStyle.Danger,
                     onClick = { if (index in drives.indices) drives.removeAt(index) },
-                    modifier = Modifier.size(42.dp),
-                    contentPadding = PaddingValues(0.dp)
+                    modifier = Modifier.size(42.dp)
                 ) { Icon(Icons.Outlined.Delete, "Delete") }
             }
         }
-        OutlinedButton(
+        GlassButton(
+            style = GlassButtonStyle.Neutral,
             onClick = {
                 val used = drives.map { it.letter }.toSet()
                 drives.add(InlineDrive(letters.firstOrNull { it !in used } ?: "E:", "/storage/emulated/0"))
@@ -245,15 +247,14 @@ internal fun ContainerStorageInline(containerId: Int, callbacks: ContainerInline
 
 @Composable
 private fun SSPanel(indented: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
-    Surface(
+    GlassSurface(
         modifier = Modifier.fillMaxWidth().padding(
             start = if (indented) 58.dp else 12.dp,
             end = 12.dp,
             bottom = 10.dp
         ),
         shape = RoundedCornerShape(13.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .20f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .58f))
+        strong = false
     ) { Column(Modifier.padding(vertical = 4.dp), content = content) }
 }
 
@@ -289,12 +290,11 @@ private fun SSChoice(label: String, selected: String, entries: Array<String>, on
 private fun SSCompactChoice(selected: String, entries: Array<String>, onSelected: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        Surface(
+        GlassSurface(
             onClick = { open = true },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(9.dp),
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            strong = false
         ) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp),
@@ -310,7 +310,7 @@ private fun SSCompactChoice(selected: String, entries: Array<String>, onSelected
 
 @Composable
 private fun SSSave(onClick: () -> Unit) {
-    Button(
+    GlassButton(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
     ) { Text(L10nDict.t("Save"), fontWeight = FontWeight.SemiBold) }

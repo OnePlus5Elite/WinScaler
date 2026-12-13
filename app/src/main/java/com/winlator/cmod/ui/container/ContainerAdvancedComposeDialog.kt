@@ -37,7 +37,13 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
+import com.winlator.cmod.ui.glass.GlassChip
 import com.winlator.cmod.ui.glass.GlassDialog
+import com.winlator.cmod.ui.glass.GlassSurface
+import com.winlator.cmod.ui.glass.GlassSwitch
+import com.winlator.cmod.ui.glass.GlassTextField
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
@@ -173,11 +179,10 @@ private fun AdvancedContainerScreen(containerId: Int, onCancel: () -> Unit, onSa
         modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.10f)).padding(14.dp),
         contentAlignment = Alignment.Center
     ) {
-        Surface(
+        GlassSurface(
             modifier = Modifier.fillMaxWidth().widthIn(max = 680.dp).heightIn(max = 820.dp),
             shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            strong = true
         ) {
             Column(Modifier.fillMaxSize().padding(16.dp)) {
                 Text(L10nDict.t("Advanced"), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
@@ -192,19 +197,18 @@ private fun AdvancedContainerScreen(containerId: Int, onCancel: () -> Unit, onSa
                     horizontalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     tabs.forEachIndexed { index, title ->
-                        if (tab == index) {
-                            Button(onClick = { tab = index }, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) { Text(L10nDict.t(title)) }
-                        } else {
-                            OutlinedButton(onClick = { tab = index }, contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)) { Text(L10nDict.t(title)) }
-                        }
+                        GlassChip(
+                            label = L10nDict.t(title),
+                            selected = tab == index,
+                            onClick = { tab = index }
+                        )
                     }
                 }
                 Spacer(Modifier.size(12.dp))
-                Surface(
+                GlassSurface(
                     modifier = Modifier.fillMaxWidth().weight(1f),
                     shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.16f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+                    strong = false
                 ) {
                     when (tab) {
                         0 -> AdvancedEnvironmentPage(envRows)
@@ -245,8 +249,8 @@ private fun AdvancedContainerScreen(containerId: Int, onCancel: () -> Unit, onSa
                     modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    TextButton(onClick = onCancel, modifier = Modifier.weight(1f)) { Text(L10nDict.t("Cancel")) }
-                    Button(
+                    GlassButton(style = GlassButtonStyle.Neutral, onClick = onCancel, modifier = Modifier.weight(1f)) { Text(L10nDict.t("Cancel")) }
+                    GlassButton(
                         onClick = {
                             container.setEnvVars(envRows.joinToString(" ") {
                                 "${it.name.trim()}=${it.value.trim().replace(" ", "")}"
@@ -287,7 +291,8 @@ private fun AdvancedEnvironmentPage(rows: MutableList<AdvancedEnvEntry>) {
             if (index != rows.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .5f))
         }
         item {
-            OutlinedButton(
+            GlassButton(
+                style = GlassButtonStyle.Neutral,
                 onClick = { addOpen = true },
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
             ) {
@@ -303,18 +308,18 @@ private fun AdvancedEnvironmentPage(rows: MutableList<AdvancedEnvEntry>) {
         GlassDialog(
             onDismissRequest = { addOpen = false },
             confirmButton = {
-                TextButton(onClick = {
+                GlassButton(onClick = {
                     val clean = name.trim().replace(" ", "")
                     if (clean.isNotEmpty() && rows.none { it.name == clean }) rows.add(AdvancedEnvEntry(clean, value.trim()))
                     addOpen = false
                 }) { Text(L10nDict.t("Add")) }
             },
-            dismissButton = { TextButton(onClick = { addOpen = false }) { Text(L10nDict.t("Cancel")) } },
+            dismissButton = { GlassButton(style = GlassButtonStyle.Neutral, onClick = { addOpen = false }) { Text(L10nDict.t("Cancel")) } },
             title = { Text(L10nDict.t("Add environment variable")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    OutlinedTextField(name, { name = it }, label = { Text(L10nDict.t("Name")) }, singleLine = true)
-                    OutlinedTextField(value, { value = it }, label = { Text(L10nDict.t("Value")) }, singleLine = true)
+                    GlassTextField(name, { name = it }, label = L10nDict.t("Name"), singleLine = true)
+                    GlassTextField(value, { value = it }, label = L10nDict.t("Value"), singleLine = true)
                 }
             }
         )
@@ -338,7 +343,7 @@ private fun AdvancedEnvRow(item: AdvancedEnvEntry, onValue: (String) -> Unit, on
             if (spec.kind == AdvancedEnvKind.CHECKBOX) {
                 val off = spec.options.getOrElse(0) { "0" }
                 val on = spec.options.getOrElse(1) { "1" }
-                Switch(checked = item.value == on, onCheckedChange = { onValue(if (it) on else off) })
+                GlassSwitch(checked = item.value == on, onCheckedChange = { onValue(if (it) on else off) })
             }
         }
         if (spec.kind != AdvancedEnvKind.CHECKBOX) {
@@ -346,14 +351,14 @@ private fun AdvancedEnvRow(item: AdvancedEnvEntry, onValue: (String) -> Unit, on
             when (spec.kind) {
                 AdvancedEnvKind.SELECT -> AdvancedChoice(item.name, item.value, spec.options) { onValue(it) }
                 AdvancedEnvKind.MULTI -> AdvancedMultiChoice(item.value, spec.options, onValue)
-                AdvancedEnvKind.NUMBER -> OutlinedTextField(
+                AdvancedEnvKind.NUMBER -> GlassTextField(
                     value = item.value,
                     onValueChange = { onValue(it.filter(Char::isDigit)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                 )
-                else -> OutlinedTextField(item.value, onValue, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                else -> GlassTextField(item.value, onValue, modifier = Modifier.fillMaxWidth(), singleLine = true)
             }
         }
     }
@@ -432,7 +437,7 @@ private fun AdvancedToggle(label: String, checked: Boolean, enabled: Boolean, on
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(L10nDict.t(label), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-        Switch(checked = checked, enabled = enabled, onCheckedChange = onChange)
+        GlassSwitch(checked = checked, enabled = enabled, onCheckedChange = onChange)
     }
 }
 
@@ -459,12 +464,11 @@ private fun AdvancedChoice(label: String, selected: String, entries: List<String
 @Composable
 private fun AdvancedMultiChoice(selected: String, entries: List<String>, onSelected: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    Surface(
+    GlassSurface(
         onClick = { open = true },
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(9.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        strong = false
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(selected.ifBlank { "None" }, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -477,8 +481,8 @@ private fun AdvancedMultiChoice(selected: String, entries: List<String>, onSelec
         }
         GlassDialog(
             onDismissRequest = { open = false },
-            confirmButton = { TextButton(onClick = { onSelected(draft.joinToString(",")); open = false }) { Text(L10nDict.t("Done")) } },
-            dismissButton = { TextButton(onClick = { open = false }) { Text(L10nDict.t("Cancel")) } },
+            confirmButton = { GlassButton(onClick = { onSelected(draft.joinToString(",")); open = false }) { Text(L10nDict.t("Done")) } },
+            dismissButton = { GlassButton(style = GlassButtonStyle.Neutral, onClick = { open = false }) { Text(L10nDict.t("Cancel")) } },
             text = {
                 LazyColumn(Modifier.heightIn(max = 430.dp)) {
                     items(entries) { option ->

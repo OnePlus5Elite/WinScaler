@@ -74,6 +74,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -125,6 +126,13 @@ import com.winlator.cmod.ui.settings.SettingMappedChoice
 import com.winlator.cmod.ui.settings.SettingText
 import com.winlator.cmod.ui.settings.SettingToggle
 import com.winlator.cmod.ui.settings.SettingsCard
+import com.winlator.cmod.ui.landscapeRailInset
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassScreen
+import com.winlator.cmod.ui.glass.GlassSurface
+import com.winlator.cmod.ui.glass.GlassButtonStyle
+import com.winlator.cmod.ui.glass.GlassSlider
+import com.winlator.cmod.ui.glass.GlassTextField
 import com.winlator.cmod.ui.settings.SettingsCatalog
 import com.winlator.cmod.ui.settings.SettingsDivider
 import com.winlator.cmod.ui.settings.WineRuntimeOption
@@ -635,10 +643,12 @@ internal fun ShortcutEditorV2(fragment: Fragment, shortcut: Shortcut, close: () 
     val landscape = rememberEditorLandscape()
     var settingsPaneBounds by remember(landscape) { mutableStateOf<Rect?>(null) }
 
+    GlassScreen(Modifier.fillMaxSize()) {
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = { Text(state.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = ::closeEditor) { Icon(Icons.Outlined.ArrowBack, null) } },
                 actions = {
@@ -651,14 +661,13 @@ internal fun ShortcutEditorV2(fragment: Fragment, shortcut: Shortcut, close: () 
     ) { padding ->
         if (landscape) {
             Row(
-                Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp),
+                Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp).padding(end = landscapeRailInset()),
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Surface(
+                GlassSurface(
                     Modifier.width(220.dp).fillMaxHeight().padding(vertical = 10.dp),
                     shape = RoundedCornerShape(15.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    strong = false
                 ) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
@@ -697,7 +706,7 @@ internal fun ShortcutEditorV2(fragment: Fragment, shortcut: Shortcut, close: () 
                 }
             }
         } else {
-            Column(Modifier.fillMaxSize().padding(padding)) {
+            Column(Modifier.fillMaxSize().padding(padding).padding(end = landscapeRailInset())) {
                 LazyRow(
                     Modifier.fillMaxWidth(),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
@@ -723,6 +732,7 @@ internal fun ShortcutEditorV2(fragment: Fragment, shortcut: Shortcut, close: () 
                 }
             }
         }
+    }
     }
 }
 
@@ -780,7 +790,7 @@ private fun ShortcutCategoryV2(
                     }
                 }
                 SettingsDivider()
-                Button(onClick = enterContainer, modifier = Modifier.fillMaxWidth().padding(12.dp)) {
+                GlassButton(onClick = enterContainer, modifier = Modifier.fillMaxWidth().padding(12.dp)) {
                     Icon(Icons.Outlined.PlayArrow, null)
                     Spacer(Modifier.size(7.dp))
                     Text(uiStr(R.string.l_lib_enter_container))
@@ -1175,7 +1185,7 @@ private fun SharpnessSliderV2(label: String, value: String, onChanged: (String) 
             Text(label, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(numeric.roundToInt().toString(), fontWeight = FontWeight.SemiBold)
         }
-        Slider(
+        GlassSlider(
             value = numeric,
             onValueChange = { onChanged(it.roundToInt().coerceIn(0, 100).toString()) },
             valueRange = 0f..100f
@@ -1200,7 +1210,7 @@ private fun ExecutableCard(s: ShortcutEditorStateV2) {
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.size(8.dp))
-            OutlinedButton(onClick = { picking = true }) { Text(uiStr(R.string.l_sc_change)) }
+            GlassButton(style = GlassButtonStyle.Neutral, onClick = { picking = true }) { Text(uiStr(R.string.l_sc_change)) }
         }
     }
     if (picking) ExePickerDialog(s.container, exe, onPick = { f ->
@@ -1222,16 +1232,15 @@ private fun ExecArgumentsEditorV2(value: String, onChanged: (String) -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            OutlinedTextField(
+            GlassTextField(
                 value = value,
                 onValueChange = onChanged,
-                label = { Text(uiStr(R.string.l_lbl_exec_arguments)) },
+                label = uiStr(R.string.l_lbl_exec_arguments),
                 modifier = Modifier.weight(1f),
-                singleLine = true,
-                shape = RoundedCornerShape(10.dp)
+                singleLine = true
             )
             Box {
-                TextButton(onClick = { open = true }) { Text("⋮", style = MaterialTheme.typography.headlineSmall) }
+                GlassButton(style = GlassButtonStyle.Neutral, onClick = { open = true }) { Text("⋮", style = MaterialTheme.typography.headlineSmall) }
                 GlassMenu(expanded = open, onDismissRequest = { open = false }) {
                     execArgumentPresetsV2.forEach { arg ->
                         DropdownMenuItem(
@@ -1269,9 +1278,9 @@ private fun ShortcutVulkanExtensionsV2(context: Context, driver: String, blackli
         GlassDialog(
             onDismissRequest = { open = false },
             confirmButton = {
-                TextButton(onClick = { onChanged(extensions.filterNot { it in selected }.joinToString(",")); open = false }) { Text(uiStr(R.string.l_ed_done)) }
+                GlassButton(onClick = { onChanged(extensions.filterNot { it in selected }.joinToString(",")); open = false }) { Text(uiStr(R.string.l_ed_done)) }
             },
-            dismissButton = { TextButton(onClick = { open = false }) { Text(uiStr(R.string.l_qm_cancel)) } },
+            dismissButton = { GlassButton(style = GlassButtonStyle.Neutral, onClick = { open = false }) { Text(uiStr(R.string.l_qm_cancel)) } },
             title = { Text(uiStr(R.string.l_ed_vulkan_extensions)) },
             text = {
                 LazyColumn(Modifier.heightIn(max = 460.dp)) {

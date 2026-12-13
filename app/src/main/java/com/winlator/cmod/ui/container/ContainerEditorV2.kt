@@ -63,7 +63,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
+import com.winlator.cmod.ui.landscapeRailInset
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
 import com.winlator.cmod.ui.glass.GlassDialog
+import com.winlator.cmod.ui.glass.GlassScreen
+import com.winlator.cmod.ui.glass.GlassSurface
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
@@ -74,6 +79,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -754,8 +760,8 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
                 )
             },
             confirmButton = {
-                TextButton(enabled = !switchingRuntime, onClick = {
-                    val container = editing ?: return@TextButton
+                GlassButton(enabled = !switchingRuntime, onClick = {
+                    val container = editing ?: return@GlassButton
                     switchingRuntime = true
                     scope.launch {
                         val ok = withContext(Dispatchers.IO) { manager.switchWineVersion(container, target, contents) }
@@ -788,15 +794,17 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
                 }) { Text(if (switchingRuntime) uiStr(R.string.l_ed_switching) else uiStr(R.string.l_ed_switch)) }
             },
             dismissButton = {
-                TextButton(enabled = !switchingRuntime, onClick = { state.runtime = from; pendingRuntime = null }) { Text(uiStr(R.string.l_qm_cancel)) }
+                GlassButton(style = GlassButtonStyle.Neutral, enabled = !switchingRuntime, onClick = { state.runtime = from; pendingRuntime = null }) { Text(uiStr(R.string.l_qm_cancel)) }
             }
         )
     }
 
+    GlassScreen(Modifier.fillMaxSize()) {
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 title = { Text(if (editing == null) uiStr(R.string.l_ed_new_container) else state.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.Outlined.ArrowBack, null) } },
                 actions = {
@@ -808,12 +816,12 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
         },
         bottomBar = {
             if (editing == null) {
-                Surface(color = MaterialTheme.colorScheme.background) {
+                GlassSurface(strong = true) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Button(
+                        GlassButton(
                             onClick = ::createContainer,
                             enabled = state.runtime.isNotBlank() && !creating,
                             modifier = Modifier.fillMaxWidth().height(50.dp),
@@ -837,14 +845,13 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
     ) { padding ->
         if (landscape) {
             Row(
-                Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp),
+                Modifier.fillMaxSize().padding(padding).padding(horizontal = 18.dp).padding(end = landscapeRailInset()),
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Surface(
+                GlassSurface(
                     Modifier.width(220.dp).fillMaxHeight().padding(vertical = 10.dp),
                     shape = RoundedCornerShape(15.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    strong = false
                 ) {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
@@ -883,7 +890,7 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
                 }
             }
         } else {
-            Column(Modifier.fillMaxSize().padding(padding)) {
+            Column(Modifier.fillMaxSize().padding(padding).padding(end = landscapeRailInset())) {
                 LazyRow(
                     Modifier.fillMaxWidth(),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
@@ -909,6 +916,7 @@ internal fun ContainerEditorV2(editId: Int?, onBack: () -> Unit, onCreated: () -
                 }
             }
         }
+    }
     }
 }
 
@@ -1079,7 +1087,7 @@ private fun ContainerCategoryV2(
                                 fontWeight = FontWeight.Medium
                             )
                         }
-                        TextButton(onClick = { wallpaperPicker.launch("image/*") }) {
+                        GlassButton(style = GlassButtonStyle.Neutral, onClick = { wallpaperPicker.launch("image/*") }) {
                             Text(if (s.wallpaperStamp > 0L) uiStr(R.string.l_qm_change) else uiStr(R.string.l_ed_choose))
                         }
                     }
@@ -1122,7 +1130,7 @@ private fun ContainerCategoryV2(
                                 fontWeight = FontWeight.Medium
                             )
                         }
-                        TextButton(onClick = { windowsWallpaperPicker.launch("image/*") }) {
+                        GlassButton(style = GlassButtonStyle.Neutral, onClick = { windowsWallpaperPicker.launch("image/*") }) {
                             Text(uiStr(R.string.l_ws_wallpaper_choose))
                         }
                     }
@@ -1388,12 +1396,10 @@ private fun ContainerCategoryV2(
             s.editing?.let { editing ->
                 val paneBounds = LocalSettingsPaneBounds.current
                 SettingsCard {
-                    androidx.compose.material3.TextButton(
+                    GlassButton(
+                        style = GlassButtonStyle.Neutral,
                         onClick = { com.winlator.cmod.ui.components.WindowsComponentsDialog.show(context, editing, paneBounds) },
-                        modifier = Modifier.fillMaxWidth().padding(4.dp),
-                        colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
-                            contentColor = MaterialTheme.colorScheme.onSurface
-                        )
+                        modifier = Modifier.fillMaxWidth().padding(4.dp)
                     ) { Text(uiStr(R.string.l_ed_download_windows_components_visual_c_net)) }
                 }
             }
@@ -1431,11 +1437,11 @@ private fun ContainerVulkanExtensionsV2(
         GlassDialog(
             onDismissRequest = { open = false },
             confirmButton = {
-                TextButton(onClick = {
+                GlassButton(onClick = {
                     onChanged(extensions.filterNot { it in selected }.joinToString(",")); open = false
                 }) { Text(uiStr(R.string.l_ed_done)) }
             },
-            dismissButton = { TextButton(onClick = { open = false }) { Text(uiStr(R.string.l_qm_cancel)) } },
+            dismissButton = { GlassButton(style = GlassButtonStyle.Neutral, onClick = { open = false }) { Text(uiStr(R.string.l_qm_cancel)) } },
             title = { Text(uiStr(R.string.l_ed_vulkan_extensions)) },
             text = {
                 LazyColumn(Modifier.heightIn(max = 460.dp)) {

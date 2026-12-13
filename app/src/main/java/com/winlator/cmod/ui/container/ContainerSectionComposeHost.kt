@@ -2,6 +2,10 @@ package com.winlator.cmod.ui.container
 
 import com.winlator.cmod.ui.settings.settingPickerHeader
 import com.winlator.cmod.ui.components.MotionSheet
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassSurface
+import com.winlator.cmod.ui.glass.GlassSwitch
+import com.winlator.cmod.ui.glass.GlassTextField
 
 import com.winlator.cmod.ui.L10nDict
 import android.content.Context
@@ -295,10 +299,10 @@ private fun ContainerSectionScreen(
     var fexcorePreset by remember(initialFexcorePreset) { mutableStateOf(initialFexcorePreset) }
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.Transparent,
         bottomBar = {
-            Surface(color = MaterialTheme.colorScheme.background) {
-                Button(
+            GlassSurface(strong = true) {
+                GlassButton(
                     onClick = {
                         val savedScreen = if (screen.equals("Custom", true)) {
                             "${customWidth.toIntOrNull()?.coerceAtLeast(1) ?: 1280}x${customHeight.toIntOrNull()?.coerceAtLeast(1) ?: 720}"
@@ -362,11 +366,7 @@ private fun ContainerSectionScreen(
                                 .calculateBottomPadding()
                         )
                         .height(50.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
+                    shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(L10nDict.t("Save"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 }
@@ -374,7 +374,7 @@ private fun ContainerSectionScreen(
         }
     ) { scaffoldPadding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
@@ -640,12 +640,10 @@ private fun ReadOnlySetting(
 
 @Composable
 private fun SettingsGroup(content: @Composable () -> Unit) {
-    Surface(
+    GlassSurface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.78f)),
-        tonalElevation = 0.dp
+        strong = false
     ) {
         Column { content() }
     }
@@ -818,11 +816,10 @@ private fun RendererOptionsPanel(
             "AMD FidelityFX Super Resolution"
         )
     }
-    Surface(
+    GlassSurface(
         modifier = Modifier.padding(start = 65.dp, end = 12.dp, bottom = 10.dp),
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.24f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+        strong = false
     ) {
         Column(Modifier.padding(vertical = 4.dp)) {
             if (!nativeRenderer) {
@@ -854,7 +851,7 @@ private fun RendererOptionsPanel(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(L10nDict.t("Swap red/blue channels"), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                Switch(checked = swapRB, onCheckedChange = onSwapRB)
+                GlassSwitch(checked = swapRB, onCheckedChange = onSwapRB)
             }
         }
     }
@@ -884,11 +881,10 @@ private fun GraphicsDriverOptionsPanel(
     bcnEmulationCache: Boolean,
     onBcnEmulationCache: (Boolean) -> Unit
 ) {
-    Surface(
+    GlassSurface(
         modifier = Modifier.padding(start = 65.dp, end = 12.dp, bottom = 10.dp),
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.24f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+        strong = false
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
             ChoiceSetting(
@@ -957,11 +953,10 @@ private fun WrapperOptionsPanel(
     onManageComponents: () -> Unit,
     onInstallComponent: (String, String) -> Unit
 ) {
-    Surface(
+    GlassSurface(
         modifier = Modifier.padding(start = 65.dp, end = 12.dp, bottom = 10.dp),
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.24f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+        strong = false
     ) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             if (dxvk) {
@@ -1029,11 +1024,11 @@ private fun WrapperOptionsPanel(
                 )
             }
             ThinDivider()
-            Surface(
+            GlassSurface(
                 onClick = onManageComponents,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.46f)
+                strong = true
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
@@ -1063,16 +1058,15 @@ private fun CompactTextField(
     onValueChange: (String) -> Unit,
     numeric: Boolean = false
 ) {
-    OutlinedTextField(
+    GlassTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = Modifier.fillMaxWidth(),
-        label = { Text(L10nDict.t(label)) },
+        label = L10nDict.t(label),
         singleLine = true,
         keyboardOptions = KeyboardOptions(
             keyboardType = if (numeric) KeyboardType.Number else KeyboardType.Ascii
-        ),
-        shape = RoundedCornerShape(10.dp)
+        )
     )
 }
 
@@ -1083,7 +1077,7 @@ private fun ToggleSetting(label: String, checked: Boolean, onCheckedChange: (Boo
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(L10nDict.t(label), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        GlassSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 
@@ -1098,23 +1092,21 @@ private fun CustomResolutionFields(
         modifier = Modifier.padding(start = 65.dp, end = 12.dp, bottom = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        OutlinedTextField(
+        GlassTextField(
             value = width,
             onValueChange = onWidth,
             modifier = Modifier.weight(1f),
-            label = { Text(L10nDict.t("Width")) },
+            label = L10nDict.t("Width"),
             singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            shape = RoundedCornerShape(10.dp)
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
         )
-        OutlinedTextField(
+        GlassTextField(
             value = height,
             onValueChange = onHeight,
             modifier = Modifier.weight(1f),
-            label = { Text(L10nDict.t("Height")) },
+            label = L10nDict.t("Height"),
             singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            shape = RoundedCornerShape(10.dp)
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
         )
     }
 }
@@ -1141,11 +1133,10 @@ private fun ThinDivider() {
 
 @Composable
 private fun SettingIcon(icon: ImageVector) {
-    Surface(
+    GlassSurface(
         modifier = Modifier.size(40.dp),
         shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.58f),
-        contentColor = MaterialTheme.colorScheme.onSurface
+        strong = false
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(icon, null, modifier = Modifier.size(21.dp))

@@ -2,6 +2,11 @@ package com.winlator.cmod.ui.container
 
 import com.winlator.cmod.ui.components.ChoiceOption
 import com.winlator.cmod.ui.components.ChoiceSheet
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
+import com.winlator.cmod.ui.glass.GlassSurface
+import com.winlator.cmod.ui.glass.GlassSwitch
+import com.winlator.cmod.ui.glass.GlassTextField
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -105,7 +110,7 @@ internal fun ContainerWrapperInline(containerId: Int, callbacks: ContainerInline
             VCChoice("WineD3D Renderer", wineRenderer, arrayOf("gl", "vulkan", "gdi")) { wineRenderer = it }
             VCField("Video Memory (MB)", videoMemory) { videoMemory = it.filter(Char::isDigit).take(6) }
         }
-        OutlinedButton(onClick = callbacks::onManageComponents, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp)) {
+        GlassButton(style = GlassButtonStyle.Neutral, onClick = callbacks::onManageComponents, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp)) {
             Text("Manage installed versions")
         }
         VCSave {
@@ -185,7 +190,7 @@ internal fun ContainerCompatibilityInline(containerId: Int, callbacks: Container
             VCDivider()
             VCPresetChoice("Box64 Preset", boxPreset, boxPresets.map { it.name }.toTypedArray(), boxPresets.map { it.id }.toTypedArray()) { boxPreset = it }
         }
-        OutlinedButton(onClick = callbacks::onManageComponents, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp)) {
+        GlassButton(style = GlassButtonStyle.Neutral, onClick = callbacks::onManageComponents, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp)) {
             Text("Manage installed versions")
         }
         VCSave {
@@ -202,11 +207,10 @@ internal fun ContainerCompatibilityInline(containerId: Int, callbacks: Container
 
 @Composable
 private fun VCPanel(content: @Composable ColumnScope.() -> Unit) {
-    Surface(
+    GlassSurface(
         modifier = Modifier.fillMaxWidth().padding(start = 58.dp, end = 12.dp, bottom = 10.dp),
         shape = RoundedCornerShape(13.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .20f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .58f))
+        strong = false
     ) { Column(Modifier.padding(vertical = 4.dp), content = content) }
 }
 
@@ -271,13 +275,12 @@ private fun VCPresetChoice(label: String, selectedId: String, names: Array<Strin
 
 @Composable
 private fun VCField(label: String, value: String, onChange: (String) -> Unit) {
-    OutlinedTextField(
+    GlassTextField(
         value = value,
         onValueChange = onChange,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-        label = { Text(label) },
-        singleLine = true,
-        shape = RoundedCornerShape(10.dp)
+        label = label,
+        singleLine = true
     )
 }
 
@@ -285,13 +288,13 @@ private fun VCField(label: String, value: String, onChange: (String) -> Unit) {
 private fun VCToggle(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onChange)
+        GlassSwitch(checked = checked, onCheckedChange = onChange)
     }
 }
 
 @Composable
 private fun VCSave(onClick: () -> Unit) {
-    Button(onClick = onClick, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+    GlassButton(onClick = onClick, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
         Text("Save", fontWeight = FontWeight.SemiBold)
     }
 }
