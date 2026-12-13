@@ -75,9 +75,11 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.winlator.cmod.MainActivity
 import com.winlator.cmod.container.Shortcut
 import com.winlator.cmod.ui.KeepLandscapeChromeHidden
@@ -313,20 +315,29 @@ private fun PlayRow(callbacks: GameDetailCallbacks, onArtwork: Boolean) {
 private fun DetailAction(icon: ImageVector, label: String, click: () -> Unit, destructive: Boolean = false) {
     GlassButton(
         onClick = click,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 74.dp),
         enabled = GlassPrefs.enabled(),
         style = if (destructive) GlassButtonStyle.Danger else GlassButtonStyle.Neutral
     ) {
-        Icon(icon, null, Modifier.size(22.dp))
-        Spacer(Modifier.width(12.dp))
-        Text(
-            label,
+        // Icon above the label: the tiles stay compact, and a long action name wraps whole words.
+        Column(
             modifier = Modifier.weight(1f),
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            color = if (destructive) MaterialTheme.colorScheme.error else LocalContentColor.current
-        )
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Icon(icon, null, Modifier.size(22.dp))
+            Text(
+                label,
+                textAlign = TextAlign.Center,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 12.sp,
+                lineHeight = 14.sp,
+                softWrap = true,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                color = if (destructive) MaterialTheme.colorScheme.error else LocalContentColor.current
+            )
+        }
     }
 }
 

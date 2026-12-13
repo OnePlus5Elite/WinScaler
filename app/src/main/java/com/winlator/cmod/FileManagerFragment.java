@@ -1402,12 +1402,12 @@ public class FileManagerFragment extends Fragment {
         File[] children = file.listFiles();
         int count = children == null ? 0 : children.length;
         String date = modifiedLabel(file);
-        return UiStrings.get(R.string.l_fm_folder_items_1_s, count) + (date.isEmpty() ? "" : "  •  " + date);
+        return UiStrings.get(R.string.l_fm_folder_items_1_s, count) + (date.isEmpty() ? "" : "\n" + date);
     }
 
     private String fileDetails(File file) {
         String date = modifiedLabel(file);
-        return formatSize(file.length()) + (date.isEmpty() ? "" : "  •  " + date);
+        return formatSize(file.length()) + (date.isEmpty() ? "" : "\n" + date);
     }
 
     private class FileAdapter extends RecyclerView.Adapter<FileAdapter.ViewHolder> {

@@ -409,7 +409,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
         if (!side) Box(
             Modifier.fillMaxSize()
                 .graphicsLayer { alpha = fraction }
-                .background(Color.Black.copy(alpha = 0.32f))
+                .background(Color(0xFF05070D).copy(alpha = 0.34f))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { sheetScope.close() }
         )
         val sheetModifier = Modifier

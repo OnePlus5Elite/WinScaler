@@ -192,9 +192,9 @@ object GlassTokens {
      */
     val headerScrimHeight: Dp = 82.dp
     const val headerScrimSolidEnd: Float = 0.70f
-    val headerScrimTop: Color = Color(0xD90B0D12)
-    val headerScrimMid: Color = Color(0xD90B0D12)
-    val headerScrimBottom: Color = Color(0x000B0D12)
+    val headerScrimTop: Color = Color(0x9905070D)
+    val headerScrimMid: Color = Color(0x5505070D)
+    val headerScrimBottom: Color = Color(0x0005070D)
 
     /** Portrait bottom fade: transparent at the top, dense behind the floating nav pill. */
     val bottomScrimHeight: Dp = 132.dp

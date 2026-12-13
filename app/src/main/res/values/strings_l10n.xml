@@ -764,6 +764,7 @@
     <string name="l_lbl_my_files">My files</string>
     <string name="l_lbl_download_and_manage_drivers_and_runtimes">Download and manage drivers and runtimes.</string>
     <string name="l_cb_1_s_installed_2_s_available">%1$s installed · %2$s available</string>
+    <string name="l_cb_could_not_load">Could not load the list</string>
     <string name="l_cb_no_saved_list_from_1_s">No saved list from %1$s yet. Connect to the internet once and it will appear, also offline later.</string>
     <string name="l_cb_1_s_installed"> · %1$s installed</string>
     <string name="l_cb_1_s_turnip_adreno_drivers_hidden">%1$s Turnip / Adreno drivers hidden: on Mali use System or PanVK</string>

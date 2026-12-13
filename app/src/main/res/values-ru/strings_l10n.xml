@@ -764,6 +764,7 @@
     <string name="l_lbl_my_files">Мои файлы</string>
     <string name="l_lbl_download_and_manage_drivers_and_runtimes">Скачивание драйверов и сред выполнения и управление ими.</string>
     <string name="l_cb_1_s_installed_2_s_available">Установлено: %1$s · доступно: %2$s</string>
+    <string name="l_cb_could_not_load">Не удалось загрузить список</string>
     <string name="l_cb_no_saved_list_from_1_s">Сохранённого списка от %1$s пока нет. Подключитесь к интернету один раз — он появится и потом будет доступен без сети.</string>
     <string name="l_cb_1_s_installed"> · установлено: %1$s</string>
     <string name="l_cb_1_s_turnip_adreno_drivers_hidden">Скрыто драйверов Turnip / Adreno: %1$s — на Mali используйте System или PanVK</string>
@@ -984,7 +985,7 @@
     <string name="l_upd_checking">Проверка…</string>
     <string name="l_upd_up_to_date">У вас последняя версия.</string>
     <string name="l_upd_check_again">Проверить снова</string>
-    <string name="l_upd_no_release">Версия ещё не выпущена.</string>
+    <string name="l_upd_no_release">Обновлений нет.</string>
     <string name="l_upd_failed">Не удалось проверить: %1$s</string>
     <string name="l_upd_available">Новая версия: %1$s</string>
     <string name="l_upd_download_install">Скачать и установить</string>

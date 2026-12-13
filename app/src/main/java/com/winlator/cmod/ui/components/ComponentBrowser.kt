@@ -86,7 +86,6 @@ import com.winlator.cmod.ui.glass.GlassIconPlate
 import com.winlator.cmod.ui.glass.GlassPreferenceCard
 import com.winlator.cmod.ui.glass.GlassPrefs
 import com.winlator.cmod.ui.glass.GlassTokens
-import com.winlator.cmod.ui.landscapeRailInset
 import com.winlator.cmod.ui.settings.AddDriverSourceDialog
 import com.winlator.cmod.ui.settings.RemoveDriverSourceDialog
 
@@ -261,24 +260,25 @@ private fun TypeList(
     onClose: () -> Unit,
     onOpen: (ComponentType) -> Unit
 ) {
-    LazyColumn(
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp + landscapeRailInset(), top = 12.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        item {
-            GlassHeaderSurface {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(L10nDict.t(title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                        Text(L10nDict.t(subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, uiStr(R.string.l_qm_close)) }
+    Column(Modifier.fillMaxSize()) {
+        GlassHeaderSurface {
+            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 10.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(L10nDict.t(title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text(L10nDict.t(subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, uiStr(R.string.l_qm_close)) }
             }
-            Spacer(Modifier.height(6.dp))
         }
-        items(types, key = { it.key }) { type ->
-            TypeCard(type, items, loading, selected = false) { onOpen(type) }
+        LazyColumn(
+            Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            items(types, key = { it.key }) { type ->
+                TypeCard(type, items, loading, selected = false) { onOpen(type) }
+            }
         }
     }
 }
@@ -304,7 +304,12 @@ private fun TypeCard(type: ComponentType, items: List<BrowserItem>, loading: Boo
             Column(Modifier.weight(1f)) {
                 Text(L10nDict.t(type.title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(
-                    if (loading && ofType.isEmpty()) uiStr(R.string.l_qm_loading) else uiStr(R.string.l_cb_1_s_installed_2_s_available, installed, available),
+                    when {
+                        loading && ofType.isEmpty() -> uiStr(R.string.l_qm_loading)
+                        // A fully empty catalog means the download list failed to arrive.
+                        !loading && items.isEmpty() -> uiStr(R.string.l_cb_could_not_load)
+                        else -> uiStr(R.string.l_cb_1_s_installed_2_s_available, installed, available)
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = scheme.onSurfaceVariant
                 )
@@ -334,7 +339,8 @@ private fun TypePage(
     header: @Composable () -> Unit
 ) {
     val context = LocalContext.current
-    val railInset = landscapeRailInset()
+    // The browser always runs in a full-screen dialog: no navigation rail is drawn here.
+    val railInset = 0.dp
     val sourcesRev = DriverSources.revision.intValue
     var author by rememberSaveable(type.key) { mutableStateOf(AUTHOR_ALL) }
     var adding by remember { mutableStateOf(false) }

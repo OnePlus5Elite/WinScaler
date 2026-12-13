@@ -69,7 +69,6 @@ import com.winlator.cmod.ui.glass.GlassChip
 import com.winlator.cmod.ui.glass.GlassDialog
 import com.winlator.cmod.ui.glass.GlassHeaderSurface
 import com.winlator.cmod.ui.glass.GlassScreen
-import com.winlator.cmod.ui.landscapeRailInset
 import com.winlator.cmod.ui.glass.GlassSurface
 import com.winlator.cmod.ui.glass.GlassTextField
 import com.winlator.cmod.ui.uiStr
@@ -125,7 +124,7 @@ private fun KnownIssuesScreen(shortcut: Shortcut?, close: () -> Unit) {
     BackHandler { close() }
 
     GlassScreen(modifier = Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().padding(end = landscapeRailInset())) {
+        Column(Modifier.fillMaxSize()) {
         GlassHeaderSurface {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = close) { Icon(Icons.Outlined.ArrowBack, uiStr(R.string.l_lib_back)) }
@@ -151,11 +150,11 @@ private fun KnownIssuesScreen(shortcut: Shortcut?, close: () -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             singleLine = true,
             leadingIcon = { Icon(Icons.Outlined.Search, null, Modifier.size(20.dp)) },
-            label = uiStr(R.string.l_ki_search_hint)
+            placeholder = uiStr(R.string.l_ki_search_hint)
         )
         Box(Modifier.fillMaxWidth()) {
             Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 42.dp),
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 26.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 GlassChip(label = uiStr(R.string.l_ki_all), selected = status == "all", onClick = { status = "all" })
@@ -164,8 +163,8 @@ private fun KnownIssuesScreen(shortcut: Shortcut?, close: () -> Unit) {
                 GlassChip(label = uiStr(R.string.l_ki_status_broken), selected = status == "broken", onClick = { status = "broken" })
             }
             Box(
-                Modifier.align(Alignment.CenterEnd).width(30.dp).height(38.dp)
-                    .background(Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFF05070D))))
+                Modifier.align(Alignment.CenterEnd).width(22.dp).height(40.dp)
+                    .background(Brush.horizontalGradient(listOf(Color.Transparent, Color(0xAA05070D))))
             )
         }
 
@@ -237,7 +236,7 @@ private fun IssueCard(shortcut: Shortcut?, issue: KnownIssue, showGame: Boolean,
     var confirm by remember { mutableStateOf(false) }
     val rec = issue.recommendation
 
-    GlassSurface(shape = RoundedCornerShape(12.dp), strong = false) {
+    GlassSurface(shape = RoundedCornerShape(12.dp), strong = true) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (showGame) {
                 Text(issue.gameTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
@@ -261,7 +260,7 @@ private fun IssueCard(shortcut: Shortcut?, issue: KnownIssue, showGame: Boolean,
                 GlassSurface(shape = RoundedCornerShape(10.dp), strong = false, fillAlphaOverride = 0.22f) {
                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(uiStr(R.string.l_ki_recommendation), style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f))
                         if (rec.title.isNotBlank()) Text(rec.title, fontWeight = FontWeight.SemiBold)
                         if (rec.notes.isNotBlank()) Text(rec.notes, style = MaterialTheme.typography.bodyMedium)
                         if (preview.isNotEmpty()) {
@@ -349,7 +348,7 @@ private fun Metadata(issue: KnownIssue) {
     if (issue.checked.isNotBlank()) parts += uiStr(R.string.l_ki_checked, issue.checked)
     if (parts.isNotEmpty()) {
         Text(parts.joinToString(" · "), style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.82f))
     }
 }
 
@@ -373,9 +372,10 @@ private fun StatusBadge(status: String) {
         "broken" -> uiStr(R.string.l_ki_status_broken)
         else -> uiStr(R.string.l_ki_status_partial)
     }
-    Surface(shape = RoundedCornerShape(6.dp), color = color.copy(.18f), contentColor = color) {
-        Text(text, Modifier.padding(horizontal = 6.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold)
+    Surface(shape = RoundedCornerShape(6.dp), color = color.copy(.30f), contentColor = color,
+        border = BorderStroke(1.dp, color.copy(.55f))) {
+        Text(text, Modifier.padding(horizontal = 7.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold)
     }
 }
 
