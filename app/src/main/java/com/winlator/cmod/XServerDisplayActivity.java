@@ -337,6 +337,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
             return false;
         }
         if (!status.getSteamGame() || status.getEmulated() || status.getClientInstalled()) return false;
+        Log.i("SteamClientCheck", "Steam game without steamclient64.dll; asking before launch");
         showSteamMissingDialog(enableLogs);
         return true;
     }
@@ -352,6 +353,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
                     finish();
                 })
                 .setNeutralButton(R.string.l_steam_run_anyway, (dialog, which) -> {
+                    Log.w("SteamClientCheck", "launching the Steam game without Steam at the user's request");
                     Toast.makeText(this, UiStrings.get(R.string.l_steam_run_anyway_warning), Toast.LENGTH_LONG).show();
                     beginLaunch(enableLogs);
                 })

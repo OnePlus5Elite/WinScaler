@@ -70,6 +70,11 @@ object SteamClientCheck {
     /** The Steam client the game expects: C:\Program Files (x86)\Steam\steamclient64.dll. */
     private fun hasClient(container: Container): Boolean {
         val driveC = File(container.rootDir, ".wine/drive_c")
+        if (!driveC.isDirectory) {
+            // A fresh container gets its prefix in prepareWineRuntime, after this check.
+            Log.i(TAG, "container prefix has no drive_c yet; skipping the Steam client check")
+            return true
+        }
         return CLIENT_DIRS.any { File(File(driveC, it), CLIENT_DLL).isFile }
     }
 
