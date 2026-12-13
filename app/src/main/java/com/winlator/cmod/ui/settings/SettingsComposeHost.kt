@@ -258,7 +258,7 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
                     glass -> 70.dp
                     else -> 10.dp
                 },
-                bottom = 104.dp + bottomNavigationContentInset()
+                bottom = bottomNavigationContentInset() + 24.dp
             ),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {

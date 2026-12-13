@@ -109,8 +109,8 @@ object GlassTokens {
 
     /** Floating nav pill with the live backdrop: 8–12% fill and a 12–20 dp blur under it. */
     val navGlassTint: Int = 0xFF0E1A2C.toInt()
-    const val navGlassFillTopAlpha: Int = 26
-    const val navGlassFillBottomAlpha: Int = 34
+    const val navGlassFillTopAlpha: Int = 88
+    const val navGlassFillBottomAlpha: Int = 112
     const val navGlassFallbackAlpha: Int = 200
     val navBlurRadius: Dp = 16.dp
     const val navRimAlpha: Int = 64
@@ -197,11 +197,11 @@ object GlassTokens {
     val headerScrimBottom: Color = Color(0x000B0D12)
 
     /** Portrait bottom fade: transparent at the top, dense behind the floating nav pill. */
-    val bottomScrimHeight: Dp = 116.dp
-    const val bottomScrimMidStop: Float = 0.38f
+    val bottomScrimHeight: Dp = 132.dp
+    const val bottomScrimMidStop: Float = 0.55f
     val bottomScrimTop: Color = Color(0x000B0D12)
-    val bottomScrimMid: Color = Color(0xB30B0D12)
-    val bottomScrimBottom: Color = Color(0xF20B0D12)
+    val bottomScrimMid: Color = Color(0xE60B0D12)
+    val bottomScrimBottom: Color = Color(0xFF0B0D12)
 }
 
 /** One drifting layer of the ambient backdrop. [periodMs] is its base period in milliseconds. */
