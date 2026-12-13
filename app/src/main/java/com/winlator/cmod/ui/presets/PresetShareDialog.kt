@@ -74,6 +74,7 @@ import com.winlator.cmod.container.Shortcut
 import com.winlator.cmod.ui.components.showEdgeToEdge
 import com.winlator.cmod.ui.glass.GlassButton
 import com.winlator.cmod.ui.glass.GlassButtonStyle
+import com.winlator.cmod.ui.glass.GlassHeaderSurface
 import com.winlator.cmod.ui.glass.GlassScreen
 import com.winlator.cmod.ui.glass.GlassSurface
 import com.winlator.cmod.ui.glass.GlassSwitch
@@ -154,13 +155,15 @@ private fun PresetShareScreen(shortcut: Shortcut?, initialData: String?, close: 
 
     GlassScreen(modifier = Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = close) { Icon(Icons.Outlined.ArrowBack, uiStr(R.string.l_lib_back)) }
-            Column(Modifier.weight(1f)) {
-                Text(uiStr(R.string.l_ps_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                shortcut?.let {
-                    Text(it.name, style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        GlassHeaderSurface {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = close) { Icon(Icons.Outlined.ArrowBack, uiStr(R.string.l_lib_back)) }
+                Column(Modifier.weight(1f)) {
+                    Text(uiStr(R.string.l_ps_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    shortcut?.let {
+                        Text(it.name, style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
         }

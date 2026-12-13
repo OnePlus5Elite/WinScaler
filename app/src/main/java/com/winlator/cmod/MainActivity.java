@@ -649,8 +649,10 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
      */
     public void setLibraryGlassHeader(boolean enabled) {
         if (mainToolbar == null) return;
+        View topScrim = findViewById(R.id.TopGlassScrim);
         boolean landscape = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
         if (enabled && !landscape) {
+            if (topScrim != null) topScrim.setVisibility(View.VISIBLE);
             if (libraryGlassHeader) {
                 mainToolbar.setVisibility(View.VISIBLE);
                 applyGlassToolbarChrome();
@@ -683,6 +685,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             applyThemedToolbarChrome();
             libraryGlassHeader = false;
         }
+        if (topScrim != null) topScrim.setVisibility(libraryGlassHeader ? View.VISIBLE : View.GONE);
     }
 
     /** Recomputes the floating top bar from the screen now shown and the glass setting. */
@@ -700,7 +703,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private void updateGlassHeader(Fragment fragment) {
         boolean landscape = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
         boolean eligible = fragment instanceof ShortcutsFragment || fragment instanceof ContainersFragment
-                || fragment instanceof SettingsFragment || fragment instanceof OptiScalerFragment;
+                || fragment instanceof SettingsFragment || fragment instanceof OptiScalerFragment
+                || fragment instanceof InputControlsFragment;
         boolean glass = com.winlator.cmod.ui.glass.GlassPrefs.INSTANCE.isEnabled(this);
         setLibraryGlassHeader(glass && !landscape && eligible);
     }

@@ -8,6 +8,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
@@ -15,8 +20,10 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.winlator.cmod.ui.applyAppFullscreen
+import com.winlator.cmod.ui.glass.GlassBackground
 import com.winlator.cmod.ui.AppWindowMode
 import com.winlator.cmod.ui.greeting.GreetingPrefs
 import com.winlator.cmod.ui.greeting.GreetingScreen
@@ -141,7 +148,7 @@ object OnboardingComposeHost {
                 )
             }
         }
-        AppWindowMode.installContentInsets(activity.findViewById(android.R.id.content))
+        AppWindowMode.installContentInsets(activity.findViewById(android.R.id.content), true)
         return controller
     }
 }
@@ -185,9 +192,12 @@ private fun OnboardingFlow(
         }
     }
 
-    AnimatedContent(
-        targetState = page,
-        transitionSpec = {
+    Box(Modifier.fillMaxSize()) {
+        GlassBackground()
+        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout)) {
+            AnimatedContent(
+                targetState = page,
+                transitionSpec = {
             fadeIn(tween(420, easing = FastOutSlowInEasing)) togetherWith
                 fadeOut(tween(280, easing = FastOutSlowInEasing))
         },
@@ -239,6 +249,8 @@ private fun OnboardingFlow(
                 back = null,
                 next = { cb.onRequestPermissions() }
             )
+        }
+            }
         }
     }
 }

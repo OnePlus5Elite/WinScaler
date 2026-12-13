@@ -81,6 +81,7 @@ import com.winlator.cmod.ui.glass.GlassButton
 import com.winlator.cmod.ui.glass.GlassButtonStyle
 import com.winlator.cmod.ui.glass.GlassCard
 import com.winlator.cmod.ui.glass.GlassChip
+import com.winlator.cmod.ui.glass.GlassHeaderSurface
 import com.winlator.cmod.ui.glass.GlassIconPlate
 import com.winlator.cmod.ui.glass.GlassPreferenceCard
 import com.winlator.cmod.ui.glass.GlassPrefs
@@ -265,12 +266,14 @@ private fun TypeList(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(L10nDict.t(title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                    Text(L10nDict.t(subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            GlassHeaderSurface {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(L10nDict.t(title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                        Text(L10nDict.t(subtitle), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, uiStr(R.string.l_qm_close)) }
                 }
-                IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, uiStr(R.string.l_qm_close)) }
             }
             Spacer(Modifier.height(6.dp))
         }
@@ -416,40 +419,44 @@ private fun TypePage(
     }
 
     Column(Modifier.fillMaxSize()) {
-        // Top bar: menu (switch type) on the left, title, close on the right.
-        Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (types.size > 1) {
-                IconButton(onClick = onOpenMenu) { Icon(Icons.Outlined.Menu, uiStr(R.string.l_cb_component_types)) }
-            } else {
-                Spacer(Modifier.width(12.dp))
-            }
-            Text(
-                L10nDict.t(type.title),
-                modifier = Modifier.weight(1f).padding(start = 4.dp),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1
-            )
-            IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, uiStr(R.string.l_qm_close)) }
-        }
+        // Top bar and author selector share the same fade as the main Settings header.
+        GlassHeaderSurface {
+            Column {
+                Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (types.size > 1) {
+                        IconButton(onClick = onOpenMenu) { Icon(Icons.Outlined.Menu, uiStr(R.string.l_cb_component_types)) }
+                    } else {
+                        Spacer(Modifier.width(12.dp))
+                    }
+                    Text(
+                        L10nDict.t(type.title),
+                        modifier = Modifier.weight(1f).padding(start = 4.dp),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
+                    IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, uiStr(R.string.l_qm_close)) }
+                }
 
-        // Author selector, scrolls sideways.
-        if (authors.isNotEmpty()) LazyRow(
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp + railInset, top = 8.dp, bottom = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(authors, key = { it }) { name ->
-                val custom = customSources.firstOrNull { it.name == name }
-                AuthorChip(
-                    label = name,
-                    selected = name == selectedAuthor,
-                    onClick = { author = name },
-                    onLongClick = custom?.let { { removing = it } }
-                )
-            }
-            if (type.isGpuDriver) {
-                item(key = "+add") {
-                    AuthorChip(label = "Add", icon = Icons.Outlined.Add, selected = false, onClick = { adding = true })
+                // Author selector, scrolls sideways.
+                if (authors.isNotEmpty()) LazyRow(
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp + railInset, top = 8.dp, bottom = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(authors, key = { it }) { name ->
+                        val custom = customSources.firstOrNull { it.name == name }
+                        AuthorChip(
+                            label = name,
+                            selected = name == selectedAuthor,
+                            onClick = { author = name },
+                            onLongClick = custom?.let { { removing = it } }
+                        )
+                    }
+                    if (type.isGpuDriver) {
+                        item(key = "+add") {
+                            AuthorChip(label = "Add", icon = Icons.Outlined.Add, selected = false, onClick = { adding = true })
+                        }
+                    }
                 }
             }
         }

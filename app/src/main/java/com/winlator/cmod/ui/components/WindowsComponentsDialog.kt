@@ -7,6 +7,7 @@ import com.winlator.cmod.R
 import com.winlator.cmod.ui.glass.GlassButton
 import com.winlator.cmod.ui.glass.GlassButtonStyle
 import com.winlator.cmod.ui.glass.GlassChip
+import com.winlator.cmod.ui.glass.GlassHeaderSurface
 import com.winlator.cmod.ui.glass.GlassSurface
 import com.winlator.cmod.ui.glass.GlassTextField
 import android.content.Context
@@ -342,20 +343,22 @@ private fun ComponentsScreen(container: Container, exe: File?, recs: List<Depend
     }
 
     Column(Modifier.fillMaxWidth()) {
-        Row(
-            Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = if (landscape) 4.dp else 0.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = if (landscape) Arrangement.spacedBy(8.dp) else Arrangement.Start
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(if (exe != null) uiStr(R.string.l_wc_components_this_game_needs) else uiStr(R.string.l_lib_windows_components),
-                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
-                    maxLines = if (landscape) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis)
-                Text(container.name + (exe?.let { " · " + it.name } ?: ""), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        GlassHeaderSurface {
+            Row(
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = if (landscape) 4.dp else 0.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = if (landscape) Arrangement.spacedBy(8.dp) else Arrangement.Start
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(if (exe != null) uiStr(R.string.l_wc_components_this_game_needs) else uiStr(R.string.l_lib_windows_components),
+                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                        maxLines = if (landscape) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis)
+                    Text(container.name + (exe?.let { " · " + it.name } ?: ""), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                if (landscape) search(Modifier.weight(1.3f))
+                IconButton(enabled = job == null, onClick = close) { Icon(Icons.Outlined.Close, uiStr(R.string.l_qm_close)) }
             }
-            if (landscape) search(Modifier.weight(1.3f))
-            IconButton(enabled = job == null, onClick = close) { Icon(Icons.Outlined.Close, uiStr(R.string.l_qm_close)) }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(.5f))
         job?.let { j ->

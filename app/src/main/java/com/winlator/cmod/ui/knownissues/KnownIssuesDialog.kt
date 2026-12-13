@@ -67,6 +67,7 @@ import com.winlator.cmod.ui.glass.GlassButton
 import com.winlator.cmod.ui.glass.GlassButtonStyle
 import com.winlator.cmod.ui.glass.GlassChip
 import com.winlator.cmod.ui.glass.GlassDialog
+import com.winlator.cmod.ui.glass.GlassHeaderSurface
 import com.winlator.cmod.ui.glass.GlassScreen
 import com.winlator.cmod.ui.landscapeRailInset
 import com.winlator.cmod.ui.glass.GlassSurface
@@ -125,20 +126,22 @@ private fun KnownIssuesScreen(shortcut: Shortcut?, close: () -> Unit) {
 
     GlassScreen(modifier = Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(end = landscapeRailInset())) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = close) { Icon(Icons.Outlined.ArrowBack, uiStr(R.string.l_lib_back)) }
-            Column(Modifier.weight(1f)) {
-                Text(
-                    if (shortcut == null) uiStr(R.string.l_ki_database) else uiStr(R.string.l_ki_known_issues),
-                    style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    if (shortcut != null) game else uiStr(R.string.l_ki_count, issues.size),
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis
-                )
+        GlassHeaderSurface {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = close) { Icon(Icons.Outlined.ArrowBack, uiStr(R.string.l_lib_back)) }
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        if (shortcut == null) uiStr(R.string.l_ki_database) else uiStr(R.string.l_ki_known_issues),
+                        style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        if (shortcut != null) game else uiStr(R.string.l_ki_count, issues.size),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis
+                    )
+                }
+                if (refreshing) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
             }
-            if (refreshing) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(.5f))
 

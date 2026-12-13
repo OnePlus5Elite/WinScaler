@@ -70,6 +70,7 @@ import com.winlator.cmod.ui.glass.GlassButton
 import com.winlator.cmod.ui.glass.GlassButtonStyle
 import com.winlator.cmod.ui.glass.GlassIconPlate
 import com.winlator.cmod.ui.glass.GlassMenu
+import com.winlator.cmod.ui.glass.GlassPrefs
 import com.winlator.cmod.ui.glass.GlassPreferenceCard
 import com.winlator.cmod.ui.glass.GlassScreen
 import com.winlator.cmod.ui.glass.GlassSlider
@@ -200,7 +201,11 @@ private fun InputControlsScreen(model: InputControlsModel, callbacks: InputContr
 private fun PortraitContent(model: InputControlsModel, selectedName: String, callbacks: InputControlsCallbacks) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 28.dp + bottomNavigationContentInset()),
+        contentPadding = PaddingValues(
+            start = 16.dp, end = 16.dp,
+            top = 14.dp + if (GlassPrefs.enabled()) 58.dp else 0.dp,
+            bottom = 28.dp + bottomNavigationContentInset()
+        ),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item { ProfileSection(model, selectedName, callbacks) }

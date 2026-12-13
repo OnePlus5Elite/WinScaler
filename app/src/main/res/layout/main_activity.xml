@@ -43,6 +43,14 @@
                     android:background="@drawable/ui_glass_background" />
             </LinearLayout>
 
+            <View
+                android:id="@+id/TopGlassScrim"
+                android:layout_width="match_parent"
+                android:layout_height="82dp"
+                android:layout_gravity="top"
+                android:background="@drawable/ui_glass_header_scrim"
+                android:visibility="gone" />
+
             <FrameLayout
                 android:id="@+id/FLOverlayContainer"
                 android:layout_width="match_parent"
