@@ -55,7 +55,11 @@ import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.Button
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
 import com.winlator.cmod.ui.glass.GlassDialog
+import com.winlator.cmod.ui.glass.GlassSlider
+import com.winlator.cmod.ui.glass.GlassTextField
 import androidx.compose.material3.Checkbox
 import com.winlator.cmod.ui.glass.GlassMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -588,7 +592,7 @@ private fun CursorSpeedRow(value: Int, onChanged: (Int) -> Unit) {
             Text(uiStr(R.string.l_set_cursor_speed), modifier = Modifier.weight(1f))
             Text("${draft.roundToInt()}%", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Slider(
+        GlassSlider(
             value = draft,
             onValueChange = { draft = it },
             onValueChangeFinished = { onChanged(draft.roundToInt()) },
@@ -817,10 +821,10 @@ private fun WineDebugChannelsDialog(
         title = { Text(uiStr(R.string.l_set_wine_debug_channels)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(
+                GlassTextField(
                     value = query,
                     onValueChange = { query = it },
-                    label = { Text(uiStr(R.string.l_set_search_channels)) },
+                    label = uiStr(R.string.l_set_search_channels),
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -852,11 +856,11 @@ private fun WineDebugChannelsDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { onApply(allOptions.filter { it in selected }.joinToString(",")) }) {
+            GlassButton(onClick = { onApply(allOptions.filter { it in selected }.joinToString(",")) }) {
                 Text(uiStr(R.string.l_qm_apply))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(uiStr(R.string.l_qm_cancel)) } }
+        dismissButton = { GlassButton(style = GlassButtonStyle.Neutral, onClick = onDismiss) { Text(uiStr(R.string.l_qm_cancel)) } }
     )
 }
 
@@ -872,7 +876,7 @@ private fun SoundFontCard(choices: List<SettingChoice>, onInstall: () -> Unit, o
             }
             if (index != choices.lastIndex) GroupDivider()
         }
-        Button(onClick = onInstall, modifier = Modifier.fillMaxWidth().padding(12.dp)) {
+        GlassButton(style = GlassButtonStyle.Neutral, onClick = onInstall, modifier = Modifier.fillMaxWidth().padding(12.dp)) {
             Icon(Icons.Outlined.Add, null)
             Spacer(Modifier.width(7.dp))
             Text(uiStr(R.string.l_set_install_soundfont))
@@ -889,7 +893,7 @@ private fun EditableValueCard(label: String, initial: String, onSave: (String) -
 private fun EditableInlineValue(label: String, initial: String, onSave: (String) -> Unit) {
     var value by remember(initial) { mutableStateOf(initial) }
     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(value = value, onValueChange = { value = it }, label = { Text(label) }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        Button(onClick = { onSave(value) }, modifier = Modifier.align(Alignment.End)) { Text(uiStr(R.string.l_set_save)) }
+        GlassTextField(value = value, onValueChange = { value = it }, label = label, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        GlassButton(onClick = { onSave(value) }, modifier = Modifier.align(Alignment.End)) { Text(uiStr(R.string.l_set_save)) }
     }
 }

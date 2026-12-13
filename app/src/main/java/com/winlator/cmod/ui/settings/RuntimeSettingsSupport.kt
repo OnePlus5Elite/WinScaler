@@ -50,7 +50,10 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.WarningAmber
+import com.winlator.cmod.ui.glass.GlassButton
+import com.winlator.cmod.ui.glass.GlassButtonStyle
 import com.winlator.cmod.ui.glass.GlassDialog
+import com.winlator.cmod.ui.glass.GlassTextField
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -810,7 +813,7 @@ private fun RuntimeStatusLegendDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(uiStr(android.R.string.ok)) }
+            GlassButton(style = GlassButtonStyle.Neutral, onClick = onDismiss) { Text(uiStr(android.R.string.ok)) }
         }
     )
 }
@@ -1073,14 +1076,13 @@ internal fun SettingText(
     minLines: Int = 1,
     onChanged: (String) -> Unit
 ) {
-    OutlinedTextField(
+    GlassTextField(
         value = value,
         onValueChange = onChanged,
-        label = { Text(L10nDict.t(label)) },
+        label = L10nDict.t(label),
         trailingIcon = if (Glossary.forLabel(label) != null) ({ GlossaryHelpIcon(label) }) else null,
         modifier = Modifier.fillMaxWidth().padding(12.dp),
         minLines = minLines,
-        maxLines = if (minLines > 1) 5 else 1,
-        shape = RoundedCornerShape(10.dp)
+        maxLines = if (minLines > 1) 5 else 1
     )
 }
