@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.os.LocaleList
+import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatDelegate
 
@@ -39,11 +40,10 @@ object UiStrings {
         localized = null
     }
 
-    @JvmStatic
-    fun get(@StringRes id: Int, vararg args: Any?): String {
+    private fun translated(): Context {
         val c = context ?: error("UiStrings.install() was not called")
         val cached = localized
-        val translated = cached ?: run {
+        return cached ?: run {
             synchronized(this) {
                 val current = localized
                 if (current != null) {
@@ -61,8 +61,17 @@ object UiStrings {
                 }
             }
         }
-        return if (args.isEmpty()) translated.getString(id) else translated.getString(id, *args)
     }
+
+    @JvmStatic
+    fun get(@StringRes id: Int, vararg args: Any?): String {
+        val resolved = translated()
+        return if (args.isEmpty()) resolved.getString(id) else resolved.getString(id, *args)
+    }
+
+    @JvmStatic
+    fun getQuantity(@PluralsRes id: Int, quantity: Int, vararg args: Any?): String =
+        translated().resources.getQuantityString(id, quantity, *args)
 }
 
 fun uiStr(@StringRes id: Int, vararg args: Any?): String = UiStrings.get(id, *args)

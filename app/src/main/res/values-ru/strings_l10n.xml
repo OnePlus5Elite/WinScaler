@@ -864,6 +864,12 @@
     <string name="l_fm_error_1_s_source_preserved">Ошибка: %1$s. Исходные файлы сохранены.</string>
     <string name="l_fm_are_you_sure_you_want_to">Удалить %1$s?</string>
     <string name="l_fm_folder_items_1_s">Папка  •  элементов: %1$s</string>
+    <plurals name="l_fm_folder_items">
+        <item quantity="one">Папка  •  %1$d элемент</item>
+        <item quantity="few">Папка  •  %1$d элемента</item>
+        <item quantity="many">Папка  •  %1$d элементов</item>
+        <item quantity="other">Папка  •  %1$d элементов</item>
+    </plurals>
     <string name="l_fm_no_external_storage_found">Внешний накопитель не найден</string>
     <string name="l_fm_drive_d">Диск D:</string>
     <string name="l_fm_downloads">Загрузки</string>

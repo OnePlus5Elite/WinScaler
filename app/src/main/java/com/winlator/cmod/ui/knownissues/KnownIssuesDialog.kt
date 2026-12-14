@@ -242,7 +242,7 @@ private fun IssueCard(shortcut: Shortcut?, issue: KnownIssue, showGame: Boolean,
                 Text(issue.gameTitle, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                 Metadata(issue)
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(statusIcon(issue.status), null, Modifier.size(20.dp), tint = statusColor(issue.status))
                 Text(issue.title, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
                 if (issue.example) ExampleBadge()

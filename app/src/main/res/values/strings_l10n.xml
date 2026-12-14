@@ -864,6 +864,10 @@
     <string name="l_fm_error_1_s_source_preserved">Error: %1$s. Source preserved.</string>
     <string name="l_fm_are_you_sure_you_want_to">Are you sure you want to delete %1$s?</string>
     <string name="l_fm_folder_items_1_s">Folder  •  items: %1$s</string>
+    <plurals name="l_fm_folder_items">
+        <item quantity="one">Folder  •  %1$d item</item>
+        <item quantity="other">Folder  •  %1$d items</item>
+    </plurals>
     <string name="l_fm_no_external_storage_found">No external storage found</string>
     <string name="l_fm_drive_d">Drive D:</string>
     <string name="l_fm_downloads">Downloads</string>

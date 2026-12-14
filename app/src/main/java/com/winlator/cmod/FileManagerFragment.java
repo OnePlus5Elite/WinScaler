@@ -1364,15 +1364,15 @@ public class FileManagerFragment extends Fragment {
     private void bindTypeIcon(File file, FileAdapter.ViewHolder h) {
         android.content.Context c = requireContext();
         int muted = WinlatorLegacyTheme.onSurfaceVariant(c);
-        int tileNeutral = WinlatorLegacyTheme.surfaceVariant(c);
+        int tileGlass = withAlpha(WinlatorLegacyTheme.primary(c), 34);
         int res;
         int color;   // icon tint, 0 = the drawable's own colours
         int tile;
         String ext = file.isDirectory() ? "" : extensionOf(file);
         if (file.isDirectory()) {
-            res = R.drawable.ic_fm_folder; color = WinlatorLegacyTheme.primary(c); tile = withAlpha(WinlatorLegacyTheme.primary(c), 34);
+            res = R.drawable.ic_fm_folder; color = WinlatorLegacyTheme.primary(c); tile = tileGlass;
         } else if (isExecutable(file)) {
-            if (h.tile != null) h.tile.setBackground(roundedBackground(tileNeutral, 14));
+            if (h.tile != null) h.tile.setBackground(roundedBackground(tileGlass, 14));
             bindExecutableIcon(file, h.ivIcon);
             return;
         } else if (ext.equals("icp")) {
@@ -1384,7 +1384,7 @@ public class FileManagerFragment extends Fragment {
         } else if (IMAGES.contains(ext)) {
             res = R.drawable.ic_fm_image; color = 0xFFEC6F9B; tile = withAlpha(0xFFEC6F9B, 40);
         } else {
-            res = R.drawable.ic_fm_file; color = muted; tile = tileNeutral;
+            res = R.drawable.ic_fm_file; color = muted; tile = tileGlass;
         }
         if (h.tile != null) h.tile.setBackground(roundedBackground(tile, 14));
         h.ivIcon.setTag(null);
@@ -1402,7 +1402,7 @@ public class FileManagerFragment extends Fragment {
         File[] children = file.listFiles();
         int count = children == null ? 0 : children.length;
         String date = modifiedLabel(file);
-        return UiStrings.get(R.string.l_fm_folder_items_1_s, count) + (date.isEmpty() ? "" : "\n" + date);
+        return UiStrings.getQuantity(R.plurals.l_fm_folder_items, count, count) + (date.isEmpty() ? "" : "\n" + date);
     }
 
     private String fileDetails(File file) {
