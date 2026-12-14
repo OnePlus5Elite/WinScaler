@@ -574,14 +574,19 @@ private fun ItemCard(
                 Column(Modifier.weight(1f)) {
                     // GPU drivers: clean title + what the build is for ("OneUI fix · Adreno 710–720").
                     val parsed = remember(item.name, gpuDriver) { if (gpuDriver) DriverNames.parse(item.name) else null }
-                    Text(parsed?.title ?: VersionGroups.title(item.name, item.type), fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        parsed?.title ?: VersionGroups.title(item.name, item.type),
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
+                        softWrap = true,
+                        overflow = TextOverflow.Ellipsis
+                    )
                     val details = buildList {
                         parsed?.tags?.let { addAll(it) }
                         if (parsed == null) VersionGroups.note(item.name)?.let { add(it) }
                         addAll(item.details)
                         if (fromFile) add(uiStr(R.string.l_cb_from_your_files))
-                        if (item.inUse) add(uiStr(R.string.l_ob_in_use))
-                        else if (item.installed && isEmpty()) add(uiStr(R.string.l_wc_installed))
+                        if (item.installed && isEmpty()) add(uiStr(R.string.l_wc_installed))
                         if (showAuthor && !item.installed) item.author?.let { add(it) }
                     }.joinToString(" · ")
                     val status = when {
@@ -592,6 +597,15 @@ private fun ItemCard(
                     }
                     if (status.isNotEmpty()) {
                         Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (item.inUse) {
+                        Spacer(Modifier.height(6.dp))
+                        GlassChip(
+                            label = uiStr(R.string.l_ob_in_use),
+                            selected = true,
+                            onClick = {},
+                            enabled = false
+                        )
                     }
                     if (group != null) {
                         Text(
@@ -605,14 +619,23 @@ private fun ItemCard(
                 when {
                     tracked -> {}
                     busy -> CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 3.dp)
-                    item.installed && item.removable -> GlassButton(
-                        onClick = { onRemove(item) },
-                        enabled = !locked && !item.inUse,
+                    item.inUse -> GlassButton(
+                        onClick = {},
+                        enabled = false,
                         style = GlassButtonStyle.Danger
                     ) {
-                        Icon(Icons.Outlined.DeleteOutline, null)
+                        Icon(Icons.Outlined.DeleteOutline, contentDescription = null)
                         Spacer(Modifier.width(5.dp))
-                        Text(if (item.inUse) uiStr(R.string.l_ob_in_use) else uiStr(R.string.l_set_delete))
+                        Text(uiStr(R.string.l_set_delete))
+                    }
+                    item.installed && item.removable -> GlassButton(
+                        onClick = { onRemove(item) },
+                        enabled = !locked,
+                        style = GlassButtonStyle.Danger
+                    ) {
+                        Icon(Icons.Outlined.DeleteOutline, contentDescription = null)
+                        Spacer(Modifier.width(5.dp))
+                        Text(uiStr(R.string.l_set_delete))
                     }
                     !item.installed -> GlassButton(onClick = { onInstall(item) }, enabled = !locked, style = GlassButtonStyle.Neutral) { Text(uiStr(R.string.l_lbl_download)) }
                     else -> Icon(Icons.Outlined.Check, null)
