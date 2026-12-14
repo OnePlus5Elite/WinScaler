@@ -67,8 +67,7 @@ public class OptiScalerUi {
     private static void doAutoInstall(Fragment fragment, File folder, boolean reinstall) {
         Context context = fragment.getContext();
         if (context == null) return;
-        Uri pkg = OptiScalerManager.getPackageUri(context);
-        if (pkg == null) {
+        if (!OptiScalerManager.hasSource(context)) {
             Toast.makeText(context, R.string.l_os_no_archive, Toast.LENGTH_LONG).show();
             return;
         }

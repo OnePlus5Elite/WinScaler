@@ -63,7 +63,7 @@ internal fun OptiScalerCard(shortcut: Shortcut) {
                 Icon(Icons.Outlined.HelpOutline, uiStr(R.string.l_os_help_title), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Switch(checked = enabled, onCheckedChange = { on ->
-                if (on && OptiScalerManager.getPackageUri(context) == null) {
+                if (on && !OptiScalerManager.hasSource(context)) {
                     Toast.makeText(context, R.string.l_os_no_archive, Toast.LENGTH_LONG).show()
                     return@Switch
                 }

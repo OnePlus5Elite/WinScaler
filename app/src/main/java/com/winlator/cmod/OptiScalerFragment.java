@@ -74,9 +74,24 @@ public class OptiScalerFragment extends Fragment {
         String name = queryName(uri);
         if (name == null || name.isEmpty()) name = uri.getLastPathSegment();
         if (name == null) name = "OptiScaler.zip";
-        OptiScalerManager.savePackage(requireContext(), uri, name);
-        refreshPackage();
-        Toast.makeText(getContext(), getString(R.string.l_os_package, name), Toast.LENGTH_SHORT).show();
+        final String displayName = name;
+        Toast.makeText(getContext(), getString(R.string.l_os_installing), Toast.LENGTH_SHORT).show();
+        final android.content.Context appContext = requireContext().getApplicationContext();
+        java.util.concurrent.Executors.newSingleThreadExecutor().execute(() -> {
+            try (java.io.InputStream input = appContext.getContentResolver().openInputStream(uri)) {
+                if (input == null) throw new java.io.IOException("BAD_ARCHIVE");
+                OptiScalerVersions.INSTANCE.importArchive(appContext, displayName, input);
+                if (!isAdded()) return;
+                requireActivity().runOnUiThread(() -> {
+                    if (host != null) host.refresh();
+                    Toast.makeText(getContext(), getString(R.string.l_os_package, displayName), Toast.LENGTH_SHORT).show();
+                });
+            } catch (Throwable e) {
+                if (!isAdded()) return;
+                requireActivity().runOnUiThread(() -> Toast.makeText(
+                        getContext(), getString(R.string.l_os_bad_archive), Toast.LENGTH_LONG).show());
+            }
+        });
     }
 
     private String queryName(Uri uri) {

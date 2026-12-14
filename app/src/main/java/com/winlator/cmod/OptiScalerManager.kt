@@ -159,7 +159,17 @@ object OptiScalerManager {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_PACKAGE_NAME, null)
 
     @JvmStatic
+    fun hasSource(context: Context): Boolean =
+        OptiScalerVersions.hasActive(context) || getPackageUri(context) != null
+
+    @JvmStatic
     fun installAuto(context: Context, gameFolder: File): File {
+        val stage = OptiScalerVersions.activeStage(context)
+        if (stage != null) {
+            if (backupFolder(gameFolder).isDirectory) restore(gameFolder)
+            installFromStage(gameFolder, stage)
+            return gameFolder
+        }
         val uri = getPackageUri(context) ?: throw IllegalStateException("NO_PACKAGE")
         val name = (getPackageName(context) ?: uri.lastPathSegment ?: "").lowercase(Locale.ROOT)
         if (backupFolder(gameFolder).isDirectory) restore(gameFolder)
@@ -315,6 +325,7 @@ object OptiScalerManager {
     private fun stagingDir(context: Context): File = File(context.filesDir, STAGING)
 
     private fun ensureStaging(context: Context): File {
+        OptiScalerVersions.activeStage(context)?.let { return it }
         val dir = stagingDir(context)
         if (isStageReady(dir)) return dir
         val uri = getPackageUri(context) ?: throw IllegalStateException("NO_PACKAGE")
