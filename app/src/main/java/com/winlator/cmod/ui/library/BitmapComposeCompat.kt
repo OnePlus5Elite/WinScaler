@@ -30,6 +30,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -671,8 +675,9 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
             Modifier
                 .fillMaxWidth()
                 .widthIn(max = if (landscape) 920.dp else 760.dp)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = if (landscape) 22.dp else 16.dp)
-                .padding(bottom = if (landscape) 10.dp else 24.dp + bottomNavigationContentInset())
+                .padding(bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 12.dp)
                 .align(Alignment.CenterHorizontally)
         ) {
             Text(
@@ -695,33 +700,38 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
                     if (item.favorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder,
                     favoriteLabel,
                     Modifier.weight(1f),
-                    horizontal = landscape
+                    horizontal = true
                 ) {
                     close()
                     cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_FAVORITE)
                 }
-                LibraryActionTileCompat(Icons.Outlined.Settings, uiStr(R.string.l_lib_configure), Modifier.weight(1f), horizontal = landscape) {
+                LibraryActionTileCompat(Icons.Outlined.Settings, uiStr(R.string.l_lib_configure), Modifier.weight(1f), horizontal = true) {
                     close()
                     cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_SETTINGS)
-                }
-                LibraryActionTileCompat(Icons.Outlined.Photo, uiStr(R.string.l_lib_artwork), Modifier.weight(1f), horizontal = landscape) {
-                    close()
-                    cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_ICON)
                 }
             }
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                LibraryActionTileCompat(Icons.Outlined.Home, uiStr(R.string.l_lib_home_screen), Modifier.weight(1f), horizontal = landscape) {
+                LibraryActionTileCompat(Icons.Outlined.Photo, uiStr(R.string.l_lib_artwork), Modifier.weight(1f), horizontal = true) {
+                    close()
+                    cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_ICON)
+                }
+                LibraryActionTileCompat(Icons.Outlined.Home, uiStr(R.string.l_lib_home_screen), Modifier.weight(1f), horizontal = true) {
                     close()
                     cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_HOME)
                 }
-                LibraryActionTileCompat(Icons.Outlined.ContentCopy, uiStr(R.string.l_set_clone), Modifier.weight(1f), horizontal = landscape) {
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                LibraryActionTileCompat(Icons.Outlined.ContentCopy, uiStr(R.string.l_set_clone), Modifier.weight(1f), horizontal = true) {
                     close()
                     cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_CLONE)
                 }
-                LibraryActionTileCompat(Icons.Outlined.FileUpload, uiStr(R.string.l_ic_export), Modifier.weight(1f), horizontal = landscape) {
+                LibraryActionTileCompat(Icons.Outlined.FileUpload, uiStr(R.string.l_ic_export), Modifier.weight(1f), horizontal = true) {
                     close()
                     cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_EXPORT)
                 }
@@ -730,7 +740,7 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
                 Icons.Outlined.FileUpload,
                 uiStr(R.string.diag_export_game),
                 Modifier.fillMaxWidth().padding(top = 8.dp),
-                horizontal = landscape
+                horizontal = true
             ) {
                 close()
                 cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_EXPORT_LOGS)
@@ -739,7 +749,7 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
                 Icons.Outlined.AdminPanelSettings,
                 uiStr(R.string.l_gd_run_admin),
                 Modifier.fillMaxWidth().padding(top = 8.dp),
-                horizontal = landscape
+                horizontal = true
             ) {
                 close()
                 cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_RUN_ADMIN)
@@ -748,7 +758,7 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
                 Icons.Outlined.Public,
                 uiStr(R.string.l_lib_community_presets),
                 Modifier.fillMaxWidth().padding(top = 8.dp),
-                horizontal = landscape
+                horizontal = true
             ) {
                 close()
                 cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_PRESETS)
@@ -757,7 +767,7 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
                 Icons.Outlined.QrCode2,
                 uiStr(R.string.l_ps_share_code),
                 Modifier.fillMaxWidth().padding(top = 8.dp),
-                horizontal = landscape
+                horizontal = true
             ) {
                 close()
                 cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_SHARE_PRESET)
@@ -766,7 +776,7 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
                 Icons.Outlined.WarningAmber,
                 uiStr(R.string.l_ki_known_issues),
                 Modifier.fillMaxWidth().padding(top = 8.dp),
-                horizontal = landscape
+                horizontal = true
             ) {
                 close()
                 cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_KNOWN_ISSUES)
@@ -775,7 +785,7 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
                 Icons.Outlined.Refresh,
                 uiStr(R.string.l_cov_update_cover),
                 Modifier.fillMaxWidth().padding(top = 8.dp),
-                horizontal = landscape
+                horizontal = true
             ) {
                 close()
                 cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_UPDATE_COVER)
@@ -784,7 +794,7 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
                 Icons.Outlined.Extension,
                 uiStr(R.string.l_os_install),
                 Modifier.fillMaxWidth().padding(top = 8.dp),
-                horizontal = landscape
+                horizontal = true
             ) {
                 close()
                 cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_INSTALL_OPTISCALER)
@@ -794,7 +804,7 @@ internal fun LibraryItemMenuCompat(item: LibraryItem, cb: LibraryCallbacks, clos
                 uiStr(R.string.l_lib_remove_from_library),
                 Modifier.fillMaxWidth().padding(top = 8.dp),
                 destructive = true,
-                horizontal = landscape
+                horizontal = true
             ) {
                 close()
                 cb.onAction(item.shortcutPath, LibraryComposeHost.ACTION_REMOVE)
@@ -827,7 +837,9 @@ private fun LibraryActionTileCompat(
                 label,
                 style = if (horizontal) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
                 color = tint,
-                maxLines = 2
+                maxLines = 2,
+                softWrap = true,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
