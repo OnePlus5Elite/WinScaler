@@ -149,8 +149,11 @@ public class FileManagerFragment extends Fragment {
         int bottomInset = WinZBottomNavigationView.contentInsetPx(requireContext(), orientation);
         int railInset = orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
                 ? getResources().getDimensionPixelSize(R.dimen.landscape_navigation_width) : 0;
+        int minBottom = dp(96) + bottomInset;
         recyclerView.setPadding(recyclerView.getPaddingLeft(), recyclerView.getPaddingTop(),
-                recyclerView.getPaddingRight() + railInset, recyclerView.getPaddingBottom() + bottomInset);
+                recyclerView.getPaddingRight() + railInset, Math.max(recyclerView.getPaddingBottom(), minBottom));
+        recyclerView.setVerticalFadingEdgeEnabled(false);
+        recyclerView.setHorizontalFadingEdgeEnabled(false);
         View fileContent = view.findViewById(R.id.FileManagerContent);
         if (fileContent != null && orientation != android.content.res.Configuration.ORIENTATION_LANDSCAPE
                 && com.winlator.cmod.ui.glass.GlassPrefs.INSTANCE.isEnabled(requireContext())) {

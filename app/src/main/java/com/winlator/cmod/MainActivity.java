@@ -588,12 +588,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     }
 
     private void updateBottomGlassScrim() {
-        if (bottomGlassScrim == null || bottomNavigation == null) return;
-        boolean landscape = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
-        boolean visible = !landscape
-                && com.winlator.cmod.ui.glass.GlassPrefs.INSTANCE.isEnabled(this)
-                && bottomNavigation.getVisibility() == View.VISIBLE;
-        bottomGlassScrim.setVisibility(visible ? View.VISIBLE : View.GONE);
+        // Disabled: fixed bottom scrim caused a hard stripe over scrolling content.
+        if (bottomGlassScrim != null) bottomGlassScrim.setVisibility(View.GONE);
     }
 
     /** Whether the library has lifted the top bar into the glass overlay. */
