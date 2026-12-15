@@ -75,6 +75,7 @@ import com.winlator.cmod.ui.glass.GlassHeaderSurface
 import com.winlator.cmod.ui.glass.GlassScreen
 import com.winlator.cmod.ui.glass.GlassSurface
 import com.winlator.cmod.ui.glass.GlassTextField
+import com.winlator.cmod.ui.glass.contentFadeEdges
 import com.winlator.cmod.ui.uiStr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
