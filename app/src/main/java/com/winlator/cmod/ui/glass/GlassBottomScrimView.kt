@@ -52,8 +52,6 @@ class GlassBottomScrimView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
-        val gradient = shader ?: return
-        paint.shader = gradient
-        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), paint)
+        // Intentionally no fixed-color overlay: list edges fade by alpha (fadingEdge/mask).
     }
 }

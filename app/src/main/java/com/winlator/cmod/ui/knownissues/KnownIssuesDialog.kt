@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
@@ -50,8 +50,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -152,9 +156,17 @@ private fun KnownIssuesScreen(shortcut: Shortcut?, close: () -> Unit) {
             leadingIcon = { Icon(Icons.Outlined.Search, null, Modifier.size(20.dp)) },
             placeholder = uiStr(R.string.l_ki_search_hint)
         )
-        Box(Modifier.fillMaxWidth()) {
+        val chipScroll = remember { ScrollState(0) }
+        LaunchedEffect(Unit) { chipScroll.scrollTo(0) }
+        Box(
+            Modifier.fillMaxWidth().drawWithContent {
+                drawContent()
+                val fade = 22.dp.toPx()
+                drawRect(brush = Brush.horizontalGradient(0f to Color.Transparent, 1f to Color.Black, startX = size.width - fade, endX = size.width), blendMode = BlendMode.DstIn)
+            }
+        ) {
             Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 26.dp),
+                Modifier.fillMaxWidth().horizontalScroll(chipScroll).padding(start = 16.dp, end = 26.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 GlassChip(label = uiStr(R.string.l_ki_all), selected = status == "all", onClick = { status = "all" })
@@ -162,10 +174,6 @@ private fun KnownIssuesScreen(shortcut: Shortcut?, close: () -> Unit) {
                 GlassChip(label = uiStr(R.string.l_ki_status_partial), selected = status == "partial", onClick = { status = "partial" })
                 GlassChip(label = uiStr(R.string.l_ki_status_broken), selected = status == "broken", onClick = { status = "broken" })
             }
-            Box(
-                Modifier.align(Alignment.CenterEnd).width(22.dp).height(40.dp)
-                    .background(Brush.horizontalGradient(listOf(Color.Transparent, Color(0xAA05070D))))
-            )
         }
 
         if (canUndo && shortcut != null) {
@@ -196,7 +204,7 @@ private fun KnownIssuesScreen(shortcut: Shortcut?, close: () -> Unit) {
                 hint = uiStr(R.string.l_ki_no_results_hint)
             )
             else -> LazyColumn(
-                Modifier.fillMaxSize(),
+                Modifier.fillMaxSize().contentFadeEdges(top = 8.dp, bottom = 14.dp),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -235,6 +243,10 @@ private fun IssueCard(shortcut: Shortcut?, issue: KnownIssue, showGame: Boolean,
     var report by remember { mutableStateOf<List<String>?>(null) }
     var confirm by remember { mutableStateOf(false) }
     val rec = issue.recommendation
+    val base = Color(0xFF121A28)
+    val cardBg = base.copy(alpha = 0.82f)
+    val secondary = ensureContrast(Color.White.copy(alpha = 0.82f), cardBg, 4.5f)
+    val tertiary = ensureContrast(Color.White.copy(alpha = 0.72f), cardBg, 3f)
 
     GlassSurface(shape = RoundedCornerShape(12.dp), strong = true) {
         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -248,7 +260,7 @@ private fun IssueCard(shortcut: Shortcut?, issue: KnownIssue, showGame: Boolean,
                 if (issue.example) ExampleBadge()
                 StatusBadge(issue.status)
             }
-            if (!showGame) Metadata(issue)
+            if (!showGame) Metadata(issue, color = tertiary)
             if (issue.description.isNotBlank()) Text(issue.description, style = MaterialTheme.typography.bodyMedium)
             if (issue.automatic) Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.Build, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
@@ -260,16 +272,16 @@ private fun IssueCard(shortcut: Shortcut?, issue: KnownIssue, showGame: Boolean,
                 GlassSurface(shape = RoundedCornerShape(10.dp), strong = false, fillAlphaOverride = 0.22f) {
                     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(uiStr(R.string.l_ki_recommendation), style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f))
+                            color = secondary, fontWeight = FontWeight.SemiBold)
                         if (rec.title.isNotBlank()) Text(rec.title, fontWeight = FontWeight.SemiBold)
                         if (rec.notes.isNotBlank()) Text(rec.notes, style = MaterialTheme.typography.bodyMedium)
                         if (preview.isNotEmpty()) {
                             Text(uiStr(R.string.l_ki_changes), style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                color = secondary)
                             preview.forEach { change -> ChangeRow(change.label, change.old, change.new) }
                         } else if (shortcut == null && rec.settings.isNotEmpty()) {
                             Text(uiStr(R.string.l_ki_open_game_to_apply), style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                color = secondary)
                         }
                         if (shortcut != null) {
                             GlassButton(
@@ -339,7 +351,7 @@ private fun IssueCard(shortcut: Shortcut?, issue: KnownIssue, showGame: Boolean,
 }
 
 @Composable
-private fun Metadata(issue: KnownIssue) {
+private fun Metadata(issue: KnownIssue, color: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.82f)) {
     val parts = ArrayList<String>()
     if (issue.gameVersion.isNotBlank() && issue.gameVersion != "any") {
         parts += uiStr(R.string.l_ki_game_version, issue.gameVersion)
@@ -347,8 +359,7 @@ private fun Metadata(issue: KnownIssue) {
     issue.steamAppId?.let { parts += uiStr(R.string.l_ki_appid, it.toString()) }
     if (issue.checked.isNotBlank()) parts += uiStr(R.string.l_ki_checked, issue.checked)
     if (parts.isNotEmpty()) {
-        Text(parts.joinToString(" · "), style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.82f))
+        Text(parts.joinToString(" · "), style = MaterialTheme.typography.labelSmall, color = color)
     }
 }
 
@@ -356,7 +367,7 @@ private fun Metadata(issue: KnownIssue) {
 private fun ChangeRow(key: String, old: String, new: String) {
     Column(Modifier.fillMaxWidth()) {
         Text(key, style = MaterialTheme.typography.labelMedium, fontFamily = FontFamily.Monospace,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
+            color = Color.White.copy(alpha = 0.82f))
         Text(
             (old.ifBlank { "—" }) + "  →  " + new.ifBlank { "—" },
             style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, maxLines = 3, overflow = TextOverflow.Ellipsis
@@ -366,17 +377,31 @@ private fun ChangeRow(key: String, old: String, new: String) {
 
 @Composable
 private fun StatusBadge(status: String) {
-    val color = statusColor(status)
+    val base = statusColor(status)
+    val bg = Color(0xFF121A28).copy(alpha = 0.92f)
+    val tintBg = blendOver(base.copy(alpha = 0.22f), bg)
+    val textColor = ensureContrast(base, tintBg, 4.5f)
     val text = when (status) {
         "works" -> uiStr(R.string.l_ki_status_works)
         "broken" -> uiStr(R.string.l_ki_status_broken)
         else -> uiStr(R.string.l_ki_status_partial)
     }
-    Surface(shape = RoundedCornerShape(6.dp), color = color.copy(.30f), contentColor = color,
-        border = BorderStroke(1.dp, color.copy(.55f))) {
+    Surface(shape = RoundedCornerShape(6.dp), color = tintBg, contentColor = textColor,
+        border = BorderStroke(1.dp, base.copy(alpha = 0.55f))) {
         Text(text, Modifier.padding(horizontal = 7.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Bold)
     }
+}
+
+private fun blendOver(fg: Color, background: Color): Color {
+    val a = fg.alpha + background.alpha * (1f - fg.alpha)
+    if (a <= 0f) return Color.Transparent
+    return Color(
+        red = (fg.red * fg.alpha + background.red * background.alpha * (1f - fg.alpha)) / a,
+        green = (fg.green * fg.alpha + background.green * background.alpha * (1f - fg.alpha)) / a,
+        blue = (fg.blue * fg.alpha + background.blue * background.alpha * (1f - fg.alpha)) / a,
+        alpha = a
+    )
 }
 
 @Composable
@@ -394,7 +419,32 @@ private fun statusIcon(status: String) = when (status) {
 }
 
 private fun statusColor(status: String): Color = when (status) {
-    "works" -> Color(0xFF3FB950)
-    "broken" -> Color(0xFFF85149)
-    else -> Color(0xFFD29922)
+    "works" -> Color(0xFF5FD97A)
+    "broken" -> Color(0xFFFF7B72)
+    else -> Color(0xFFFFB84D)
+}
+
+private fun ensureContrast(fg: Color, bg: Color, minRatio: Float): Color {
+    var c = fg
+    repeat(20) {
+        if (contrastRatio(c, bg) >= minRatio) return c
+        c = Color(
+            red = (c.red + (1f - c.red) * 0.12f).coerceIn(0f, 1f),
+            green = (c.green + (1f - c.green) * 0.12f).coerceIn(0f, 1f),
+            blue = (c.blue + (1f - c.blue) * 0.12f).coerceIn(0f, 1f),
+            alpha = c.alpha
+        )
+    }
+    return c
+}
+
+private fun contrastRatio(a: Color, b: Color): Float {
+    val l1 = luminance(a) + 0.05f
+    val l2 = luminance(b) + 0.05f
+    return if (l1 > l2) l1 / l2 else l2 / l1
+}
+
+private fun luminance(c: Color): Float {
+    fun ch(v: Float): Float = if (v <= 0.03928f) v / 12.92f else Math.pow(((v + 0.055f) / 1.055f).toDouble(), 2.4).toFloat()
+    return 0.2126f * ch(c.red) + 0.7152f * ch(c.green) + 0.0722f * ch(c.blue)
 }

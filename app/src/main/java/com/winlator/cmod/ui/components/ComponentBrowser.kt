@@ -446,6 +446,7 @@ private fun TypePage(
 
                 // Author selector, scrolls sideways.
                 if (authors.isNotEmpty()) LazyRow(
+                    modifier = Modifier.fillMaxWidth().contentFadeEdges(end = 18.dp),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp + railInset, top = 8.dp, bottom = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -468,7 +469,7 @@ private fun TypePage(
         }
 
         LazyColumn(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            modifier = Modifier.weight(1f).fillMaxWidth().contentFadeEdges(top = 10.dp, bottom = 14.dp),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp + railInset, top = 4.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {

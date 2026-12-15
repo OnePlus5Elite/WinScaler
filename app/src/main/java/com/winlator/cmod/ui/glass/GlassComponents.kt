@@ -23,8 +23,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -43,21 +47,36 @@ fun GlassHeaderSurface(
     }
 }
 
-/** The soft fade under the floating portrait header: scrolled content dissolves before the title. */
+/** Kept for call sites: header stays transparent, content fades by alpha at the edges instead. */
 @Composable
 fun GlassHeaderScrim(modifier: Modifier = Modifier) {
-    Box(
-        modifier
-            .fillMaxWidth()
-            .height(GlassTokens.headerScrimHeight)
-            .background(
-                Brush.verticalGradient(
-                    0f to GlassTokens.headerScrimTop,
-                    GlassTokens.headerScrimSolidEnd to GlassTokens.headerScrimMid,
-                    1f to GlassTokens.headerScrimBottom
-                )
-            )
-    )
+    Box(modifier.fillMaxWidth().height(GlassTokens.headerScrimHeight))
+}
+
+/** Fades content to transparent at edges (no color overlay). */
+fun Modifier.contentFadeEdges(
+    top: Dp = 0.dp,
+    bottom: Dp = 0.dp,
+    start: Dp = 0.dp,
+    end: Dp = 0.dp
+): Modifier = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+    drawContent()
+    if (top.value > 0f) {
+        val h = top.toPx().coerceAtMost(size.height)
+        drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black, startY = 0f, endY = h), blendMode = BlendMode.DstIn)
+    }
+    if (bottom.value > 0f) {
+        val h = bottom.toPx().coerceAtMost(size.height)
+        drawRect(Brush.verticalGradient(0f to Color.Black, 1f to Color.Transparent, startY = size.height - h, endY = size.height), blendMode = BlendMode.DstIn)
+    }
+    if (start.value > 0f) {
+        val w = start.toPx().coerceAtMost(size.width)
+        drawRect(Brush.horizontalGradient(0f to Color.Transparent, 1f to Color.Black, startX = 0f, endX = w), blendMode = BlendMode.DstIn)
+    }
+    if (end.value > 0f) {
+        val w = end.toPx().coerceAtMost(size.width)
+        drawRect(Brush.horizontalGradient(0f to Color.Black, 1f to Color.Transparent, startX = size.width - w, endX = size.width), blendMode = BlendMode.DstIn)
+    }
 }
 
 @Composable
