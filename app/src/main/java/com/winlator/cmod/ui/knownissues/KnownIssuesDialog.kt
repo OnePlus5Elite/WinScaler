@@ -50,12 +50,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -75,7 +70,6 @@ import com.winlator.cmod.ui.glass.GlassHeaderSurface
 import com.winlator.cmod.ui.glass.GlassScreen
 import com.winlator.cmod.ui.glass.GlassSurface
 import com.winlator.cmod.ui.glass.GlassTextField
-import com.winlator.cmod.ui.glass.contentFadeEdges
 import com.winlator.cmod.ui.uiStr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -159,22 +153,14 @@ private fun KnownIssuesScreen(shortcut: Shortcut?, close: () -> Unit) {
         )
         val chipScroll = remember { ScrollState(0) }
         LaunchedEffect(Unit) { chipScroll.scrollTo(0) }
-        Box(
-            Modifier.fillMaxWidth().drawWithContent {
-                drawContent()
-                val fade = 22.dp.toPx()
-                drawRect(brush = Brush.horizontalGradient(0f to Color.Transparent, 1f to Color.Black, startX = size.width - fade, endX = size.width), blendMode = BlendMode.DstIn)
-            }
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(chipScroll).padding(horizontal = 16.dp, vertical = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(chipScroll).padding(start = 16.dp, end = 26.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                GlassChip(label = uiStr(R.string.l_ki_all), selected = status == "all", onClick = { status = "all" })
-                GlassChip(label = uiStr(R.string.l_ki_status_works), selected = status == "works", onClick = { status = "works" })
-                GlassChip(label = uiStr(R.string.l_ki_status_partial), selected = status == "partial", onClick = { status = "partial" })
-                GlassChip(label = uiStr(R.string.l_ki_status_broken), selected = status == "broken", onClick = { status = "broken" })
-            }
+            GlassChip(label = uiStr(R.string.l_ki_all), selected = status == "all", onClick = { status = "all" })
+            GlassChip(label = uiStr(R.string.l_ki_status_works), selected = status == "works", onClick = { status = "works" })
+            GlassChip(label = uiStr(R.string.l_ki_status_partial), selected = status == "partial", onClick = { status = "partial" })
+            GlassChip(label = uiStr(R.string.l_ki_status_broken), selected = status == "broken", onClick = { status = "broken" })
         }
 
         if (canUndo && shortcut != null) {
@@ -205,8 +191,8 @@ private fun KnownIssuesScreen(shortcut: Shortcut?, close: () -> Unit) {
                 hint = uiStr(R.string.l_ki_no_results_hint)
             )
             else -> LazyColumn(
-                Modifier.fillMaxSize().contentFadeEdges(top = 8.dp, bottom = 14.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 item {
