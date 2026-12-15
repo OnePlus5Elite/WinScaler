@@ -206,6 +206,7 @@ object PerfTestRunner {
 
         val fpsFallback = fpsSeries.filter { it > 0 }.let { if (it.isEmpty()) 0.0 else it.average() }
         val avg = if (bench[0] > 0) bench[0] else fpsFallback
+        val accountId = WinScalerAccount.getOrCreate(app)
         val report = PerfReport(
             id = id,
             createdAt = startedAt,
@@ -240,6 +241,7 @@ object PerfTestRunner {
             samples = fpsAcc.samples,
             fpsSeries = fpsSeries,
             screenshots = shots.map { it.name },
+            accountId = accountId,
         )
 
         runCatching { File(dir, "report.json").writeText(report.toJson(shots.map { it.name }).toString(2)) }

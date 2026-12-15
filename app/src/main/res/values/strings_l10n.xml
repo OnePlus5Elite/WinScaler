@@ -1315,6 +1315,11 @@
     <string name="l_profile_skip">Skip</string>
     <string name="l_profile_cancel">Cancel</string>
     <string name="l_profile_saved">Profile saved</string>
+    <string name="l_profile_account_id">WinScaler account ID</string>
+    <string name="l_profile_account_id_hint">Used to link your published reports on the website</string>
+    <string name="l_profile_account_id_copied">Account ID copied</string>
+    <string name="l_profile_account_id_invalid">ID must be 3–64 characters: letters, digits, dot, underscore or dash</string>
+    <string name="l_profile_account_id_edit">Enter account ID</string>
     <string name="l_profile_google">Google account</string>
     <string name="l_profile_google_hint">Sign in with Google</string>
     <string name="l_profile_google_unavailable">Google sign-in is not available yet</string>

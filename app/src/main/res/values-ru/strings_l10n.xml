@@ -1317,6 +1317,11 @@
     <string name="l_profile_skip">Пропустить</string>
     <string name="l_profile_cancel">Отмена</string>
     <string name="l_profile_saved">Профиль сохранён</string>
+    <string name="l_profile_account_id">ID аккаунта WinScaler</string>
+    <string name="l_profile_account_id_hint">Используется для привязки опубликованных отчётов на сайте</string>
+    <string name="l_profile_account_id_copied">ID аккаунта скопирован</string>
+    <string name="l_profile_account_id_invalid">ID должен содержать 3–64 символа: буквы, цифры, точку, подчёркивание или дефис</string>
+    <string name="l_profile_account_id_edit">Введите ID аккаунта</string>
     <string name="l_profile_google">Аккаунт Google</string>
     <string name="l_profile_google_hint">Войти через Google</string>
     <string name="l_profile_google_unavailable">Вход через Google пока недоступен</string>

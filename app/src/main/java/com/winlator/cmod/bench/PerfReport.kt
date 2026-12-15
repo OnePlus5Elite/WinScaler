@@ -47,6 +47,8 @@ data class PerfReport(
     val fpsSeries: List<Int>,
     /** Image URLs once the report is published; the local file names before that. */
     val screenshots: List<String> = emptyList(),
+    /** Stable WinScaler account ID used to link published reports on the website. */
+    val accountId: String = "",
 ) {
     private fun n(v: Double): Double = if (v.isFinite()) v else 0.0
 
@@ -82,6 +84,7 @@ data class PerfReport(
         put("resolution", resolution)
         put("wine", wine)
         put("app_version", appVersion)
+        put("account_id", accountId)
         put("duration_sec", durationSec)
         put("fps_avg", n(fpsAvg))
         put("fps_low1", n(fpsLow1))
@@ -186,6 +189,7 @@ data class PerfReport(
                 samples = o.optInt("samples"),
                 fpsSeries = fps,
                 screenshots = urls,
+                accountId = o.optString("account_id"),
             )
         }
     }

@@ -218,6 +218,15 @@ async function commitFiles(env, files, message) {
   throw new Error('could not update the branch');
 }
 
+function validateAccountId(value) {
+  if (value === undefined || value === null || value === '') return '';
+  if (typeof value !== 'string') throw new HttpError(400, 'invalid account_id');
+  const normalized = value.trim().toLowerCase();
+  if (!normalized) return '';
+  if (!/^[A-Za-z0-9._-]{3,64}$/.test(normalized)) throw new HttpError(400, 'invalid account_id');
+  return normalized;
+}
+
 function validateReport(report, id) {
   if (!report || typeof report !== 'object' || Array.isArray(report)) throw new HttpError(400, 'invalid report');
   if (report.kind !== 'winscaler_perf_test') throw new HttpError(400, 'invalid report kind');
@@ -226,6 +235,7 @@ function validateReport(report, id) {
   const now = Date.now();
   const created = Number(report.created);
   report.created = Number.isFinite(created) && created > now - 7 * 86400000 && created < now + 3600000 ? created : now;
+  report.account_id = validateAccountId(report.account_id);
 
   const fields = [
     'game', 'exe', 'container', 'device', 'soc', 'gpu', 'android', 'driver', 'renderer',
@@ -257,6 +267,38 @@ function validateReport(report, id) {
   if (!report.fecha) report.fecha = new Date(report.created).toISOString().slice(0, 19);
 }
 
+function indexEntry(report) {
+  const entry = {
+    id: report.id,
+    created: report.created,
+    fecha: report.fecha,
+    game: report.game || report.juego || '',
+    juego: report.juego || report.game || '',
+    titulo: report.titulo || report.game || report.juego || '',
+    device: report.device || '',
+    soc: report.soc || '',
+    gpu: report.gpu || '',
+    resolution: report.resolution || '',
+    driver: report.driver || '',
+    wine: report.wine || '',
+    app_version: report.app_version || '',
+    fps_avg: report.fps_avg,
+    fps_low1: report.fps_low1,
+    fps_low01: report.fps_low01,
+    cpu_percent: report.cpu_percent,
+    gpu_percent: report.gpu_percent,
+    ram_used_mb: report.ram_used_mb,
+    cpu_clock_mhz: report.cpu_clock_mhz,
+    gpu_clock_mhz: report.gpu_clock_mhz,
+    cpu_temp_max_c: report.cpu_temp_max_c,
+    gpu_temp_max_c: report.gpu_temp_max_c,
+    screenshots: Array.isArray(report.screenshots) ? report.screenshots : [],
+    imagen: report.imagen || '',
+  };
+  if (report.account_id) entry.account_id = report.account_id;
+  return entry;
+}
+
 async function buildIndex(env, report) {
   const raw = await getFile(env, 'datos/tests/index.json');
   let tests = [];
@@ -267,8 +309,9 @@ async function buildIndex(env, report) {
     } catch {}
   }
   const max = Math.max(1, Math.min(500, parseInt(env.MAX_INDEX || '200', 10) || 200));
+  const entry = indexEntry(report);
   return {
-    tests: [report, ...tests.filter((t) => t && t.id !== report.id)].slice(0, max),
+    tests: [entry, ...tests.filter((t) => t && t.id !== report.id)].slice(0, max),
     updated: Date.now(),
   };
 }

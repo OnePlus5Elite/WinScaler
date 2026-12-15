@@ -100,6 +100,8 @@ import com.winlator.cmod.ui.LandscapeMainNavigation
 import com.winlator.cmod.ui.profile.ProfileEditorScreen
 import com.winlator.cmod.ui.profile.ProfileSettingsCard
 import com.winlator.cmod.ui.profile.ProfileStore
+import com.winlator.cmod.bench.WinScalerAccount
+import androidx.compose.material.icons.outlined.ContentCopy
 import com.winlator.cmod.ui.theme.WinZTheme
 import com.winlator.cmod.ui.theme.WinlatorThemePreferenceCard
 import kotlin.math.roundToInt
@@ -224,6 +226,7 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
 
     val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
     var profile by remember { mutableStateOf(ProfileStore.load(context)) }
+    var accountId by remember { mutableStateOf(WinScalerAccount.getOrCreate(context)) }
     var editingProfile by remember { mutableStateOf(false) }
     if (editingProfile) {
         ProfileEditorScreen(
@@ -266,6 +269,25 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
                 SectionTitle(uiStr(R.string.l_profile_section), topPadding = if (landscape) 4.dp else 10.dp)
             }
             item("profile") { ProfileSettingsCard(profile) { editingProfile = true } }
+            item("account-id") {
+                AccountIdCard(
+                    accountId = accountId,
+                    onCopy = {
+                        WinScalerAccount.copy(context, accountId)
+                        Toast.makeText(context, uiStr(R.string.l_profile_account_id_copied), Toast.LENGTH_SHORT).show()
+                    },
+                    onSave = { value ->
+                        val saved = WinScalerAccount.set(context, value)
+                        if (saved != null) {
+                            accountId = saved
+                            true
+                        } else {
+                            Toast.makeText(context, uiStr(R.string.l_profile_account_id_invalid), Toast.LENGTH_SHORT).show()
+                            false
+                        }
+                    }
+                )
+            }
             item("website") {
                 NavigationRow(
                     Icons.Outlined.Public,
@@ -895,5 +917,70 @@ private fun EditableInlineValue(label: String, initial: String, onSave: (String)
     Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GlassTextField(value = value, onValueChange = { value = it }, label = label, modifier = Modifier.fillMaxWidth(), singleLine = true)
         GlassButton(onClick = { onSave(value) }, modifier = Modifier.align(Alignment.End)) { Text(uiStr(R.string.l_set_save)) }
+    }
+}
+
+@Composable
+private fun AccountIdCard(accountId: String, onCopy: () -> Unit, onSave: (String) -> Boolean) {
+    var editOpen by remember { mutableStateOf(false) }
+    var draft by remember(accountId, editOpen) { mutableStateOf(accountId) }
+    GroupCard {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(Icons.Outlined.Person, null, tint = MaterialTheme.colorScheme.onSurface)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(uiStr(R.string.l_profile_account_id), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    accountId,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    uiStr(R.string.l_profile_account_id_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            IconButton(onClick = onCopy) {
+                Icon(Icons.Outlined.ContentCopy, contentDescription = uiStr(R.string.l_profile_account_id))
+            }
+            IconButton(onClick = { editOpen = true }) {
+                Icon(Icons.Outlined.Edit, contentDescription = uiStr(R.string.l_profile_account_id_edit))
+            }
+        }
+    }
+
+    if (editOpen) {
+        GlassDialog(
+            onDismissRequest = { editOpen = false },
+            title = { Text(uiStr(R.string.l_profile_account_id)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        uiStr(R.string.l_profile_account_id_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    GlassTextField(
+                        value = draft,
+                        onValueChange = { draft = it },
+                        label = uiStr(R.string.l_profile_account_id_edit),
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true
+                    )
+                }
+            },
+            confirmButton = {
+                GlassButton(onClick = { if (onSave(draft)) editOpen = false }) { Text(uiStr(R.string.l_profile_save)) }
+            },
+            dismissButton = {
+                GlassButton(style = GlassButtonStyle.Neutral, onClick = { editOpen = false }) { Text(uiStr(R.string.l_profile_cancel)) }
+            }
+        )
     }
 }
