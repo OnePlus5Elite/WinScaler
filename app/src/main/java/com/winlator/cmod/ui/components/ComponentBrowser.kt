@@ -86,6 +86,7 @@ import com.winlator.cmod.ui.glass.GlassIconPlate
 import com.winlator.cmod.ui.glass.GlassPreferenceCard
 import com.winlator.cmod.ui.glass.GlassPrefs
 import com.winlator.cmod.ui.glass.GlassTokens
+import com.winlator.cmod.ui.glass.contentFadeEdges
 import com.winlator.cmod.ui.settings.AddDriverSourceDialog
 import com.winlator.cmod.ui.settings.RemoveDriverSourceDialog
 
