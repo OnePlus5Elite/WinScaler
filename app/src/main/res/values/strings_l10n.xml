@@ -331,6 +331,8 @@
     <string name="l_lbl_mouse_warp_override">Mouse Warp Override</string>
     <string name="l_lbl_screen_size">Screen Size</string>
     <string name="l_lbl_custom_resolution">Custom resolution</string>
+    <string name="l_screen_native">Native screen resolution</string>
+    <string name="l_screen_native_value">Native screen resolution (%1$s)</string>
     <string name="l_lbl_display_backend">Display backend</string>
     <string name="l_lbl_color_order">Color order</string>
     <string name="l_hint_color_order">Swap red and blue</string>

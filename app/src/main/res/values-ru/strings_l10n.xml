@@ -331,6 +331,8 @@
     <string name="l_lbl_mouse_warp_override">Перехват перемещения мыши</string>
     <string name="l_lbl_screen_size">Разрешение экрана</string>
     <string name="l_lbl_custom_resolution">Своё разрешение</string>
+    <string name="l_screen_native">Родное разрешение экрана</string>
+    <string name="l_screen_native_value">Родное разрешение экрана (%1$s)</string>
     <string name="l_lbl_display_backend">Дисплей</string>
     <string name="l_lbl_color_order">Порядок цветов</string>
     <string name="l_hint_color_order">Поменять местами красный/синий</string>

@@ -23,6 +23,8 @@ import com.winlator.cmod.ui.settings.rememberEditorLandscape
 import com.winlator.cmod.ui.settings.turnipRenderingMode
 import com.winlator.cmod.ui.settings.turnipRenderingModes
 import com.winlator.cmod.ui.settings.withTurnipRenderingMode
+import com.winlator.cmod.ui.settings.SettingHint
+import com.winlator.cmod.ui.settings.SettingHints
 import com.winlator.cmod.ui.runtime.MissingRuntimeActivity
 import com.winlator.cmod.ui.settings.CodecsCard
 import com.winlator.cmod.ui.settings.AdrenoUpscalerCard
@@ -63,6 +65,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import com.winlator.cmod.ui.landscapeRailInset
 import com.winlator.cmod.ui.glass.GlassButton
 import com.winlator.cmod.ui.glass.GlassButtonStyle
@@ -71,6 +75,7 @@ import com.winlator.cmod.ui.glass.GlassScreen
 import com.winlator.cmod.ui.glass.GlassSurface
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -1157,23 +1162,11 @@ private fun ContainerCategoryV2(
 
         "Video" -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SettingsCard {
-                var customScreenSelected by remember {
-                    mutableStateOf(screenEntries.none { normalizeResolution(it).equals(s.screen, true) })
-                }
-                val shownScreen = if (customScreenSelected) "Custom"
-                else screenEntries.firstOrNull { normalizeResolution(it).equals(s.screen, true) } ?: "Custom"
-                SettingChoice("Screen Size", shownScreen, screenEntries) {
-                    if (it.equals("Custom", true)) {
-                        customScreenSelected = true
-                    } else {
-                        customScreenSelected = false
-                        s.screen = normalizeResolution(it)
-                    }
-                }
-                if (shownScreen == "Custom") {
-                    SettingsDivider()
-                    SettingText("Custom resolution", s.screen) { s.screen = it }
-                }
+                ScreenSizeSetting(
+                    entries = screenEntries,
+                    selected = s.screen,
+                    onSelected = { s.screen = it }
+                )
                 SettingsDivider()
                 SettingMappedChoice("Display backend", s.displayBackend,
                     linkedMapOf("x11" to "X11", "wayland" to "Wayland (experimental)")) { s.displayBackend = it }
@@ -1501,6 +1494,203 @@ private fun containerDesktopThemeValueV2(theme: String, background: String, wall
         "$themeId,$backgroundId,#0277bd,$wallpaperStamp"
     else
         "$themeId,$backgroundId,#0277bd"
+}
+
+@Composable
+private fun ScreenSizeSetting(
+    entries: List<String>,
+    selected: String,
+    onSelected: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val nativeRes = remember(context) {
+        val dm = context.resources.displayMetrics
+        "${dm.widthPixels}x${dm.heightPixels}"
+    }
+    val nativeLabel = uiStr(R.string.l_screen_native)
+    val customLabel = "Custom"
+
+    data class ResItem(val raw: String, val res: String, val ratio: String, val width: Int, val height: Int)
+
+    fun parse(raw: String): ResItem? {
+        val m = Regex("""^\s*(\d{2,5})x(\d{2,5})\s*(?:\(([^)]+)\))?\s*$""").matchEntire(raw.trim()) ?: return null
+        val w = m.groupValues[1].toIntOrNull() ?: return null
+        val h = m.groupValues[2].toIntOrNull() ?: return null
+        val ratio = m.groupValues[3].ifBlank { aspectRatioLabel(w, h) }
+        return ResItem(raw, "${w}x${h}", ratio, w, h)
+    }
+
+    val parsed = remember(entries) { entries.mapNotNull { parse(it) } }
+    val groups = remember(parsed) {
+        val order = linkedMapOf<String, MutableList<ResItem>>()
+        parsed.forEach { item ->
+            order.getOrPut(item.ratio) { mutableListOf() }.add(item)
+        }
+        order.map { (ratio, items) ->
+            ratio to items.sortedWith(compareBy<ResItem> { it.height }.thenBy { it.width }).distinctBy { it.res }
+        }
+    }
+
+    val selectedNorm = normalizeResolution(selected)
+    val isNative = selectedNorm.equals(nativeRes, true)
+    val selectedGroup = if (isNative) null else groups.firstOrNull { (_, items) -> items.any { it.res.equals(selectedNorm, true) } }?.first
+    val isCustom = !isNative && selectedGroup == null
+
+    var expandedGroup by remember { mutableStateOf<String?>(selectedGroup) }
+    var showCustom by remember(selectedNorm, isCustom) { mutableStateOf(isCustom) }
+
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(uiStr(R.string.l_lbl_screen_size), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            when {
+                isNative -> "$nativeLabel — $nativeRes"
+                selectedGroup != null -> "$selectedGroup — $selectedNorm"
+                selectedNorm.isNotBlank() -> selectedNorm
+                else -> nativeLabel
+            },
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        SettingHint(SettingHints.of("Screen Size"))
+
+        Spacer(Modifier.height(8.dp))
+
+        groups.forEach { (ratio, items) ->
+            val groupSelected = selectedGroup == ratio
+            val expanded = expandedGroup == ratio
+            Surface(
+                onClick = { expandedGroup = if (expanded) null else ratio },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                color = if (groupSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Color.Transparent
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(ratio, style = MaterialTheme.typography.bodyLarge, fontWeight = if (groupSelected) FontWeight.SemiBold else FontWeight.Medium)
+                        Text(
+                            if (groupSelected) selectedNorm else uiStr(R.string.l_lbl_screen_size),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    if (groupSelected) Text("✓", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(8.dp))
+                    Icon(
+                        if (expanded) Icons.Outlined.KeyboardArrowDown else Icons.Outlined.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            androidx.compose.animation.AnimatedVisibility(visible = expanded) {
+                Column(Modifier.fillMaxWidth().padding(start = 12.dp, top = 2.dp, bottom = 4.dp)) {
+                    items.forEach { item ->
+                        val itemSelected = selectedNorm.equals(item.res, true)
+                        Surface(
+                            onClick = { onSelected(item.res); showCustom = false },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (itemSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    item.res,
+                                    modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = if (itemSelected) FontWeight.SemiBold else FontWeight.Normal
+                                )
+                                if (itemSelected) Text("✓", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(4.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .45f))
+        Spacer(Modifier.height(4.dp))
+
+        Surface(
+            onClick = { showCustom = !showCustom; if (showCustom) expandedGroup = null },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            color = if (isCustom || showCustom) MaterialTheme.colorScheme.primary.copy(alpha = 0.06f) else Color.Transparent
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(customLabel, style = MaterialTheme.typography.bodyLarge, fontWeight = if (isCustom || showCustom) FontWeight.SemiBold else FontWeight.Medium)
+                    if (isCustom && selectedNorm.isNotBlank()) {
+                        Text(selectedNorm, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                Icon(
+                    if (showCustom) Icons.Outlined.KeyboardArrowDown else Icons.Outlined.ChevronRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        androidx.compose.animation.AnimatedVisibility(visible = showCustom) {
+            Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                SettingText("Custom resolution", selectedNorm) { onSelected(it) }
+            }
+        }
+
+        Surface(
+            onClick = { onSelected(nativeRes); showCustom = false; expandedGroup = null },
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp),
+            color = if (isNative) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Color.Transparent
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(nativeLabel, style = MaterialTheme.typography.bodyLarge, fontWeight = if (isNative) FontWeight.SemiBold else FontWeight.Medium)
+                    Text(nativeRes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (isNative) Text("✓", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            }
+        }
+    }
+}
+
+private fun aspectRatioLabel(width: Int, height: Int): String {
+    fun gcd(a: Int, b: Int): Int { var x = kotlin.math.abs(a); var y = kotlin.math.abs(b); while (y != 0) { val t = x % y; x = y; y = t }; return if (x == 0) 1 else x }
+    val g = gcd(width, height)
+    val w = width / g
+    val h = height / g
+    val known = mapOf(
+        16 to 9 to "16:9", 4 to 3 to "4:3", 5 to 4 to "5:4", 16 to 10 to "16:10",
+        20 to 9 to "20:9", 19 to 9 to "19:9", 21 to 9 to "21:9", 18 to 9 to "18:9",
+        39 to 18 to "19.5:9"
+    )
+    known[w to h]?.let { return it }
+    val ratio = width.toDouble() / height.toDouble()
+    return when {
+        kotlin.math.abs(ratio - 16.0 / 9.0) < 0.03 -> "16:9"
+        kotlin.math.abs(ratio - 20.0 / 9.0) < 0.03 -> "20:9"
+        kotlin.math.abs(ratio - 19.5 / 9.0) < 0.04 -> "19.5:9"
+        kotlin.math.abs(ratio - 4.0 / 3.0) < 0.03 -> "4:3"
+        kotlin.math.abs(ratio - 5.0 / 4.0) < 0.03 -> "5:4"
+        kotlin.math.abs(ratio - 16.0 / 10.0) < 0.03 -> "16:10"
+        else -> "$w:$h"
+    }
 }
 
 /** New container: a normal one, or one for installing games from setup files / repacks. */
