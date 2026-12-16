@@ -658,6 +658,20 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
         if (FexDiskCache.supports(fexcoreVersion) && !execEnvVars.has(FexDiskCache.VARIABLE)) {
             execEnvVars.put(FexDiskCache.VARIABLE, FexDiskCache.DEFAULT_VALUE);
         }
+        String cacheRoot = rootDir.getPath() + ImageFs.CACHE_PATH;
+        new File(cacheRoot).mkdirs();
+        if (!execEnvVars.has("VKD3D_SHADER_CACHE_PATH")) execEnvVars.put("VKD3D_SHADER_CACHE_PATH", cacheRoot);
+        File box64CacheDir = new File(cacheRoot + "/box64");
+        box64CacheDir.mkdirs();
+        if (!execEnvVars.has("BOX64_DYNACACHE")) execEnvVars.put("BOX64_DYNACACHE", "1");
+        if (!execEnvVars.has("BOX64_DYNACACHE_FOLDER")) execEnvVars.put("BOX64_DYNACACHE_FOLDER", box64CacheDir.getPath());
+        File fexCacheDir = new File(cacheRoot + "/fex-emu");
+        fexCacheDir.mkdirs();
+        if ("1".equals(execEnvVars.get(FexDiskCache.VARIABLE)) && !execEnvVars.has("FEX_APP_CACHE_LOCATION"))
+            execEnvVars.put("FEX_APP_CACHE_LOCATION", fexCacheDir.getPath() + "/");
+        File mesaCacheDir = new File(cacheRoot + "/mesa_shader_cache");
+        mesaCacheDir.mkdirs();
+        if (!execEnvVars.has("MESA_SHADER_CACHE_DIR")) execEnvVars.put("MESA_SHADER_CACHE_DIR", mesaCacheDir.getPath());
         prepareGtaClock(execEnvVars, nativeLibDir, imageFs);
         Log.d("GuestLauncher", "Final LD_PRELOAD: " + execEnvVars.get("LD_PRELOAD"));
         com.winlator.cmod.core.Fsr4NpuManager.prepareAndApply(

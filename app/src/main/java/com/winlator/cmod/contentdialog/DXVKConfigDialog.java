@@ -335,7 +335,9 @@ public class DXVKConfigDialog extends ContentDialog {
             envVars.put("DXVK_CONFIG", content);
 
         envVars.put("VKD3D_FEATURE_LEVEL", config.get("vkd3dLevel"));
-        envVars.put("DXVK_STATE_CACHE_PATH", context.getFilesDir() + "/imagefs/" + ImageFs.CACHE_PATH);
+        String cachePath = context.getFilesDir() + "/imagefs/" + ImageFs.CACHE_PATH;
+        new File(cachePath).mkdirs();
+        envVars.put("DXVK_STATE_CACHE_PATH", cachePath);
     }
 
     private boolean isVersionAllowedForArch(String version, boolean isARM64EC) {
