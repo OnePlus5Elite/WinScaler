@@ -79,6 +79,8 @@
     <string name="l_qm_everything_below_on_root_items_too">Всё ниже включено (и пункты root, если root выдан).</string>
     <string name="l_qm_custom_your_own_mix_of_the">Свой: ваш набор переключателей ниже.</string>
     <string name="l_qm_without_root">Без root</string>
+    <string name="l_qm_performance_mode">Режим производительности</string>
+    <string name="l_qm_performance_mode_hint">Подсказки Android для потоков игры и рендера во время игры.</string>
     <string name="l_qm_sustained_performance_mode">Режим стабильной производительности</string>
     <string name="l_qm_android_s_mode_for_long_sessions">Режим Android для долгих сессий: ровнее частоты, меньше троттлинга (некоторые телефоны его игнорируют).</string>
     <string name="l_qm_thread_priority_boost">Повышенный приоритет потоков</string>

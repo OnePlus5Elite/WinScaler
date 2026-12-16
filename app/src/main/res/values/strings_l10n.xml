@@ -79,6 +79,8 @@
     <string name="l_qm_everything_below_on_root_items_too">Everything below on (root items too when root is granted).</string>
     <string name="l_qm_custom_your_own_mix_of_the">Custom: your own mix of the switches below.</string>
     <string name="l_qm_without_root">Without root</string>
+    <string name="l_qm_performance_mode">Performance mode</string>
+    <string name="l_qm_performance_mode_hint">Android performance hints for the game and render threads while the game runs.</string>
     <string name="l_qm_sustained_performance_mode">Sustained performance mode</string>
     <string name="l_qm_android_s_mode_for_long_sessions">Android\'s mode for long sessions: steadier clocks that throttle less (some phones ignore it).</string>
     <string name="l_qm_thread_priority_boost">Thread priority boost</string>

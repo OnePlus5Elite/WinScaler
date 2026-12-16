@@ -14,6 +14,7 @@ import com.winlator.cmod.perf.PerfGpuTurbo
 import com.winlator.cmod.perf.PerfPriority
 import com.winlator.cmod.perf.PerfRevertRegistry
 import com.winlator.cmod.perf.PerfRootApplier
+import com.winlator.cmod.perf.PerformanceHintController
 import com.winlator.cmod.perf.PerformanceSettings
 import com.winlator.cmod.perf.RootManager
 import com.winlator.cmod.perf.TempWatchdog
@@ -155,9 +156,16 @@ class PerfSession(
             if (com.winlator.cmod.BuildConfig.DEV_FEATURES && !freq.isEmpty && RootManager.isGranted) runCatching { FreqTuner.apply(freq) }
         }
         TempWatchdog.start(activity)
+        val hintPid = GuestProgramLauncherComponent.getPid()
+        if (value(PERF_MODE)) {
+            runCatching { PerformanceHintController.start(activity, hintPid) }
+            runCatching { GameModeSignal.enterGameplay(activity) }
+            ui.postDelayed({ io.execute {
+                runCatching { PerformanceHintController.refreshNow(activity, GuestProgramLauncherComponent.getPid()) }
+            } }, 5000)
+        }
         if (value(PRIORITY)) ui.postDelayed({ io.execute { PerfPriority.boost(GuestProgramLauncherComponent.getPid()) } }, 5000)
         container?.let { GalaxyPerfManager.start(it.rootDir) }
-        GameModeSignal.enterGameplay(activity)
     }
 
     /** The game closes: everything changed goes back. */
@@ -166,17 +174,27 @@ class PerfSession(
         started = false
         ui.removeCallbacksAndMessages(null)
         TempWatchdog.stop()
+        runCatching { PerformanceHintController.stop() }
         runCatching { PerfPriority.restore() }
         runCatching { FreqTuner.stopGuard() }
         runCatching { PerfRevertRegistry.revertAll() }
         runCatching { PerfGpuTurbo.revert() }
         runCatching { GalaxyPerfManager.stop() }
-        GameModeSignal.exitGameplay(activity)
+        runCatching { GameModeSignal.exitGameplay(activity) }
         io.shutdown()
     }
 
     private fun applyLive(key: String, on: Boolean) {
         when (key) {
+            PERF_MODE -> {
+                if (on) {
+                    runCatching { PerformanceHintController.start(activity, GuestProgramLauncherComponent.getPid()) }
+                    runCatching { GameModeSignal.enterGameplay(activity) }
+                } else {
+                    runCatching { PerformanceHintController.stop() }
+                    runCatching { GameModeSignal.exitGameplay(activity) }
+                }
+            }
             SUSTAINED -> ui.post { runCatching { activity.window.setSustainedPerformanceMode(on) } }
             PRIORITY -> io.execute {
                 if (on) PerfPriority.boost(GuestProgramLauncherComponent.getPid()) else PerfPriority.restore()
@@ -214,12 +232,13 @@ class PerfSession(
 
     companion object {
         private const val TAG = "PerfSession"
+        const val PERF_MODE = "performanceMode"
         const val SUSTAINED = "sustainedPerfMode"
         const val PRIORITY = "perfPriorityBoost"
         const val BIG_CORES = "preferBigCores"
         /** Shortcut extra: [FreqTuner.Profile.encode]. */
         const val FREQ_PROFILE = "freqProfile"
-        val KEYS = listOf(SUSTAINED, PRIORITY, BIG_CORES) + PerfRootApplier.ROOT_KEYS
+        val KEYS = listOf(PERF_MODE, SUSTAINED, PRIORITY, BIG_CORES) + PerfRootApplier.ROOT_KEYS
 
         const val PROFILE_STOCK = "stock"
         const val PROFILE_BALANCED = "balanced"

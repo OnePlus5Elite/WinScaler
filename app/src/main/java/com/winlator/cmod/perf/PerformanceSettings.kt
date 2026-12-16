@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 object PerformanceSettings {
 
     private const val PREFS = "perf_prefs"
+    private const val KEY_PERF_MODE = "global_performanceMode"
     private const val KEY_SUSTAINED = "global_sustainedPerfMode"
     private const val KEY_PRIORITY = "global_perfPriorityBoost"
     private const val KEY_BIG_CORES = "global_preferBigCores"
@@ -34,11 +35,12 @@ object PerformanceSettings {
 
     // The per-game override / extraData key names (NOT the "global_"-prefixed pref keys). Used by the
     // override-when-different + reset-to-global logic to iterate every perf toggle uniformly.
-    val NON_ROOT_KEYS = listOf("sustainedPerfMode", "perfPriorityBoost", "preferBigCores")
+    val NON_ROOT_KEYS = listOf("performanceMode", "sustainedPerfMode", "perfPriorityBoost", "preferBigCores")
     val ALL_PERF_KEYS: List<String> = NON_ROOT_KEYS + PerfRootApplier.ROOT_KEYS
 
     /** Current global default for any perf key (non-root three or root six), by its extraData name. */
     fun globalDefault(key: String): Boolean = when (key) {
+        "performanceMode" -> _performanceMode.value
         "sustainedPerfMode" -> _sustainedPerfMode.value
         "perfPriorityBoost" -> _perfPriorityBoost.value
         "preferBigCores" -> _preferBigCores.value
@@ -48,6 +50,7 @@ object PerformanceSettings {
     /** Set the global default for any perf key uniformly. */
     fun setGlobalDefault(key: String, v: Boolean) {
         when (key) {
+            "performanceMode" -> setPerformanceMode(v)
             "sustainedPerfMode" -> setSustainedPerfMode(v)
             "perfPriorityBoost" -> setPerfPriorityBoost(v)
             "preferBigCores" -> setPreferBigCores(v)
@@ -56,6 +59,9 @@ object PerformanceSettings {
     }
 
     private var appContext: Context? = null
+
+    private val _performanceMode = MutableStateFlow(true)
+    val performanceMode: StateFlow<Boolean> = _performanceMode.asStateFlow()
 
     private val _sustainedPerfMode = MutableStateFlow(false)
     val sustainedPerfMode: StateFlow<Boolean> = _sustainedPerfMode.asStateFlow()
@@ -90,6 +96,7 @@ object PerformanceSettings {
         val ctx = context.applicationContext
         appContext = ctx
         val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        _performanceMode.value = prefs.getBoolean(KEY_PERF_MODE, true)
         _sustainedPerfMode.value = prefs.getBoolean(KEY_SUSTAINED, false)
         _perfPriorityBoost.value = prefs.getBoolean(KEY_PRIORITY, false)
         _preferBigCores.value = prefs.getBoolean(KEY_BIG_CORES, false)
@@ -99,6 +106,7 @@ object PerformanceSettings {
         }
     }
 
+    fun setPerformanceMode(v: Boolean) = put(KEY_PERF_MODE, v, _performanceMode)
     fun setSustainedPerfMode(v: Boolean) = put(KEY_SUSTAINED, v, _sustainedPerfMode)
     fun setPerfPriorityBoost(v: Boolean) = put(KEY_PRIORITY, v, _perfPriorityBoost)
     fun setPreferBigCores(v: Boolean) = put(KEY_BIG_CORES, v, _preferBigCores)

@@ -733,6 +733,8 @@ private fun PerformanceSection(bridge: QuickMenuBridge, opened: Int) {
 
         Card {
             Label(uiStr(R.string.l_qm_without_root))
+            PerfSwitch(com.winlator.cmod.session.PerfSession.PERF_MODE, uiStr(R.string.l_qm_performance_mode),
+                uiStr(R.string.l_qm_performance_mode_hint))
             PerfSwitch(com.winlator.cmod.session.PerfSession.SUSTAINED, uiStr(R.string.l_qm_sustained_performance_mode),
                 uiStr(R.string.l_qm_android_s_mode_for_long_sessions))
             PerfSwitch(com.winlator.cmod.session.PerfSession.PRIORITY, uiStr(R.string.l_qm_thread_priority_boost),
