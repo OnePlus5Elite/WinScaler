@@ -62,6 +62,7 @@ public final class SessionLog {
             });
         }
         final boolean[] dxvkFound = {false};
+        SessionPerfMonitor.start();
         ProcessHelper.addDebugCallback(line -> {
             if (dxvkFound[0] || line == null) return;
             Matcher m = DXVK_BANNER.matcher(line.trim());

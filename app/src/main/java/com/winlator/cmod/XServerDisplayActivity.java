@@ -801,6 +801,10 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 cpuAffinity.wineCpuTopology(), log);
         // Precise sensors (root / ADB, Settings): CPU / GPU load, clocks and temperatures for both HUDs.
         com.winlator.cmod.core.HudSensorFeed.INSTANCE.start(this, imageFs.getRootDir());
+        com.winlator.cmod.session.SessionPerfMonitor.setFpsSupplier(() -> {
+            com.winlator.cmod.widget.WinlatorHUD m = hud.modern();
+            return m != null ? m.gameFps() : -1d;
+        });
         // MangoHud as the HUD: loaded with the game (it can't be added to a running one).
         hud.prepareLaunch(envVars, log);
 

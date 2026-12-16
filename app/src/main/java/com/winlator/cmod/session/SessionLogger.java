@@ -136,6 +136,7 @@ public final class SessionLogger {
     }
 
     public static void finish(int exitCode, String reason) {
+        SessionPerfMonitor.stop();
         synchronized (LOCK) {
             if (active != null) {
                 active.finish(exitCode, reason);
