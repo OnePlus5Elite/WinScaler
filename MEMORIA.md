@@ -83,3 +83,4 @@
 - 2026-12-16: Локальная сборка Hefesto после Group 2/3 снова упала на отсутствующий `/opt/android-sdk/cmake/3.22.1/bin/cmake`; это окружение, не код. Проверка только через GitHub Actions.
 - 2026-12-17: AVX2: в WinScaler по умолчанию Box64 0.4.5 (`DefaultVersion.BOX64`) и `BOX64_DYNAREC=1`; новые контейнеры получают `BOX64_AVX=2` через `Container.DEFAULT_ENV_VARS`, явные значения контейнера/ярлыка/пресета не перезаписываются. `box64_env_vars.json` — только редактор кастомных пресетов, на запуск напрямую не влияет.
 - 2026-12-17: Steam: модальное окно «Не удалось подготовить DLL Steam» удалено из `XServerDisplayActivity`; подготовка Goldberg осталась, при неудаче запуск продолжается с записью в лог.
+- 2026-12-17: Liquid Glass: активная капсула навигации снова использует `NavigationBlur` AGSL (`navLensShaderEnabled=true`); усилены edge-only bending/chromatic dispersion для iPhone-like преломления, центральная часть остаётся почти нейтральной.

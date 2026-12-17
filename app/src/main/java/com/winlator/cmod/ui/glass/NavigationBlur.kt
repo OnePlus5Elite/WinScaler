@@ -151,12 +151,17 @@ half4 main(float2 coord) {
     if (mask <= 0.001) return half4(base);
 
     float2 local = coord - lensCenter;
+    float2 edge = max(lensHalf - abs(local), float2(0.0));
+    float edgeDistance = min(edge.x, edge.y);
+    float edgeFactor = 1.0 - smoothstep(4.0, lensFeather + 4.0, edgeDistance);
+    // The middle stays almost neutral; the iPhone-like bend appears mainly in the rim.
+    float rimFactor = edgeFactor * edgeFactor;
     float2 sourceHalf = max(lensHalf - float2(lensFeather), float2(0.0));
-    float2 uv = clamp(lensCenter + local / lensScale,
+    float2 uv = clamp(lensCenter + local / mix(1.0, lensScale, rimFactor),
         lensCenter - sourceHalf, lensCenter + sourceHalf);
     float4 lens = float4(content.eval(uv));
     float2 dir = normalize(local + float2(0.0001));
-    float2 dispersion = dir * lensDispersion * mask;
+    float2 dispersion = dir * lensDispersion * rimFactor * mask;
     lens.r = content.eval(clamp(uv + dispersion,
         lensCenter - sourceHalf, lensCenter + sourceHalf)).r;
     lens.b = content.eval(clamp(uv - dispersion,

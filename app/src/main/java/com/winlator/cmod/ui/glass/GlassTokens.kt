@@ -14,26 +14,26 @@ object GlassTokens {
     val blurRadius: Dp = 24.dp
     val blurRadiusReduced: Dp = 18.dp
 
-    val fillAlpha: Float = 0.11f
-    val fillAlphaStrong: Float = 0.16f
-    val fillAlphaReduced: Float = 0.14f
+    val fillAlpha: Float = 0.15f
+    val fillAlphaStrong: Float = 0.22f
+    val fillAlphaReduced: Float = 0.18f
 
     /** Settings cards: one darker glass shade for every card, whatever is behind it. */
-    const val cardFillAlpha: Float = 0.56f
-    val cardTint: Color = Color(0xFF0E1A2C)
+    const val cardFillAlpha: Float = 0.50f
+    val cardTint: Color = Color(0xFF10223B)
 
     /** Flat tab cards: one even dark-blue glass fill, with a single light outline. */
-    val flatCardTint: Color = Color(0xFF0E1A2C)
-    const val flatCardFillAlpha: Float = 0.64f
+    val flatCardTint: Color = Color(0xFF10223B)
+    const val flatCardFillAlpha: Float = 0.58f
 
     /** Small icon plates and card actions: one light glass shade, no per-position scene copy. */
     const val plateFillAlpha: Float = 0.18f
 
     /** Flat cards use a quieter outline than the small glass controls. */
-    const val cardBorderTopAlpha: Float = 0.30f
-    const val cardBorderSideAlpha: Float = 0.18f
-    const val cardBorderBottomAlpha: Float = 0.07f
-    const val cardRimAlpha: Float = 0.16f
+    const val cardBorderTopAlpha: Float = 0.40f
+    const val cardBorderSideAlpha: Float = 0.24f
+    const val cardBorderBottomAlpha: Float = 0.10f
+    const val cardRimAlpha: Float = 0.22f
 
     val borderWidth: Dp = 1.dp
     val borderAlphaTop: Float = 0.55f
@@ -45,15 +45,15 @@ object GlassTokens {
     val refractionStrength: Float = 34f
     val refractionEdge: Float = 28f
 
-    /** The bright rim on the top and left edges of a plate and its darker bottom edge. */
-    val rimAlphaTop: Float = 0.82f
-    val rimAlphaSide: Float = 0.46f
-    val rimAlphaBottom: Float = 0.36f
+    /** Bright, cool glass rim: sharper highlights and a deeper lower edge. */
+    val rimAlphaTop: Float = 0.94f
+    val rimAlphaSide: Float = 0.58f
+    val rimAlphaBottom: Float = 0.28f
 
-    val cornerRadius: Dp = 28.dp
-    val cardRadius: Dp = 24.dp
-    val smallRadius: Dp = 16.dp
-    val chipRadius: Dp = 12.dp
+    val cornerRadius: Dp = 32.dp
+    val cardRadius: Dp = 30.dp
+    val smallRadius: Dp = 18.dp
+    val chipRadius: Dp = 16.dp
 
     val pressScale: Float = 0.96f
 
@@ -131,20 +131,17 @@ object GlassTokens {
     const val navLegacyFillTintAlpha: Int = 54
     const val navLegacyFillEndAlpha: Int = 18
 
-    /**
-     * The separate AGSL lens is off: the capsule drawn by the bar is the single indicator, so the
-     * shader can never leave a ghost at the previous tab. Kept for a possible later experiment.
-     */
-    const val navLensShaderEnabled: Boolean = false
-    const val navLensScale: Float = 1.10f
+    /** iPhone-style active capsule: the selected item is a live refractive lens. */
+    const val navLensShaderEnabled: Boolean = true
+    const val navLensScale: Float = 1.07f
     const val navLensPressScale: Float = 1.10f
     /** Shared press motion for the portrait capsule and the landscape rail. */
     const val navPressScale: Float = navLensPressScale
     const val navSpringDampingRatio: Float = 0.60f
     const val navSpringStiffness: Float = 400f
     const val navLensSquashMax: Float = 0.18f
-    const val navLensDispersionPx: Float = 1.2f
-    const val navLensFeatherPx: Float = 1.4f
+    const val navLensDispersionPx: Float = 2.8f
+    const val navLensFeatherPx: Float = 2.2f
     const val navLensDurationMs: Long = 360L
     const val navLensOvershootTension: Float = 1.0f
     const val navLensFillWhiteAlpha: Int = 24
