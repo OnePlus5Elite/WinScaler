@@ -13,7 +13,6 @@ import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -28,7 +27,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
@@ -320,9 +318,9 @@ public class XServerDisplayActivity extends AppCompatActivity {
     }
 
     /**
-     * A Steam game in a container with no Steam client gets a dialog instead of a silent launch:
-     * install Steam, run anyway, or cancel. Non-Steam games and check errors return false (start
-     * normally); a check error is only logged.
+     * A Steam game in a container with no Steam client gets its DLLs prepared without a dialog:
+     * the launch waits for that work, then starts either way. Non-Steam games and check errors
+     * return false (start normally); a check error is only logged.
      */
     private boolean confirmSteamClient(boolean enableLogs) {
         com.winlator.cmod.session.SteamClientCheck.Status status;
@@ -344,12 +342,12 @@ public class XServerDisplayActivity extends AppCompatActivity {
 
     /**
      * The game is outside the Steam library: the app's emulator goes into the game's own folder
-     * before launch, so the game starts without the official client. If that fails, the dialog
-     * still offers the official client. The download and the file copy run off the UI thread.
+     * before launch, so the game starts without the official client. A failure only goes to the
+     * log; the game still starts. The download and the file copy run off the UI thread.
      */
     private void prepareSteamDlls(com.winlator.cmod.session.SteamClientCheck.Status status, boolean enableLogs) {
         if (status.getAppId() <= 0 || shortcut == null) {
-            showSteamMissingDialog(enableLogs);
+            beginLaunch(enableLogs);
             return;
         }
         Toast.makeText(this, UiStrings.get(R.string.l_steam_preparing), Toast.LENGTH_LONG).show();
@@ -366,46 +364,12 @@ public class XServerDisplayActivity extends AppCompatActivity {
             } catch (Throwable t) {
                 Log.w("SteamClientCheck", "cannot prepare the Steam DLLs", t);
             }
-            final boolean ok = applied;
+            if (!applied) Log.w("SteamClientCheck", "could not prepare the Steam DLLs; launching anyway");
+            else Log.i("SteamClientCheck", "Steam DLLs prepared in the game folder");
             runOnUiThread(() -> {
-                if (isFinishing() || isDestroyed()) return;
-                if (ok) {
-                    Log.i("SteamClientCheck", "Steam DLLs prepared in the game folder");
-                    beginLaunch(enableLogs);
-                } else {
-                    Log.w("SteamClientCheck", "could not prepare the Steam DLLs; asking");
-                    showSteamMissingDialog(enableLogs);
-                }
+                if (!isFinishing() && !isDestroyed()) beginLaunch(enableLogs);
             });
         });
-    }
-
-    private void showSteamMissingDialog(boolean enableLogs) {
-        new AlertDialog.Builder(this)
-                .setTitle(UiStrings.get(R.string.l_steam_missing_title))
-                .setMessage(UiStrings.get(R.string.l_steam_missing_text))
-                .setCancelable(false)
-                .setPositiveButton(R.string.l_steam_install, (dialog, which) -> {
-                    openSteamDownloadPage();
-                    Toast.makeText(this, UiStrings.get(R.string.l_steam_install_then_restart), Toast.LENGTH_LONG).show();
-                    finish();
-                })
-                .setNeutralButton(R.string.l_steam_run_anyway, (dialog, which) -> {
-                    Log.w("SteamClientCheck", "launching the Steam game without Steam at the user's request");
-                    Toast.makeText(this, UiStrings.get(R.string.l_steam_run_anyway_warning), Toast.LENGTH_LONG).show();
-                    beginLaunch(enableLogs);
-                })
-                .setNegativeButton(R.string.l_steam_cancel, (dialog, which) -> finish())
-                .show();
-    }
-
-    /** The official Steam download page; this app does not put any Steam files into the prefix. */
-    private void openSteamDownloadPage() {
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://store.steampowered.com/about/")));
-        } catch (Throwable t) {
-            Log.w("SteamClientCheck", "cannot open the Steam download page", t);
-        }
     }
 
     /** Stage 1: full screen, screen kept on, the display's highest refresh rate, the layout. */
