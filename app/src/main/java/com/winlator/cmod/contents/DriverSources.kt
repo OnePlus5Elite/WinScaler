@@ -59,6 +59,10 @@ object DriverSources {
         ), "Turnip MTR builds", true, "adreno"),
         DriverSource("Banners-Turnip", listOf(DriverFeed.Json("$NIGHTLIES/banners-turnip_drivers.json")),
             "Bannerlator's Turnip builds", true, "adreno"),
+        // OnePlus5Elite's Clarust Turnip packages: one release with five Adreno variants
+        // (A7xx, A7xx OneUI, A8xx, A8xx patched, Unified) as separate .zip assets.
+        DriverSource("Clarust", listOf(DriverFeed.Github("OnePlus5Elite", "Turnip-Clarust")),
+            "Clarust Turnip builds for Adreno", true, "adreno"),
         DriverSource("Rutabaga", listOf(DriverFeed.Json("$NIGHTLIES/rutabaga_drivers.json")),
             "Rutabaga builds", true, "adreno"),
         // PanVK (open-source Mesa Vulkan for Mali, kbase backend), as listed by Winlator Mali+.

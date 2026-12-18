@@ -130,6 +130,7 @@ public class RepositoryManagerDialog {
             result.add(getStevenMxzRepo());
             result.add(new DriverRepo("Whitebelyash Drivers", "https://api.github.com/repos/whitebelyash/AdrenoToolsDrivers/releases"));
             result.add(new DriverRepo("Weab-Chan Turnip Drivers", "https://api.github.com/repos/Weab-chan/freedreno_turnip-CI/releases"));
+            result.add(new DriverRepo("Clarust Turnip Drivers", "https://api.github.com/repos/OnePlus5Elite/Turnip-Clarust/releases"));
         } else {
             try {
                 JSONArray array = new JSONArray(jsonStr);
