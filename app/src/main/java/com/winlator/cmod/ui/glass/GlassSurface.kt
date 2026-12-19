@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -34,6 +35,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
@@ -48,6 +51,7 @@ uniform float2 size;
 uniform float radius;
 uniform float strength;
 uniform float edge;
+uniform float saturation;
 
 float sdRoundRect(float2 p, float2 b, float r) {
     float2 q = abs(p) - b + r;
@@ -61,12 +65,22 @@ half4 main(float2 coord) {
     float2 uv = coord;
     if (d < 0.0) {
         float distToEdge = -d;
+        // Edge profile: max at boundary, fades to center over `edge` (like blurred alpha lighting).
         float k = 1.0 - smoothstep(0.0, edge, distToEdge);
-        float2 dir = normalize(p + float2(0.0001, 0.0001));
+        // SDF normal (gradient) gives displacement direction (X/Y like R/G channels).
+        float2 grad = sign(p) * max(abs(p) - (halfSize - radius), float2(0.0));
+        float gl = length(grad);
+        float2 dir = gl > 0.001 ? (grad / gl) : normalize(p + float2(0.0001, 0.0001));
         float falloff = k * k;
+        // Displace inward toward center, capped to keep sampling inside the element.
         uv = coord - dir * falloff * strength;
+        uv = clamp(uv, float2(1.0), size - 1.0);
     }
-    return content.eval(clamp(uv, float2(0.5), size - 0.5));
+    half4 c = content.eval(clamp(uv, float2(0.5), size - 0.5));
+    // Saturation boost (web reference: 1.4).
+    float luma = dot(c.rgb, half3(0.2126, 0.7152, 0.0722));
+    c.rgb = clamp(mix(half3(luma), c.rgb, saturation), 0.0, 1.0);
+    return c;
 }
 """
 
@@ -94,10 +108,11 @@ fun GlassSurface(
     val density = LocalDensity.current
     val reduced = GlassMotion.autoReduced
     val effectiveSimple = reduced
-    var posInRoot by remember { mutableStateOf(Offset.Zero) }
+    // Position read without recomposition on scroll: updated in layout callback, read in draw phase.
+    val posHolder = remember { floatArrayOf(0f, 0f) }
     var sizePx by remember { mutableStateOf(Size.Zero) }
     val blurPx: Float = with(density) {
-        (if (effectiveSimple) GlassTokens.blurRadiusReduced else GlassTokens.blurRadius).toPx()
+        (if (effectiveSimple) GlassTokens.blurRadiusReduced else GlassTokens.refractionBlurRadius).toPx()
     }
     val cornerPx: Float = with(density) { GlassTokens.cornerRadius.toPx() }
     val edgePx: Float = GlassTokens.refractionEdge * density.density
@@ -152,10 +167,14 @@ fun GlassSurface(
     Box(
         modifier
             .graphicsLayer { scaleX = scale; scaleY = scale }
-            .onGloballyPositioned {
+            .onGloballyPositioned { coords: LayoutCoordinates ->
                 val root = scene?.rootOffset ?: Offset.Zero
-                posInRoot = it.positionInRoot() - root
-                sizePx = Size(it.size.width.toFloat(), it.size.height.toFloat())
+                val p = coords.positionInRoot() - root
+                posHolder[0] = p.x
+                posHolder[1] = p.y
+                val nw = coords.size.width.toFloat()
+                val nh = coords.size.height.toFloat()
+                if (sizePx.width != nw || sizePx.height != nh) sizePx = Size(nw, nh)
             }
             .clip(shape)
             .then(clickMod)
@@ -163,14 +182,17 @@ fun GlassSurface(
         if (enabled && backdrop && !flat && !reduced && scene != null &&
             sizePx.width > 0f && sizePx.height > 0f
         ) {
+            val wallLayer = scene.wallLayer
             val backdropModifier = when {
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !effectiveSimple -> {
                     val shader = remember { RuntimeShader(REFRACTION_SHADER) }
                     Modifier.graphicsLayer {
+                        val r = min(cornerPx, min(sizePx.width, sizePx.height) / 2f)
                         shader.setFloatUniform("size", sizePx.width, sizePx.height)
-                        shader.setFloatUniform("radius", cornerPx)
+                        shader.setFloatUniform("radius", r)
                         shader.setFloatUniform("strength", GlassTokens.refractionStrength)
                         shader.setFloatUniform("edge", edgePx)
+                        shader.setFloatUniform("saturation", GlassTokens.refractionSaturation)
                         val blur = RenderEffect.createBlurEffect(blurPx, blurPx, Shader.TileMode.CLAMP)
                         val refraction = RenderEffect.createRuntimeShaderEffect(shader, "content")
                         renderEffect = RenderEffect.createChainEffect(refraction, blur).asComposeRenderEffect()
@@ -190,17 +212,34 @@ fun GlassSurface(
 
             Box(Modifier.matchParentSize().clip(shape)) {
                 Box(Modifier.matchParentSize().then(backdropModifier)) {
-                    Box(
-                        backdropSizeMod.graphicsLayer {
-                            translationX = -posInRoot.x
-                            translationY = -posInRoot.y
-                        }
-                    ) {
-                        GlassBackground(
-                            modifier = Modifier.fillMaxSize(),
-                            cover = scene.cover,
-                            accent = scene.accent
+                    if (wallLayer != null && rootSize != null && rootSize.width > 0 && rootSize.height > 0) {
+                        // Sample the shared wall layer (drawn once per frame) at this element's position.
+                        Box(
+                            Modifier
+                                .fillMaxSize()
+                                .drawWithContent {
+                                    val px = posHolder[0]
+                                    val py = posHolder[1]
+                                    drawContext.canvas.save()
+                                    drawContext.canvas.translate(-px, -py)
+                                    drawLayer(wallLayer)
+                                    drawContext.canvas.restore()
+                                }
                         )
+                    } else {
+                        // Fallback: draw wall segment directly.
+                        Box(
+                            backdropSizeMod.graphicsLayer {
+                                translationX = -posInRoot.x
+                                translationY = -posInRoot.y
+                            }
+                        ) {
+                            GlassBackground(
+                                modifier = Modifier.fillMaxSize(),
+                                cover = scene.cover,
+                                accent = scene.accent
+                            )
+                        }
                     }
                 }
             }
@@ -211,6 +250,21 @@ fun GlassSurface(
                 .matchParentSize()
                 .background(if (!enabled) MaterialTheme.colorScheme.surface.copy(alpha = fillAlpha) else tint.copy(alpha = fillAlpha))
         )
+        // Dark readability underlay (web ref: linear-gradient rgba(8,14,18,.14) + subtle white top).
+        if (enabled) {
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.White.copy(alpha = 0.06f),
+                                Color(0xFF080E12).copy(alpha = GlassTokens.refractionOverlayAlpha)
+                            )
+                        )
+                    )
+            )
+        }
 
         if (enabled) {
             // Liquid-glass inner light: top-left highlight and bottom-right shade, like the JS ref.

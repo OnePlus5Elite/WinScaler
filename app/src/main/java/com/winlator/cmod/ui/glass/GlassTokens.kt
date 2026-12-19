@@ -42,8 +42,22 @@ object GlassTokens {
     val highlightAlpha: Float = 0.28f
     val innerShadowAlpha: Float = 0.20f
 
-    val refractionStrength: Float = 34f
-    val refractionEdge: Float = 28f
+    /** Refraction (web reference: blur 5, surfaceScale 7, displacement scale 30, saturate 1.4). */
+    val refractionBlurRadius: Dp = 5.dp
+    val refractionStrength: Float = 15f
+    val refractionEdge: Float = 12f
+    val refractionSaturation: Float = 1.4f
+    /** Readability overlay on top of refracted wall. */
+    val refractionOverlayAlpha: Float = 0.16f
+    val refractionOverlayTopAlpha: Float = 0.06f
+    /** Inner specular rim (web ref: inset 1.5px #fff9, 1px #fff5, 0.5px #fff2). */
+    val refractionSpecularTopAlpha: Float = 0.28f
+    val refractionSpecularLeftAlpha: Float = 0.18f
+    val refractionSpecularBottomAlpha: Float = 0.10f
+    val refractionSpecularEdgeAlpha: Float = 0.10f
+    /** Soft text shadow for readability on glass (blur ~6dp, black ~50%). */
+    val glassTextShadowBlur: Dp = 6.dp
+    val glassTextShadowAlpha: Float = 0.50f
 
     /** Bright, cool glass rim: sharper highlights and a deeper lower edge. */
     val rimAlphaTop: Float = 0.94f

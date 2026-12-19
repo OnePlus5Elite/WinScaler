@@ -13,9 +13,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.unit.IntSize
@@ -26,6 +29,8 @@ class GlassSceneState(
 ) {
     var rootOffset: Offset by mutableStateOf(Offset.Zero)
     var rootSize: IntSize by mutableStateOf(IntSize.Zero)
+    // Shared "wall" layer recorded once per draw and reused by glass surfaces.
+    var wallLayer: androidx.compose.ui.graphics.layer.GraphicsLayer? by mutableStateOf(null)
 }
 
 val LocalGlassScene = staticCompositionLocalOf<GlassSceneState?> { null }
@@ -38,6 +43,8 @@ fun GlassScene(
     content: @Composable BoxScope.() -> Unit
 ) {
     val state = remember(cover, accent) { GlassSceneState(cover = cover, accent = accent) }
+    val wallLayer = rememberGraphicsLayer()
+    state.wallLayer = wallLayer
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -46,7 +53,18 @@ fun GlassScene(
                 state.rootSize = it.size
             }
     ) {
-        GlassBackground(Modifier.fillMaxSize(), cover = cover, accent = accent)
+        // Draw the wall once into a shared layer, then show that layer (the real backdrop).
+        Box(
+            Modifier
+                .fillMaxSize()
+                .drawWithContent {
+                    // Record current wall frame into the shared layer.
+                    wallLayer.record { this@drawWithContent.drawContent() }
+                    drawLayer(wallLayer)
+                }
+        ) {
+            GlassBackground(Modifier.fillMaxSize(), cover = cover, accent = accent)
+        }
         val base = MaterialTheme.colorScheme
         val glassColors = base.copy(
             background = Color(0xFF06070A), onBackground = Color(0xFFF5F5F7),
