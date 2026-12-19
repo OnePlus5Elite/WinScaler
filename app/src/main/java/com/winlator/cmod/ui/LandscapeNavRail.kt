@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -63,19 +62,22 @@ import com.winlator.cmod.ui.theme.WinZOverlayTheme
 import com.winlator.cmod.ui.theme.accentOutlineColor
 import kotlin.math.roundToInt
 
-// The landscape bar is the portrait bottom bar turned 90°: its height (64 dp) becomes the
-// thickness here, its 12 dp bottom margin becomes the right/top/bottom floating margin, and its
-// 28 dp corner radius stays the same. R.dimen.landscape_navigation_width is thickness + margin.
+// Same capsule as the portrait bar, turned a quarter turn: its 64 dp height becomes the
+// thickness here, 28 dp stays the corner radius, and the 12 dp bottom margin becomes the right
+// floating margin. Each tab keeps the portrait 64 dp slot with an icon over its label, so the
+// rail is as compact as the four tabs need instead of filling the screen height.
 private val RailThickness = 64.dp
 private val RailFloatMargin = 12.dp
-private val RailVerticalPadding = 8.dp
+private val RailSlotHeight = 64.dp
+private val RailIconSize = 23.dp
+private val RailIconLabelGap = 2.dp
 private val RailLabelHeight = 14.dp
 private val RailCapsuleShape = RoundedCornerShape(50)
 
 /**
- * Landscape: the portrait bottom bar rotated a quarter turn and pinned to the right edge.
- * Same capsule (thickness, corner radius, fill, rim and inner padding), same four tabs, same
- * moving glass highlight — only the layout axis changes. MainActivity draws it beside the
+ * Landscape: the portrait bottom bar turned 90° and pinned to the right edge. Same floating
+ * capsule (thickness, corner radius, rim, fill and inner rhythm), same four tabs and same
+ * sliding glass highlight — only the layout axis changes. MainActivity draws it beside the
  * screens so it stays put on a tab switch.
  */
 object LandscapeNavRail {
@@ -127,18 +129,19 @@ object LandscapeNavRail {
         val animScale = remember { android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) }
 
         Box(
-            Modifier.fillMaxSize().padding(end = RailFloatMargin, top = RailFloatMargin, bottom = RailFloatMargin),
+            Modifier.fillMaxSize().padding(end = RailFloatMargin),
             contentAlignment = Alignment.CenterEnd
         ) {
-            BoxWithConstraints(Modifier.fillMaxHeight().width(RailThickness)) {
-                // One evenly divided slot per tab: the rotated equivalent of equal tab widths
-                // across the portrait bar. No fixed gap that could stretch the rail.
-                val itemHeight = (maxHeight - RailVerticalPadding * 2) / tabs.size.coerceAtLeast(1)
-                // Portrait's 56 x 32 highlight becomes 32 x 56 after the quarter turn; the long
-                // edge shrinks only on very short screens so it still fits inside its slot.
-                val capsuleHeight = minOf(GlassTokens.navItemHighlightWidth, (itemHeight - RailLabelHeight - 2.dp).coerceAtLeast(RailLabelHeight))
-                val capsuleWidth = GlassTokens.navItemHighlightHeight
-                val capsuleInset = (itemHeight - capsuleHeight - 2.dp - RailLabelHeight) / 2
+            BoxWithConstraints(Modifier.width(RailThickness)) {
+                // Portrait tab rhythm: a 64 dp slot holds a 23 dp icon, a 2 dp gap and the label.
+                // On a very short screen the slots shrink together so the capsule still fits.
+                val itemHeight = minOf(RailSlotHeight, (maxHeight - RailFloatMargin * 2) / tabs.size.coerceAtLeast(1))
+                val panelHeight = itemHeight * tabs.size
+                val capsuleWidth = GlassTokens.navItemHighlightWidth
+                val capsuleHeight = minOf(GlassTokens.navItemHighlightHeight, itemHeight - RailLabelHeight)
+                val contentTop = (itemHeight - RailIconSize - RailIconLabelGap - RailLabelHeight) / 2
+                // Portrait centres the highlight on the icon inside its slot; do the same here.
+                val capsuleInset = contentTop + (RailIconSize - capsuleHeight) / 2
                 val itemStridePx = with(density) { itemHeight.toPx() }
                 val capsuleInsetPx = with(density) { capsuleInset.toPx() }
                 val targetTop = selectedIndex * itemStridePx + capsuleInsetPx
@@ -205,11 +208,10 @@ object LandscapeNavRail {
                 }
                 val tabsContent: @Composable () -> Unit = {
                     Column(
-                        Modifier.fillMaxWidth().fillMaxHeight()
+                        Modifier.width(RailThickness).height(panelHeight)
                             .then(if (glass) Modifier else Modifier.border(NavigationOutlineWidth, outline, shape).clip(shape))
                             .then(panelFill)
-                            .verticalScroll(rememberScrollState())
-                            .padding(vertical = RailVerticalPadding),
+                            .verticalScroll(rememberScrollState()),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Box(Modifier.fillMaxWidth()) {
@@ -250,8 +252,6 @@ object LandscapeNavRail {
                                         color = color,
                                         selected = on,
                                         itemHeight = itemHeight,
-                                        capsuleWidth = capsuleWidth,
-                                        capsuleHeight = capsuleHeight,
                                         onClick = {
                                             if (!on) {
                                                 if (glass) {
@@ -296,8 +296,6 @@ private fun RailTab(
     color: Color,
     selected: Boolean,
     itemHeight: Dp,
-    capsuleWidth: Dp,
-    capsuleHeight: Dp,
     onClick: () -> Unit,
     onPressed: (Int, Boolean) -> Unit
 ) {
@@ -316,18 +314,15 @@ private fun RailTab(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
-            Modifier.width(capsuleWidth).height(capsuleHeight),
-            contentAlignment = Alignment.Center
-        ) {
+        Box(Modifier.size(RailIconSize), contentAlignment = Alignment.Center) {
             Icon(
                 painterResource(tab.icon),
                 null,
-                Modifier.size(23.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale },
+                Modifier.size(RailIconSize).graphicsLayer { scaleX = iconScale; scaleY = iconScale },
                 tint = color
             )
         }
-        Spacer(Modifier.height(2.dp))
+        Spacer(Modifier.height(RailIconLabelGap))
         Text(
             uiStr(tab.label),
             color = color,
