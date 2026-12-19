@@ -12,9 +12,11 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -46,9 +48,9 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -61,15 +63,20 @@ import com.winlator.cmod.ui.theme.WinZOverlayTheme
 import com.winlator.cmod.ui.theme.accentOutlineColor
 import kotlin.math.roundToInt
 
-private val RailItemHeight = 58.dp
-private val RailItemGap = 6.dp
-private val RailCapsuleTopInItem = 2.dp
+// The landscape bar is the portrait bottom bar turned 90°: its height (64 dp) becomes the
+// thickness here, its 12 dp bottom margin becomes the right/top/bottom floating margin, and its
+// 28 dp corner radius stays the same. R.dimen.landscape_navigation_width is thickness + margin.
+private val RailThickness = 64.dp
+private val RailFloatMargin = 12.dp
+private val RailVerticalPadding = 8.dp
+private val RailLabelHeight = 14.dp
 private val RailCapsuleShape = RoundedCornerShape(50)
+
 /**
- * Landscape: the bottom bar's tabs as a vertical bar on the right edge of the screen (same icons,
- * names and accent), drawn by MainActivity beside the screens so it stays put on a tab switch.
- * The selected capsule uses the portrait bar's motion: one capsule slides between tabs with the
- * same overshoot and press scale instead of every tab drawing its own static plate.
+ * Landscape: the portrait bottom bar rotated a quarter turn and pinned to the right edge.
+ * Same capsule (thickness, corner radius, fill, rim and inner padding), same four tabs, same
+ * moving glass highlight — only the layout axis changes. MainActivity draws it beside the
+ * screens so it stays put on a tab switch.
  */
 object LandscapeNavRail {
     /** The selected tab (a main_menu_* id), set by MainActivity with the bottom bar's. */
@@ -101,7 +108,7 @@ object LandscapeNavRail {
         val glass = GlassPrefs.enabled()
         val outline = if (onArtwork) Color.White.copy(alpha = .30f)
             else Color(accentOutlineColor(colors.outlineVariant.toArgb(), colors.primary.toArgb()))
-        val shape = RoundedCornerShape(28.dp)
+        val shape = RoundedCornerShape(NavigationOutlineRadius)
         val selectedId = selected.intValue
         val view = LocalView.current
         val selectedIndex = tabs.indexOfFirst { it.id == selectedId }.coerceAtLeast(0)
@@ -116,146 +123,166 @@ object LandscapeNavRail {
         val capsuleBorderAlpha = if (glass || onArtwork) GlassTokens.navItemSelectedBorderAlpha
             else GlassTokens.navLensRimAlpha / 255f
         val density = LocalDensity.current
-        val itemStridePx = with(density) { (RailItemHeight + RailItemGap).toPx() }
-        val capsuleTopPx = with(density) { RailCapsuleTopInItem.toPx() }
-        val targetTop = selectedIndex * itemStridePx + capsuleTopPx
-        val capsuleTop = remember { Animatable(targetTop) }
-        var positioned by remember { mutableStateOf(false) }
-        var pressedTabId by remember { mutableIntStateOf(0) }
-        val press by animateFloatAsState(
-            targetValue = if (pressedTabId != 0) GlassTokens.navPressScale else 1f,
-            animationSpec = spring(
-                dampingRatio = GlassTokens.navSpringDampingRatio,
-                stiffness = GlassTokens.navSpringStiffness
-            ),
-            label = "railPress"
-        )
         val context = LocalContext.current
         val animScale = remember { android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) }
-        val stretch by animateFloatAsState(
-            targetValue = if (capsuleTop.isRunning) 0.22f else 0f,
-            animationSpec = spring(dampingRatio = 0.72f, stiffness = 260f),
-            label = "railStretch"
-        )
-        val selectBoost by animateFloatAsState(
-            targetValue = if (capsuleTop.isRunning) 0.18f else 0f,
-            animationSpec = spring(dampingRatio = 0.55f, stiffness = 320f),
-            label = "railBoost"
-        )
 
-        LaunchedEffect(targetTop) {
-            if (!positioned || animScale <= 0f) {
-                capsuleTop.snapTo(targetTop)
-                positioned = true
-            } else {
-                capsuleTop.animateTo(
-                    targetValue = targetTop,
+        Box(
+            Modifier.fillMaxSize().padding(end = RailFloatMargin, top = RailFloatMargin, bottom = RailFloatMargin),
+            contentAlignment = Alignment.CenterEnd
+        ) {
+            BoxWithConstraints(Modifier.fillMaxHeight().width(RailThickness)) {
+                // One evenly divided slot per tab: the rotated equivalent of equal tab widths
+                // across the portrait bar. No fixed gap that could stretch the rail.
+                val itemHeight = (maxHeight - RailVerticalPadding * 2) / tabs.size.coerceAtLeast(1)
+                // Portrait's 56 x 32 highlight becomes 32 x 56 after the quarter turn; the long
+                // edge shrinks only on very short screens so it still fits inside its slot.
+                val capsuleHeight = minOf(GlassTokens.navItemHighlightWidth, (itemHeight - RailLabelHeight - 2.dp).coerceAtLeast(RailLabelHeight))
+                val capsuleWidth = GlassTokens.navItemHighlightHeight
+                val capsuleInset = (itemHeight - capsuleHeight - 2.dp - RailLabelHeight) / 2
+                val itemStridePx = with(density) { itemHeight.toPx() }
+                val capsuleInsetPx = with(density) { capsuleInset.toPx() }
+                val targetTop = selectedIndex * itemStridePx + capsuleInsetPx
+                val capsuleTop = remember { Animatable(targetTop) }
+                var positioned by remember { mutableStateOf(false) }
+                var pressedTabId by remember { mutableIntStateOf(0) }
+                val press by animateFloatAsState(
+                    targetValue = if (pressedTabId != 0) GlassTokens.navPressScale else 1f,
                     animationSpec = spring(
                         dampingRatio = GlassTokens.navSpringDampingRatio,
                         stiffness = GlassTokens.navSpringStiffness
-                    )
+                    ),
+                    label = "railPress"
                 )
-            }
-        }
+                val stretch by animateFloatAsState(
+                    targetValue = if (capsuleTop.isRunning) 0.22f else 0f,
+                    animationSpec = spring(dampingRatio = 0.72f, stiffness = 260f),
+                    label = "railStretch"
+                )
+                val selectBoost by animateFloatAsState(
+                    targetValue = if (capsuleTop.isRunning) 0.18f else 0f,
+                    animationSpec = spring(dampingRatio = 0.55f, stiffness = 320f),
+                    label = "railBoost"
+                )
 
-        Box(
-            Modifier.fillMaxHeight().width(dimensionResource(R.dimen.landscape_navigation_width))
-                .background(if (glass || onArtwork) Color.Transparent else colors.background)
-                .padding(horizontal = 6.dp, vertical = 10.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            val tabsContent: @Composable () -> Unit = {
-                Column(
-                    Modifier.fillMaxWidth()
-                        .then(if (glass) Modifier else Modifier.border(NavigationOutlineWidth, outline, shape).clip(shape))
-                        .then(
-                            when {
-                                // Frosted, not a flat black column: opaque enough to keep the labels
-                                // over it readable while the screen keeps running underneath.
-                                glass -> Modifier.background(
-                                    Brush.verticalGradient(
-                                        listOf(Color(0xFF14161D).copy(alpha = .30f), Color(0xFF05060A).copy(alpha = .22f))
-                                    )
-                                )
-                                onArtwork -> Modifier.background(Color.Black.copy(alpha = .50f))
-                                else -> Modifier
-                            }
+                LaunchedEffect(targetTop) {
+                    if (!positioned || animScale <= 0f) {
+                        capsuleTop.snapTo(targetTop)
+                        positioned = true
+                    } else {
+                        capsuleTop.animateTo(
+                            targetValue = targetTop,
+                            animationSpec = spring(
+                                dampingRatio = GlassTokens.navSpringDampingRatio,
+                                stiffness = GlassTokens.navSpringStiffness
+                            )
                         )
-                        .verticalScroll(rememberScrollState()).padding(horizontal = 4.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(RailItemGap),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Box(Modifier.fillMaxWidth()) {
-                        Box(
-                            Modifier.align(Alignment.TopCenter)
-                                .offset { IntOffset(0, capsuleTop.value.roundToInt()) }
-                                .width(GlassTokens.navItemHighlightWidth)
-                                .height(GlassTokens.navItemHighlightHeight)
-                                .graphicsLayer {
-                                    val s = press + selectBoost
-                                    scaleX = s * (1f - stretch * 0.18f)
-                                    scaleY = s * (1f + stretch)
-                                }
-                                .background(
-                                    Brush.linearGradient(
-                                        listOf(
-                                            Color.White.copy(alpha = capsuleTopAlpha),
-                                            accent.copy(alpha = capsuleAccentAlpha),
-                                            Color.White.copy(alpha = capsuleBottomAlpha)
-                                        )
-                                    ),
-                                    RailCapsuleShape
-                                )
-                                .border(
-                                    1.dp,
-                                    Color.White.copy(alpha = capsuleBorderAlpha),
-                                    RailCapsuleShape
-                                )
+                    }
+                }
+
+                val panelFill: Modifier = when {
+                    glass -> Modifier.background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color(GlassTokens.navGlassTint).copy(alpha = GlassTokens.navGlassFillTopAlpha / 255f),
+                                Color(GlassTokens.navGlassTint).copy(alpha = GlassTokens.navGlassFillBottomAlpha / 255f)
+                            )
                         )
-                        Column(
-                            Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(RailItemGap),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            for (tab in tabs) {
-                                val on = selectedId == tab.id
-                                val color = if (on) accent
-                                    else if (glass || onArtwork) Color.White.copy(alpha = GlassTokens.navItemIdleTintAlpha)
-                                    else colors.onSurfaceVariant
-                                RailTab(
-                                    tab = tab,
-                                    color = color,
-                                    selected = on,
-                                    onClick = {
-                                        if (!on) {
-                                            if (glass) {
-                                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                                            }
-                                            activity.navigateToMainDestination(tab.id)
-                                        }
-                                    },
-                                    onPressed = { id, pressed ->
-                                        if (pressed) pressedTabId = id
-                                        else if (pressedTabId == id) pressedTabId = 0
+                    )
+                    onArtwork -> Modifier.background(Color.Black.copy(alpha = .50f))
+                    else -> {
+                        val light = colors.background.luminance() > .55f
+                        Modifier.background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    if (light) Color.White.copy(alpha = 176 / 255f)
+                                    else colors.background.copy(alpha = 198 / 255f),
+                                    if (light) Color.White.copy(alpha = 132 / 255f)
+                                    else colors.background.copy(alpha = 226 / 255f)
+                                )
+                            )
+                        )
+                    }
+                }
+                val tabsContent: @Composable () -> Unit = {
+                    Column(
+                        Modifier.fillMaxWidth().fillMaxHeight()
+                            .then(if (glass) Modifier else Modifier.border(NavigationOutlineWidth, outline, shape).clip(shape))
+                            .then(panelFill)
+                            .verticalScroll(rememberScrollState())
+                            .padding(vertical = RailVerticalPadding),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Box(Modifier.fillMaxWidth()) {
+                            Box(
+                                Modifier.align(Alignment.TopCenter)
+                                    .offset { IntOffset(0, capsuleTop.value.roundToInt()) }
+                                    .width(capsuleWidth)
+                                    .height(capsuleHeight)
+                                    .graphicsLayer {
+                                        val s = press + selectBoost
+                                        scaleX = s * (1f - stretch * 0.18f)
+                                        scaleY = s * (1f + stretch)
                                     }
-                                )
+                                    .background(
+                                        Brush.linearGradient(
+                                            listOf(
+                                                Color.White.copy(alpha = capsuleTopAlpha),
+                                                accent.copy(alpha = capsuleAccentAlpha),
+                                                Color.White.copy(alpha = capsuleBottomAlpha)
+                                            )
+                                        ),
+                                        RailCapsuleShape
+                                    )
+                                    .border(
+                                        NavigationOutlineWidth,
+                                        Color.White.copy(alpha = capsuleBorderAlpha),
+                                        RailCapsuleShape
+                                    )
+                            )
+                            Column(Modifier.fillMaxWidth()) {
+                                for (tab in tabs) {
+                                    val on = selectedId == tab.id
+                                    val color = if (on) accent
+                                        else if (glass || onArtwork) Color.White.copy(alpha = GlassTokens.navItemIdleTintAlpha)
+                                        else colors.onSurfaceVariant
+                                    RailTab(
+                                        tab = tab,
+                                        color = color,
+                                        selected = on,
+                                        itemHeight = itemHeight,
+                                        capsuleWidth = capsuleWidth,
+                                        capsuleHeight = capsuleHeight,
+                                        onClick = {
+                                            if (!on) {
+                                                if (glass) {
+                                                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                                }
+                                                activity.navigateToMainDestination(tab.id)
+                                            }
+                                        },
+                                        onPressed = { id, pressed ->
+                                            if (pressed) pressedTabId = id
+                                            else if (pressedTabId == id) pressedTabId = 0
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
                 }
-            }
-            if (glass) {
-                GlassSurface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = shape,
-                    enabled = true,
-                    strong = true,
-                    tint = Color.Black,
-                    backdrop = false,
-                    fillAlphaOverride = .20f
-                ) { tabsContent() }
-            } else {
-                tabsContent()
+                if (glass) {
+                    GlassSurface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = shape,
+                        enabled = true,
+                        strong = true,
+                        tint = Color.Black,
+                        backdrop = false,
+                        fillAlphaOverride = .20f
+                    ) { tabsContent() }
+                } else {
+                    tabsContent()
+                }
             }
         }
     }
@@ -268,6 +295,9 @@ private fun RailTab(
     tab: RailTabItem,
     color: Color,
     selected: Boolean,
+    itemHeight: Dp,
+    capsuleWidth: Dp,
+    capsuleHeight: Dp,
     onClick: () -> Unit,
     onPressed: (Int, Boolean) -> Unit
 ) {
@@ -280,15 +310,14 @@ private fun RailTab(
         label = "railIcon"
     )
     Column(
-        Modifier.height(RailItemHeight)
+        Modifier.height(itemHeight)
             .fillMaxWidth()
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-            .padding(vertical = 2.dp),
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick),
+        verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
-            Modifier.width(GlassTokens.navItemHighlightWidth)
-                .height(GlassTokens.navItemHighlightHeight),
+            Modifier.width(capsuleWidth).height(capsuleHeight),
             contentAlignment = Alignment.Center
         ) {
             Icon(

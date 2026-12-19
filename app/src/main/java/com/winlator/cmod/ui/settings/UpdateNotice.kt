@@ -174,8 +174,13 @@ object UpdateNotice {
         val right = tablet || landscape
         val params = android.widget.FrameLayout.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT,
             android.view.Gravity.TOP or (if (right) android.view.Gravity.END else android.view.Gravity.CENTER_HORIZONTAL))
-        // On its side the main screen has its tab bar on the right (ui/LandscapeNavRail, 88 dp).
-        if (right) params.marginEnd = ((if (landscape) 88 + 10 else 16) * dp).toInt()
+        // On its side the main screen has its tab bar on the right (ui/LandscapeNavRail).
+        if (right) {
+            val navWidth = if (landscape) {
+                res.getDimensionPixelSize(com.winlator.cmod.R.dimen.landscape_navigation_width)
+            } else 0
+            params.marginEnd = (navWidth + (if (landscape) 10 else 16) * dp).toInt()
+        }
         return params
     }
 

@@ -46,7 +46,7 @@ import com.winlator.cmod.ui.theme.WinlatorLegacyTheme
 import com.winlator.cmod.ui.theme.accentOutlineColor
 
 internal val NavigationOutlineWidth = 1.dp
-private val NavigationOutlineRadius = 28.dp
+internal val NavigationOutlineRadius = 28.dp
 
 @Composable
 internal fun bottomNavigationContentInset(): Dp {
