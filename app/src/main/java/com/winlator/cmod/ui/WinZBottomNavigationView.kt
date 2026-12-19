@@ -381,13 +381,8 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         val y = if (lensCenterY.isNaN()) targetY else lensCenterY
         lensCenterY = targetY
 
-        val motion = abs(lensVelocityX) * GlassTokens.navLensStretchSpeedFactor
-        val moving = dragging || lensAnimRunning || motion > 0.01f
-        val targetStretch = if (dragging) {
-            (abs(lensVelocityX) * GlassTokens.navLensStretchSpeedFactor).coerceIn(0f, GlassTokens.navLensStretchMax)
-        } else {
-            motion.coerceIn(0f, GlassTokens.navLensStretchMax)
-        }
+        val moving = dragging || lensAnimRunning
+        val targetStretch = if (moving) 0.22f else 0f
         val stretchLerp = if (animationsDisabled()) 1f else 0.22f
         stretch += (targetStretch - stretch) * stretchLerp
         if (!moving && abs(stretch) < 0.002f) stretch = 0f
@@ -419,13 +414,6 @@ class WinZBottomNavigationView @JvmOverloads constructor(
             0xFFFFFFFF.toInt() else rawPrimary
         val light = !glass && ColorUtils.calculateLuminance(WinlatorLegacyTheme.background(context)) > 0.55
         val lightRim = if (light) 0xFF111111.toInt() else 0xFFFFFFFF.toInt()
-        val liveLens = glass && !GlassMotion.autoReduced && Build.VERSION.SDK_INT >= 33
-        val lensScale = GlassTokens.navLensScale + (GlassTokens.navLensScaleMoving - GlassTokens.navLensScale) *
-            ((stretch / GlassTokens.navLensStretchMax).coerceIn(0f, 1f) * 0.8f + selectBoost * 0.6f).coerceIn(0f, 1f)
-        val dispersion = GlassTokens.navLensDispersionPx + (GlassTokens.navLensDispersionMovingPx - GlassTokens.navLensDispersionPx) *
-            ((stretch / GlassTokens.navLensStretchMax).coerceIn(0f, 1f) * 0.8f + selectBoost * 0.5f).coerceIn(0f, 1f)
-        val feather = GlassTokens.navLensFeatherPx + (GlassTokens.navLensFeatherMovingPx - GlassTokens.navLensFeatherPx) *
-            ((stretch / GlassTokens.navLensStretchMax).coerceIn(0f, 1f)).coerceIn(0f, 1f)
         capsuleFillPaint.shader = LinearGradient(
             left, top, right, bottom,
             intArrayOf(
