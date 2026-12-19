@@ -31,6 +31,7 @@ class GlassSceneState(
     var rootSize: IntSize by mutableStateOf(IntSize.Zero)
     // Shared "wall" layer recorded once per draw and reused by glass surfaces.
     var wallLayer: androidx.compose.ui.graphics.layer.GraphicsLayer? by mutableStateOf(null)
+    var wallRecorded: Boolean = false
 }
 
 val LocalGlassScene = staticCompositionLocalOf<GlassSceneState?> { null }
@@ -45,6 +46,10 @@ fun GlassScene(
     val state = remember(cover, accent) { GlassSceneState(cover = cover, accent = accent) }
     val wallLayer = rememberGraphicsLayer()
     state.wallLayer = wallLayer
+    val motionAllowed = rememberAmbientMotionAllowed()
+    val animatedWall = cover == null && motionAllowed
+    // Invalidate static snapshot when wall inputs change.
+    androidx.compose.runtime.LaunchedEffect(cover, accent, animatedWall, state.rootSize) { state.wallRecorded = false }
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -53,13 +58,15 @@ fun GlassScene(
                 state.rootSize = it.size
             }
     ) {
-        // Draw the wall once into a shared layer, then show that layer (the real backdrop).
+        // Draw the wall into a shared layer. Record every frame only while animated; static wall records once.
         Box(
             Modifier
                 .fillMaxSize()
                 .drawWithContent {
-                    // Record current wall frame into the shared layer.
-                    wallLayer.record { this@drawWithContent.drawContent() }
+                    if (animatedWall || !state.wallRecorded) {
+                        wallLayer.record { this@drawWithContent.drawContent() }
+                        state.wallRecorded = true
+                    }
                     drawLayer(wallLayer)
                 }
         ) {

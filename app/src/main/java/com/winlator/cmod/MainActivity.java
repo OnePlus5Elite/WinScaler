@@ -44,7 +44,6 @@ import com.winlator.cmod.ui.Motion;
 import com.winlator.cmod.ui.WinZBottomNavigationView;
 import com.winlator.cmod.ui.MotionKind;
 import com.winlator.cmod.ui.AppWindowMode;
-import com.winlator.cmod.ui.glass.NavigationBlur;
 import com.winlator.cmod.ui.greeting.GreetingActivity;
 import com.winlator.cmod.ui.greeting.GreetingPrefs;
 import androidx.preference.PreferenceManager;
@@ -91,7 +90,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     private ContainerManager containerManager;
     private boolean isDarkMode;
     private boolean syncingBottomNavigation;
-    private NavigationBlur navigationBlur;
     private View bottomGlassScrim;
     private boolean orientationLocked;
     private String orientationMode = ORIENTATION_MODE_AUTO;
@@ -172,17 +170,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
 
         bottomNavigation = findViewById(R.id.BottomNavigation);
         bottomGlassScrim = findViewById(R.id.BottomGlassScrim);
-        View blurContainer = findViewById(R.id.FLFragmentContainer);
         View navRail = findViewById(R.id.LandscapeNavRail);
-        if (blurContainer != null && bottomNavigation != null && navRail != null) {
-            navigationBlur = new NavigationBlur(this, blurContainer, bottomNavigation);
-            navigationBlur.refresh();
-            if (bottomNavigation instanceof WinZBottomNavigationView) {
-                ((WinZBottomNavigationView) bottomNavigation).setLensListener(
-                        (x, y, halfWidth, halfHeight, active, scale, dispersion, feather) ->
-                                navigationBlur.setLens(x, y, halfWidth, halfHeight, active, scale, dispersion, feather));
-            }
-        }
+        // Navigation lens uses the shared glass wall refraction path; no separate NavigationBlur shader.
         updateBottomGlassScrim();
         com.winlator.cmod.ui.LandscapeNavRail.setBenchVisible(com.winlator.cmod.ui.settings.DeveloperOptions.bundleFinder(this));
         getSupportFragmentManager().addOnBackStackChangedListener(this::updateNavRail);

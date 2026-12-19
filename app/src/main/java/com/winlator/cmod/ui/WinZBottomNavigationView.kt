@@ -101,14 +101,6 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     private var lastSelectedId = 0
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
 
-    /** Local capsule rect of the lens, consumed by [com.winlator.cmod.ui.glass.NavigationBlur]. */
-    fun interface LensListener {
-        fun onLens(x: Float, y: Float, halfWidth: Float, halfHeight: Float, active: Boolean,
-                   scale: Float, dispersionPx: Float, featherPx: Float)
-    }
-
-    var lensListener: LensListener? = null
-
     init {
         backgroundTintList = null
         background = panelBackground
@@ -131,9 +123,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         post { restoreForCurrentOrientation() }
     }
 
-    override fun onDetachedFromWindow() {
-        lensListener?.onLens(0f, 0f, 0f, 0f, false, GlassTokens.navLensScale, GlassTokens.navLensDispersionPx, GlassTokens.navLensFeatherPx)
-        preferences.unregisterOnSharedPreferenceChangeListener(themeListener)
+    override fun onDetachedFromWindow() {        preferences.unregisterOnSharedPreferenceChangeListener(themeListener)
         super.onDetachedFromWindow()
     }
 
@@ -141,9 +131,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         super.onWindowVisibilityChanged(windowVisibility)
         if (windowVisibility == View.VISIBLE) {
             post { restoreForCurrentOrientation() }
-        } else {
-            lensListener?.onLens(0f, 0f, 0f, 0f, false, GlassTokens.navLensScale, GlassTokens.navLensDispersionPx, GlassTokens.navLensFeatherPx)
-        }
+        } else {        }
     }
 
     override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
@@ -292,9 +280,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
 
     private fun refreshPalette() {
         val rawPrimary = WinlatorLegacyTheme.primary(context)
-        val glass = GlassPrefs.isEnabled(context)
-        if (!glass) lensListener?.onLens(0f, 0f, 0f, 0f, false, GlassTokens.navLensScale, GlassTokens.navLensDispersionPx, GlassTokens.navLensFeatherPx)
-        val primary = if (glass && ColorUtils.calculateLuminance(rawPrimary) < 0.35)
+        val glass = GlassPrefs.isEnabled(context)        val primary = if (glass && ColorUtils.calculateLuminance(rawPrimary) < 0.35)
             0xFFFFFFFF.toInt() else rawPrimary
         val density = resources.displayMetrics.density
         val checked = intArrayOf(android.R.attr.state_checked)
@@ -437,8 +423,6 @@ class WinZBottomNavigationView @JvmOverloads constructor(
             ((stretch / GlassTokens.navLensStretchMax).coerceIn(0f, 1f) * 0.8f + selectBoost * 0.5f).coerceIn(0f, 1f)
         val feather = GlassTokens.navLensFeatherPx + (GlassTokens.navLensFeatherMovingPx - GlassTokens.navLensFeatherPx) *
             ((stretch / GlassTokens.navLensStretchMax).coerceIn(0f, 1f)).coerceIn(0f, 1f)
-        lensListener?.onLens(x, y, halfWidth, halfHeight, liveLens, lensScale, dispersion, feather)
-
         capsuleFillPaint.shader = LinearGradient(
             left, top, right, bottom,
             intArrayOf(
