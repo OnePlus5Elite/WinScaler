@@ -42,6 +42,7 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.min
 import org.intellij.lang.annotations.Language
 
 @Language("AGSL")
@@ -230,8 +231,8 @@ fun GlassSurface(
                         // Fallback: draw wall segment directly.
                         Box(
                             backdropSizeMod.graphicsLayer {
-                                translationX = -posInRoot.x
-                                translationY = -posInRoot.y
+                                translationX = -posHolder[0]
+                                translationY = -posHolder[1]
                             }
                         ) {
                             GlassBackground(
