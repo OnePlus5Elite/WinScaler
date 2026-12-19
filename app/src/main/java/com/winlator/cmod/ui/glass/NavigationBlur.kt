@@ -33,6 +33,9 @@ class NavigationBlur(
     private var lensLocalY = 0f
     private var lensHalfWidth = 0f
     private var lensHalfHeight = 0f
+    private var lensScale = GlassTokens.navLensScale
+    private var lensDispersionPx = GlassTokens.navLensDispersionPx
+    private var lensFeatherPx = GlassTokens.navLensFeatherPx
     private var lensActive = false
     private var effectApplied = false
 
@@ -49,16 +52,35 @@ class NavigationBlur(
      * offset, so the offset is resolved here rather than in the view.
      */
     fun setLens(x: Float, y: Float, halfWidth: Float, halfHeight: Float, active: Boolean) {
+        setLens(x, y, halfWidth, halfHeight, active, GlassTokens.navLensScale, GlassTokens.navLensDispersionPx, GlassTokens.navLensFeatherPx)
+    }
+
+    fun setLens(
+        x: Float,
+        y: Float,
+        halfWidth: Float,
+        halfHeight: Float,
+        active: Boolean,
+        scale: Float,
+        dispersionPx: Float,
+        featherPx: Float
+    ) {
         val changed = active != lensActive ||
             abs(x - lensLocalX) > 0.05f ||
             abs(y - lensLocalY) > 0.05f ||
             abs(halfWidth - lensHalfWidth) > 0.05f ||
-            abs(halfHeight - lensHalfHeight) > 0.05f
+            abs(halfHeight - lensHalfHeight) > 0.05f ||
+            abs(scale - lensScale) > 0.003f ||
+            abs(dispersionPx - lensDispersionPx) > 0.02f ||
+            abs(featherPx - lensFeatherPx) > 0.02f
         if (!changed) return
         lensLocalX = x
         lensLocalY = y
         lensHalfWidth = halfWidth
         lensHalfHeight = halfHeight
+        lensScale = scale
+        lensDispersionPx = dispersionPx
+        lensFeatherPx = featherPx
         lensActive = active
         if (!active || GlassMotion.autoReduced) clearEffect() else apply()
     }
@@ -114,9 +136,9 @@ class NavigationBlur(
             shader.setFloatUniform("size", width.toFloat(), height.toFloat())
             shader.setFloatUniform("lensCenter", cx, cy)
             shader.setFloatUniform("lensHalf", lensHalfWidth, lensHalfHeight)
-            shader.setFloatUniform("lensScale", GlassTokens.navLensScale)
-            shader.setFloatUniform("lensDispersion", GlassTokens.navLensDispersionPx * density)
-            shader.setFloatUniform("lensFeather", GlassTokens.navLensFeatherPx * density)
+            shader.setFloatUniform("lensScale", lensScale)
+            shader.setFloatUniform("lensDispersion", lensDispersionPx * density)
+            shader.setFloatUniform("lensFeather", lensFeatherPx * density)
             if (!effectApplied) {
                 container.setRenderEffect(RenderEffect.createRuntimeShaderEffect(shader, "content"))
                 effectApplied = true
@@ -161,7 +183,7 @@ half4 main(float2 coord) {
         lensCenter - sourceHalf, lensCenter + sourceHalf);
     float4 lens = float4(content.eval(uv));
     float2 dir = normalize(local + float2(0.0001));
-    float2 dispersion = dir * lensDispersion * rimFactor * mask;
+    float2 dispersion = dir * lensDispersion * rimFactor2 * mask;
     lens.r = content.eval(clamp(uv + dispersion,
         lensCenter - sourceHalf, lensCenter + sourceHalf)).r;
     lens.b = content.eval(clamp(uv - dispersion,
@@ -170,7 +192,7 @@ half4 main(float2 coord) {
     float4 outColor = mix(base, lens, mask);
     float rim = smoothstep(-lensFeather * 2.0, 0.0, d) *
         (1.0 - smoothstep(0.0, lensFeather, d));
-    outColor.rgb += float3(0.10, 0.13, 0.16) * rim * 0.55;
+    outColor.rgb += float3(0.12, 0.16, 0.22) * rim * (0.35 + 0.55 * motion);
     return half4(outColor);
 }
 """

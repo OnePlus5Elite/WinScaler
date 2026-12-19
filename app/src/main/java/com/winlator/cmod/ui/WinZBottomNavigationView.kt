@@ -20,7 +20,6 @@ import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
-import android.view.animation.OvershootInterpolator
 import kotlin.math.abs
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
@@ -83,25 +82,29 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     private val capsuleFillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val capsuleStrokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-    private var morphFromCenter = Float.NaN
-    private var morphToCenter = Float.NaN
-    private var morphProgress = 1f
-    private var morphAnimator: ValueAnimator? = null
+    private var lensCenterX = Float.NaN
+    private var lensCenterY = Float.NaN
+    private var lensTargetX = Float.NaN
+    private var lensVelocityX = 0f
+    private var lensAnimRunning = false
+    private var lastFrameNanos = 0L
     private var dragCenter = Float.NaN
     private var dragging = false
     private var trackingTouch = false
     private var downX = 0f
     private var downY = 0f
     private var velocityTracker: VelocityTracker? = null
-    private var squash = 0f
+    private var stretch = 0f
     private var pressScale = 1f
     private var pressTarget = 1f
+    private var selectBoost = 0f
     private var lastSelectedId = 0
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
 
     /** Local capsule rect of the lens, consumed by [com.winlator.cmod.ui.glass.NavigationBlur]. */
     fun interface LensListener {
-        fun onLens(x: Float, y: Float, halfWidth: Float, halfHeight: Float, active: Boolean)
+        fun onLens(x: Float, y: Float, halfWidth: Float, halfHeight: Float, active: Boolean,
+                   scale: Float, dispersionPx: Float, featherPx: Float)
     }
 
     var lensListener: LensListener? = null
@@ -129,7 +132,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     }
 
     override fun onDetachedFromWindow() {
-        lensListener?.onLens(0f, 0f, 0f, 0f, false)
+        lensListener?.onLens(0f, 0f, 0f, 0f, false, GlassTokens.navLensScale, GlassTokens.navLensDispersionPx, GlassTokens.navLensFeatherPx)
         preferences.unregisterOnSharedPreferenceChangeListener(themeListener)
         super.onDetachedFromWindow()
     }
@@ -139,7 +142,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         if (windowVisibility == View.VISIBLE) {
             post { restoreForCurrentOrientation() }
         } else {
-            lensListener?.onLens(0f, 0f, 0f, 0f, false)
+            lensListener?.onLens(0f, 0f, 0f, 0f, false, GlassTokens.navLensScale, GlassTokens.navLensDispersionPx, GlassTokens.navLensFeatherPx)
         }
     }
 
@@ -194,8 +197,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
                     if (abs(dx) > touchSlop && abs(dx) > abs(dy)) {
                         dragging = true
                         dragCenter = ev.x.coerceIn(firstTabCenter(), lastTabCenter())
-                        morphAnimator?.cancel()
-                        morphProgress = 1f
+                lensCenterX = dragCenter
                         parent?.requestDisallowInterceptTouchEvent(true)
                         postInvalidateOnAnimation()
                         return true
@@ -217,9 +219,15 @@ class WinZBottomNavigationView @JvmOverloads constructor(
             MotionEvent.ACTION_MOVE -> {
                 velocityTracker?.addMovement(ev)
                 dragCenter = ev.x.coerceIn(firstTabCenter(), lastTabCenter())
+                lensCenterX = dragCenter
                 velocityTracker?.computeCurrentVelocity(1000)
                 val velocity = velocityTracker?.xVelocity ?: 0f
-                squash = (abs(velocity) / 12000f).coerceIn(0f, GlassTokens.navLensSquashMax)
+                stretch = (abs(velocity) * GlassTokens.navLensStretchSpeedFactor).coerceIn(0f, GlassTokens.navLensStretchMax)
+                lensVelocityX = velocity
+                val hovered = nearestTab(dragCenter)
+                if (hovered != null && hovered.first != selectedItemId) {
+                    selectedItemId = hovered.first
+                }
                 postInvalidateOnAnimation()
                 return true
             }
@@ -243,12 +251,14 @@ class WinZBottomNavigationView @JvmOverloads constructor(
             if (target.first != selectedItemId) {
                 selectedItemId = target.first
             }
-            startMorph(center, target.second)
+            lensTargetX = target.second
         } else {
-            startMorph(center, morphToCenter.takeIf { !it.isNaN() } ?: center)
+            lensTargetX = lensTargetX.takeIf { !it.isNaN() } ?: center
         }
+        lensCenterX = center
         dragCenter = Float.NaN
-        if (fromGesture) squash = 0f
+        if (fromGesture) stretch = 0f
+        startSpringIfNeeded()
         postInvalidateOnAnimation()
     }
 
@@ -273,26 +283,17 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         return centers
     }
 
-    private fun startMorph(from: Float, to: Float) {
-        morphFromCenter = from
-        morphToCenter = to
-        morphProgress = 0f
-        morphAnimator?.cancel()
-        morphAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = GlassTokens.navLensDurationMs
-            interpolator = OvershootInterpolator(GlassTokens.navLensOvershootTension)
-            addUpdateListener {
-                morphProgress = it.animatedValue as Float
-                postInvalidateOnAnimation()
-            }
-            start()
-        }
+    private fun animationsDisabled(): Boolean {
+        val scale = android.provider.Settings.Global.getFloat(
+            context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f
+        )
+        return scale <= 0f
     }
 
     private fun refreshPalette() {
         val rawPrimary = WinlatorLegacyTheme.primary(context)
         val glass = GlassPrefs.isEnabled(context)
-        if (!glass) lensListener?.onLens(0f, 0f, 0f, 0f, false)
+        if (!glass) lensListener?.onLens(0f, 0f, 0f, 0f, false, GlassTokens.navLensScale, GlassTokens.navLensDispersionPx, GlassTokens.navLensFeatherPx)
         val primary = if (glass && ColorUtils.calculateLuminance(rawPrimary) < 0.35)
             0xFFFFFFFF.toInt() else rawPrimary
         val density = resources.displayMetrics.density
@@ -355,6 +356,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     }
 
     private fun drawSelectedIconHighlight(canvas: Canvas, density: Float) {
+        applySelectedContentScale()
         val item = findViewById<View>(selectedItemId) ?: return
         if (item.visibility != View.VISIBLE || item.width == 0) return
         if (!itemIconRect(item, iconBounds)) return
@@ -364,35 +366,60 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         ) / 2f
         if (targetHalfWidth <= 0f) return
         val targetX = iconBounds.exactCenterX()
-        if (!dragging && (morphToCenter.isNaN() || abs(morphToCenter - targetX) > 0.5f)) {
-            startMorph(if (morphToCenter.isNaN()) targetX else morphToCenter, targetX)
+        val targetY = iconBounds.exactCenterY()
+        if (lensCenterX.isNaN()) {
+            lensCenterX = targetX
+            lensCenterY = targetY
+            lensTargetX = targetX
+            lensVelocityX = 0f
+        }
+        if (!dragging) {
+            lensTargetX = targetX
+            startSpringIfNeeded()
         }
         if (lastSelectedId != selectedItemId) {
             if (lastSelectedId != 0 && GlassPrefs.isEnabled(context)) {
                 performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             }
             lastSelectedId = selectedItemId
+            selectBoost = 1f
+            postInvalidateOnAnimation()
         }
-        val t = morphProgress.coerceIn(0f, 1.12f)
-        val x = if (dragging && !dragCenter.isNaN()) dragCenter
-            else morphFromCenter + (morphToCenter - morphFromCenter) * t
+
+        stepLensAnimation()
+
+        val x = if (dragging && !dragCenter.isNaN()) dragCenter else lensCenterX
+        val y = if (lensCenterY.isNaN()) targetY else lensCenterY
+        lensCenterY = targetY
+
+        val motion = abs(lensVelocityX) * GlassTokens.navLensStretchSpeedFactor
+        val moving = dragging || lensAnimRunning || motion > 0.01f
+        val targetStretch = if (dragging) {
+            (abs(lensVelocityX) * GlassTokens.navLensStretchSpeedFactor).coerceIn(0f, GlassTokens.navLensStretchMax)
+        } else {
+            motion.coerceIn(0f, GlassTokens.navLensStretchMax)
+        }
+        val stretchLerp = if (animationsDisabled()) 1f else 0.22f
+        stretch += (targetStretch - stretch) * stretchLerp
+        if (!moving && abs(stretch) < 0.002f) stretch = 0f
+
+        val pressLerp = if (animationsDisabled()) 1f else 0.25f
         if (abs(pressScale - pressTarget) > 0.002f) {
-            pressScale += (pressTarget - pressScale) * 0.22f
+            pressScale += (pressTarget - pressScale) * pressLerp
             postInvalidateOnAnimation()
         } else {
             pressScale = pressTarget
         }
-        if (!dragging && abs(squash) > 0.002f) {
-            squash *= 0.82f
-            postInvalidateOnAnimation()
-        } else if (!dragging) {
-            squash = 0f
-        }
-        val spring = 0.74f + 0.26f * t
-        val halfWidth = targetHalfWidth * spring * (1f + squash) * pressScale
-        val halfHeight = GlassTokens.navItemHighlightHeight.value * density * 0.5f * spring *
-            (1f - squash * 0.5f) * pressScale
-        val y = iconBounds.exactCenterY()
+        val selectLerp = if (animationsDisabled()) 1f else 0.12f
+        selectBoost += (0f - selectBoost) * selectLerp
+        if (selectBoost < 0.01f) selectBoost = 0f else postInvalidateOnAnimation()
+
+        val boost = 1f + selectBoost * (GlassTokens.navLensSelectScale - 1f)
+        val scale = pressScale * boost
+        val overflow = GlassTokens.navLensEdgeOverflowDp * density * ((scale - 1f).coerceAtLeast(0f) / 0.25f).coerceIn(0f, 1f)
+        val halfWidth = targetHalfWidth * scale * (1f + stretch)
+        val halfHeight = (GlassTokens.navItemHighlightHeight.value * density * 0.5f + overflow) * scale * (1f - stretch * 0.35f)
+
         val left = x - halfWidth
         val top = y - halfHeight
         val right = x + halfWidth
@@ -403,10 +430,14 @@ class WinZBottomNavigationView @JvmOverloads constructor(
             0xFFFFFFFF.toInt() else rawPrimary
         val light = !glass && ColorUtils.calculateLuminance(WinlatorLegacyTheme.background(context)) > 0.55
         val lightRim = if (light) 0xFF111111.toInt() else 0xFFFFFFFF.toInt()
-        lensListener?.onLens(
-            x, y, halfWidth, halfHeight,
-            glass && !GlassMotion.autoReduced && Build.VERSION.SDK_INT >= 33
-        )
+        val liveLens = glass && !GlassMotion.autoReduced && Build.VERSION.SDK_INT >= 33
+        val lensScale = GlassTokens.navLensScale + (GlassTokens.navLensScaleMoving - GlassTokens.navLensScale) *
+            ((stretch / GlassTokens.navLensStretchMax).coerceIn(0f, 1f) * 0.8f + selectBoost * 0.6f).coerceIn(0f, 1f)
+        val dispersion = GlassTokens.navLensDispersionPx + (GlassTokens.navLensDispersionMovingPx - GlassTokens.navLensDispersionPx) *
+            ((stretch / GlassTokens.navLensStretchMax).coerceIn(0f, 1f) * 0.8f + selectBoost * 0.5f).coerceIn(0f, 1f)
+        val feather = GlassTokens.navLensFeatherPx + (GlassTokens.navLensFeatherMovingPx - GlassTokens.navLensFeatherPx) *
+            ((stretch / GlassTokens.navLensStretchMax).coerceIn(0f, 1f)).coerceIn(0f, 1f)
+        lensListener?.onLens(x, y, halfWidth, halfHeight, liveLens, lensScale, dispersion, feather)
 
         capsuleFillPaint.shader = LinearGradient(
             left, top, right, bottom,
@@ -432,8 +463,9 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         capsuleStrokePaint.strokeWidth = Math.max(1f, 1.1f * density)
         if (glass) {
             capsuleStrokePaint.shader = null
+            val borderBoost = ((stretch / GlassTokens.navLensStretchMax).coerceIn(0f, 1f) * 40).toInt()
             capsuleStrokePaint.color = ColorUtils.setAlphaComponent(
-                0xFFFFFFFF.toInt(), (255 * GlassTokens.navItemSelectedBorderAlpha).toInt()
+                0xFFFFFFFF.toInt(), ((255 * GlassTokens.navItemSelectedBorderAlpha).toInt() + borderBoost).coerceAtMost(220)
             )
         } else {
             capsuleStrokePaint.shader = LinearGradient(
@@ -445,6 +477,73 @@ class WinZBottomNavigationView @JvmOverloads constructor(
             )
         }
         canvas.drawRoundRect(left, top, right, bottom, halfHeight, halfHeight, capsuleStrokePaint)
+
+        if (dragging || lensAnimRunning || abs(pressScale - pressTarget) > 0.002f || stretch > 0.002f || selectBoost > 0.01f) {
+            postInvalidateOnAnimation()
+        }
+    }
+
+    private fun startSpringIfNeeded() {
+        if (dragging) return
+        if (lensCenterX.isNaN() || lensTargetX.isNaN()) return
+        if (animationsDisabled()) {
+            lensCenterX = lensTargetX
+            lensVelocityX = 0f
+            lensAnimRunning = false
+            return
+        }
+        val dx = lensTargetX - lensCenterX
+        if (abs(dx) < 0.5f && abs(lensVelocityX) < 5f) return
+        if (!lensAnimRunning) {
+            lensAnimRunning = true
+            lastFrameNanos = 0L
+            postInvalidateOnAnimation()
+        }
+    }
+
+    private fun stepLensAnimation() {
+        if (dragging) {
+            lensAnimRunning = false
+            lastFrameNanos = 0L
+            return
+        }
+        if (!lensAnimRunning) return
+        val now = System.nanoTime()
+        if (lastFrameNanos == 0L) {
+            lastFrameNanos = now
+            postInvalidateOnAnimation()
+            return
+        }
+        val dt = ((now - lastFrameNanos) / 1_000_000_000f).coerceIn(0.001f, 0.032f)
+        lastFrameNanos = now
+        val stiffness = GlassTokens.navSpringStiffness
+        val damping = 2f * GlassTokens.navSpringDampingRatio * kotlin.math.sqrt(stiffness)
+        val dx = lensTargetX - lensCenterX
+        val accel = dx * stiffness - lensVelocityX * damping
+        lensVelocityX += accel * dt
+        lensCenterX += lensVelocityX * dt
+        if (abs(lensTargetX - lensCenterX) < 0.5f && abs(lensVelocityX) < 8f) {
+            lensCenterX = lensTargetX
+            lensVelocityX = 0f
+            lensAnimRunning = false
+        } else {
+            postInvalidateOnAnimation()
+        }
+    }
+
+    private fun applySelectedContentScale() {
+        val moving = dragging || lensAnimRunning || abs(stretch) > 0.01f || selectBoost > 0.01f || abs(pressScale - 1f) > 0.01f
+        for (i in 0 until menu.size()) {
+            val menuItem = menu.getItem(i)
+            val itemView = findViewById<View>(menuItem.itemId) ?: continue
+            val icon = itemView.findViewById<View>(com.google.android.material.R.id.navigation_bar_item_icon_view) ?: continue
+            val selected = menuItem.itemId == selectedItemId
+            val target = if (selected && moving) 1.12f else 1f
+            if (icon.scaleX != target) {
+                icon.scaleX = target
+                icon.scaleY = target
+            }
+        }
     }
 
     private fun itemIconRect(item: View, out: Rect): Boolean {

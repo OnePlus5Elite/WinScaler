@@ -179,8 +179,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             navigationBlur.refresh();
             if (bottomNavigation instanceof WinZBottomNavigationView) {
                 ((WinZBottomNavigationView) bottomNavigation).setLensListener(
-                        (x, y, halfWidth, halfHeight, active) ->
-                                navigationBlur.setLens(x, y, halfWidth, halfHeight, active));
+                        (x, y, halfWidth, halfHeight, active, scale, dispersion, feather) ->
+                                navigationBlur.setLens(x, y, halfWidth, halfHeight, active, scale, dispersion, feather));
             }
         }
         updateBottomGlassScrim();

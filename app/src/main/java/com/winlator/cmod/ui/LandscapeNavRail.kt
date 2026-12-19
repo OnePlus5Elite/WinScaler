@@ -5,7 +5,6 @@ import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -44,6 +43,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.dimensionResource
@@ -65,8 +65,6 @@ private val RailItemHeight = 58.dp
 private val RailItemGap = 6.dp
 private val RailCapsuleTopInItem = 2.dp
 private val RailCapsuleShape = RoundedCornerShape(50)
-private val RailOvershoot = android.view.animation.OvershootInterpolator(GlassTokens.navLensOvershootTension)
-
 /**
  * Landscape: the bottom bar's tabs as a vertical bar on the right edge of the screen (same icons,
  * names and accent), drawn by MainActivity beside the screens so it stays put on a tab switch.
@@ -132,17 +130,29 @@ object LandscapeNavRail {
             ),
             label = "railPress"
         )
+        val context = LocalContext.current
+        val animScale = remember { android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) }
+        val stretch by animateFloatAsState(
+            targetValue = if (capsuleTop.isRunning) 0.22f else 0f,
+            animationSpec = spring(dampingRatio = 0.72f, stiffness = 260f),
+            label = "railStretch"
+        )
+        val selectBoost by animateFloatAsState(
+            targetValue = if (capsuleTop.isRunning) 0.18f else 0f,
+            animationSpec = spring(dampingRatio = 0.55f, stiffness = 320f),
+            label = "railBoost"
+        )
 
         LaunchedEffect(targetTop) {
-            if (!positioned) {
+            if (!positioned || animScale <= 0f) {
                 capsuleTop.snapTo(targetTop)
                 positioned = true
             } else {
                 capsuleTop.animateTo(
                     targetValue = targetTop,
-                    animationSpec = tween(
-                        durationMillis = GlassTokens.navLensDurationMs.toInt(),
-                        easing = { RailOvershoot.getInterpolation(it) }
+                    animationSpec = spring(
+                        dampingRatio = GlassTokens.navSpringDampingRatio,
+                        stiffness = GlassTokens.navSpringStiffness
                     )
                 )
             }
@@ -182,8 +192,9 @@ object LandscapeNavRail {
                                 .width(GlassTokens.navItemHighlightWidth)
                                 .height(GlassTokens.navItemHighlightHeight)
                                 .graphicsLayer {
-                                    scaleX = press
-                                    scaleY = press
+                                    val s = press + selectBoost
+                                    scaleX = s * (1f - stretch * 0.18f)
+                                    scaleY = s * (1f + stretch)
                                 }
                                 .background(
                                     Brush.linearGradient(
@@ -214,6 +225,7 @@ object LandscapeNavRail {
                                 RailTab(
                                     tab = tab,
                                     color = color,
+                                    selected = on,
                                     onClick = {
                                         if (!on) {
                                             if (glass) {
@@ -255,12 +267,18 @@ private class RailTabItem(val id: Int, @DrawableRes val icon: Int, val label: In
 private fun RailTab(
     tab: RailTabItem,
     color: Color,
+    selected: Boolean,
     onClick: () -> Unit,
     onPressed: (Int, Boolean) -> Unit
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     LaunchedEffect(pressed) { onPressed(tab.id, pressed) }
+    val iconScale by animateFloatAsState(
+        targetValue = if (selected) 1.12f else 1f,
+        animationSpec = spring(dampingRatio = 0.62f, stiffness = 320f),
+        label = "railIcon"
+    )
     Column(
         Modifier.height(RailItemHeight)
             .fillMaxWidth()
@@ -273,7 +291,12 @@ private fun RailTab(
                 .height(GlassTokens.navItemHighlightHeight),
             contentAlignment = Alignment.Center
         ) {
-            Icon(painterResource(tab.icon), null, Modifier.size(23.dp), tint = color)
+            Icon(
+                painterResource(tab.icon),
+                null,
+                Modifier.size(23.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale },
+                tint = color
+            )
         }
         Spacer(Modifier.height(2.dp))
         Text(

@@ -134,16 +134,24 @@ object GlassTokens {
     /** iPhone-style active capsule: the selected item is a live refractive lens. */
     const val navLensShaderEnabled: Boolean = true
     const val navLensScale: Float = 1.07f
-    const val navLensPressScale: Float = 1.10f
+    const val navLensScaleMoving: Float = 1.28f
+    const val navLensPressScale: Float = 1.22f
     /** Shared press motion for the portrait capsule and the landscape rail. */
     const val navPressScale: Float = navLensPressScale
-    const val navSpringDampingRatio: Float = 0.60f
-    const val navSpringStiffness: Float = 400f
+    const val navSpringDampingRatio: Float = 0.65f
+    const val navSpringStiffness: Float = 350f
     const val navLensSquashMax: Float = 0.18f
-    const val navLensDispersionPx: Float = 2.8f
-    const val navLensFeatherPx: Float = 2.2f
+    const val navLensStretchMax: Float = 0.60f
+    const val navLensStretchSpeedFactor: Float = 0.0009f
+    const val navLensDispersionPx: Float = 1.2f
+    const val navLensDispersionMovingPx: Float = 3.2f
+    const val navLensFeatherPx: Float = 7f
+    const val navLensFeatherMovingPx: Float = 10f
     const val navLensDurationMs: Long = 360L
     const val navLensOvershootTension: Float = 1.0f
+    const val navLensSelectScale: Float = 1.20f
+    const val navLensSelectHoldMs: Long = 260L
+    const val navLensEdgeOverflowDp: Float = 10f
     const val navLensFillWhiteAlpha: Int = 24
     const val navLensFillTintAlpha: Int = 18
     const val navLensSheenAlpha: Int = 64
