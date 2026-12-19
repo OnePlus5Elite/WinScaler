@@ -280,7 +280,8 @@ class WinZBottomNavigationView @JvmOverloads constructor(
 
     private fun refreshPalette() {
         val rawPrimary = WinlatorLegacyTheme.primary(context)
-        val glass = GlassPrefs.isEnabled(context)        val primary = if (glass && ColorUtils.calculateLuminance(rawPrimary) < 0.35)
+        val glass = GlassPrefs.isEnabled(context)
+        val primary = if (glass && ColorUtils.calculateLuminance(rawPrimary) < 0.35)
             0xFFFFFFFF.toInt() else rawPrimary
         val density = resources.displayMetrics.density
         val checked = intArrayOf(android.R.attr.state_checked)
