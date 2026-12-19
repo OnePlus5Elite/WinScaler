@@ -212,16 +212,17 @@ fun GlassSurface(
                 .background(if (!enabled) MaterialTheme.colorScheme.surface.copy(alpha = fillAlpha) else tint.copy(alpha = fillAlpha))
         )
 
-        if (enabled && !flat) {
+        if (enabled) {
+            // Liquid-glass inner light: top-left highlight and bottom-right shade, like the JS ref.
             Box(
                 Modifier
                     .matchParentSize()
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                Color.White.copy(alpha = GlassTokens.highlightAlpha),
+                                Color.White.copy(alpha = if (flat) GlassTokens.highlightAlpha * 0.45f else GlassTokens.highlightAlpha),
                                 Color.Transparent,
-                                if (innerShadow) Color.Black.copy(alpha = GlassTokens.innerShadowAlpha * 0.30f)
+                                if (innerShadow && !flat) Color.Black.copy(alpha = GlassTokens.innerShadowAlpha * 0.30f)
                                 else Color.Transparent
                             )
                         )
@@ -251,36 +252,31 @@ fun GlassSurface(
         if (enabled) {
             val rimWidth = with(density) { 1.1.dp.toPx() }
             Canvas(Modifier.matchParentSize()) {
-                drawRect(
-                    brush = Brush.horizontalGradient(
-                        listOf(
-                            Color.White.copy(alpha = GlassTokens.rimAlphaTop),
-                            Color.White.copy(alpha = GlassTokens.rimAlphaSide),
-                            Color.Transparent
-                        )
-                    ),
-                    size = Size(size.width, rimWidth)
+                // Inner specular edges (liquid glass refraction hint)
+                val inset = rimWidth * 1.5f
+                drawLine(
+                    color = Color.White.copy(alpha = 0.28f),
+                    start = Offset(inset, inset),
+                    end = Offset(size.width * 0.55f, inset),
+                    strokeWidth = rimWidth
                 )
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        listOf(
-                            Color.White.copy(alpha = GlassTokens.rimAlphaTop * 0.86f),
-                            Color.White.copy(alpha = GlassTokens.rimAlphaSide * 0.72f),
-                            Color.Transparent
-                        )
-                    ),
-                    size = Size(rimWidth, size.height)
+                drawLine(
+                    color = Color.White.copy(alpha = 0.18f),
+                    start = Offset(inset, inset),
+                    end = Offset(inset, size.height * 0.45f),
+                    strokeWidth = rimWidth
                 )
-                drawRect(
-                    brush = Brush.horizontalGradient(
-                        listOf(
-                            Color.Transparent,
-                            Color.Black.copy(alpha = GlassTokens.rimAlphaBottom * 0.9f),
-                            Color.Black.copy(alpha = GlassTokens.rimAlphaBottom * 1.3f)
-                        )
-                    ),
-                    topLeft = Offset(0f, size.height - rimWidth),
-                    size = Size(size.width, rimWidth)
+                drawLine(
+                    color = Color.White.copy(alpha = 0.10f),
+                    start = Offset(size.width - inset, size.height * 0.55f),
+                    end = Offset(size.width - inset, size.height - inset),
+                    strokeWidth = rimWidth
+                )
+                drawLine(
+                    color = Color.Black.copy(alpha = 0.10f),
+                    start = Offset(size.width * 0.40f, size.height - inset),
+                    end = Offset(size.width - inset, size.height - inset),
+                    strokeWidth = rimWidth
                 )
             }
         }
