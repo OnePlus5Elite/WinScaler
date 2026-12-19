@@ -58,13 +58,12 @@ import com.winlator.cmod.ui.theme.WinZOverlayTheme
 import com.winlator.cmod.ui.theme.accentOutlineColor
 import kotlin.math.roundToInt
 
-// Same capsule as the portrait bar, turned a quarter turn: its 64 dp height becomes the
-// thickness here, 28 dp stays the corner radius, and the 12 dp bottom margin becomes the right
-// floating margin. Tabs are icons only in both orientations, evenly spaced in compact slots so
-// the rail is as small as the four tabs need instead of filling the screen height.
+// The portrait bar turned a quarter turn: its 64 dp height becomes the thickness here, 28 dp
+// stays the corner radius, and its 12 dp bottom margin becomes the right floating margin. The
+// portrait bar spans the screen width minus 12 dp on each side, so the rail spans the screen
+// height minus the very same margins — an exact rotated copy, not a compact strip.
 private val RailThickness = 64.dp
 private val RailFloatMargin = 12.dp
-private val RailSlotHeight = 48.dp
 private val RailIconSize = 23.dp
 private val RailCapsuleShape = RoundedCornerShape(50)
 
@@ -127,13 +126,14 @@ object LandscapeNavRail {
             contentAlignment = Alignment.CenterEnd
         ) {
             BoxWithConstraints(Modifier.width(RailThickness)) {
-                // Icons only: a compact 48 dp slot keeps even spacing, and the 64 dp bar keeps
-                // the portrait capsule thickness. On a very short screen the slots shrink too.
-                val itemHeight = minOf(RailSlotHeight, (maxHeight - RailFloatMargin * 2) / tabs.size.coerceAtLeast(1))
-                val panelHeight = itemHeight * tabs.size
-                val capsuleWidth = GlassTokens.navItemHighlightWidth
-                val capsuleHeight = minOf(GlassTokens.navItemHighlightHeight, itemHeight - 8.dp)
-                // Centre the highlight on the centred icon, with no offset in either axis.
+                // Portrait length = screen width - 12 dp on each side; turned, that is the
+                // screen height minus the same 12 dp at top and bottom, split evenly per tab.
+                val panelHeight = maxHeight - RailFloatMargin * 2
+                val itemHeight = panelHeight / tabs.size.coerceAtLeast(1)
+                // The same oval as in portrait, turned with the panel: 32 dp across the rail,
+                // 56 dp along it. It stays centred on the centred icon in both orientations.
+                val capsuleWidth = GlassTokens.navItemHighlightHeight
+                val capsuleHeight = minOf(GlassTokens.navItemHighlightWidth, itemHeight - 8.dp)
                 val capsuleInset = (itemHeight - capsuleHeight) / 2
                 val itemStridePx = with(density) { itemHeight.toPx() }
                 val capsuleInsetPx = with(density) { capsuleInset.toPx() }
