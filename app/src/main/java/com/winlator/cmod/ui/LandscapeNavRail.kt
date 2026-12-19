@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,7 +26,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,11 +46,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.winlator.cmod.MainActivity
 import com.winlator.cmod.R
 import com.winlator.cmod.ui.glass.GlassPrefs
@@ -64,14 +60,12 @@ import kotlin.math.roundToInt
 
 // Same capsule as the portrait bar, turned a quarter turn: its 64 dp height becomes the
 // thickness here, 28 dp stays the corner radius, and the 12 dp bottom margin becomes the right
-// floating margin. Each tab keeps the portrait 64 dp slot with an icon over its label, so the
-// rail is as compact as the four tabs need instead of filling the screen height.
+// floating margin. Tabs are icons only in both orientations, evenly spaced in compact slots so
+// the rail is as small as the four tabs need instead of filling the screen height.
 private val RailThickness = 64.dp
 private val RailFloatMargin = 12.dp
-private val RailSlotHeight = 64.dp
+private val RailSlotHeight = 48.dp
 private val RailIconSize = 23.dp
-private val RailIconLabelGap = 2.dp
-private val RailLabelHeight = 14.dp
 private val RailCapsuleShape = RoundedCornerShape(50)
 
 /**
@@ -99,11 +93,11 @@ object LandscapeNavRail {
     @Composable
     private fun Rail(activity: MainActivity) {
         val tabs = buildList {
-            add(RailTabItem(R.id.main_menu_optiscaler, R.drawable.ic_optiscaler, R.string.l_os_title))
-            add(RailTabItem(R.id.main_menu_shortcuts, R.drawable.ui_nav_home, R.string.library))
-            add(RailTabItem(R.id.main_menu_containers, R.drawable.ui_nav_grid, R.string.containers))
-            add(RailTabItem(R.id.main_menu_settings, R.drawable.ui_nav_settings, R.string.settings))
-            if (bench.value) add(RailTabItem(R.id.main_menu_bench, R.drawable.ui_nav_speed, R.string.l_nav_benchmark))
+            add(RailTabItem(R.id.main_menu_optiscaler, R.drawable.ic_optiscaler))
+            add(RailTabItem(R.id.main_menu_shortcuts, R.drawable.ui_nav_home))
+            add(RailTabItem(R.id.main_menu_containers, R.drawable.ui_nav_grid))
+            add(RailTabItem(R.id.main_menu_settings, R.drawable.ui_nav_settings))
+            if (bench.value) add(RailTabItem(R.id.main_menu_bench, R.drawable.ui_nav_speed))
         }
         val colors = MaterialTheme.colorScheme
         val onArtwork = artworkBehindRail.value
@@ -133,15 +127,14 @@ object LandscapeNavRail {
             contentAlignment = Alignment.CenterEnd
         ) {
             BoxWithConstraints(Modifier.width(RailThickness)) {
-                // Portrait tab rhythm: a 64 dp slot holds a 23 dp icon, a 2 dp gap and the label.
-                // On a very short screen the slots shrink together so the capsule still fits.
+                // Icons only: a compact 48 dp slot keeps even spacing, and the 64 dp bar keeps
+                // the portrait capsule thickness. On a very short screen the slots shrink too.
                 val itemHeight = minOf(RailSlotHeight, (maxHeight - RailFloatMargin * 2) / tabs.size.coerceAtLeast(1))
                 val panelHeight = itemHeight * tabs.size
                 val capsuleWidth = GlassTokens.navItemHighlightWidth
-                val capsuleHeight = minOf(GlassTokens.navItemHighlightHeight, itemHeight - RailLabelHeight)
-                val contentTop = (itemHeight - RailIconSize - RailIconLabelGap - RailLabelHeight) / 2
-                // Portrait centres the highlight on the icon inside its slot; do the same here.
-                val capsuleInset = contentTop + (RailIconSize - capsuleHeight) / 2
+                val capsuleHeight = minOf(GlassTokens.navItemHighlightHeight, itemHeight - 8.dp)
+                // Centre the highlight on the centred icon, with no offset in either axis.
+                val capsuleInset = (itemHeight - capsuleHeight) / 2
                 val itemStridePx = with(density) { itemHeight.toPx() }
                 val capsuleInsetPx = with(density) { capsuleInset.toPx() }
                 val targetTop = selectedIndex * itemStridePx + capsuleInsetPx
@@ -288,7 +281,7 @@ object LandscapeNavRail {
     }
 }
 
-private class RailTabItem(val id: Int, @DrawableRes val icon: Int, val label: Int)
+private class RailTabItem(val id: Int, @DrawableRes val icon: Int)
 
 @Composable
 private fun RailTab(
@@ -322,13 +315,5 @@ private fun RailTab(
                 tint = color
             )
         }
-        Spacer(Modifier.height(RailIconLabelGap))
-        Text(
-            uiStr(tab.label),
-            color = color,
-            fontSize = 11.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
     }
 }

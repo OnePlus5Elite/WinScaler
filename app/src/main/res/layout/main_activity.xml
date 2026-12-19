@@ -82,7 +82,7 @@
             app:itemIconSize="23dp"
             app:itemIconTint="@color/ui_bottom_navigation_item"
             app:itemTextColor="@color/ui_bottom_navigation_item"
-            app:labelVisibilityMode="labeled"
+            app:labelVisibilityMode="unlabeled"
             app:itemTextAppearanceActive="@style/BottomNavLabelActive"
             app:itemTextAppearanceInactive="@style/BottomNavLabel"
             app:menu="@menu/enhanced_bottom_navigation" />

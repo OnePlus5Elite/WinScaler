@@ -107,6 +107,8 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         clipToOutline = true
         itemRippleColor = null
         itemBackground = null
+        // Icons only, centred in the capsule: the drawn highlight is the label for the tab.
+        labelVisibilityMode = BottomNavigationView.LABEL_VISIBILITY_UNLABELED
         ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
             view.setPadding(0, 0, 0, 0)
             insets
