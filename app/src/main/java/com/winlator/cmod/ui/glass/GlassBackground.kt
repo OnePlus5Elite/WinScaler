@@ -113,6 +113,7 @@ private fun DrawScope.drawAmbientBlobs(
     val w = size.width
     val h = size.height
     if (w <= 0f || h <= 0f) return
+    // Wall base (WinScaler-web #wall): deep gradient + color spots + lines/rings to refract.
     drawRect(
         brush = Brush.verticalGradient(
             0.0f to GlassTokens.backdropTop,
@@ -123,6 +124,46 @@ private fun DrawScope.drawAmbientBlobs(
         )
     )
     val maxRadius = max(w, h)
+
+    // Thin lines and diagonals (static refraction targets).
+    val line = Color(0xFFA8DFFF)
+    val step = max(w, h) / 10f
+    var gx = step
+    while (gx < w) {
+        drawLine(line.copy(alpha = 0.035f), Offset(gx, 0f), Offset(gx, h), strokeWidth = 1f)
+        gx += step
+    }
+    var gy = step
+    while (gy < h) {
+        drawLine(line.copy(alpha = 0.028f), Offset(0f, gy), Offset(w, gy), strokeWidth = 1f)
+        gy += step
+    }
+    drawLine(line.copy(alpha = 0.055f), Offset(0f, h * 0.15f), Offset(w, h * 0.85f), strokeWidth = 1.2f)
+    drawLine(line.copy(alpha = 0.040f), Offset(w * 0.10f, 0f), Offset(w * 0.90f, h), strokeWidth = 1.0f)
+    drawLine(line.copy(alpha = 0.035f), Offset(w, h * 0.20f), Offset(0f, h * 0.80f), strokeWidth = 1.0f)
+
+    // Rings around anchor points.
+    val ring = Color(0xFFA8DFFF)
+    val anchors = arrayOf(
+        floatArrayOf(w * 0.22f, h * 0.28f, maxRadius * 0.10f),
+        floatArrayOf(w * 0.78f, h * 0.62f, maxRadius * 0.13f),
+        floatArrayOf(w * 0.52f, h * 0.78f, maxRadius * 0.08f)
+    )
+    anchors.forEachIndexed { i, a ->
+        val c = Offset(a[0], a[1])
+        val rr = a[2]
+        drawCircle(ring.copy(alpha = 0.10f - i * 0.015f), radius = rr, center = c, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5f))
+        drawCircle(ring.copy(alpha = 0.06f - i * 0.010f), radius = rr * 0.55f, center = c, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.0f))
+    }
+
+    // Small dots.
+    val dot = Color(0xFFCCEEFF)
+    for (i in 0 until 24) {
+        val dx = ((i * 137) % 1000) / 1000f * w
+        val dy = ((i * 89 + 53) % 1000) / 1000f * h
+        drawCircle(dot.copy(alpha = 0.07f), radius = 2.2f, center = Offset(dx, dy))
+    }
+
     blobs.forEachIndexed { index, blob ->
         val t = phases?.getOrNull(index) ?: 0f
         val center = Offset(

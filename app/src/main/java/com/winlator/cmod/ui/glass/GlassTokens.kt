@@ -88,17 +88,16 @@ object GlassTokens {
     const val ambientFpsWindowNanos: Long = 2_000_000_000L
 
     /**
-     * Five very soft radial blobs (blue, teal, violet, magenta, deep cyan). Their base periods are
-     * 14–23 seconds and are shortened by [ambientSpeedScale]; each drifts on a Lissajous curve
-     * around its home position, and the hue and radius breathe as well. Amplitudes are fractions
-     * of the screen, so both orientations work.
+     * Wall spots (WinScaler-web #wall proportions/colors): blue #1BA1E4, cyan #55D0FF,
+     * violet #8A5CF6, green #33D9A4. Base periods 14–23s, scaled by [ambientSpeedScale];
+     * each drifts on a Lissajous curve and breathes. Amplitudes are screen fractions.
      */
     val ambientBlobs: List<AmbientBlob> = listOf(
-        AmbientBlob(Color(0xFF245BFF), Color(0xFF4D7CFF), 0.18f, 0.22f, 0.72f, 0.10f, 0.07f, 14_000, 0.0f),
-        AmbientBlob(Color(0xFF12B5C9), Color(0xFF2ED3C6), 0.84f, 0.30f, 0.62f, 0.08f, 0.08f, 19_000, 1.3f),
-        AmbientBlob(Color(0xFF7448FF), Color(0xFF9A63FF), 0.55f, 0.80f, 0.70f, 0.11f, 0.06f, 23_000, 2.1f),
-        AmbientBlob(Color(0xFFD83E8C), Color(0xFFFF6FB0), 0.12f, 0.86f, 0.56f, 0.09f, 0.07f, 17_000, 3.4f),
-        AmbientBlob(Color(0xFF176A93), Color(0xFF2E93C4), 0.92f, 0.78f, 0.52f, 0.06f, 0.05f, 21_000, 4.7f)
+        AmbientBlob(Color(0xFF1BA1E4), Color(0xFF55D0FF), 0.18f, 0.22f, 0.72f, 0.10f, 0.07f, 14_000, 0.0f),
+        AmbientBlob(Color(0xFF55D0FF), Color(0xFF1BA1E4), 0.84f, 0.30f, 0.62f, 0.08f, 0.08f, 19_000, 1.3f),
+        AmbientBlob(Color(0xFF8A5CF6), Color(0xFFB08CFF), 0.55f, 0.80f, 0.70f, 0.11f, 0.06f, 23_000, 2.1f),
+        AmbientBlob(Color(0xFF33D9A4), Color(0xFF7AF0C8), 0.12f, 0.86f, 0.56f, 0.09f, 0.07f, 17_000, 3.4f),
+        AmbientBlob(Color(0xFF176A93), Color(0xFF1BA1E4), 0.92f, 0.78f, 0.52f, 0.06f, 0.05f, 21_000, 4.7f)
     )
 
     /** Bottom pill: opaque enough that a list scrolling under it can't be read through. */
