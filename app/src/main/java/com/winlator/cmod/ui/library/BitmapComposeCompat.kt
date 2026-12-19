@@ -178,11 +178,12 @@ internal fun LibraryRoot(
                         onGridViewChanged = cb::onGridViewChanged
                     )
                     Spacer(Modifier.height(7.dp))
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        libraryFilters(items).forEach { option ->
-                            LibraryFilterChip(filterLabel(option), option == filter, onArtwork = true) { filterName = option.name }
-                        }
-                    }
+                    com.winlator.cmod.ui.glass.GlassSegmentedLensRow(
+                        segments = libraryFilters(items).map { com.winlator.cmod.ui.glass.GlassSegment(it, filterLabel(it)) },
+                        selected = filter,
+                        onSelect = { filterName = it.name },
+                        accent = Color.White
+                    )
                 },
                 footerActions = { item ->
                     IconButton(onClick = { menu = item }) { Icon(Icons.Outlined.MoreVert, uiStr(R.string.l_lib_more_options), tint = Color.White) }
@@ -209,33 +210,32 @@ internal fun LibraryRoot(
                 onGridViewChanged = cb::onGridViewChanged
             )
             Spacer(Modifier.height(7.dp))
-            Row(Modifier.padding(bottom = 9.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                libraryFilters(items).forEach { option ->
-                    LibraryFilterChip(filterLabel(option), option == filter) { filterName = option.name }
-                }
-            }
+            com.winlator.cmod.ui.glass.GlassSegmentedLensRow(
+                modifier = Modifier.padding(bottom = 9.dp),
+                segments = libraryFilters(items).map { com.winlator.cmod.ui.glass.GlassSegment(it, filterLabel(it)) },
+                selected = filter,
+                onSelect = { filterName = it.name }
+            )
             LibraryItemsArea(items, visible, grid, query, filter, cb)
         } else if (glassHeader) {
             Box(Modifier.fillMaxSize()) {
                 LibraryItemsArea(items, visible, grid, query, filter, cb, contentTop = 118.dp, contentSide = 16.dp)
                 com.winlator.cmod.ui.glass.GlassHeaderScrim()
-                Row(
-                    Modifier.fillMaxWidth()
-                        .padding(start = 14.dp, end = 14.dp, top = headerHeight + 6.dp, bottom = 10.dp)
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    libraryFilters(items).forEach { option ->
-                        LibraryFilterChip(filterLabel(option), option == filter) { filterName = option.name }
-                    }
+                Box(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = headerHeight + 6.dp, bottom = 10.dp)) {
+                    com.winlator.cmod.ui.glass.GlassSegmentedLensRow(
+                        segments = libraryFilters(items).map { com.winlator.cmod.ui.glass.GlassSegment(it, filterLabel(it)) },
+                        selected = filter,
+                        onSelect = { filterName = it.name }
+                    )
                 }
             }
         } else {
-            Row(Modifier.padding(vertical = 12.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                libraryFilters(items).forEach { option ->
-                    LibraryFilterChip(filterLabel(option), option == filter) { filterName = option.name }
-                }
-            }
+            com.winlator.cmod.ui.glass.GlassSegmentedLensRow(
+                modifier = Modifier.padding(vertical = 12.dp),
+                segments = libraryFilters(items).map { com.winlator.cmod.ui.glass.GlassSegment(it, filterLabel(it)) },
+                selected = filter,
+                onSelect = { filterName = it.name }
+            )
             LibraryItemsArea(items, visible, grid, query, filter, cb)
         }
     }

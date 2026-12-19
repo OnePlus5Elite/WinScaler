@@ -90,11 +90,15 @@ fun HudSensorsCard() {
                 uiStr(R.string.l_hs_android_hides_the_real_cpu_load),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(HudSensorAccess.OFF to uiStr(R.string.l_qm_off), HudSensorAccess.ROOT to "Root", HudSensorAccess.ADB to "ADB (Shizuku)").forEach { (key, label) ->
-                    SelectionFilterChip(accentFill = false, selected = mode == key, onClick = { choose(key) }, label = { Text(label) }, enabled = !busy)
-                }
-            }
+com.winlator.cmod.ui.glass.GlassSegmentedLensRow(
+                segments = listOf(
+                    com.winlator.cmod.ui.glass.GlassSegment(HudSensorAccess.OFF, uiStr(R.string.l_qm_off)),
+                    com.winlator.cmod.ui.glass.GlassSegment(HudSensorAccess.ROOT, "Root"),
+                    com.winlator.cmod.ui.glass.GlassSegment(HudSensorAccess.ADB, "ADB (Shizuku)")
+                ),
+                selected = mode,
+                onSelect = { if (!busy) choose(it) }
+            )
             if (mode != HudSensorAccess.OFF) {
                 OutlinedButton(onClick = { test() }, enabled = !busy) { Text(uiStr(R.string.l_hs_test)) }
             }
