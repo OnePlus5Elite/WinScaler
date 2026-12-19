@@ -52,25 +52,24 @@ import androidx.compose.ui.unit.dp
 import com.winlator.cmod.MainActivity
 import com.winlator.cmod.R
 import com.winlator.cmod.ui.glass.GlassPrefs
-import com.winlator.cmod.ui.glass.GlassSurface
 import com.winlator.cmod.ui.glass.GlassTokens
 import com.winlator.cmod.ui.theme.WinZOverlayTheme
 import com.winlator.cmod.ui.theme.accentOutlineColor
 import kotlin.math.roundToInt
 
-// The portrait bar turned a quarter turn: its 64 dp height becomes the thickness here, 28 dp
-// stays the corner radius, and its 12 dp bottom margin becomes the right floating margin. The
-// portrait bar spans the screen width minus 12 dp on each side, so the rail spans the screen
-// height minus the very same margins — an exact rotated copy, not a compact strip.
+// Short capsule pinned to the bottom-right corner: the 64 dp portrait bar thickness, the shared
+// 28 dp corner radius and the same 12 dp floating margin from the edges. Four compact slots keep
+// the icon area tight instead of stretching the rail down the whole screen.
 private val RailThickness = 64.dp
 private val RailFloatMargin = 12.dp
+private val RailSlotHeight = 48.dp
 private val RailIconSize = 23.dp
 private val RailCapsuleShape = RoundedCornerShape(50)
 
 /**
- * Landscape: the portrait bottom bar turned 90° and pinned to the right edge. Same floating
- * capsule (thickness, corner radius, rim, fill and inner rhythm), same four tabs and same
- * sliding glass highlight — only the layout axis changes. MainActivity draws it beside the
+ * Landscape: a short floating rail pinned to the bottom-right corner. It keeps the portrait
+ * bar's thickness, corner radius and 12 dp gap from the edge, but packs the same four tabs
+ * into compact slots instead of stretching down the screen. MainActivity draws it beside the
  * screens so it stays put on a tab switch.
  */
 object LandscapeNavRail {
@@ -109,29 +108,23 @@ object LandscapeNavRail {
         val selectedIndex = tabs.indexOfFirst { it.id == selectedId }.coerceAtLeast(0)
         val glassActive = if (colors.primary.luminance() < .35f) Color.White else colors.primary
         val accent = if (glass) glassActive else if (onArtwork) Color.White else colors.primary
-        val capsuleTopAlpha = if (glass || onArtwork) GlassTokens.navItemSelectedFillTopAlpha
-            else GlassTokens.navLegacyFillWhiteAlpha / 255f
-        val capsuleAccentAlpha = if (glass || onArtwork) GlassTokens.navItemSelectedFillAccentAlpha
-            else GlassTokens.navLegacyFillTintAlpha / 255f
-        val capsuleBottomAlpha = if (glass || onArtwork) GlassTokens.navItemSelectedFillBottomAlpha
-            else GlassTokens.navLegacyFillEndAlpha / 255f
-        val capsuleBorderAlpha = if (glass || onArtwork) GlassTokens.navItemSelectedBorderAlpha
-            else GlassTokens.navLensRimAlpha / 255f
+        // A translucent dark tint keeps the selected plate readable without white hotspots.
+        val capsuleTint = Color(GlassTokens.navGlassTint)
         val density = LocalDensity.current
         val context = LocalContext.current
         val animScale = remember { android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) }
 
         Box(
-            Modifier.fillMaxSize().padding(end = RailFloatMargin),
-            contentAlignment = Alignment.CenterEnd
+            Modifier.fillMaxSize().padding(end = RailFloatMargin, bottom = RailFloatMargin),
+            contentAlignment = Alignment.BottomEnd
         ) {
             BoxWithConstraints(Modifier.width(RailThickness)) {
-                // Portrait length = screen width - 12 dp on each side; turned, that is the
-                // screen height minus the same 12 dp at top and bottom, split evenly per tab.
-                val panelHeight = maxHeight - RailFloatMargin * 2
-                val itemHeight = panelHeight / tabs.size.coerceAtLeast(1)
-                // The same oval as in portrait, turned with the panel: 32 dp across the rail,
-                // 56 dp along it. It stays centred on the centred icon in both orientations.
+                // Four tight slots: the panel is only as tall as the icons need, and the outer
+                // Box already leaves the same 12 dp gap at the bottom as the portrait bar.
+                val itemHeight = minOf(RailSlotHeight, maxHeight / tabs.size.coerceAtLeast(1))
+                val panelHeight = itemHeight * tabs.size
+                // Vertical oval: 32 dp across the rail and up to 56 dp along it, centred on the
+                // icon. It shrinks with a short slot so the capsule never spills out of the bar.
                 val capsuleWidth = GlassTokens.navItemHighlightHeight
                 val capsuleHeight = minOf(GlassTokens.navItemHighlightWidth, itemHeight - 8.dp)
                 val capsuleInset = (itemHeight - capsuleHeight) / 2
@@ -175,34 +168,21 @@ object LandscapeNavRail {
                     }
                 }
 
-                val panelFill: Modifier = when {
-                    glass -> Modifier.background(
-                        Brush.verticalGradient(
-                            listOf(
-                                Color(GlassTokens.navGlassTint).copy(alpha = GlassTokens.navGlassFillTopAlpha / 255f),
-                                Color(GlassTokens.navGlassTint).copy(alpha = GlassTokens.navGlassFillBottomAlpha / 255f)
-                            )
+                // One even translucent plate in every theme: no white top highlight, no
+                // specular layers, so the capsule has no white spots or see-through holes.
+                val panelFill = Modifier.background(
+                    Brush.verticalGradient(
+                        listOf(
+                            capsuleTint.copy(alpha = GlassTokens.navGlassFillTopAlpha / 255f),
+                            capsuleTint.copy(alpha = GlassTokens.navGlassFillBottomAlpha / 255f)
                         )
                     )
-                    onArtwork -> Modifier.background(Color.Black.copy(alpha = .50f))
-                    else -> {
-                        val light = colors.background.luminance() > .55f
-                        Modifier.background(
-                            Brush.verticalGradient(
-                                listOf(
-                                    if (light) Color.White.copy(alpha = 176 / 255f)
-                                    else colors.background.copy(alpha = 198 / 255f),
-                                    if (light) Color.White.copy(alpha = 132 / 255f)
-                                    else colors.background.copy(alpha = 226 / 255f)
-                                )
-                            )
-                        )
-                    }
-                }
+                )
                 val tabsContent: @Composable () -> Unit = {
                     Column(
                         Modifier.width(RailThickness).height(panelHeight)
-                            .then(if (glass) Modifier else Modifier.border(NavigationOutlineWidth, outline, shape).clip(shape))
+                            .border(NavigationOutlineWidth, outline, shape)
+                            .clip(shape)
                             .then(panelFill)
                             .verticalScroll(rememberScrollState()),
                         horizontalAlignment = Alignment.CenterHorizontally
@@ -218,21 +198,7 @@ object LandscapeNavRail {
                                         scaleX = s * (1f - stretch * 0.18f)
                                         scaleY = s * (1f + stretch)
                                     }
-                                    .background(
-                                        Brush.linearGradient(
-                                            listOf(
-                                                Color.White.copy(alpha = capsuleTopAlpha),
-                                                accent.copy(alpha = capsuleAccentAlpha),
-                                                Color.White.copy(alpha = capsuleBottomAlpha)
-                                            )
-                                        ),
-                                        RailCapsuleShape
-                                    )
-                                    .border(
-                                        NavigationOutlineWidth,
-                                        Color.White.copy(alpha = capsuleBorderAlpha),
-                                        RailCapsuleShape
-                                    )
+                                    .background(capsuleTint.copy(alpha = .62f), RailCapsuleShape)
                             )
                             Column(Modifier.fillMaxWidth()) {
                                 for (tab in tabs) {
@@ -263,19 +229,7 @@ object LandscapeNavRail {
                         }
                     }
                 }
-                if (glass) {
-                    GlassSurface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = shape,
-                        enabled = true,
-                        strong = true,
-                        tint = Color.Black,
-                        backdrop = false,
-                        fillAlphaOverride = .20f
-                    ) { tabsContent() }
-                } else {
-                    tabsContent()
-                }
+                tabsContent()
             }
         }
     }
