@@ -540,7 +540,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             com.winlator.cmod.ui.LandscapeNavRail.install(this, (androidx.compose.ui.platform.ComposeView) rail);
         }
         rail.setVisibility(landscape ? View.VISIBLE : View.GONE);
-        if (navigationBlur != null) navigationBlur.refresh();
         View mainArea = findViewById(R.id.FLMainArea);
         if (mainArea != null && mainArea.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams) {
             android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) mainArea.getLayoutParams();
@@ -558,14 +557,12 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         super.onConfigurationChanged(newConfig);
         refreshGlassHeader();
         updateNavRail();
-        if (navigationBlur != null) navigationBlur.refresh();
         View content = findViewById(R.id.MainWindowContent);
         if (content != null) ViewCompat.requestApplyInsets(content);
     }
 
     @Override
     protected void onDestroy() {
-        if (navigationBlur != null) navigationBlur.detach();
         super.onDestroy();
     }
 
@@ -573,7 +570,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         boolean landscape = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
         if (bottomNavigation != null) bottomNavigation.setVisibility(visible && !landscape ? View.VISIBLE : View.GONE);
         updateBottomGlassScrim();
-        if (navigationBlur != null) navigationBlur.refresh();
     }
 
     private void updateBottomGlassScrim() {
@@ -677,7 +673,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
     public void refreshGlassHeader() {
         updateGlassHeader(getSupportFragmentManager().findFragmentById(R.id.FLFragmentContainer));
         updateBottomGlassScrim();
-        if (navigationBlur != null) navigationBlur.refresh();
     }
 
     /**
@@ -702,7 +697,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             visible = false;
         }
         if (mainToolbar != null) mainToolbar.setVisibility(visible ? View.VISIBLE : View.GONE);
-        if (navigationBlur != null) navigationBlur.refresh();
     }
 
     public void navigateToMainDestination(int menuItemId) {
