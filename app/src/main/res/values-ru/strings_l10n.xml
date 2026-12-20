@@ -820,6 +820,7 @@
     <string name="l_fg_import_lossless_dll">Импорт Lossless.dll</string>
     <string name="l_fg_find">Найти в Steam</string>
     <string name="l_fg_dll_details">Lossless.dll · %1$s · импортирован %2$s</string>
+    <string name="l_fg_detected_version">Версия LSFG: %1$s</string>
     <string name="l_fg_already_current">Уже актуально</string>
     <string name="l_fg_not_imported">Не импортирован</string>
     <string name="l_fg_imported_shaders_are_prepared_at_the">Импортирован · шейдеры подготовятся при следующем запуске игры</string>

@@ -63,6 +63,18 @@ public final class LsfgNative {
         return losslessDll(context).isFile();
     }
 
+    /**
+     * Version of the imported LSFG (the version written into the user's Lossless.dll),
+     * e.g. "3.1.0.0". Reads the DLL's own version resource as data; never loads or runs it.
+     *
+     * @return the version string, or null when nothing is imported or the DLL has no version info.
+     */
+    public static String importedVersion(Context context) {
+        File dll = losslessDll(context);
+        if (!dll.isFile()) return null;
+        return ExeVersionInfo.version(dll);
+    }
+
     public static int validate(File dll) {
         if (dll == null || !dll.isFile()) return STATUS_NOT_INSTALLED;
         return nativeValidateDll(dll.getAbsolutePath());

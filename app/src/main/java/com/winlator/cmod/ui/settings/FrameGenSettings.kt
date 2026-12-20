@@ -177,7 +177,9 @@ private fun lsfgDetailsText(context: android.content.Context): String? {
     if (!dll.isFile) return null
     val size = Formatter.formatShortFileSize(context, dll.length())
     val date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(dll.lastModified()))
-    return uiStr(R.string.l_fg_dll_details, size, date)
+    val details = uiStr(R.string.l_fg_dll_details, size, date)
+    val version = LsfgNative.importedVersion(context)
+    return if (version.isNullOrBlank()) details else "$details · ${uiStr(R.string.l_fg_detected_version, version)}"
 }
 
 /**

@@ -12,17 +12,36 @@ import java.nio.ByteOrder
  */
 object ExeVersionInfo {
     private const val RT_VERSION = 16
+    private val nameKeys = listOf("ProductName", "FileDescription", "InternalName", "OriginalFilename")
+    private val versionKeys = listOf("ProductVersion", "FileVersion")
 
     /** A display title, or null when the version resource contains no usable game name. */
     @JvmStatic
     fun gameName(exe: File): String? {
-        val strings = runCatching { read(exe) }.getOrNull() ?: return null
+        val strings = runCatching { read(exe) }.getOrNull()?.strings ?: return null
         for (key in listOf("ProductName", "FileDescription")) {
             val v = strings[key]?.let(::clean) ?: continue
             if (usable(v)) return v
         }
         return null
     }
+
+    /**
+     * Version of a Windows executable or DLL from its own version resource, e.g. "3.1.0.0".
+     * Prefers the ProductVersion/FileVersion strings and falls back to VS_FIXEDFILEINFO.
+     * Never throws; null when there is no usable version info.
+     */
+    @JvmStatic
+    fun version(exe: File): String? {
+        val resource = runCatching { read(exe) }.getOrNull() ?: return null
+        for (key in versionKeys) {
+            val v = resource.strings[key]?.let(::clean) ?: continue
+            if (v.isNotBlank()) return v
+        }
+        return fixedVersion(resource.blob)
+    }
+
+    private data class VersionResource(val strings: Map<String, String>, val blob: ByteArray)
 
     private fun clean(s: String): String = s
         .replace(Regex("\\s+"), " ")
@@ -37,8 +56,8 @@ object ExeVersionInfo {
 
     private fun usable(s: String): Boolean = s.length in 2..160 && !generic.matches(s) && s.any { it.isLetter() }
 
-    /** StringFileInfo key -> value of the first language block. */
-    private fun read(exe: File): Map<String, String>? {
+    /** StringFileInfo key -> value of the first language block, plus the raw resource blob. */
+    private fun read(exe: File): VersionResource? {
         RandomAccessFile(exe, "r").use { f ->
             if (f.length() < 0x40) return null
             fun u16(at: Long): Int { f.seek(at); return f.read() or (f.read() shl 8) }
@@ -84,14 +103,14 @@ object ExeVersionInfo {
             val at = off(dataRva) ?: return null
             val blob = ByteArray(dataSize)
             f.seek(at); f.readFully(blob)
-            return strings(blob)
+            return VersionResource(strings(blob, nameKeys + versionKeys), blob)
         }
     }
 
     /** Finds "Key\0" (UTF-16LE) entries of the String table and their values. */
-    private fun strings(b: ByteArray): Map<String, String> {
+    private fun strings(b: ByteArray, keys: List<String>): Map<String, String> {
         val out = LinkedHashMap<String, String>()
-        for (key in listOf("ProductName", "FileDescription", "InternalName", "OriginalFilename")) {
+        for (key in keys) {
             val pattern = ByteArray((key.length + 1) * 2).also { p -> key.forEachIndexed { i, c -> p[i * 2] = c.code.toByte() } }
             var i = indexOf(b, pattern, 0)
             while (i >= 6) {
@@ -116,6 +135,23 @@ object ExeVersionInfo {
         }
         return out
     }
+
+    /** VS_FIXEDFILEINFO fallback: "major.minor.build.revision" from ProductVersion, then FileVersion. */
+    private fun fixedVersion(b: ByteArray): String? {
+        val signature = byteArrayOf(0xBD.toByte(), 0x04, 0xEF.toByte(), 0xFE.toByte())
+        var at = indexOf(b, signature, 0)
+        if (at < 0 || at + 24 > b.size) return null
+        fun u32(o: Int): Long = u32le(b, o).toLong() and 0xFFFFFFFFL
+        fun format(ms: Long, ls: Long): String? {
+            if (ms == 0L && ls == 0L) return null
+            return "${ms ushr 16}.${ms and 0xFFFF}.${ls ushr 16}.${ls and 0xFFFF}"
+        }
+        return format(u32(at + 16), u32(at + 20)) ?: format(u32(at + 8), u32(at + 12))
+    }
+
+    private fun u32le(b: ByteArray, at: Int): Int =
+        (b[at].toInt() and 0xFF) or ((b[at + 1].toInt() and 0xFF) shl 8) or
+            ((b[at + 2].toInt() and 0xFF) shl 16) or ((b[at + 3].toInt() and 0xFF) shl 24)
 
     private fun indexOf(b: ByteArray, p: ByteArray, from: Int): Int {
         var i = from
