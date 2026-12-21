@@ -1,28 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="window_background_color">#000000</color>
-    <color name="colorPrimary">#E7E8EC</color>
-    <color name="colorPrimaryDark">#17181D</color>
-    <color name="colorAccent">#E7E8EC</color>
+    <color name="window_background_color">#0B0C0E</color>
+    <color name="colorPrimary">#F2F2F2</color>
+    <color name="colorPrimaryDark">#0B0C0E</color>
+    <color name="colorAccent">#D2FF30</color>
     <color name="black">#000000</color>
 
     <color name="window_background_color_dark">#000000</color>
     <color name="colorPrimaryDarkMode">#000000</color>
     <color name="colorPrimaryDarkModeDark">#000000</color>
-    <color name="colorAccentDark">#E7E8EC</color>
+    <color name="colorAccentDark">#D2FF30</color>
     <color name="white">#ffffff</color>
 
     <color name="combo_box_dark">#070707</color>
     <color name="content_dialog_background_dark">#000000</color>
     <color name="button_neutral_dark">#101010</color>
-    <color name="button_positive_dark">#4A4D56</color>
+    <color name="button_positive_dark">#D2FF30</color>
 
     <color name="abc_decor_view_status_guard">#ff000000</color>
     <color name="abc_decor_view_status_guard_light">#ff000000</color>
     <color name="abc_search_url_text_normal">#ff7fa87f</color>
     <color name="abc_search_url_text_pressed">@android:color/black</color>
     <color name="abc_search_url_text_selected">@android:color/black</color>
-    <color name="accent_material_dark">@color/material_deep_teal_200</color>
+    <color name="accent_material_dark">#ffd2ff30</color>
     <color name="accent_material_light">@color/material_deep_teal_500</color>
     <color name="androidx_core_ripple_material_light">#1f000000</color>
     <color name="androidx_core_secondary_text_default_material_light">#8a000000</color>
@@ -50,7 +50,7 @@
     <color name="design_dark_default_color_on_primary">#ff000000</color>
     <color name="design_dark_default_color_on_secondary">#ff000000</color>
     <color name="design_dark_default_color_on_surface">#ffffffff</color>
-    <color name="design_dark_default_color_primary">#ffe7e8ec</color>
+    <color name="design_dark_default_color_primary">#ffd2ff30</color>
     <color name="design_dark_default_color_primary_dark">#ff000000</color>
     <color name="design_dark_default_color_primary_variant">#ff3a3c44</color>
     <color name="design_dark_default_color_secondary">#ff03dac6</color>
@@ -63,7 +63,7 @@
     <color name="design_default_color_on_primary">#ffffffff</color>
     <color name="design_default_color_on_secondary">#ff000000</color>
     <color name="design_default_color_on_surface">#ffffffff</color>
-    <color name="design_default_color_primary">#ffe7e8ec</color>
+    <color name="design_default_color_primary">#ffd2ff30</color>
     <color name="design_default_color_primary_dark">#ff3700b3</color>
     <color name="design_default_color_primary_variant">#ff3a3c44</color>
     <color name="design_default_color_secondary">#ff03dac6</color>
@@ -110,7 +110,7 @@
     <color name="mtrl_textinput_hovered_box_stroke_color">#de000000</color>
     <color name="notification_action_color_filter">@color/androidx_core_secondary_text_default_material_light</color>
     <color name="notification_icon_bg_color">#ff9e9e9e</color>
-    <color name="preference_fallback_accent_color">#ffe7e8ec</color>
+    <color name="preference_fallback_accent_color">#ffd2ff30</color>
     <color name="primary_dark_material_dark">@android:color/black</color>
     <color name="primary_dark_material_light">@color/material_grey_600</color>
     <color name="primary_material_dark">@color/material_grey_900</color>
@@ -132,22 +132,23 @@
     <color name="tooltip_background_dark">#e6616161</color>
     <color name="tooltip_background_light">#e6000000</color>
 
-    <color name="ui_background">#07080B</color>
-    <color name="ui_surface">#E814151B</color>
-    <color name="ui_surface_alt">#D91D1F26</color>
-    <color name="ui_stroke">#343740</color>
-    <color name="ui_accent">#E7E8EC</color>
-    <color name="ui_text_primary">#F4F4F6</color>
-    <color name="ui_text_muted">#9699A3</color>
-    <color name="ui_success">#D5D7DC</color>
-    <color name="ui_warning">#BFC1C8</color>
-    <color name="ui_custom">#AAADB6</color>
-    <color name="ui_danger">#F26672</color>
+    <!-- GameHub 7.0.1 palette: graphite #0B0C0E, cards #141416/#1F1F1F, accent #D2FF30. -->
+    <color name="ui_background">#0B0C0E</color>
+    <color name="ui_surface">#E6141416</color>
+    <color name="ui_surface_alt">#D91F1F1F</color>
+    <color name="ui_stroke">#333333</color>
+    <color name="ui_accent">#D2FF30</color>
+    <color name="ui_text_primary">#F2F2F2</color>
+    <color name="ui_text_muted">#A1A1A6</color>
+    <color name="ui_success">#8FE310</color>
+    <color name="ui_warning">#FFBA30</color>
+    <color name="ui_custom">#E6E6E6</color>
+    <color name="ui_danger">#E7535D</color>
 
     <!-- Liquid Glass plates for the XML screens (OptiScaler): translucent white over the backdrop. -->
-    <color name="ui_glass_plate">#1FFFFFFF</color>
-    <color name="ui_glass_plate_strong">#2BFFFFFF</color>
-    <color name="ui_glass_stroke">#4DFFFFFF</color>
-    <color name="ui_glass_stroke_soft">#33FFFFFF</color>
+    <color name="ui_glass_plate">#E6141416</color>
+    <color name="ui_glass_plate_strong">#F21F1F1F</color>
+    <color name="ui_glass_stroke">#333333</color>
+    <color name="ui_glass_stroke_soft">#26E6E6E6</color>
 
 </resources>

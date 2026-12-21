@@ -2,9 +2,9 @@
 <resources>
     <dimen name="activity_vertical_margin">16dp</dimen>
     <dimen name="activity_horizontal_margin">4dip</dimen>
-    <dimen name="bottom_navigation_height">64dp</dimen>
+    <dimen name="bottom_navigation_height">72dp</dimen>
     <dimen name="bottom_navigation_bottom_margin">12dp</dimen>
     <dimen name="bottom_navigation_content_gap">8dp</dimen>
-    <!-- Rotated portrait bar: 64 dp capsule thickness + 12 dp floating margin. -->
-    <dimen name="landscape_navigation_width">76dp</dimen>
+    <!-- GameHub-style left sidebar in landscape: icon + label column. -->
+    <dimen name="landscape_navigation_width">96dp</dimen>
 </resources>

@@ -40,7 +40,7 @@ internal fun SelectionFilterChip(
     accentFill: Boolean = true
 ) {
     val scheme = MaterialTheme.colorScheme
-    val selectedContentColor = if (accentFill) scheme.onPrimaryContainer else scheme.onSurface
+    val selectedContentColor = if (accentFill) scheme.primary else scheme.onSurface
     FilterChip(
         selected = selected,
         onClick = onClick,

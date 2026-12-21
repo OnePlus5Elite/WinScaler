@@ -50,3 +50,7 @@ taken from Bannerlator. See NOTICE_7ZIP.txt.
 Caveat variable font, Copyright 2014 The Caveat Project Authors
 (https://github.com/googlefonts/caveat), SIL Open Font License 1.1.
 Full licence text in `OFL-Caveat.txt`.
+
+## MiSans VF font (app/src/main/res/font/misans_vf.ttf)
+MiSans variable font by Xiaomi, extracted from GameHub 7.0.1 for the shared UI typography.
+MiSans is distributed by Xiaomi under the MiSans Font License.

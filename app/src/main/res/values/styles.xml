@@ -5,11 +5,12 @@
         <item name="colorAccent">@color/colorAccent</item>
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+        <item name="colorControlActivated">@color/colorAccent</item>
         <item name="android:windowBackground">@color/window_background_color</item>
         <item name="android:colorBackground">@color/window_background_color</item>
         <item name="android:windowDisablePreview">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:navigationBarColor">@color/window_background_color</item>
         <item name="android:textViewStyle">@style/TextView</item>
         <item name="android:checkboxStyle">@style/CheckBox</item>
         <item name="android:listPopupWindowStyle">@style/ListPopupWindow</item>
@@ -25,11 +26,12 @@
         <item name="colorAccent">@color/colorAccentDark</item>
         <item name="colorPrimary">@color/colorPrimaryDarkMode</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDarkModeDark</item>
+        <item name="colorControlActivated">@color/colorAccentDark</item>
         <item name="android:windowBackground">@color/window_background_color_dark</item>
         <item name="android:colorBackground">@color/window_background_color_dark</item>
         <item name="android:windowDisablePreview">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
-        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:navigationBarColor">@color/window_background_color_dark</item>
         <item name="android:textViewStyle">@style/TextView.Dark</item>
         <item name="android:checkboxStyle">@style/CheckBox.Dark</item>
         <item name="android:listPopupWindowStyle">@style/ListPopupWindow.Dark</item>
@@ -358,13 +360,16 @@
 
     <!-- Bottom bar labels: one small size whether selected or not (Material enlarges the selected one). -->
     <style name="BottomNavLabel" parent="TextAppearance.AppCompat.Caption">
-        <item name="android:textSize">11sp</item>
+        <item name="android:textSize">12sp</item>
         <item name="android:textStyle">normal</item>
+        <item name="android:textColor">@color/ui_text_muted</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
-    <!-- The active tab reads stronger: brighter weight, same compact size. -->
+    <!-- The active tab reads stronger: GameHub accent, same compact size. -->
     <style name="BottomNavLabelActive" parent="BottomNavLabel">
         <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/ui_accent</item>
     </style>
 
     <!-- Square tool buttons with rounded corners (log window). -->

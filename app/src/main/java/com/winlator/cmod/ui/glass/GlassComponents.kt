@@ -17,10 +17,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -159,25 +161,33 @@ fun GlassButton(
 ) {
     val resolved = style ?: if (strong) GlassButtonStyle.Accent else GlassButtonStyle.Neutral
     val tint = when (resolved) {
-        GlassButtonStyle.Accent -> GlassTokens.tintA.copy(alpha = 0.30f)
-        GlassButtonStyle.Neutral -> Color.White.copy(alpha = 0.12f)
-        GlassButtonStyle.Danger -> GlassTokens.danger.copy(alpha = 0.30f)
+        GlassButtonStyle.Accent -> GlassTokens.tintA
+        GlassButtonStyle.Neutral -> Color(0xFF1F1F1F)
+        GlassButtonStyle.Danger -> GlassTokens.danger
     }
+    val fillAlpha = when (resolved) {
+        GlassButtonStyle.Accent -> 0.94f
+        GlassButtonStyle.Neutral -> 0.72f
+        GlassButtonStyle.Danger -> 0.94f
+    }
+    val contentColor = if (resolved == GlassButtonStyle.Neutral) Color(0xFFE6E6E6) else Color(0xFF0B0C0E)
     GlassSurface(
         modifier = modifier,
         shape = shape,
         enabled = enabled,
         strong = resolved != GlassButtonStyle.Neutral,
         tint = tint,
-        fillAlphaOverride = if (resolved == GlassButtonStyle.Neutral) 0.14f else null,
+        fillAlphaOverride = fillAlpha,
         onClick = onClick
     ) {
-        Row(
-            Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
-            content = content
-        )
+        CompositionLocalProvider(LocalContentColor provides contentColor) {
+            Row(
+                Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+                content = content
+            )
+        }
     }
 }
 
@@ -204,12 +214,16 @@ fun GlassChip(
         enabled = enabled,
         strong = selected && !onArtwork,
         tint = when {
-            !onArtwork -> Color.White
-            selected -> Color.White
-            else -> Color.Black
+            onArtwork -> Color.White
+            selected -> GlassTokens.tintA
+            else -> Color(0xFF1F1F1F)
         },
         backdrop = !onArtwork,
-        fillAlphaOverride = if (onArtwork) (if (selected) 0.84f else 0.34f) else null,
+        fillAlphaOverride = when {
+            onArtwork -> if (selected) 0.84f else 0.34f
+            selected -> 0.22f
+            else -> 0.60f
+        },
         onClick = if (onLongClick == null) onClick else null
     ) {
         Row(
@@ -217,15 +231,22 @@ fun GlassChip(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (leadingIcon != null) {
-                leadingIcon()
+                CompositionLocalProvider(LocalContentColor provides
+                    if (selected && !onArtwork) GlassTokens.tintA else Color(0xFFE6E6E6)) {
+                    leadingIcon()
+                }
                 Box(Modifier.size(4.dp))
             }
             Text(
                 label,
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                color = if (onArtwork && selected) Color(0xFF111215)
-                        else Color.White.copy(alpha = if (selected) 1f else 0.82f),
+                color = when {
+                    onArtwork && selected -> Color(0xFF111215)
+                    onArtwork -> Color.White.copy(alpha = 0.82f)
+                    selected -> GlassTokens.tintA
+                    else -> Color(0xFFE6E6E6)
+                },
                 maxLines = 1
             )
         }

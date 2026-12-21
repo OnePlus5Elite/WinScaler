@@ -64,11 +64,12 @@
             android:layout_gravity="bottom"
             android:visibility="gone" />
 
+        <!-- GameHub-style left sidebar in landscape: sections on the left, content on the right. -->
         <androidx.compose.ui.platform.ComposeView
             android:id="@+id/LandscapeNavRail"
             android:layout_width="@dimen/landscape_navigation_width"
             android:layout_height="match_parent"
-            android:layout_gravity="end"
+            android:layout_gravity="start"
             android:visibility="gone" />
 
         <com.winlator.cmod.ui.WinZBottomNavigationView
@@ -82,7 +83,7 @@
             app:itemIconSize="23dp"
             app:itemIconTint="@color/ui_bottom_navigation_item"
             app:itemTextColor="@color/ui_bottom_navigation_item"
-            app:labelVisibilityMode="unlabeled"
+            app:labelVisibilityMode="labeled"
             app:itemTextAppearanceActive="@style/BottomNavLabelActive"
             app:itemTextAppearanceInactive="@style/BottomNavLabel"
             app:menu="@menu/enhanced_bottom_navigation" />

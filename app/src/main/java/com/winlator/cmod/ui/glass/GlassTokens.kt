@@ -18,12 +18,12 @@ object GlassTokens {
     val fillAlphaStrong: Float = 0.22f
     val fillAlphaReduced: Float = 0.18f
 
-    /** Settings cards: one darker glass shade for every card, whatever is behind it. */
+    /** Settings cards: GameHub graphite card shade, whatever is behind them. */
     const val cardFillAlpha: Float = 0.50f
-    val cardTint: Color = Color(0xFF10223B)
+    val cardTint: Color = Color(0xFF141416)
 
-    /** Flat tab cards: one even dark-blue glass fill, with a single light outline. */
-    val flatCardTint: Color = Color(0xFF10223B)
+    /** Flat tab cards: the same dark card fill, with one quiet outline. */
+    val flatCardTint: Color = Color(0xFF141416)
     const val flatCardFillAlpha: Float = 0.58f
 
     /** Small icon plates and card actions: one light glass shade, no per-position scene copy. */
@@ -64,31 +64,32 @@ object GlassTokens {
     val rimAlphaSide: Float = 0.58f
     val rimAlphaBottom: Float = 0.28f
 
-    val cornerRadius: Dp = 32.dp
-    val cardRadius: Dp = 30.dp
-    val smallRadius: Dp = 18.dp
+    /** GameHub 7.0.1: 26 dp pill, 24 dp cards, 16 dp chips, 12 dp small plates. */
+    val cornerRadius: Dp = 26.dp
+    val cardRadius: Dp = 24.dp
+    val smallRadius: Dp = 16.dp
     val chipRadius: Dp = 16.dp
 
     val pressScale: Float = 0.96f
 
     val shadowElevation: Dp = 10.dp
 
-    val tintA: Color = Color(0xFF4D7CFF)
-    val tintB: Color = Color(0xFF8A5CFF)
-    val tintC: Color = Color(0xFF2ED3C6)
+    val tintA: Color = Color(0xFFD2FF30)
+    val tintB: Color = Color(0xFFE6E6E6)
+    val tintC: Color = Color(0xFFA1A1A6)
 
     val tintAlpha: Float = 0.18f
 
     /** The dark base under the ambient blobs, shared by the Compose and XML backdrops. */
-    val ambientBase: Color = Color(0xFF05070D)
+    val ambientBase: Color = Color(0xFF0B0C0E)
 
     /**
      * Reference backdrop: a deep vertical gradient, almost black at the top, saturated navy
      * blue at the bottom. Painted under the ambient blobs on every screen.
      */
-    val backdropTop: Color = Color(0xFF05070D)
-    val backdropMid: Color = Color(0xFF0A1734)
-    val backdropBottom: Color = Color(0xFF12356B)
+    val backdropTop: Color = Color(0xFF0B0C0E)
+    val backdropMid: Color = Color(0xFF101114)
+    val backdropBottom: Color = Color(0xFF1F1F1F)
 
     /** Low brightness: the scene must stay a backdrop, not a light source. */
     const val ambientAlpha: Float = 0.16f
@@ -107,21 +108,21 @@ object GlassTokens {
      * each drifts on a Lissajous curve and breathes. Amplitudes are screen fractions.
      */
     val ambientBlobs: List<AmbientBlob> = listOf(
-        AmbientBlob(Color(0xFF1BA1E4), Color(0xFF55D0FF), 0.18f, 0.22f, 0.72f, 0.10f, 0.07f, 14_000, 0.0f),
-        AmbientBlob(Color(0xFF55D0FF), Color(0xFF1BA1E4), 0.84f, 0.30f, 0.62f, 0.08f, 0.08f, 19_000, 1.3f),
-        AmbientBlob(Color(0xFF8A5CF6), Color(0xFFB08CFF), 0.55f, 0.80f, 0.70f, 0.11f, 0.06f, 23_000, 2.1f),
-        AmbientBlob(Color(0xFF33D9A4), Color(0xFF7AF0C8), 0.12f, 0.86f, 0.56f, 0.09f, 0.07f, 17_000, 3.4f),
-        AmbientBlob(Color(0xFF176A93), Color(0xFF1BA1E4), 0.92f, 0.78f, 0.52f, 0.06f, 0.05f, 21_000, 4.7f)
+        AmbientBlob(Color(0xFFD2FF30), Color(0xFF8FE310), 0.18f, 0.22f, 0.72f, 0.10f, 0.07f, 14_000, 0.0f),
+        AmbientBlob(Color(0xFF8FE310), Color(0xFFD2FF30), 0.84f, 0.30f, 0.62f, 0.08f, 0.08f, 19_000, 1.3f),
+        AmbientBlob(Color(0xFF3A3A3A), Color(0xFF555555), 0.55f, 0.80f, 0.70f, 0.11f, 0.06f, 23_000, 2.1f),
+        AmbientBlob(Color(0xFFD2FF30), Color(0xFFE6E6E6), 0.12f, 0.86f, 0.56f, 0.09f, 0.07f, 17_000, 3.4f),
+        AmbientBlob(Color(0xFF1F1F1F), Color(0xFF333333), 0.92f, 0.78f, 0.52f, 0.06f, 0.05f, 21_000, 4.7f)
     )
 
     /** Bottom pill: opaque enough that a list scrolling under it can't be read through. */
-    val navFillTop: Int = 0xFF0F1118.toInt()
-    val navFillBottom: Int = 0xFF080A10.toInt()
+    val navFillTop: Int = 0xFF1F1F1F.toInt()
+    val navFillBottom: Int = 0xFF141416.toInt()
     const val navFillTopAlpha: Int = 242
     const val navFillBottomAlpha: Int = 244
 
     /** Floating nav pill with the live backdrop: 8–12% fill and a 12–20 dp blur under it. */
-    val navGlassTint: Int = 0xFF0E1A2C.toInt()
+    val navGlassTint: Int = 0xFF141416.toInt()
     const val navGlassFillTopAlpha: Int = 88
     const val navGlassFillBottomAlpha: Int = 112
     const val navGlassFallbackAlpha: Int = 200
@@ -174,7 +175,7 @@ object GlassTokens {
     const val navLensHighlightAlpha: Int = 138
 
     val scrim: Color = Color(0x33000000)
-    val danger: Color = Color(0xFFFF6B6B)
+    val danger: Color = Color(0xFFE7535D)
 
     /**
      * In game the menu is over a running GPU: no frame capture, sampling, blur, shader or
@@ -183,7 +184,7 @@ object GlassTokens {
      * top stay static too; only their normal press feedback remains.
      */
     const val inGameSimplified: Boolean = true
-    val inGameMatteTint: Color = Color(0xFF0B0D12)
+    val inGameMatteTint: Color = Color(0xFF0B0C0E)
     const val inGameMatteFillAlpha: Float = 0.52f
     const val inGameMatteCardFillAlpha: Float = 0.60f
     const val inGameMatteControlFillAlpha: Float = 0.56f
@@ -210,16 +211,16 @@ object GlassTokens {
      */
     val headerScrimHeight: Dp = 82.dp
     const val headerScrimSolidEnd: Float = 0.70f
-    val headerScrimTop: Color = Color(0x9905070D)
-    val headerScrimMid: Color = Color(0x5505070D)
-    val headerScrimBottom: Color = Color(0x0005070D)
+    val headerScrimTop: Color = Color(0x990B0C0E)
+    val headerScrimMid: Color = Color(0x550B0C0E)
+    val headerScrimBottom: Color = Color(0x000B0C0E)
 
     /** Portrait bottom fade: transparent at the top, dense behind the floating nav pill. */
     val bottomScrimHeight: Dp = 132.dp
     const val bottomScrimMidStop: Float = 0.55f
-    val bottomScrimTop: Color = Color(0x000B0D12)
-    val bottomScrimMid: Color = Color(0xE60B0D12)
-    val bottomScrimBottom: Color = Color(0xFF0B0D12)
+    val bottomScrimTop: Color = Color(0x000B0C0E)
+    val bottomScrimMid: Color = Color(0xE60B0C0E)
+    val bottomScrimBottom: Color = Color(0xFF0B0C0E)
 }
 
 /** One drifting layer of the ambient backdrop. [periodMs] is its base period in milliseconds. */

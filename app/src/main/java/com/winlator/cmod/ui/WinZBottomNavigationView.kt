@@ -46,7 +46,7 @@ import com.winlator.cmod.ui.theme.WinlatorLegacyTheme
 import com.winlator.cmod.ui.theme.accentOutlineColor
 
 internal val NavigationOutlineWidth = 1.dp
-internal val NavigationOutlineRadius = 28.dp
+internal val NavigationOutlineRadius = 26.dp
 
 @Composable
 internal fun bottomNavigationContentInset(): Dp {
@@ -55,17 +55,11 @@ internal fun bottomNavigationContentInset(): Dp {
 }
 
 /**
- * Landscape with Liquid Glass: the navigation rail floats over the screen, so every screen keeps
- * its content clear of the capsule. The legacy (non-glass) layout already narrows the main area.
+ * Landscape navigation is now a solid left sidebar. MainActivity offsets the whole main area by
+ * its width, so screens no longer need their own end padding to keep clear of a floating rail.
  */
 @Composable
-internal fun landscapeRailInset(): Dp {
-    val configuration = LocalConfiguration.current
-    if (configuration.orientation != Configuration.ORIENTATION_LANDSCAPE) return 0.dp
-    if (!GlassPrefs.enabled()) return 0.dp
-    val px = LocalContext.current.resources.getDimensionPixelSize(R.dimen.landscape_navigation_width)
-    return with(LocalDensity.current) { px.toDp() } + 8.dp
-}
+internal fun landscapeRailInset(): Dp = 0.dp
 
 class WinZBottomNavigationView @JvmOverloads constructor(
     context: Context,
@@ -107,8 +101,8 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         clipToOutline = true
         itemRippleColor = null
         itemBackground = null
-        // Icons only, centred in the capsule: the drawn highlight is the label for the tab.
-        labelVisibilityMode = BottomNavigationView.LABEL_VISIBILITY_UNLABELED
+        // GameHub-style bottom bar: icon above a short caption, active tab in the accent colour.
+        labelVisibilityMode = BottomNavigationView.LABEL_VISIBILITY_LABELED
         ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
             view.setPadding(0, 0, 0, 0)
             insets
@@ -297,7 +291,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
             intArrayOf(primary, inactiveColor)
         )
         itemIconTintList = itemColors
-        itemTextColor = if (glass) itemColors else ColorStateList.valueOf(inactiveColor)
+        itemTextColor = itemColors
         itemBackground = null
         itemRippleColor = null
         panelBackground.cornerRadius = NavigationOutlineRadius.value * density

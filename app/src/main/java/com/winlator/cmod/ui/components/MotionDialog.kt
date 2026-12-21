@@ -86,7 +86,7 @@ fun MotionDialog(
             Box(
                 Modifier.fillMaxSize()
                     .graphicsLayer { alpha = shown.value }
-                    .background(Color(0xFF05070D).copy(alpha = 0.52f))
+                    .background(Color(0xFF0B0C0E).copy(alpha = 0.52f))
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onDismissRequest() }
             )
             val dialogModifier = Modifier
