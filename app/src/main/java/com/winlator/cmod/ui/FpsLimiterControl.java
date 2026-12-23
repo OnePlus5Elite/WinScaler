@@ -58,10 +58,10 @@ public class FpsLimiterControl extends LinearLayout {
         super(context, attrs);
         setOrientation(VERTICAL);
 
-        final int primary = resolveColor(R.attr.ingameSidebarPrimary, 0xFFF4F4F6);
-        final int onSurface = resolveColor(R.attr.ingameSidebarOnSurface, 0xFFF5F5F7);
-        final int onSurfaceVariant = resolveColor(R.attr.ingameSidebarOnSurfaceVariant, 0xFFA8A9B1);
-        final int surfaceVariant = resolveColor(R.attr.ingameSidebarSurfaceVariant, 0xFF1C1D23);
+        final int primary = resolveColor(R.attr.ingameSidebarPrimary, 0xFFD2FF30);
+        final int onSurface = resolveColor(R.attr.ingameSidebarOnSurface, 0xFFF2F2F2);
+        final int onSurfaceVariant = resolveColor(R.attr.ingameSidebarOnSurfaceVariant, 0xFFA1A1A6);
+        final int surfaceVariant = resolveColor(R.attr.ingameSidebarSurfaceVariant, 0xFF1F1F1F);
 
         LinearLayout sliderGroup = new LinearLayout(context);
         sliderGroup.setOrientation(VERTICAL);
