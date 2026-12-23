@@ -146,6 +146,7 @@ android {
     kotlinOptions {
         jvmTarget = '17'
         freeCompilerArgs += ['-opt-in=androidx.compose.material3.ExperimentalMaterial3Api',
+                             '-opt-in=androidx.compose.ui.text.ExperimentalTextApi',
                              // JavaSteam is built with Kotlin 2.2; our compiler is 2.0.
                              '-Xskip-metadata-version-check']
     }
