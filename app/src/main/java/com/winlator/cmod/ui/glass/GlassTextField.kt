@@ -82,7 +82,8 @@ fun GlassTextField(
             modifier = Modifier.fillMaxWidth(),
             shape = shape,
             strong = false,
-            fillAlphaOverride = if (enabled) 0.18f else 0.10f
+            tint = GlassTokens.plateTint,
+            fillAlphaOverride = if (enabled) GlassTokens.plateFillAlpha else 0.70f
         ) {
             Row(
                 modifier = Modifier

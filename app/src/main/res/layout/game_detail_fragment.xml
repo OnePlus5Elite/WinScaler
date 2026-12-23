@@ -22,7 +22,7 @@
             android:paddingStart="14dp" android:paddingTop="10dp" android:paddingEnd="14dp" android:paddingBottom="18dp">
             <TextView android:id="@+id/BTPlay" android:layout_width="match_parent" android:layout_height="50dp"
                 android:background="@drawable/ui_enhanced_primary" android:drawableStart="@drawable/ui_ic_play" android:drawablePadding="10dp"
-                android:gravity="center" android:text="@string/play" android:textColor="@color/ui_text_primary" android:textSize="15sp" android:textStyle="bold" />
+                android:drawableTint="#FF0B0C0E" android:gravity="center" android:text="@string/play" android:textColor="#FF0B0C0E" android:textSize="15sp" android:textStyle="bold" />
             <TextView android:id="@+id/BTConfigureGame" style="@style/EnhancedSettingsRow" android:layout_marginTop="10dp"
                 android:drawableStart="@drawable/ui_ic_system" android:drawablePadding="13dp" android:text="@string/configure" />
             <TextView android:id="@+id/BTArguments" style="@style/EnhancedSettingsRow"

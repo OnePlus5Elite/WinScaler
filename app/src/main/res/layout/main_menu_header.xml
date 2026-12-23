@@ -32,14 +32,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Winlator"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/ui_text_primary"
                 android:textSize="28sp" />
 
             <TextView
                 android:id="@+id/TVHeaderVersion"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="#0055FF"
+                android:textColor="@color/ui_accent"
                 android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
@@ -66,14 +66,14 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="Storage"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/ui_text_primary"
                 android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/TVStorageUsage"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="#D8D8D8"
+                android:textColor="#E6E6E6"
                 android:textSize="12sp" />
         </LinearLayout>
 

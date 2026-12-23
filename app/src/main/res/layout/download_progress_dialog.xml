@@ -36,8 +36,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     app:trackThickness="8dp"
-                    app:trackColor="#263241"
-                    app:indicatorColor="@color/colorPrimary"
+                    app:trackColor="#2C2C2E"
+                    app:indicatorColor="@color/ui_accent"
                     app:indicatorSize="68dp"
                     android:layout_gravity="center" />
 
@@ -56,7 +56,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="16sp"
-                android:textColor="#EAF1FF"
+                android:textColor="#E6E6E6"
                 android:text="@string/downloading_file" />
         </LinearLayout>
 

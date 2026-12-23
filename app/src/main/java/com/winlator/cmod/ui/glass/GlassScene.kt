@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.IntSize
 
 class GlassSceneState(
     val cover: ImageBitmap? = null,
-    val accent: Color = GlassTokens.tintB
+    val accent: Color = GlassTokens.tintA
 ) {
     var rootOffset: Offset by mutableStateOf(Offset.Zero)
     var rootSize: IntSize by mutableStateOf(IntSize.Zero)
@@ -40,7 +40,7 @@ val LocalGlassScene = staticCompositionLocalOf<GlassSceneState?> { null }
 fun GlassScene(
     modifier: Modifier = Modifier,
     cover: ImageBitmap? = null,
-    accent: Color = GlassTokens.tintB,
+    accent: Color = GlassTokens.tintA,
     content: @Composable BoxScope.() -> Unit
 ) {
     val state = remember(cover, accent) { GlassSceneState(cover = cover, accent = accent) }
@@ -74,14 +74,14 @@ fun GlassScene(
         }
         val base = MaterialTheme.colorScheme
         val glassColors = base.copy(
-            background = Color(0xFF06070A), onBackground = Color(0xFFF5F5F7),
-            surface = Color(0xFF101116), onSurface = Color(0xFFF5F5F7),
-            surfaceVariant = Color(0xFF1C1D23), onSurfaceVariant = Color(0xFFA8A9B1),
-            outline = Color(0xFF41434D), outlineVariant = Color(0xFF2A2B32),
-            surfaceContainerLowest = Color(0xFF08090C), surfaceContainerLow = Color(0xFF0C0E13),
-            surfaceContainer = Color(0xFF111318), surfaceContainerHigh = Color(0xFF171A20),
-            surfaceContainerHighest = Color(0xFF1D2027),
-            inverseSurface = Color(0xFFE6E7EA), inverseOnSurface = Color(0xFF1A1B1F)
+            background = Color(0xFF0B0C0E), onBackground = Color(0xFFF2F2F2),
+            surface = Color(0xFF141416), onSurface = Color(0xFFF2F2F2),
+            surfaceVariant = Color(0xFF1F1F1F), onSurfaceVariant = Color(0xFFA1A1A6),
+            outline = Color(0xFF2C2C2E), outlineVariant = Color(0xFF2C2C2E),
+            surfaceContainerLowest = Color(0xFF0B0C0E), surfaceContainerLow = Color(0xFF141416),
+            surfaceContainer = Color(0xFF141416), surfaceContainerHigh = Color(0xFF1F1F1F),
+            surfaceContainerHighest = Color(0xFF1F1F1F),
+            inverseSurface = Color(0xFFE6E6E6), inverseOnSurface = Color(0xFF0B0C0E)
         )
         MaterialTheme(colorScheme = glassColors, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
             CompositionLocalProvider(

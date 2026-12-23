@@ -80,7 +80,7 @@
 
     <!-- Dark ComboBox Styles -->
     <style name="ComboBox.Dark" parent="ComboBox">
-        <item name="android:textColor">#ffffff</item>
+        <item name="android:textColor">#F2F2F2</item>
         <item name="android:background">@drawable/combo_box_dark</item>
         <item name="android:popupBackground">@drawable/dialog_background_dark_blue</item>
     </style>
@@ -93,7 +93,7 @@
     </style>
 
     <style name="ComboBoxCompact.Dark" parent="ComboBoxCompact">
-        <item name="android:textColor">#ffffff</item>
+        <item name="android:textColor">#F2F2F2</item>
         <item name="android:background">@drawable/combo_box_no_arrow_dark</item>
         <item name="android:popupBackground">@drawable/dialog_background_dark_blue</item>
     </style>
@@ -155,12 +155,12 @@
 
     <style name="GlassDialogButton.Accent" parent="GlassDialogButton">
         <item name="android:background">@drawable/ui_glass_button_accent</item>
-        <item name="android:textColor">#FFFFFFFF</item>
+        <item name="android:textColor">#FF0B0C0E</item>
     </style>
 
     <style name="GlassDialogButton.Danger" parent="GlassDialogButton">
         <item name="android:background">@drawable/ui_glass_button_danger</item>
-        <item name="android:textColor">#FFFFFFFF</item>
+        <item name="android:textColor">@color/ui_danger</item>
     </style>
 
     <style name="GlassAlertDialogTheme" parent="@style/ThemeOverlay.AppCompat.Dialog.Alert">
@@ -168,9 +168,9 @@
         <item name="android:textColorPrimary">@color/ui_text_primary</item>
         <item name="android:textColorSecondary">@color/ui_text_muted</item>
         <item name="colorOnSurface">@color/ui_text_primary</item>
-        <item name="colorSurface">#BE0E1016</item>
-        <item name="colorBackgroundFloating">#BE0E1016</item>
-        <item name="android:colorBackgroundFloating">#BE0E1016</item>
+        <item name="colorSurface">#FF141416</item>
+        <item name="colorBackgroundFloating">#FF141416</item>
+        <item name="android:colorBackgroundFloating">#FF141416</item>
         <item name="android:backgroundDimAmount">0.42</item>
         <item name="buttonBarPositiveButtonStyle">@style/GlassDialogButton.Accent</item>
         <item name="buttonBarNegativeButtonStyle">@style/GlassDialogButton</item>
@@ -235,7 +235,7 @@
 
     <style name="ContainerDetailLabel" parent="TextView">
         <item name="android:textSize">13sp</item>
-        <item name="android:textColor">#EAF1FF</item>
+        <item name="android:textColor">#E6E6E6</item>
     </style>
 
     <style name="ContainerDetailSectionTitle" parent="TextView">
@@ -303,7 +303,7 @@
 
     <style name="DialogButtonPositive" parent="DialogButton">
         <item name="android:background">@drawable/ui_enhanced_primary</item>
-        <item name="android:textColor">@color/ui_text_primary</item>
+        <item name="android:textColor">#FF0B0C0E</item>
     </style>
 
     <style name="ButtonNeutral" parent="BaseButton">
@@ -318,7 +318,7 @@
 
     <style name="ButtonPositive" parent="BaseButton">
         <item name="android:background">@drawable/ui_enhanced_primary</item>
-        <item name="android:textColor">@color/ui_text_primary</item>
+        <item name="android:textColor">#FF0B0C0E</item>
     </style>
 
     <style name="ButtonPositive.Dark" parent="BaseButton.Dark">
@@ -360,10 +360,10 @@
 
     <!-- Bottom bar labels: one small size whether selected or not (Material enlarges the selected one). -->
     <style name="BottomNavLabel" parent="TextAppearance.AppCompat.Caption">
-        <item name="android:textSize">12sp</item>
+        <item name="android:textSize">11sp</item>
         <item name="android:textStyle">normal</item>
         <item name="android:textColor">@color/ui_text_muted</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">@font/misans_vf</item>
     </style>
 
     <!-- The active tab reads stronger: GameHub accent, same compact size. -->
@@ -401,7 +401,7 @@
     <style name="VerticalLine">
         <item name="android:layout_width">2dp</item>
         <item name="android:layout_height">match_parent</item>
-        <item name="android:background">#1F2B3A</item>
+        <item name="android:background">#2C2C2E</item>
         <item name="android:layout_marginTop">2dp</item>
         <item name="android:layout_marginBottom">2dp</item>
         <item name="android:layout_marginLeft">4dp</item>
@@ -409,31 +409,31 @@
     </style>
 
     <style name="VerticalLine.Dark" parent="VerticalLine">
-        <item name="android:background">#1F2B3A</item>
+        <item name="android:background">#2C2C2E</item>
     </style>
 
     <style name="HorizontalLine">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">1dp</item>
-        <item name="android:background">#2A2C33</item>
+        <item name="android:background">#2C2C2E</item>
         <item name="android:layout_marginTop">8dp</item>
         <item name="android:layout_marginBottom">8dp</item>
     </style>
 
     <style name="HorizontalLine.Dark" parent="HorizontalLine">
-        <item name="android:background">#2A2C33</item>
+        <item name="android:background">#2C2C2E</item>
     </style>
 
     <style name="FieldSeparator">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">1dp</item>
-        <item name="android:background">#eeeeee</item>
+        <item name="android:background">#2C2C2E</item>
         <item name="android:layout_marginTop">8dp</item>
         <item name="android:layout_marginBottom">8dp</item>
     </style>
 
     <style name="FieldSeparator.Dark" parent="FieldSeparator">
-        <item name="android:background">#444444</item>
+        <item name="android:background">#2C2C2E</item>
     </style>
 
     <style name="FieldSet">
@@ -465,7 +465,7 @@
     </style>
 
     <style name="FieldSetLabel.Dark" parent="FieldSetLabel">
-        <item name="android:background">@color/window_background_color_dark</item>
+        <item name="android:background">@android:color/transparent</item>
         <item name="android:textColor">@color/colorAccent</item>
     </style>
 
@@ -507,11 +507,11 @@
         <item name="android:layout_height">22dp</item>
         <item name="android:layout_marginLeft">4dp</item>
         <item name="android:src">@drawable/icon_help</item>
-        <item name="tint">#e0e0e0</item>
+        <item name="tint">#A1A1A6</item>
     </style>
 
     <style name="HelpButton.Dark" parent="HelpButton">
-        <item name="tint">#f0f0f0</item>
+        <item name="tint">#E6E6E6</item>
     </style>
 
     <style name="TabLayoutBackground" >
@@ -889,8 +889,8 @@
     <style name="GlassToolbarTitle" parent="@style/TextAppearance.AppCompat.Title">
         <item name="android:textColor">@color/ui_text_primary</item>
         <item name="android:textSize">20sp</item>
-        <item name="android:fontFamily">sans</item>
-        <item name="android:textStyle">normal</item>
+        <item name="android:fontFamily">@font/misans_vf</item>
+        <item name="android:textStyle">bold</item>
     </style>
 </resources>
     <!--
@@ -1042,7 +1042,7 @@
         <style name="VerticalLine">
             <item name="android:layout_width">2dp</item>
             <item name="android:layout_height">match_parent</item>
-            <item name="android:background">#1F2B3A</item>
+            <item name="android:background">#2C2C2E</item>
             <item name="android:layout_marginTop">2dp</item>
             <item name="android:layout_marginBottom">2dp</item>
             <item name="android:layout_marginLeft">4dp</item>
@@ -1058,7 +1058,7 @@
         <style name="FieldSeparator">
             <item name="android:layout_width">match_parent</item>
             <item name="android:layout_height">1dp</item>
-            <item name="android:background">#eeeeee</item>
+            <item name="android:background">#2C2C2E</item>
             <item name="android:layout_marginTop">8dp</item>
             <item name="android:layout_marginBottom">8dp</item>
         </style>
@@ -1097,7 +1097,7 @@
             <item name="android:layout_height">22dp</item>
             <item name="android:layout_marginLeft">4dp</item>
             <item name="android:src">@drawable/icon_help</item>
-            <item name="tint">#e0e0e0</item>
+            <item name="tint">#A1A1A6</item>
         </style>
     </resources>
 

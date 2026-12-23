@@ -91,6 +91,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -529,7 +530,7 @@ private fun GroupCard(content: @Composable () -> Unit) {
     if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
         com.winlator.cmod.ui.glass.GlassSurface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(com.winlator.cmod.ui.glass.GlassTokens.cardRadius),
             strong = false,
             flat = true,
             tint = com.winlator.cmod.ui.glass.GlassTokens.flatCardTint,
@@ -547,7 +548,7 @@ private fun GroupCard(content: @Composable () -> Unit) {
 
 @Composable
 private fun GroupDivider() {
-    HorizontalDivider(Modifier.padding(horizontal = 14.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .55f))
+    HorizontalDivider(Modifier.padding(horizontal = 14.dp), color = com.winlator.cmod.ui.glass.GlassTokens.cardBorder)
 }
 
 @Composable
@@ -560,13 +561,13 @@ private fun NavigationRow(icon: ImageVector, title: String, subtitle: String?, o
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 if (!subtitle.isNullOrBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            Icon(Icons.Outlined.ChevronRight, null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f))
+            Icon(painterResource(R.drawable.gh_ic_chevron_right), null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
     if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
         com.winlator.cmod.ui.glass.GlassSurface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(com.winlator.cmod.ui.glass.GlassTokens.cardRadius),
             strong = false,
             flat = true,
             tint = com.winlator.cmod.ui.glass.GlassTokens.flatCardTint,
@@ -589,7 +590,7 @@ private fun SmallIcon(icon: ImageVector) {
     if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
         com.winlator.cmod.ui.glass.GlassIconPlate(
             modifier = Modifier.size(40.dp),
-            shape = RoundedCornerShape(14.dp)
+            shape = RoundedCornerShape(com.winlator.cmod.ui.glass.GlassTokens.smallRadius)
         ) {
             Icon(icon, null, modifier = Modifier.size(21.dp), tint = MaterialTheme.colorScheme.onSurface)
         }
@@ -746,7 +747,7 @@ private fun PresetChoiceRow(
         }
 
         if (expanded) {
-            HorizontalDivider(Modifier.padding(horizontal = 14.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = .55f))
+            HorizontalDivider(Modifier.padding(horizontal = 14.dp), color = com.winlator.cmod.ui.glass.GlassTokens.cardBorder)
             choices.forEach { choice ->
                 Surface(
                     onClick = {
@@ -766,7 +767,7 @@ private fun PresetChoiceRow(
                             color = if (choice.id == selectedId) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = if (choice.id == selectedId) FontWeight.SemiBold else FontWeight.Normal
                         )
-                        if (choice.id == selectedId) Text("✓", fontWeight = FontWeight.Bold)
+                        if (choice.id == selectedId) Text("✓", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -807,7 +808,7 @@ private fun WineDebugChannelsRow(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
+        Icon(painterResource(R.drawable.gh_ic_chevron_right), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 
     if (dialogOpen) {

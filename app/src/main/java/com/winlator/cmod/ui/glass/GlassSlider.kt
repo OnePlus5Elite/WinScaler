@@ -22,14 +22,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
@@ -61,26 +58,18 @@ fun GlassSlider(
         Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
     }
     val density = LocalDensity.current
-    val thumbRadius = 12.dp
-    val trackHeight = 6.dp
+    val thumbRadius = 8.dp
+    val trackHeight = 4.dp
     val padPx = with(density) { thumbRadius.toPx() }
     val thumbPx = with(density) { thumbRadius.toPx() }
     val trackPx = with(density) { trackHeight.toPx() }
-    val strokePx = with(density) { 1.dp.toPx() }
-    val shadowOffset = with(density) { 1.5.dp.toPx() }
     val range = (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.0001f)
     val stepCount = if (steps > 0) steps + 1 else 0
     val step = if (stepCount > 0) range / stepCount else 0f
     var dragging by remember { mutableStateOf(false) }
     var pressed by remember { mutableStateOf(false) }
-    var dragVelocity by remember { mutableStateOf(0f) }
     val motionSpec = if (animEnabled) spring<Float>(dampingRatio = 0.65f, stiffness = 350f) else snap()
-    val pressScale by animateFloatAsState(targetValue = if (pressed || dragging) 1.22f else 1f, animationSpec = motionSpec, label = "sliderPress")
-    val stretch by animateFloatAsState(
-        targetValue = if (dragging) (abs(dragVelocity) / 5000f).coerceIn(0f, 0.35f) else 0f,
-        animationSpec = motionSpec,
-        label = "sliderStretch"
-    )
+    val pressScale by animateFloatAsState(targetValue = if (pressed || dragging) 1.15f else 1f, animationSpec = motionSpec, label = "sliderPress")
 
     fun valueAt(x: Float, width: Float): Float {
         val usable = (width - padPx * 2f).coerceAtLeast(1f)
@@ -96,7 +85,6 @@ fun GlassSlider(
                 pressed = true
                 tryAwaitRelease()
                 pressed = false
-                dragVelocity = 0f
             },
             onTap = { offset ->
                 onValueChange(valueAt(offset.x, size.width.toFloat()))
@@ -108,11 +96,10 @@ fun GlassSlider(
             onDragStart = { offset -> dragging = true; pressed = true; onValueChange(valueAt(offset.x, size.width.toFloat())) },
             onDrag = { change, dragAmount ->
                 change.consume()
-                dragVelocity = dragAmount.x / 0.016f
                 onValueChange(valueAt(change.position.x, size.width.toFloat()))
             },
-            onDragEnd = { dragging = false; pressed = false; dragVelocity = 0f; onValueChangeFinished?.invoke() },
-            onDragCancel = { dragging = false; pressed = false; dragVelocity = 0f; onValueChangeFinished?.invoke() }
+            onDragEnd = { dragging = false; pressed = false; onValueChangeFinished?.invoke() },
+            onDragCancel = { dragging = false; pressed = false; onValueChangeFinished?.invoke() }
         )
     } else Modifier
 
@@ -124,28 +111,21 @@ fun GlassSlider(
         Canvas(Modifier.fillMaxSize()) {
             val centerY = size.height / 2f
             val trackTop = centerY - trackPx / 2f
-            val inactive = if (enabled) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.08f)
+            // GameHub 7.0.1 flat slider: dark graphite rail, accent fill, solid light thumb.
+            val inactive = Color(0xFF2C2C2E)
             val active = if (enabled) accent else accent.copy(alpha = 0.38f)
             drawRoundRect(color = inactive, topLeft = Offset(padPx, trackTop), size = Size(usable, trackPx), cornerRadius = CornerRadius(trackPx / 2f))
             drawRoundRect(
-                brush = Brush.horizontalGradient(listOf(active.copy(alpha = 0.75f), active, Color.White.copy(alpha = 0.35f))),
+                color = active,
                 topLeft = Offset(padPx, trackTop),
                 size = Size((thumbX - padPx).coerceAtLeast(0f), trackPx),
                 cornerRadius = CornerRadius(trackPx / 2f)
             )
-            if (enabled) {
-                val rx = thumbPx * pressScale * (1f + stretch)
-                val ry = thumbPx * pressScale * (1f - stretch * 0.35f)
-                drawRoundRect(Color.Black.copy(alpha = 0.18f), topLeft = Offset(thumbX - rx, centerY - ry + shadowOffset), size = Size(rx * 2, ry * 2), cornerRadius = CornerRadius(ry))
-                drawRoundRect(
-                    brush = Brush.radialGradient(listOf(Color.White.copy(alpha = 0.98f), Color.White.copy(alpha = 0.86f), accent.copy(alpha = 0.45f)), center = Offset(thumbX - rx * 0.2f, centerY - ry * 0.25f), radius = rx * 1.8f),
-                    topLeft = Offset(thumbX - rx, centerY - ry), size = Size(rx * 2, ry * 2), cornerRadius = CornerRadius(ry)
-                )
-                drawRoundRect(accent.copy(alpha = 0.45f), topLeft = Offset(thumbX - rx, centerY - ry), size = Size(rx * 2, ry * 2), cornerRadius = CornerRadius(ry), style = Stroke(strokePx))
-                drawRoundRect(Color.White.copy(alpha = 0.35f), topLeft = Offset(thumbX - rx * 0.45f, centerY - ry * 0.55f), size = Size(rx * 0.55f, ry * 0.45f), cornerRadius = CornerRadius(ry))
-            } else {
-                drawCircle(Color.White.copy(alpha = 0.42f), thumbPx, Offset(thumbX, centerY))
-            }
+            drawCircle(
+                color = if (enabled) Color(0xFFF0F0F0) else Color(0xFFA1A1A6),
+                radius = thumbPx * pressScale,
+                center = Offset(thumbX, centerY)
+            )
         }
     }
 }

@@ -129,7 +129,7 @@ private val GameHubColors = darkColorScheme(
     background = Color(0xFF0B0C0E), onBackground = Color(0xFFF2F2F2),
     surface = Color(0xFF141416), onSurface = Color(0xFFF2F2F2),
     surfaceVariant = Color(0xFF1F1F1F), onSurfaceVariant = Color(0xFFA1A1A6),
-    outline = Color(0xFF333333), outlineVariant = Color(0xFF0A0A0C),
+    outline = Color(0xFF2C2C2E), outlineVariant = Color(0xFF2C2C2E),
     error = Color(0xFFE7535D), onError = Color(0xFF0B0C0E)
 )
 

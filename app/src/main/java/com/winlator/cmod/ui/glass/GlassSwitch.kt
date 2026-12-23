@@ -21,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
@@ -29,6 +28,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
+/** GameHub 7.0.1 toggle: 52 x 28 dp pill, #D2FF30 accent when on, outlined thumb when off. */
 @Composable
 fun GlassSwitch(
     checked: Boolean,
@@ -54,14 +54,13 @@ fun GlassSwitch(
     }
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val motionSpec = if (animEnabled) spring<Float>(dampingRatio = 0.65f, stiffness = 350f) else snap()
-    val progress by animateFloatAsState(targetValue = if (checked) 1f else 0f, animationSpec = motionSpec, label = "glassSwitch")
-    val pressScale by animateFloatAsState(targetValue = if (pressed) 1.22f else 1f, animationSpec = motionSpec, label = "glassSwitchPress")
-    val stretch by animateFloatAsState(targetValue = if (pressed) 0.18f else 0f, animationSpec = motionSpec, label = "glassSwitchStretch")
-    val accent = if (tint.luminance() < 0.35f) Color.White else tint
+    val motionSpec = if (animEnabled) spring<Float>(dampingRatio = 0.7f, stiffness = 380f) else snap()
+    val progress by animateFloatAsState(targetValue = if (checked) 1f else 0f, animationSpec = motionSpec, label = "switchProgress")
+    val pressScale by animateFloatAsState(targetValue = if (pressed) 1.08f else 1f, animationSpec = motionSpec, label = "switchPress")
+    val accent = if (tint.luminance() < 0.2f) Color(0xFFD2FF30) else tint
     Box(
         modifier
-            .size(52.dp, 32.dp)
+            .size(52.dp, 28.dp)
             .toggleable(
                 value = checked,
                 enabled = enabled,
@@ -72,53 +71,26 @@ fun GlassSwitch(
         contentAlignment = Alignment.Center
     ) {
         Canvas(Modifier.matchParentSize()) {
-            val trackHeight = size.height
-            val trackRadius = trackHeight * 0.5f
             val alpha = if (enabled) 1f else 0.45f
-            val trackColor = if (checked) accent.copy(alpha = 0.58f * alpha) else Color.White.copy(alpha = 0.10f * alpha)
-            drawRoundRect(
-                brush = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.10f * alpha), Color.Transparent, Color.Black.copy(alpha = 0.14f * alpha))),
-                cornerRadius = CornerRadius(trackRadius)
-            )
+            val trackRadius = size.height * 0.5f
+            val trackColor = if (checked) accent.copy(alpha = alpha)
+            else Color(0xFF252525).copy(alpha = 0.4f * alpha)
             drawRoundRect(color = trackColor, cornerRadius = CornerRadius(trackRadius))
-            drawRoundRect(
-                brush = Brush.horizontalGradient(
-                    listOf(Color.White.copy(alpha = 0.16f * alpha), Color.Transparent, accent.copy(alpha = if (checked) 0.22f * alpha else 0f))
-                ),
-                cornerRadius = CornerRadius(trackRadius)
-            )
-            drawRoundRect(color = accent.copy(alpha = if (checked) 0.70f * alpha else 0.45f * alpha), cornerRadius = CornerRadius(trackRadius), style = Stroke(1.dp.toPx()))
 
-            val baseRadius = trackHeight * 0.34f
-            val thumbRadiusX = baseRadius * pressScale * (1f + stretch)
-            val thumbRadiusY = baseRadius * pressScale * (1f - stretch * 0.35f)
-            val travel = size.width - trackHeight
-            val cx = trackRadius + travel * progress
+            val thumbRadius = (if (checked) 10f else 7.5f) * pressScale
+            val travel = size.width - size.height
+            val cx = size.height * 0.5f + travel * progress
             val cy = size.height * 0.5f
-            drawRoundRect(
-                color = Color.Black.copy(alpha = 0.26f * alpha),
-                topLeft = Offset(cx - thumbRadiusX, cy - thumbRadiusY + 1.2f),
-                size = androidx.compose.ui.geometry.Size(thumbRadiusX * 2f, thumbRadiusY * 2f),
-                cornerRadius = CornerRadius(thumbRadiusY)
-            )
-            drawRoundRect(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color.White.copy(alpha = 0.98f * alpha), Color.White.copy(alpha = 0.86f * alpha), accent.copy(alpha = 0.42f * alpha)),
-                    center = Offset(cx - thumbRadiusX * 0.22f, cy - thumbRadiusY * 0.30f),
-                    radius = thumbRadiusX * 1.75f
-                ),
-                topLeft = Offset(cx - thumbRadiusX, cy - thumbRadiusY),
-                size = androidx.compose.ui.geometry.Size(thumbRadiusX * 2f, thumbRadiusY * 2f),
-                cornerRadius = CornerRadius(thumbRadiusY)
-            )
-            drawRoundRect(
-                color = Color(0xFF7FDFFF).copy(alpha = 0.34f * alpha),
-                topLeft = Offset(cx - thumbRadiusX, cy - thumbRadiusY),
-                size = androidx.compose.ui.geometry.Size(thumbRadiusX * 2f, thumbRadiusY * 2f),
-                cornerRadius = CornerRadius(thumbRadiusY),
-                style = Stroke(1.dp.toPx())
-            )
-            drawCircle(color = Color.White.copy(alpha = 0.28f * alpha), radius = baseRadius * 0.56f, center = Offset(cx - thumbRadiusX * 0.18f, cy - thumbRadiusY * 0.30f))
+            if (checked) {
+                drawCircle(color = Color(0xFF0B0C0E).copy(alpha = alpha), radius = thumbRadius, center = Offset(cx, cy))
+            } else {
+                drawCircle(
+                    color = Color(0xFFCCCCCC).copy(alpha = alpha),
+                    radius = thumbRadius - 2.dp.toPx(),
+                    center = Offset(cx, cy),
+                    style = Stroke(2.5.dp.toPx())
+                )
+            }
         }
     }
 }

@@ -35,20 +35,20 @@
     </style>
 
     <style name="IngameSidebarTheme_Amoled">
-        <item name="ingameSidebarBackground">#000000</item>
-        <item name="ingameSidebarSurface">#050505</item>
-        <item name="ingameSidebarSurfaceVariant">#0D0D0D</item>
-        <item name="ingameSidebarOnSurface">#F7F7F7</item>
-        <item name="ingameSidebarOnSurfaceVariant">#858585</item>
-        <item name="ingameSidebarPrimary">#EDEDED</item>
-        <item name="ingameSidebarPrimaryContainer">#101010</item>
-        <item name="ingameSidebarOutline">#303030</item>
-        <item name="android:textColorPrimary">#F7F7F7</item>
-        <item name="android:textColorSecondary">#858585</item>
-        <item name="android:colorAccent">#EDEDED</item>
-        <item name="colorAccent">#EDEDED</item>
-        <item name="colorControlNormal">#858585</item>
-        <item name="colorControlActivated">#EDEDED</item>
+        <item name="ingameSidebarBackground">#0B0C0E</item>
+        <item name="ingameSidebarSurface">#141416</item>
+        <item name="ingameSidebarSurfaceVariant">#1F1F1F</item>
+        <item name="ingameSidebarOnSurface">#F2F2F2</item>
+        <item name="ingameSidebarOnSurfaceVariant">#A1A1A6</item>
+        <item name="ingameSidebarPrimary">#D2FF30</item>
+        <item name="ingameSidebarPrimaryContainer">#1F1F1F</item>
+        <item name="ingameSidebarOutline">#2C2C2E</item>
+        <item name="android:textColorPrimary">#F2F2F2</item>
+        <item name="android:textColorSecondary">#A1A1A6</item>
+        <item name="android:colorAccent">#D2FF30</item>
+        <item name="colorAccent">#D2FF30</item>
+        <item name="colorControlNormal">#A1A1A6</item>
+        <item name="colorControlActivated">#D2FF30</item>
     </style>
 
     <style name="IngameSidebarTheme_Blue">

@@ -181,8 +181,7 @@ internal fun LibraryRoot(
                     com.winlator.cmod.ui.glass.GlassSegmentedLensRow(
                         segments = libraryFilters(items).map { com.winlator.cmod.ui.glass.GlassSegment(it, filterLabel(it)) },
                         selected = filter,
-                        onSelect = { filterName = it.name },
-                        accent = Color.White
+                        onSelect = { filterName = it.name }
                     )
                 },
                 footerActions = { item ->
@@ -360,8 +359,8 @@ private fun LibraryLandscapeHeader(
         Text(
             uiStr(R.string.l_lib_library),
             color = if (onArtwork) Color.White else MaterialTheme.colorScheme.onBackground,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Medium
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold
         )
         Spacer(Modifier.weight(1f))
         LibraryTopIcon(if (grid) Icons.Outlined.ViewList else Icons.Outlined.GridView, false) {
@@ -413,16 +412,12 @@ private fun OrientationToggleMenuItem(label: String, checked: Boolean, onClick: 
 
 @Composable
 private fun LibraryTopIcon(icon: ImageVector, selected: Boolean, click: () -> Unit) {
-    val whiteTheme = MaterialTheme.colorScheme.background.luminance() > .65f
-    val background = if (whiteTheme) Color.Black.copy(if (selected) .90f else .78f)
-    else if (selected) Color.White.copy(.16f) else Color.Transparent
-    val content = if (whiteTheme) Color.White else Color.White.copy(if (selected) 1f else .68f)
     Surface(
         onClick = click,
         modifier = Modifier.padding(horizontal = 3.dp),
         shape = RoundedCornerShape(12.dp),
-        color = background,
-        contentColor = content
+        color = if (selected) Color(0xFF1F1F1F) else Color(0xFF141416),
+        contentColor = if (selected) MaterialTheme.colorScheme.primary else Color(0xFFA1A1A6)
     ) { Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) { Icon(icon, null, modifier = Modifier.size(23.dp)) } }
 }
 

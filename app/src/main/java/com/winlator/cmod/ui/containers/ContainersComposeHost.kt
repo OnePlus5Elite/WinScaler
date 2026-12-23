@@ -148,11 +148,11 @@ private fun ContainersScreen(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     val emptyPlateSize = if (landscape) 62.dp else 76.dp
-                    val emptyPlateShape = RoundedCornerShape(18.dp)
+                    val emptyPlateShape = RoundedCornerShape(com.winlator.cmod.ui.glass.GlassTokens.smallRadius)
                     if (glass) {
                         com.winlator.cmod.ui.glass.GlassIconPlate(modifier = Modifier.size(emptyPlateSize), shape = emptyPlateShape) {
                             Icon(Icons.Outlined.Dns, null, modifier = Modifier.size(if (landscape) 30.dp else 38.dp),
-                                tint = androidx.compose.ui.graphics.Color.White)
+                                tint = com.winlator.cmod.ui.glass.GlassTokens.plateTint)
                         }
                     } else {
                         Surface(
@@ -238,7 +238,7 @@ private fun ContainerCard(
     compact: Boolean
 ) {
     val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(com.winlator.cmod.ui.glass.GlassTokens.cardRadius)
     val body: @Composable () -> Unit = {
         Column {
             Row(
@@ -251,11 +251,11 @@ private fun ContainerCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val plateSize = if (compact) 48.dp else 56.dp
-                val plateShape = RoundedCornerShape(14.dp)
+                val plateShape = RoundedCornerShape(com.winlator.cmod.ui.glass.GlassTokens.smallRadius)
                 if (glass) {
                     com.winlator.cmod.ui.glass.GlassIconPlate(modifier = Modifier.size(plateSize), shape = plateShape) {
                         Icon(Icons.Outlined.Dns, null, modifier = Modifier.size(if (compact) 25.dp else 30.dp),
-                            tint = androidx.compose.ui.graphics.Color.White)
+                            tint = com.winlator.cmod.ui.glass.GlassTokens.plateTint)
                     }
                 } else {
                     Surface(
@@ -309,22 +309,23 @@ private fun ContainerCard(
                 if (glass) {
                     com.winlator.cmod.ui.glass.GlassSurface(
                         modifier = Modifier.size(runSize),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(com.winlator.cmod.ui.glass.GlassTokens.smallRadius),
                         strong = true,
-                        tint = MaterialTheme.colorScheme.primary.copy(alpha = .38f),
+                        tint = MaterialTheme.colorScheme.primary,
+                        fillAlphaOverride = 1f,
                         onClick = { callbacks.onRun(container.id) }
                     ) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Outlined.PlayArrow, uiStr(R.string.l_qm_run), modifier = Modifier.size(27.dp), tint = androidx.compose.ui.graphics.Color.White)
+                            Icon(Icons.Outlined.PlayArrow, uiStr(R.string.l_qm_run), modifier = Modifier.size(27.dp), tint = androidx.compose.ui.graphics.Color(0xFF0B0C0E))
                         }
                     }
                 } else {
                     Surface(
                         onClick = { callbacks.onRun(container.id) },
                         modifier = Modifier.size(runSize),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(com.winlator.cmod.ui.glass.GlassTokens.smallRadius),
                         color = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
+                        contentColor = androidx.compose.ui.graphics.Color(0xFF0B0C0E)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(Icons.Outlined.PlayArrow, uiStr(R.string.l_qm_run), modifier = Modifier.size(27.dp))
@@ -334,7 +335,7 @@ private fun ContainerCard(
             }
 
             Box(Modifier.fillMaxWidth().height(1.dp)) {
-                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.outlineVariant) {}
+                Surface(modifier = Modifier.fillMaxSize(), color = com.winlator.cmod.ui.glass.GlassTokens.cardBorder) {}
             }
 
             BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = if (compact) 2.dp else 4.dp)) {
@@ -403,10 +404,10 @@ private fun ContainerAction(
     if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
         com.winlator.cmod.ui.glass.GlassSurface(
             modifier = modifier,
-            shape = RoundedCornerShape(9.dp),
+            shape = RoundedCornerShape(12.dp),
             strong = false,
             flat = true,
-            tint = androidx.compose.ui.graphics.Color.White,
+            tint = com.winlator.cmod.ui.glass.GlassTokens.plateTint,
             backdrop = false,
             fillAlphaOverride = com.winlator.cmod.ui.glass.GlassTokens.plateFillAlpha,
             onClick = onClick
@@ -415,7 +416,7 @@ private fun ContainerAction(
         Surface(
             onClick = onClick,
             modifier = modifier,
-            shape = RoundedCornerShape(9.dp),
+            shape = RoundedCornerShape(12.dp),
             color = androidx.compose.ui.graphics.Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant
         ) { row() }
@@ -432,10 +433,10 @@ private fun ContainerIconAction(
     if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
         com.winlator.cmod.ui.glass.GlassSurface(
             modifier = modifier.height(40.dp),
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(12.dp),
             strong = false,
             flat = true,
-            tint = androidx.compose.ui.graphics.Color.White,
+            tint = com.winlator.cmod.ui.glass.GlassTokens.plateTint,
             backdrop = false,
             fillAlphaOverride = com.winlator.cmod.ui.glass.GlassTokens.plateFillAlpha,
             onClick = onClick
@@ -455,10 +456,10 @@ private fun ContainerInfoAction(containerId: Int, callbacks: ContainersCallbacks
     if (com.winlator.cmod.ui.glass.GlassPrefs.enabled()) {
         com.winlator.cmod.ui.glass.GlassSurface(
             modifier = Modifier.size(40.dp),
-            shape = RoundedCornerShape(10.dp),
+            shape = RoundedCornerShape(12.dp),
             strong = false,
             flat = true,
-            tint = androidx.compose.ui.graphics.Color.White,
+            tint = com.winlator.cmod.ui.glass.GlassTokens.plateTint,
             backdrop = false,
             fillAlphaOverride = com.winlator.cmod.ui.glass.GlassTokens.plateFillAlpha,
             onClick = { callbacks.onInfo(containerId) }

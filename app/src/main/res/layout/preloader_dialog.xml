@@ -7,7 +7,7 @@
     android:gravity="center"
     android:clickable="false"
     android:focusable="false"
-    android:background="#B3000000">
+    android:background="#B30B0C0E">
 
     <ImageView
         android:id="@+id/LaunchArtwork"
@@ -81,14 +81,14 @@
             android:indeterminate="true"
             app:indicatorColor="#FFFFFFFF"
             app:indicatorSize="44dp"
-            app:trackColor="#334046"
+            app:trackColor="#2C2C2E"
             app:trackThickness="6dp" />
 
         <TextView
             android:id="@+id/TextView"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#F1F1F3"
+            android:textColor="#F2F2F2"
             android:textSize="15sp" />
     </LinearLayout>
 </FrameLayout>

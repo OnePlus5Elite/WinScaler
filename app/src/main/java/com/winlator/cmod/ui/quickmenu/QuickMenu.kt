@@ -1505,7 +1505,7 @@ private fun NewTaskDialog(bridge: QuickMenuBridge, onDone: () -> Unit) {
 }
 
 /** Dialogs and menus of the quick menu: its near-black panel colour, not Material's grey-blue. */
-private val QM_DIALOG_BG = Color(0xFF16181C)
+private val QM_DIALOG_BG = Color(0xFF141416)
 
 // ---------- Own CPU / GPU clocks (root) ----------
 

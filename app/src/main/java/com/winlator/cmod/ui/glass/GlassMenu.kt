@@ -7,7 +7,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 
@@ -26,12 +25,12 @@ fun GlassMenu(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
         offset = offset,
-        shape = RoundedCornerShape(GlassTokens.smallRadius),
+        shape = RoundedCornerShape(GlassTokens.chipRadius),
         containerColor = if (glass) GlassTokens.cardTint.copy(alpha = 0.98f)
             else MaterialTheme.colorScheme.surface,
-        tonalElevation = if (glass) 0.dp else 3.dp,
-        shadowElevation = if (glass) GlassTokens.shadowElevation else 3.dp,
-        border = if (glass) BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)) else null,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+        border = if (glass) BorderStroke(1.dp, GlassTokens.cardBorder) else null,
         content = content
     )
 }

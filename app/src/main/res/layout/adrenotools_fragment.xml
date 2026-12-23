@@ -44,7 +44,7 @@
                 android:layout_height="wrap_content"
                 android:padding="8dp"
                 android:text="Refresh"
-                android:textColor="#0066ff" />
+                android:textColor="#D2FF30" />
         </LinearLayout>
 
         <androidx.recyclerview.widget.RecyclerView
@@ -64,7 +64,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Manage driver sources and updates."
-            android:textColor="#9e9e9e"
+            android:textColor="#A1A1A6"
             android:textSize="14sp" />
 
         <androidx.recyclerview.widget.RecyclerView

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Main dialog button: a slightly lighter flat tone, no outline. -->
+<!-- GameHub 7.0.1 accent pill button: #D2FF30 with dark label. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_pressed="true"><shape><solid android:color="#3C3F48" /><corners android:radius="12dp" /></shape></item>
-    <item><shape><solid android:color="#2C2F36" /><corners android:radius="12dp" /></shape></item>
+    <item android:state_pressed="true"><shape><solid android:color="#FF8FE310" /><corners android:radius="16dp" /></shape></item>
+    <item><shape><solid android:color="#FFD2FF30" /><corners android:radius="16dp" /></shape></item>
 </selector>

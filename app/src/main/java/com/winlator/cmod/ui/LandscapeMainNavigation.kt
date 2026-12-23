@@ -32,7 +32,6 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -110,14 +109,14 @@ fun LandscapeMainNavigation(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(54.dp)
-            .padding(start = 20.dp, end = 14.dp),
+            .height(58.dp)
+            .padding(start = 16.dp, end = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             title,
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Medium,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground
         )
         Spacer(Modifier.weight(1f))
@@ -135,14 +134,9 @@ private fun Destination(
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    val whiteTheme = MaterialTheme.colorScheme.background.luminance() > .65f
-    val normalIcon = if (selected) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.onBackground.copy(alpha = .68f)
-    val iconColor = if (whiteTheme) Color.White else normalIcon
-    val selectedBackground = MaterialTheme.colorScheme.primary.copy(alpha = .12f)
-    val background = if (whiteTheme) {
-        Color.Black.copy(alpha = if (selected) .90f else .78f)
-    } else if (selected) selectedBackground else Color.Transparent
+    val iconColor = if (selected) MaterialTheme.colorScheme.primary
+        else Color(0xFFA1A1A6)
+    val background = if (selected) Color(0xFF1F1F1F) else Color(0xFF141416)
 
     Surface(
         onClick = onClick,

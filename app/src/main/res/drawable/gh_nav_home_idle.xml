@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GameHub 7.0.1 core_nav vector, recoloured for WinScaler. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="32" android:viewportHeight="32">
+    <path
+        android:pathData="M12.4878 28V22.8182C12.4878 18.1818 19.5122 18.1818 19.5122 22.8182V28M13.9512 4.81818C15.3171 3.72727 16.6829 3.72727 18.0488 4.81818L26.5366 11.0909C27.5122 11.8182 28 12.8182 28 14.0909V24.1818C28 26.7273 26.6341 28 23.9024 28H8.09756C5.36585 28 4 26.7273 4 24.1818V14.0909C4 12.8182 4.4878 11.8182 5.46341 11.0909L13.9512 4.81818Z"
+        android:fillColor="#0B0C0E00"
+        android:strokeColor="#A1A1A6"
+        android:strokeWidth="2.72"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

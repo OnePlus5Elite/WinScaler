@@ -29,7 +29,7 @@
                 android:layout_width="25dp"
                 android:layout_height="25dp"
                 android:src="@drawable/ic_sidebar_gpu"
-                app:tint="#0055ff" />
+                app:tint="#D2FF30" />
         </LinearLayout>
 
         <LinearLayout
@@ -45,7 +45,7 @@
                 android:layout_width="25dp"
                 android:layout_height="25dp"
                 android:src="@drawable/ic_sidebar_effects"
-                app:tint="#0055ff" />
+                app:tint="#D2FF30" />
         </LinearLayout>
 
         <LinearLayout
@@ -61,7 +61,7 @@
                 android:layout_width="26dp"
                 android:layout_height="26dp"
                 android:src="@drawable/icon_mouse"
-                app:tint="#0055ff" />
+                app:tint="#D2FF30" />
         </LinearLayout>
 
         <LinearLayout
@@ -77,7 +77,7 @@
                 android:layout_width="25dp"
                 android:layout_height="25dp"
                 android:src="@drawable/ic_sidebar_performance"
-                app:tint="#0055ff" />
+                app:tint="#D2FF30" />
         </LinearLayout>
 
         <View
@@ -100,7 +100,7 @@
                 android:layout_width="25dp"
                 android:layout_height="25dp"
                 android:src="@drawable/ic_sidebar_task_manager"
-                app:tint="#0055ff" />
+                app:tint="#D2FF30" />
         </LinearLayout>
 
         <LinearLayout
@@ -115,7 +115,7 @@
                 android:layout_width="25dp"
                 android:layout_height="25dp"
                 android:src="@drawable/icon_pause"
-                app:tint="#0055ff" />
+                app:tint="#D2FF30" />
         </LinearLayout>
 
         <TextView
@@ -147,7 +147,7 @@
                 android:layout_width="25dp"
                 android:layout_height="25dp"
                 android:src="@drawable/ic_sidebar_power"
-                app:tint="#FF5252" />
+                app:tint="#E7535D" />
         </LinearLayout>
     </LinearLayout>
 
@@ -180,7 +180,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Rendering"
-                    android:textColor="#FFFFFF"
+                    android:textColor="#F2F2F2"
                     android:textSize="24sp"
                     android:textStyle="bold" />
                 <LinearLayout
@@ -193,7 +193,7 @@
                         android:layout_width="92dp"
                         android:layout_height="wrap_content"
                         android:text="FPS Limiter"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#F2F2F2"
                         android:textSize="14sp"
                         android:textStyle="bold" />
                     <Spinner
@@ -216,7 +216,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:text="Super Resolution"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#F2F2F2"
                         android:textSize="15sp" />
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -229,7 +229,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="Upscaler Mode"
-                            android:textColor="#0055ff"
+                            android:textColor="#D2FF30"
                             android:textSize="13sp" />
                         <Spinner
                             android:id="@+id/SPUpscalerMode"
@@ -243,7 +243,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:text="Sharpness"
-                        android:textColor="#0055ff"
+                        android:textColor="#D2FF30"
                         android:textSize="13sp" />
                     <com.winlator.cmod.widget.SeekBar
                         android:id="@+id/SBSharpness"
@@ -259,7 +259,7 @@
                         android:layout_height="1dp"
                         android:layout_marginTop="12dp"
                         android:layout_marginBottom="2dp"
-                        android:background="#33FFFFFF" />
+                        android:background="#2C2C2E" />
                     <LinearLayout
                         android:id="@+id/LLPostFXOptions"
                         android:layout_width="match_parent"
@@ -271,7 +271,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="Post Effect"
-                            android:textColor="#0055ff"
+                            android:textColor="#D2FF30"
                             android:textSize="13sp" />
                         <Spinner
                             android:id="@+id/SPPostFXMode"
@@ -370,7 +370,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Frame Generation"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#F2F2F2"
                         android:textSize="15sp"
                         android:textStyle="bold" />
                     <Spinner
@@ -393,7 +393,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Save Preset"
-                        android:textColor="#DDF6FF"
+                        android:textColor="#E6E6E6"
                         android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -414,7 +414,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Display and Effects"
-                    android:textColor="#FFFFFF"
+                    android:textColor="#F2F2F2"
                     android:textSize="24sp"
                     android:textStyle="bold" />
                 <LinearLayout
@@ -432,7 +432,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Picture in Picture"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#F2F2F2"
                         android:textSize="15sp" />
                 </LinearLayout>
                 <LinearLayout
@@ -450,7 +450,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Toggle Fullscreen"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#F2F2F2"
                         android:textSize="15sp" />
                 </LinearLayout>
                 <LinearLayout
@@ -468,7 +468,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Magnifier"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#F2F2F2"
                         android:textSize="15sp" />
                 </LinearLayout>
                 <LinearLayout
@@ -486,7 +486,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Soft Stretch"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#F2F2F2"
                         android:textSize="15sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -506,7 +506,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Controls"
-                    android:textColor="#FFFFFF"
+                    android:textColor="#F2F2F2"
                     android:textSize="24sp"
                     android:textStyle="bold" />
                 <LinearLayout
@@ -540,7 +540,7 @@
                             android:clickable="true"
                             android:focusable="true"
                             android:src="@drawable/icon_settings"
-                            app:tint="#0066FF" />
+                            app:tint="#D2FF30" />
                     </LinearLayout>
                     <Switch
                         android:id="@+id/SWShowTouchscreenControls"
@@ -548,21 +548,21 @@
                         android:layout_height="48dp"
                         android:layout_marginTop="8dp"
                         android:text="@string/show_touchscreen_controls"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#F2F2F2"
                         android:textSize="15sp" />
                     <Switch
                         android:id="@+id/SWEnableTouchscreenTimeout"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:text="@string/enable_touchscreen_timeout"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#F2F2F2"
                         android:textSize="15sp" />
                     <Switch
                         android:id="@+id/SWEnableTouchscreenHaptics"
                         android:layout_width="match_parent"
                         android:layout_height="48dp"
                         android:text="@string/enable_touchscreen_haptics"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#F2F2F2"
                         android:textSize="15sp" />
                 </LinearLayout>
                 <LinearLayout
@@ -579,7 +579,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="Touch Controls Opacity"
-                        android:textColor="#0055ff"
+                        android:textColor="#D2FF30"
                         android:textSize="13sp"
                         android:textStyle="bold" />
                     <com.winlator.cmod.widget.SeekBar
@@ -605,7 +605,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Show Keyboard"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#F2F2F2"
                         android:textSize="15sp" />
                 </LinearLayout>
                 <LinearLayout
@@ -623,7 +623,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Vibration"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#F2F2F2"
                         android:textSize="15sp" />
                 </LinearLayout>
                 <Switch
@@ -635,7 +635,7 @@
                     android:paddingStart="14dp"
                     android:paddingEnd="14dp"
                     android:text="Relative Mouse"
-                    android:textColor="#FFFFFF"
+                    android:textColor="#F2F2F2"
                     android:textSize="15sp" />
                 <Switch
                     android:id="@+id/SWDisableMouse"
@@ -646,7 +646,7 @@
                     android:paddingStart="14dp"
                     android:paddingEnd="14dp"
                     android:text="Disable Mouse"
-                    android:textColor="#FFFFFF"
+                    android:textColor="#F2F2F2"
                     android:textSize="15sp" />
             </LinearLayout>
         </ScrollView>
@@ -665,7 +665,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="HUD"
-                    android:textColor="#FFFFFF"
+                    android:textColor="#F2F2F2"
                     android:textSize="24sp"
                     android:textStyle="bold" />
                 <Switch
@@ -677,7 +677,7 @@
                     android:paddingStart="14dp"
                     android:paddingEnd="14dp"
                     android:text="Enable HUD"
-                    android:textColor="#FFFFFF"
+                    android:textColor="#F2F2F2"
                     android:textSize="15sp" />
                 <LinearLayout
                     android:id="@+id/LLHudStyleRow"
@@ -694,7 +694,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="Style"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#F2F2F2"
                         android:textSize="15sp" />
                     <Spinner
                         android:id="@+id/SPHudStyle"
@@ -719,7 +719,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="HUD Metrics"
-                        android:textColor="#0055ff"
+                        android:textColor="#D2FF30"
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
@@ -735,7 +735,7 @@
                             android:layout_height="match_parent"
                             android:layout_weight="1"
                             android:text="FPS"
-                            android:textColor="#FFFFFF"
+                            android:textColor="#F2F2F2"
                             android:textSize="12sp" />
 
                         <CheckBox
@@ -744,7 +744,7 @@
                             android:layout_height="match_parent"
                             android:layout_weight="1"
                             android:text="GPU"
-                            android:textColor="#FFFFFF"
+                            android:textColor="#F2F2F2"
                             android:textSize="12sp" />
                     </LinearLayout>
 
@@ -759,7 +759,7 @@
                             android:layout_height="match_parent"
                             android:layout_weight="1"
                             android:text="CPU"
-                            android:textColor="#FFFFFF"
+                            android:textColor="#F2F2F2"
                             android:textSize="12sp" />
 
                         <CheckBox
@@ -768,7 +768,7 @@
                             android:layout_height="match_parent"
                             android:layout_weight="1"
                             android:text="RAM"
-                            android:textColor="#FFFFFF"
+                            android:textColor="#F2F2F2"
                             android:textSize="12sp" />
                     </LinearLayout>
 
@@ -783,7 +783,7 @@
                             android:layout_height="match_parent"
                             android:layout_weight="1"
                             android:text="Batt/Temp"
-                            android:textColor="#FFFFFF"
+                            android:textColor="#F2F2F2"
                             android:textSize="12sp" />
 
                         <CheckBox
@@ -792,7 +792,7 @@
                             android:layout_height="match_parent"
                             android:layout_weight="1"
                             android:text="Renderer"
-                            android:textColor="#FFFFFF"
+                            android:textColor="#F2F2F2"
                             android:textSize="12sp" />
                     </LinearLayout>
 
@@ -818,7 +818,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="HUD Size"
-                        android:textColor="#0055ff"
+                        android:textColor="#D2FF30"
                         android:textSize="13sp"
                         android:textStyle="bold" />
                     <com.winlator.cmod.widget.SeekBar
@@ -833,7 +833,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="HUD Opacity"
-                        android:textColor="#0055ff"
+                        android:textColor="#D2FF30"
                         android:textSize="13sp"
                         android:textStyle="bold" />
                     <com.winlator.cmod.widget.SeekBar
@@ -857,7 +857,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Reset HUD"
-                        android:textColor="#DDF6FF"
+                        android:textColor="#E6E6E6"
                         android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -879,12 +879,12 @@
                         android:layout_height="24dp"
                         android:layout_marginEnd="8dp"
                         android:src="@drawable/ic_sidebar_logs"
-                        app:tint="#DDF6FF" />
+                        app:tint="#E6E6E6" />
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Show Logs"
-                        android:textColor="#DDF6FF"
+                        android:textColor="#E6E6E6"
                         android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -905,7 +905,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Task Manager"
-                    android:textColor="#FFFFFF"
+                    android:textColor="#F2F2F2"
                     android:textSize="24sp"
                     android:textStyle="bold" />
                 <LinearLayout
@@ -925,7 +925,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="CPU"
-                            android:textColor="#0055ff"
+                            android:textColor="#D2FF30"
                             android:textSize="12sp"
                             android:textStyle="bold" />
                         <TextView
@@ -934,7 +934,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="--%"
-                            android:textColor="#0055ff"
+                            android:textColor="#D2FF30"
                             android:textSize="18sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -951,7 +951,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="Memory"
-                            android:textColor="#0055ff"
+                            android:textColor="#D2FF30"
                             android:textSize="12sp"
                             android:textStyle="bold" />
                         <TextView
@@ -960,7 +960,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="-- / --"
-                            android:textColor="#0055ff"
+                            android:textColor="#D2FF30"
                             android:textSize="14sp"
                             android:textStyle="bold"
                             android:singleLine="true" />
@@ -978,7 +978,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="Processes"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#F2F2F2"
                         android:textSize="15sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -998,7 +998,7 @@
                         android:layout_height="160dp"
                         android:gravity="center"
                         android:text="@string/no_items_to_display"
-                        android:textColor="#0055ff"
+                        android:textColor="#D2FF30"
                         android:visibility="gone" />
                 </FrameLayout>
                 <LinearLayout
@@ -1014,7 +1014,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="+ New Task"
-                        android:textColor="#DDF6FF"
+                        android:textColor="#E6E6E6"
                         android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>

@@ -14,33 +14,36 @@ object GlassTokens {
     val blurRadius: Dp = 24.dp
     val blurRadiusReduced: Dp = 18.dp
 
-    val fillAlpha: Float = 0.15f
-    val fillAlphaStrong: Float = 0.22f
-    val fillAlphaReduced: Float = 0.18f
+    val fillAlpha: Float = 0.96f
+    val fillAlphaStrong: Float = 0.98f
+    val fillAlphaReduced: Float = 0.96f
 
-    /** Settings cards: GameHub graphite card shade, whatever is behind them. */
-    const val cardFillAlpha: Float = 0.50f
+    /** GameHub 7.0.1 solid graphite cards, whatever is behind them. */
+    const val cardFillAlpha: Float = 0.96f
     val cardTint: Color = Color(0xFF141416)
 
     /** Flat tab cards: the same dark card fill, with one quiet outline. */
     val flatCardTint: Color = Color(0xFF141416)
-    const val flatCardFillAlpha: Float = 0.58f
+    const val flatCardFillAlpha: Float = 0.96f
 
-    /** Small icon plates and card actions: one light glass shade, no per-position scene copy. */
-    const val plateFillAlpha: Float = 0.18f
+    /** Small icon plates and card actions: the lighter graphite shade. */
+    const val plateFillAlpha: Float = 0.96f
+    val plateTint: Color = Color(0xFF1F1F1F)
 
-    /** Flat cards use a quieter outline than the small glass controls. */
-    const val cardBorderTopAlpha: Float = 0.40f
-    const val cardBorderSideAlpha: Float = 0.24f
-    const val cardBorderBottomAlpha: Float = 0.10f
-    const val cardRimAlpha: Float = 0.22f
+    /** Cards: a thin graphite border (GameHub 7.0.1 #2C2C2E), no glossy specular rim. */
+    val cardBorder: Color = Color(0xFF2C2C2E)
+    const val cardBorderTopAlpha: Float = 1.0f
+    const val cardBorderSideAlpha: Float = 1.0f
+    const val cardBorderBottomAlpha: Float = 1.0f
+    const val cardRimAlpha: Float = 1.0f
 
     val borderWidth: Dp = 1.dp
-    val borderAlphaTop: Float = 0.55f
-    val borderAlphaBottom: Float = 0.10f
+    val borderAlphaTop: Float = 1.0f
+    val borderAlphaBottom: Float = 1.0f
 
-    val highlightAlpha: Float = 0.28f
-    val innerShadowAlpha: Float = 0.20f
+    const val refractionEnabled: Boolean = false
+    val highlightAlpha: Float = 0.04f
+    val innerShadowAlpha: Float = 0.0f
 
     /** Refraction (web reference: blur 5, surfaceScale 7, displacement scale 30, saturate 1.4). */
     val refractionBlurRadius: Dp = 5.dp
@@ -70,7 +73,7 @@ object GlassTokens {
     val smallRadius: Dp = 16.dp
     val chipRadius: Dp = 16.dp
 
-    val pressScale: Float = 0.96f
+    val pressScale: Float = 0.985f
 
     val shadowElevation: Dp = 10.dp
 
@@ -92,7 +95,7 @@ object GlassTokens {
     val backdropBottom: Color = Color(0xFF1F1F1F)
 
     /** Low brightness: the scene must stay a backdrop, not a light source. */
-    const val ambientAlpha: Float = 0.16f
+    const val ambientAlpha: Float = 0.10f
 
     /** Multiplier for all ambient periods; 0.39 makes the drift twice as fast as 0.78. */
     const val ambientSpeedScale: Float = 0.39f
