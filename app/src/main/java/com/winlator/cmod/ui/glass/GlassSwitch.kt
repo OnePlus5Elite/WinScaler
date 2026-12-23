@@ -28,7 +28,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
-/** GameHub 7.0.1 toggle: 52 x 28 dp pill, #D2FF30 accent when on, outlined thumb when off. */
+/** GameHub 7.0.1 toggle: 52 x 32 dp pill, 24 dp thumb, 2 dp border, #D2FF30 accent when on. */
 @Composable
 fun GlassSwitch(
     checked: Boolean,
@@ -60,7 +60,7 @@ fun GlassSwitch(
     val accent = if (tint.luminance() < 0.2f) Color(0xFFD2FF30) else tint
     Box(
         modifier
-            .size(52.dp, 28.dp)
+            .size(52.dp, 32.dp)
             .toggleable(
                 value = checked,
                 enabled = enabled,
@@ -74,7 +74,7 @@ fun GlassSwitch(
             val alpha = if (enabled) 1f else 0.45f
             val trackRadius = size.height * 0.5f
             val trackColor = if (checked) accent.copy(alpha = alpha)
-            else Color(0xFF252525).copy(alpha = 0.4f * alpha)
+            else Color(0xFF1C1C1E).copy(alpha = 0.12f * alpha)
             drawRoundRect(color = trackColor, cornerRadius = CornerRadius(trackRadius))
 
             val thumbRadius = (if (checked) 10f else 7.5f) * pressScale
@@ -82,13 +82,13 @@ fun GlassSwitch(
             val cx = size.height * 0.5f + travel * progress
             val cy = size.height * 0.5f
             if (checked) {
-                drawCircle(color = Color(0xFF0B0C0E).copy(alpha = alpha), radius = thumbRadius, center = Offset(cx, cy))
+                drawCircle(color = Color(0xFF0A0A0C).copy(alpha = alpha), radius = thumbRadius, center = Offset(cx, cy))
             } else {
                 drawCircle(
-                    color = Color(0xFFCCCCCC).copy(alpha = alpha),
+                    color = Color(0xFFA1A1A6).copy(alpha = alpha),
                     radius = thumbRadius - 2.dp.toPx(),
                     center = Offset(cx, cy),
-                    style = Stroke(2.5.dp.toPx())
+                    style = Stroke(2.dp.toPx())
                 )
             }
         }

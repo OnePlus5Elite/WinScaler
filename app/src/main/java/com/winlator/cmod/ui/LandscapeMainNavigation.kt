@@ -136,7 +136,7 @@ private fun Destination(
 ) {
     val iconColor = if (selected) MaterialTheme.colorScheme.primary
         else Color(0xFFA1A1A6)
-    val background = if (selected) Color(0xFF1F1F1F) else Color(0xFF141416)
+    val background = if (selected) Color(0xFF1C1C1E) else Color(0xFF141416)
 
     Surface(
         onClick = onClick,

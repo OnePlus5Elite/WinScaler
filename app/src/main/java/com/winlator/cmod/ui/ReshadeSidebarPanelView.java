@@ -87,7 +87,7 @@ public class ReshadeSidebarPanelView extends FrameLayout {
         android.widget.SeekBar strengthBar = findViewById(R.id.SBReshadeStrength);
         if (strengthBar != null) {
             int primary = resolveColor(R.attr.ingameSidebarPrimary, 0xFFD2FF30);
-            int surfaceVariant = resolveColor(R.attr.ingameSidebarSurfaceVariant, 0xFF1F1F1F);
+            int surfaceVariant = resolveColor(R.attr.ingameSidebarSurfaceVariant, 0xFF1C1C1E);
             strengthBar.setProgressTintList(ColorStateList.valueOf(primary));
             strengthBar.setThumbTintList(ColorStateList.valueOf(primary));
             strengthBar.setProgressBackgroundTintList(ColorStateList.valueOf(surfaceVariant));

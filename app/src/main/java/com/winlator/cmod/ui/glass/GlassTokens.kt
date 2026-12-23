@@ -18,20 +18,20 @@ object GlassTokens {
     val fillAlphaStrong: Float = 0.98f
     val fillAlphaReduced: Float = 0.96f
 
-    /** GameHub 7.0.1 solid graphite cards, whatever is behind them. */
-    const val cardFillAlpha: Float = 0.96f
-    val cardTint: Color = Color(0xFF141416)
+    /** GameHub 7.0.1 card (`kjv.b` -> `tmv.g` #1C1C1E), whatever is behind it. */
+    const val cardFillAlpha: Float = 1.0f
+    val cardTint: Color = Color(0xFF1C1C1E)
 
-    /** Flat tab cards: the same dark card fill, with one quiet outline. */
+    /** Flat settings cards: GameHub surface1 (#141416, `n0f.q.b`). */
     val flatCardTint: Color = Color(0xFF141416)
-    const val flatCardFillAlpha: Float = 0.96f
+    const val flatCardFillAlpha: Float = 1.0f
 
-    /** Small icon plates and card actions: the lighter graphite shade. */
-    const val plateFillAlpha: Float = 0.96f
-    val plateTint: Color = Color(0xFF1F1F1F)
+    /** Small icon plates: GameHub surface3 (#2C2C2E, `n0f.q.d`). */
+    const val plateFillAlpha: Float = 1.0f
+    val plateTint: Color = Color(0xFF2C2C2E)
 
-    /** Cards: a thin graphite border (GameHub 7.0.1 #2C2C2E), no glossy specular rim. */
-    val cardBorder: Color = Color(0xFF2C2C2E)
+    /** Cards: 1 dp `#1CFFFFFF` border (`tmv.k` subtleBorder), no glossy specular rim. */
+    val cardBorder: Color = Color(0x1CFFFFFF)
     const val cardBorderTopAlpha: Float = 1.0f
     const val cardBorderSideAlpha: Float = 1.0f
     const val cardBorderBottomAlpha: Float = 1.0f
@@ -67,18 +67,19 @@ object GlassTokens {
     val rimAlphaSide: Float = 0.58f
     val rimAlphaBottom: Float = 0.28f
 
-    /** GameHub 7.0.1: 26 dp pill, 24 dp cards, 16 dp chips, 12 dp small plates. */
-    val cornerRadius: Dp = 26.dp
-    val cardRadius: Dp = 24.dp
+    /** GameHub 7.0.1 exact radii: 24 dp dialogs/sheets, 18 dp cards (`kjv.b`, `n1w.a`),
+     *  16 dp switch/inner plates (`tw10.z`), 28 dp pill buttons (`jx2`, `vi1`). */
+    val cornerRadius: Dp = 24.dp
+    val cardRadius: Dp = 18.dp
     val smallRadius: Dp = 16.dp
-    val chipRadius: Dp = 16.dp
+    val chipRadius: Dp = 28.dp
 
     val pressScale: Float = 0.985f
 
     val shadowElevation: Dp = 10.dp
 
     val tintA: Color = Color(0xFFD2FF30)
-    val tintB: Color = Color(0xFFE6E6E6)
+    val tintB: Color = Color(0xFFFFFFFF)
     val tintC: Color = Color(0xFFA1A1A6)
 
     val tintAlpha: Float = 0.18f
@@ -118,23 +119,23 @@ object GlassTokens {
         AmbientBlob(Color(0xFF1F1F1F), Color(0xFF333333), 0.92f, 0.78f, 0.52f, 0.06f, 0.05f, 21_000, 4.7f)
     )
 
-    /** Bottom pill: opaque enough that a list scrolling under it can't be read through. */
-    val navFillTop: Int = 0xFF1F1F1F.toInt()
-    val navFillBottom: Int = 0xFF141416.toInt()
-    const val navFillTopAlpha: Int = 242
-    const val navFillBottomAlpha: Int = 244
+    /** Bottom pill: GameHub `floatingChrome` = surface2 #1C1C1E at 84% (`dgv.a`). */
+    val navFillTop: Int = 0xD91C1C1E.toInt()
+    val navFillBottom: Int = 0xD91C1C1E.toInt()
+    const val navFillTopAlpha: Int = 217
+    const val navFillBottomAlpha: Int = 217
 
-    /** Floating nav pill with the live backdrop: 8–12% fill and a 12–20 dp blur under it. */
-    val navGlassTint: Int = 0xFF141416.toInt()
-    const val navGlassFillTopAlpha: Int = 88
-    const val navGlassFillBottomAlpha: Int = 112
-    const val navGlassFallbackAlpha: Int = 200
-    val navBlurRadius: Dp = 16.dp
-    const val navRimAlpha: Int = 64
+    /** Floating nav pill with the live backdrop: GameHub surface2 at 84% + `floatingBorder` #1AFFFFFF. */
+    val navGlassTint: Int = 0xFF1C1C1E.toInt()
+    const val navGlassFillTopAlpha: Int = 217
+    const val navGlassFillBottomAlpha: Int = 217
+    const val navGlassFallbackAlpha: Int = 217
+    val navBlurRadius: Dp = 22.dp
+    const val navRimAlpha: Int = 26
 
-    /** One selected-tab capsule for both orientations: the landscape rail is the reference. */
-    val navItemHighlightWidth: Dp = 56.dp
-    val navItemHighlightHeight: Dp = 32.dp
+    /** GameHub landscape nav capsule (`p4h.a`): 34 dp tall, 160 dp min width, 7 dp inset in 48 dp slot. */
+    val navItemHighlightWidth: Dp = 160.dp
+    val navItemHighlightHeight: Dp = 34.dp
     const val navItemSelectedFillTopAlpha: Float = 0.30f
     const val navItemSelectedFillAccentAlpha: Float = 0.22f
     const val navItemSelectedFillBottomAlpha: Float = 0.06f
@@ -177,8 +178,8 @@ object GlassTokens {
     const val navLensRimAlpha: Int = 164
     const val navLensHighlightAlpha: Int = 138
 
-    val scrim: Color = Color(0x33000000)
-    val danger: Color = Color(0xFFE7535D)
+    val scrim: Color = Color(0x99000000)
+    val danger: Color = Color(0xFFF5A524)
 
     /**
      * In game the menu is over a running GPU: no frame capture, sampling, blur, shader or

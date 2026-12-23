@@ -47,7 +47,7 @@ public class RenderingSidebarPolisherView extends View {
         int onSurface = resolveColor(R.attr.ingameSidebarOnSurface, Color.WHITE);
         int onSurfaceVariant = resolveColor(R.attr.ingameSidebarOnSurfaceVariant, Color.LTGRAY);
         int primary = resolveColor(R.attr.ingameSidebarPrimary, Color.WHITE);
-        int surfaceVariant = resolveColor(R.attr.ingameSidebarSurfaceVariant, 0xFF1F1F1F);
+        int surfaceVariant = resolveColor(R.attr.ingameSidebarSurfaceVariant, 0xFF1C1C1E);
 
         View standard = root.findViewById(R.id.LLStandardOptions);
         restoreCard(standard, 12);

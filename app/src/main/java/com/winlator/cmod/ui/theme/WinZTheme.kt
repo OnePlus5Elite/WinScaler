@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -118,19 +119,22 @@ object WinlatorThemeManager {
 }
 
 /**
- * GameHub 7.0.1 palette: near-black graphite canvas, #141416 cards and the #D2FF30
- * neon accent. Values come from the APK's resources.arsc / Compose vector resources.
+ * GameHub 7.0.1 palette, exact values from the decompiled `GameHubColors.Dark` (`n0f.q`) and
+ * `PublisherPalette` (`dgv.a` / `tmv`): background #000000, surface1 #141416, surface2 #1C1C1E,
+ * surface3 #2C2C2E, foreground #FFFFFFFF, foregroundSecondary #A1A1A6, accent #D2FF30,
+ * onAccent #0A0A0C, urgent #F5A524, subtleBorder #1CFFFFFF, divider #1FFFFFFF.
+ * The visible ambient backdrop keeps WinScaler's #0B0C0E base (see GlassTokens.ambientBase).
  */
 private val GameHubColors = darkColorScheme(
-    primary = Color(0xFFD2FF30), onPrimary = Color(0xFF0B0C0E),
-    primaryContainer = Color(0xFF1F1F1F), onPrimaryContainer = Color(0xFFE6E6E6),
-    secondary = Color(0xFFD2FF30), onSecondary = Color(0xFF0B0C0E),
-    secondaryContainer = Color(0xFF141416), onSecondaryContainer = Color(0xFFE6E6E6),
-    background = Color(0xFF0B0C0E), onBackground = Color(0xFFF2F2F2),
-    surface = Color(0xFF141416), onSurface = Color(0xFFF2F2F2),
-    surfaceVariant = Color(0xFF1F1F1F), onSurfaceVariant = Color(0xFFA1A1A6),
-    outline = Color(0xFF2C2C2E), outlineVariant = Color(0xFF2C2C2E),
-    error = Color(0xFFE7535D), onError = Color(0xFF0B0C0E)
+    primary = Color(0xFFD2FF30), onPrimary = Color(0xFF0A0A0C),
+    primaryContainer = Color(0xFF1C1C1E), onPrimaryContainer = Color(0xFFFFFFFF),
+    secondary = Color(0xFFD2FF30), onSecondary = Color(0xFF0A0A0C),
+    secondaryContainer = Color(0xFF141416), onSecondaryContainer = Color(0xFFFFFFFF),
+    background = Color(0xFF000000), onBackground = Color(0xFFFFFFFF),
+    surface = Color(0xFF141416), onSurface = Color(0xFFFFFFFF),
+    surfaceVariant = Color(0xFF1C1C1E), onSurfaceVariant = Color(0xFFA1A1A6),
+    outline = Color(0x1CFFFFFF), outlineVariant = Color(0x1FFFFFFF),
+    error = Color(0xFFF5A524), onError = Color(0xFF0A0A0C)
 )
 
 private val AmoledColors = GameHubColors
@@ -155,37 +159,51 @@ internal fun accentOutlineColor(outline: Int, accent: Int): Int =
 private fun ColorScheme.withAccent(argb: Int, light: Boolean): ColorScheme {
     if (argb == 0) return this
     val a = accentFor(argb, light)
-    val onA = if (a.luminance() > 0.45f) Color(0xFF111215) else Color.White
+    val onA = if (a.luminance() > 0.45f) Color(0xFF0A0A0C) else Color.White
     val container = androidx.compose.ui.graphics.lerp(a, if (light) Color.White else Color.Black, 0.6f)
     return copy(
         primary = a, onPrimary = onA,
-        primaryContainer = container, onPrimaryContainer = if (light) Color(0xFF15161A) else Color(0xFFF2F3F5),
+        primaryContainer = container, onPrimaryContainer = if (light) Color(0xFF15161A) else Color(0xFFFFFFFF),
         secondary = androidx.compose.ui.graphics.lerp(secondary, a, 0.35f)
     )
 }
 
 private fun baseColorScheme(theme: WinlatorThemeType): ColorScheme = AmoledColors
 
-/** MiSans VF, the typeface bundled with GameHub 7.0.1. */
-private val GameHubFontFamily = FontFamily(Font(R.font.misans_vf))
-
-private val WinlatorTypography = Typography(
-    displaySmall = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.Bold, fontSize = 36.sp, lineHeight = 42.sp, letterSpacing = (-0.6).sp),
-    headlineLarge = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 36.sp),
-    headlineMedium = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 30.sp),
-    titleLarge = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 26.sp),
-    titleMedium = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp),
-    bodyLarge = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 23.sp),
-    bodyMedium = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
-    labelLarge = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 20.sp),
-    labelMedium = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp),
-    labelSmall = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.Normal, fontSize = 11.sp, lineHeight = 15.sp)
+/**
+ * MiSans VF (`misans_vf.ttf`) with GameHub's exact variable-font weight axes (`z930.b`):
+ * Normal 330, SemiBold 520, Bold 630.
+ */
+private val GameHubFontFamily = FontFamily(
+    Font(R.font.misans_vf, FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(330f))),
+    Font(R.font.misans_vf, FontWeight.SemiBold, variationSettings = FontVariation.Settings(FontVariation.weight(520f))),
+    Font(R.font.misans_vf, FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(630f)))
 )
 
+/** Exact GameHub 7.0.1 type scale (`wr20.a`): sp sizes and line heights. */
+private val WinlatorTypography = Typography(
+    displayLarge = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.Bold, fontSize = 57.sp, lineHeight = 64.sp),
+    displayMedium = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.Bold, fontSize = 45.sp, lineHeight = 52.sp),
+    displaySmall = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.Bold, fontSize = 36.sp, lineHeight = 44.sp),
+    headlineLarge = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 32.sp, lineHeight = 40.sp),
+    headlineMedium = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 28.sp, lineHeight = 36.sp),
+    headlineSmall = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, lineHeight = 32.sp),
+    titleLarge = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 20.sp, lineHeight = 28.sp),
+    titleMedium = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 24.sp),
+    titleSmall = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
+    bodyLarge = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.Normal, fontSize = 16.sp, lineHeight = 24.sp),
+    bodyMedium = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
+    bodySmall = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 16.sp),
+    labelLarge = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
+    labelMedium = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.Normal, fontSize = 12.sp, lineHeight = 16.sp),
+    labelSmall = TextStyle(fontFamily = GameHubFontFamily, fontWeight = FontWeight.Normal, fontSize = 11.sp, lineHeight = 16.sp)
+)
+
+/** GameHub 7.0.1 radii: default card 18 dp (`kjv.b`, `n1w.a`), dialogs 24 dp, panels 28 dp. */
 private val WinlatorShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp), large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(26.dp)
+    extraSmall = RoundedCornerShape(12.dp), small = RoundedCornerShape(16.dp),
+    medium = RoundedCornerShape(18.dp), large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(28.dp)
 )
 
 @Composable

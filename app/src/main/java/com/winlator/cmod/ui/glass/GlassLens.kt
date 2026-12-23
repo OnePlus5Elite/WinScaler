@@ -75,7 +75,7 @@ fun <T> GlassSegmentedLensRow(
                     .width(w)
                     .height(36.dp)
                     .clip(shape)
-                    .background(Color(0xFF1F1F1F))
+                    .background(Color(0xFF1C1C1E))
                     .border(1.dp, GlassTokens.cardBorder, shape)
             ) {
                 Box(

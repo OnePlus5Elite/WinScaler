@@ -154,7 +154,7 @@ fun GlassButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = GlassPrefs.enabled(),
-    shape: Shape = RoundedCornerShape(GlassTokens.cornerRadius),
+    shape: Shape = RoundedCornerShape(28.dp),
     strong: Boolean = true,
     style: GlassButtonStyle? = null,
     content: @Composable RowScope.() -> Unit
@@ -162,14 +162,14 @@ fun GlassButton(
     val resolved = style ?: if (strong) GlassButtonStyle.Accent else GlassButtonStyle.Neutral
     val tint = when (resolved) {
         GlassButtonStyle.Accent -> GlassTokens.tintA
-        GlassButtonStyle.Neutral -> Color(0xFF1F1F1F)
+        GlassButtonStyle.Neutral -> Color(0xFF1C1C1E)
         GlassButtonStyle.Danger -> GlassTokens.danger
     }
     val fillAlpha = 1f
     val contentColor = when (resolved) {
-        GlassButtonStyle.Accent -> Color(0xFF0B0C0E)
-        GlassButtonStyle.Neutral -> Color(0xFFE6E6E6)
-        GlassButtonStyle.Danger -> Color(0xFFFFFFFF)
+        GlassButtonStyle.Accent -> Color(0xFF0A0A0C)
+        GlassButtonStyle.Neutral -> Color(0xFFFFFFFF)
+        GlassButtonStyle.Danger -> Color(0xFF0A0A0C)
     }
     GlassSurface(
         modifier = modifier,
@@ -182,7 +182,7 @@ fun GlassButton(
     ) {
         CompositionLocalProvider(LocalContentColor provides contentColor) {
             Row(
-                Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center,
                 content = content
@@ -216,7 +216,7 @@ fun GlassChip(
         tint = when {
             onArtwork -> Color.White
             selected -> GlassTokens.tintA
-            else -> Color(0xFF1F1F1F)
+            else -> Color(0xFF1C1C1E)
         },
         backdrop = !onArtwork,
         fillAlphaOverride = when {
@@ -226,12 +226,12 @@ fun GlassChip(
         onClick = if (onLongClick == null) onClick else null
     ) {
         Row(
-            Modifier.padding(horizontal = 15.dp, vertical = 8.dp),
+            Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (leadingIcon != null) {
                 CompositionLocalProvider(LocalContentColor provides
-                    if (selected && !onArtwork) Color(0xFF0B0C0E) else Color(0xFFE6E6E6)) {
+                    if (selected && !onArtwork) Color(0xFF0A0A0C) else Color(0xFFFFFFFF)) {
                     leadingIcon()
                 }
                 Box(Modifier.size(4.dp))
@@ -241,10 +241,10 @@ fun GlassChip(
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                 color = when {
-                    onArtwork && selected -> Color(0xFF111215)
+                    onArtwork && selected -> Color(0xFF0A0A0C)
                     onArtwork -> Color.White.copy(alpha = 0.82f)
-                    selected -> Color(0xFF0B0C0E)
-                    else -> Color(0xFFE6E6E6)
+                    selected -> Color(0xFF0A0A0C)
+                    else -> Color(0xFFFFFFFF)
                 },
                 maxLines = 1
             )

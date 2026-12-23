@@ -263,7 +263,7 @@ public class SidebarCleanupView extends View {
         int surface = resolveColor(R.attr.ingameSidebarSurface,
                 "amoled".equals(theme) ? 0xFF0B0C0E : 0xFF141416);
         int edge = resolveColor(R.attr.ingameSidebarSurfaceVariant,
-                "amoled".equals(theme) ? 0xFF141416 : 0xFF1F1F1F);
+                "amoled".equals(theme) ? 0xFF141416 : 0xFF1C1C1E);
 
         GradientDrawable background = new GradientDrawable();
         background.setShape(GradientDrawable.RECTANGLE);

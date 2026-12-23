@@ -358,18 +358,19 @@
         <item name="android:layout_marginRight">2dp</item>
     </style>
 
-    <!-- Bottom bar labels: one small size whether selected or not (Material enlarges the selected one). -->
+    <!-- GameHub 7.0.1 portrait navigation label: 11 sp, 14 sp line height, normal weight. -->
     <style name="BottomNavLabel" parent="TextAppearance.AppCompat.Caption">
         <item name="android:textSize">11sp</item>
+        <item name="android:lineSpacingExtra">3sp</item>
         <item name="android:textStyle">normal</item>
-        <item name="android:textColor">@color/ui_text_muted</item>
+        <item name="android:textColor">#FFBCBCBC</item>
         <item name="android:fontFamily">@font/misans_vf</item>
     </style>
 
-    <!-- The active tab reads stronger: GameHub accent, same compact size. -->
+    <!-- Active destination is pure white, same size and weight. -->
     <style name="BottomNavLabelActive" parent="BottomNavLabel">
-        <item name="android:textStyle">bold</item>
-        <item name="android:textColor">@color/ui_accent</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">#FFFFFFFF</item>
     </style>
 
     <!-- Square tool buttons with rounded corners (log window). -->

@@ -100,8 +100,8 @@ object LandscapeNavRail {
         val selectedId = selected.intValue
         val view = LocalView.current
 
-        Row(Modifier.fillMaxSize().background(Color(0xFF141416))) {
-            Box(Modifier.fillMaxHeight().width(1.dp).background(Color(0xFF2C2C2E)))
+        Row(Modifier.fillMaxSize().background(Color(0xFF161618))) {
+            Box(Modifier.fillMaxHeight().width(1.dp).background(Color(0x1FFFFFFF)))
             Column(
                 Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -149,7 +149,7 @@ private fun RailTab(
 ) {
     Box(
         modifier.fillMaxWidth().clip(RailPlateShape)
-            .background(if (selected) Color(0xFF1F1F1F) else Color.Transparent)
+            .background(if (selected) Color(0xFF1C1C1E) else Color.Transparent)
             .clickable(onClick = onClick)
     ) {
         if (selected) {
@@ -172,7 +172,7 @@ private fun RailTab(
             Spacer(Modifier.height(4.dp))
             Text(
                 stringResource(tab.label),
-                color = if (selected) accent else Color(0xFFA1A1A6),
+                color = if (selected) Color(0xFFFFFFFF) else Color(0xFFBCBCBC),
                 style = MaterialTheme.typography.labelSmall,
                 textAlign = TextAlign.Center,
                 maxLines = 1

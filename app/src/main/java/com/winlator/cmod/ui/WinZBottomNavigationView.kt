@@ -7,8 +7,10 @@ import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.HapticFeedbackConstants
@@ -22,7 +24,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.preference.PreferenceManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -35,10 +36,9 @@ import com.winlator.cmod.SettingsFragment
 import com.winlator.cmod.ShortcutsFragment
 import com.winlator.cmod.bench.BenchFragment
 import com.winlator.cmod.store.StoresFragment
-import com.winlator.cmod.ui.theme.WinlatorLegacyTheme
 
 internal val NavigationOutlineWidth = 1.dp
-internal val NavigationOutlineRadius = 26.dp
+internal val NavigationOutlineRadius = 32.dp
 
 @Composable
 internal fun bottomNavigationContentInset(): Dp {
@@ -54,9 +54,9 @@ internal fun bottomNavigationContentInset(): Dp {
 internal fun landscapeRailInset(): Dp = 0.dp
 
 /**
- * GameHub 7.0.1 portrait bottom bar: a floating dark graphite pill with an icon above a short
- * caption, the filled accent icon and accent label for the active tab, a soft accent highlight
- * plate behind the active icon and a short accent underline below it.
+ * GameHub 7.0.1 portrait bottom bar: a floating 64 dp CircleShape capsule filled #CC222222,
+ * with a 1 dp diagonal white gradient rim, a 24 dp icon above an 11 sp/14 sp caption,
+ * #FFFFFFFF for the active destination and #FFBCBCBC for the others.
  */
 class WinZBottomNavigationView @JvmOverloads constructor(
     context: Context,
@@ -69,11 +69,9 @@ class WinZBottomNavigationView @JvmOverloads constructor(
         post { if (isAttachedToWindow) refreshPalette() }
     }
     private val panelBackground = GradientDrawable()
-    private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val underlinePaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-    private val iconBounds = Rect()
-    private var accent = 0xFFD2FF30.toInt()
+    private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private var borderShaderWidth = 0
+    private var borderShaderHeight = 0
     private var lastSelectedId = 0
     private val touchSlop = android.view.ViewConfiguration.get(context).scaledTouchSlop
     private var trackingTouch = false
@@ -135,6 +133,10 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     }
 
     override fun setSelectedItemId(itemId: Int) {
+        if (lastSelectedId != 0 && lastSelectedId != itemId) {
+            performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        }
+        lastSelectedId = itemId
         super.setSelectedItemId(itemId)
         updateItemIcons()
         invalidate()
@@ -222,28 +224,21 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     }
 
     private fun refreshPalette() {
-        accent = WinlatorLegacyTheme.primary(context)
         val checked = intArrayOf(android.R.attr.state_checked)
         itemIconTintList = null
         itemTextColor = ColorStateList(
             arrayOf(checked, intArrayOf()),
-            intArrayOf(accent, 0xFFA1A1A6.toInt())
+            intArrayOf(0xFFFFFFFF.toInt(), 0xFFBCBCBC.toInt())
         )
         itemBackground = null
         itemRippleColor = null
 
         val density = resources.displayMetrics.density
         panelBackground.cornerRadius = NavigationOutlineRadius.value * density
-        panelBackground.colors = intArrayOf(0xFF1F1F1F.toInt(), 0xFF141416.toInt())
+        panelBackground.colors = intArrayOf(0xCC222222.toInt(), 0xCC222222.toInt())
         panelBackground.orientation = GradientDrawable.Orientation.TOP_BOTTOM
-        panelBackground.setStroke(
-            Math.max(1, (NavigationOutlineWidth.value * density).toInt()),
-            0xFF2C2C2E.toInt()
-        )
-        highlightPaint.color = ColorUtils.setAlphaComponent(accent, 34)
-        underlinePaint.color = accent
-        outlinePaint.color = 0xFF2C2C2E.toInt()
-        outlinePaint.strokeWidth = NavigationOutlineWidth.value * density
+        panelBackground.setStroke(0, Color.TRANSPARENT)
+        borderPaint.strokeWidth = NavigationOutlineWidth.value * density
         updateItemIcons()
         invalidate()
     }
@@ -268,44 +263,34 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     }
 
     override fun dispatchDraw(canvas: Canvas) {
-        drawActiveHighlight(canvas, resources.displayMetrics.density)
         super.dispatchDraw(canvas)
-        val inset = outlinePaint.strokeWidth / 2f
-        val radius = NavigationOutlineRadius.value * resources.displayMetrics.density - inset
-        canvas.drawRoundRect(inset, inset, width - inset, height - inset, radius, radius, outlinePaint)
-    }
-
-    private fun drawActiveHighlight(canvas: Canvas, density: Float) {
-        val item = findViewById<View>(selectedItemId) ?: return
-        if (item.visibility != View.VISIBLE || item.width == 0) return
-        if (lastSelectedId != 0 && lastSelectedId != selectedItemId) {
-            performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        if (width <= 0 || height <= 0) return
+        if (borderGradient == null || borderShaderWidth != width || borderShaderHeight != height) {
+            // GameHub portrait navigation rim: 1 dp diagonal gradient, white 25% → 7.5% → 7.5% → 25%.
+            val angle = 2.3212881088256836
+            val dx = -Math.cos(angle).toFloat()
+            val dy = Math.sin(angle).toFloat()
+            val half = (Math.abs(dx) * width + Math.abs(dy) * height) / 2f
+            val cx = width / 2f
+            val cy = height / 2f
+            borderGradient = LinearGradient(
+                cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half,
+                intArrayOf(
+                    0x40FFFFFF.toInt(),
+                    0x13FFFFFF.toInt(),
+                    0x13FFFFFF.toInt(),
+                    0x40FFFFFF.toInt()
+                ),
+                floatArrayOf(0.04f, 0.39f, 0.74f, 0.97f),
+                Shader.TileMode.CLAMP
+            )
+            borderShaderWidth = width
+            borderShaderHeight = height
+            borderPaint.shader = borderGradient
         }
-        lastSelectedId = selectedItemId
-
-        val icon = item.findViewById<View>(com.google.android.material.R.id.navigation_bar_item_icon_view)
-        val target = if (icon != null && icon.visibility == View.VISIBLE && icon.width > 0) icon else item
-        target.getDrawingRect(iconBounds)
-        offsetDescendantRectToMyCoords(target, iconBounds)
-        if (iconBounds.width() <= 0) return
-
-        val pad = 7f * density
-        val left = iconBounds.left - pad
-        val top = iconBounds.top - 5f * density
-        val right = iconBounds.right + pad
-        val bottom = iconBounds.bottom + 5f * density
-        val plateRadius = 12f * density
-        canvas.drawRoundRect(left, top, right, bottom, plateRadius, plateRadius, highlightPaint)
-
-        // GameHub's short accent line marks the active destination at the foot of the bar.
-        val centerX = (item.left + item.right) / 2f
-        val halfBar = 11f * density
-        val barHeight = 3f * density
-        val barBottom = height - 8f * density
-        canvas.drawRoundRect(
-            centerX - halfBar, barBottom - barHeight, centerX + halfBar, barBottom,
-            barHeight / 2f, barHeight / 2f, underlinePaint
-        )
+        val inset = borderPaint.strokeWidth / 2f
+        val radius = minOf(width, height) / 2f - inset
+        canvas.drawRoundRect(inset, inset, width - inset, height - inset, radius, radius, borderPaint)
     }
 
     private fun restoreForCurrentOrientation() {

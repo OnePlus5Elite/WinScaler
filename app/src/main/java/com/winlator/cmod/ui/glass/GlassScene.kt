@@ -74,14 +74,14 @@ fun GlassScene(
         }
         val base = MaterialTheme.colorScheme
         val glassColors = base.copy(
-            background = Color(0xFF0B0C0E), onBackground = Color(0xFFF2F2F2),
-            surface = Color(0xFF141416), onSurface = Color(0xFFF2F2F2),
-            surfaceVariant = Color(0xFF1F1F1F), onSurfaceVariant = Color(0xFFA1A1A6),
-            outline = Color(0xFF2C2C2E), outlineVariant = Color(0xFF2C2C2E),
-            surfaceContainerLowest = Color(0xFF0B0C0E), surfaceContainerLow = Color(0xFF141416),
-            surfaceContainer = Color(0xFF141416), surfaceContainerHigh = Color(0xFF1F1F1F),
-            surfaceContainerHighest = Color(0xFF1F1F1F),
-            inverseSurface = Color(0xFFE6E6E6), inverseOnSurface = Color(0xFF0B0C0E)
+            background = Color(0xFF000000), onBackground = Color(0xFFFFFFFF),
+            surface = Color(0xFF141416), onSurface = Color(0xFFFFFFFF),
+            surfaceVariant = Color(0xFF1C1C1E), onSurfaceVariant = Color(0xFFA1A1A6),
+            outline = Color(0x1CFFFFFF), outlineVariant = Color(0x1FFFFFFF),
+            surfaceContainerLowest = Color(0xFF000000), surfaceContainerLow = Color(0xFF141416),
+            surfaceContainer = Color(0xFF1C1C1E), surfaceContainerHigh = Color(0xFF2C2C2E),
+            surfaceContainerHighest = Color(0xFF2C2C2E),
+            inverseSurface = Color(0xFFFFFFFF), inverseOnSurface = Color(0xFF000000)
         )
         MaterialTheme(colorScheme = glassColors, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
             CompositionLocalProvider(

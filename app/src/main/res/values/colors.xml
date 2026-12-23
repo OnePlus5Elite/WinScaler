@@ -132,11 +132,12 @@
     <color name="tooltip_background_dark">#e6616161</color>
     <color name="tooltip_background_light">#e6000000</color>
 
-    <!-- GameHub 7.0.1 palette: graphite #0B0C0E, cards #141416/#1F1F1F, accent #D2FF30. -->
+    <!-- GameHub 7.0.1 exact palette: background #FF000000 (WinScaler ambient #0B0C0E),
+         surface1 #141416, surface2 #1C1C1E, surface3 #2C2C2E, accent #D2FF30. -->
     <color name="ui_background">#0B0C0E</color>
-    <color name="ui_surface">#E6141416</color>
-    <color name="ui_surface_alt">#D91F1F1F</color>
-    <color name="ui_stroke">#2C2C2E</color>
+    <color name="ui_surface">#FF141416</color>
+    <color name="ui_surface_alt">#D91C1C1E</color>
+    <color name="ui_stroke">#1CFFFFFF</color>
     <color name="ui_accent">#D2FF30</color>
     <color name="ui_text_primary">#F2F2F2</color>
     <color name="ui_text_muted">#A1A1A6</color>
@@ -146,9 +147,9 @@
     <color name="ui_danger">#E7535D</color>
 
     <!-- Liquid Glass plates for the XML screens (OptiScaler): translucent white over the backdrop. -->
-    <color name="ui_glass_plate">#E6141416</color>
-    <color name="ui_glass_plate_strong">#F21F1F1F</color>
-    <color name="ui_glass_stroke">#2C2C2E</color>
-    <color name="ui_glass_stroke_soft">#1FE6E6E6</color>
+    <color name="ui_glass_plate">#FF141416</color>
+    <color name="ui_glass_plate_strong">#FF1C1C1E</color>
+    <color name="ui_glass_stroke">#1CFFFFFF</color>
+    <color name="ui_glass_stroke_soft">#1FFFFFFF</color>
 
 </resources>

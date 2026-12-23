@@ -416,7 +416,7 @@ private fun LibraryTopIcon(icon: ImageVector, selected: Boolean, click: () -> Un
         onClick = click,
         modifier = Modifier.padding(horizontal = 3.dp),
         shape = RoundedCornerShape(12.dp),
-        color = if (selected) Color(0xFF1F1F1F) else Color(0xFF141416),
+        color = if (selected) Color(0xFF1C1C1E) else Color(0xFF141416),
         contentColor = if (selected) MaterialTheme.colorScheme.primary else Color(0xFFA1A1A6)
     ) { Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) { Icon(icon, null, modifier = Modifier.size(23.dp)) } }
 }
