@@ -175,9 +175,9 @@ private fun baseColorScheme(theme: WinlatorThemeType): ColorScheme = AmoledColor
  * Normal 330, SemiBold 520, Bold 630.
  */
 private val GameHubFontFamily = FontFamily(
-    Font(R.font.misans_vf, FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(330f))),
-    Font(R.font.misans_vf, FontWeight.SemiBold, variationSettings = FontVariation.Settings(FontVariation.weight(520f))),
-    Font(R.font.misans_vf, FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(630f)))
+    Font(R.font.misans_vf, FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(330))),
+    Font(R.font.misans_vf, FontWeight.SemiBold, variationSettings = FontVariation.Settings(FontVariation.weight(520))),
+    Font(R.font.misans_vf, FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(630)))
 )
 
 /** Exact GameHub 7.0.1 type scale (`wr20.a`): sp sizes and line heights. */

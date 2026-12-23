@@ -70,6 +70,7 @@ class WinZBottomNavigationView @JvmOverloads constructor(
     }
     private val panelBackground = GradientDrawable()
     private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private var borderGradient: LinearGradient? = null
     private var borderShaderWidth = 0
     private var borderShaderHeight = 0
     private var lastSelectedId = 0
