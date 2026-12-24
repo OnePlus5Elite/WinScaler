@@ -338,5 +338,4 @@
     <string name="l_rt_status_unsupported">不支援</string>
     <string name="l_rt_status_unknown">未知</string>
     <string name="app_language">應用程式語言</string>
-    <string name="app_language_system">跟隨系統語言</string>
 </resources>

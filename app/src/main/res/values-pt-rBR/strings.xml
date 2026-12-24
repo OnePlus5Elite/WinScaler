@@ -596,5 +596,4 @@
     <string name="l_rt_status_unsupported">Não compatível</string>
     <string name="l_rt_status_unknown">Desconhecido</string>
     <string name="app_language">Idioma do aplicativo</string>
-    <string name="app_language_system">Seguir o idioma do sistema</string>
 </resources>

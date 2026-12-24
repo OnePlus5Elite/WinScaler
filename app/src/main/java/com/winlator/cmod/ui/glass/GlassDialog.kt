@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -33,11 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
-/**
- * The one dialog shell for the app: a glass plate with the same radius, rim and tint as the
- * cards. With Liquid Glass off it is the previous Material dialog, so every caller keeps its
- * normal look.
- */
+/** The one dialog shell for the app: a solid GameHub graphite plate, no glass effects. */
 @Composable
 fun GlassDialog(
     onDismissRequest: () -> Unit,
@@ -48,28 +43,10 @@ fun GlassDialog(
     title: (@Composable () -> Unit)? = null,
     text: (@Composable () -> Unit)? = null,
     shape: Shape = RoundedCornerShape(GlassTokens.cornerRadius),
-    containerColor: Color = Color.Transparent,
-    tonalElevation: Dp = 0.dp,
-    properties: DialogProperties = DialogProperties(usePlatformDefaultWidth = false)
+    @Suppress("UNUSED_PARAMETER") containerColor: Color = Color.Transparent,
+    @Suppress("UNUSED_PARAMETER") tonalElevation: Dp = 0.dp,
+    @Suppress("UNUSED_PARAMETER") properties: DialogProperties = DialogProperties(usePlatformDefaultWidth = false)
 ) {
-    if (!GlassPrefs.enabled()) {
-        AlertDialog(
-            onDismissRequest = onDismissRequest,
-            confirmButton = confirmButton,
-            modifier = modifier,
-            dismissButton = dismissButton,
-            icon = icon,
-            title = title,
-            text = text,
-            shape = shape,
-            containerColor = if (containerColor == Color.Transparent) {
-                MaterialTheme.colorScheme.surfaceContainerHigh
-            } else containerColor,
-            tonalElevation = tonalElevation,
-            properties = properties
-        )
-        return
-    }
     if (LocalInGameOverlay.current) {
         Dialog(
             onDismissRequest = onDismissRequest,

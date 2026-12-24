@@ -91,9 +91,7 @@ public class LogView extends View {
             paint.setTypeface(android.graphics.Typeface.MONOSPACE);
             float textHeight = paint.getFontSpacing();
             if (accent == 0) {
-                int a = 0;
-                try { a = com.winlator.cmod.ui.theme.WinlatorThemeManager.INSTANCE.accent(getContext()); } catch (Throwable ignored) {}
-                accent = a != 0 ? (a | 0xFF000000) : 0xFF7AB8FF;
+                accent = com.winlator.cmod.ui.theme.WinlatorLegacyTheme.INSTANCE.primary(getContext());
             }
             canvas.drawColor(BG);
 

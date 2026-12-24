@@ -129,7 +129,7 @@
         <item name="android:popupBackground">@drawable/dialog_background_dark_blue</item>
     </style>
 
-    <!-- Glass app-wide chrome, applied at runtime only while Liquid Glass is enabled. -->
+    <!-- Fixed GameHub-style popup/dialog chrome. -->
     <style name="GlassPopupWindow" parent="@android:style/Widget.PopupWindow">
         <item name="android:popupBackground">@drawable/ui_glass_popup</item>
         <item name="android:dropDownHorizontalOffset">-4dp</item>
@@ -155,7 +155,7 @@
 
     <style name="GlassDialogButton.Accent" parent="GlassDialogButton">
         <item name="android:background">@drawable/ui_glass_button_accent</item>
-        <item name="android:textColor">#FF0B0C0E</item>
+        <item name="android:textColor">#FF0A0A0C</item>
     </style>
 
     <style name="GlassDialogButton.Danger" parent="GlassDialogButton">
@@ -303,7 +303,7 @@
 
     <style name="DialogButtonPositive" parent="DialogButton">
         <item name="android:background">@drawable/ui_enhanced_primary</item>
-        <item name="android:textColor">#FF0B0C0E</item>
+        <item name="android:textColor">#FF0A0A0C</item>
     </style>
 
     <style name="ButtonNeutral" parent="BaseButton">
@@ -318,7 +318,7 @@
 
     <style name="ButtonPositive" parent="BaseButton">
         <item name="android:background">@drawable/ui_enhanced_primary</item>
-        <item name="android:textColor">#FF0B0C0E</item>
+        <item name="android:textColor">#FF0A0A0C</item>
     </style>
 
     <style name="ButtonPositive.Dark" parent="BaseButton.Dark">

@@ -1,6 +1,5 @@
 package com.winlator.cmod.ui.glass
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -19,7 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -32,7 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** A screen header over the same fade that Settings uses, instead of a solid bar with a hard edge. */
+/** A screen header on the fixed black canvas, with no fade or scrim. */
 @Composable
 fun GlassHeaderSurface(
     modifier: Modifier = Modifier,
@@ -44,7 +42,7 @@ fun GlassHeaderSurface(
     }
 }
 
-/** Kept for call sites: header stays transparent, content fades by alpha at the edges instead. */
+/** Kept for call sites: the fixed header has no fade or scrim. */
 @Composable
 fun GlassHeaderScrim(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(GlassTokens.headerScrimHeight))
@@ -82,7 +80,7 @@ fun GlassCard(
     }
 }
 
-/** A settings card: a glass plate, or the plain themed card when Liquid Glass is off. */
+/** A settings card: a solid GameHub surface1 plate. */
 @Composable
 fun GlassPreferenceCard(
     modifier: Modifier = Modifier,
@@ -90,60 +88,29 @@ fun GlassPreferenceCard(
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
-    if (GlassPrefs.enabled()) {
-        GlassSurface(
-            modifier = modifier.fillMaxWidth(),
-            shape = shape,
-            strong = false,
-            flat = true,
-            tint = GlassTokens.flatCardTint,
-            fillAlphaOverride = GlassTokens.flatCardFillAlpha,
-            onClick = onClick
-        ) { content() }
-    } else {
-        val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-        if (onClick != null) {
-            Surface(
-                onClick = onClick,
-                modifier = modifier.fillMaxWidth(),
-                shape = shape,
-                color = MaterialTheme.colorScheme.surface,
-                border = border
-            ) { content() }
-        } else {
-            Surface(
-                modifier = modifier.fillMaxWidth(),
-                shape = shape,
-                color = MaterialTheme.colorScheme.surface,
-                border = border
-            ) { content() }
-        }
-    }
+    GlassSurface(
+        modifier = modifier.fillMaxWidth(),
+        shape = shape,
+        flat = true,
+        tint = GlassTokens.flatCardTint,
+        onClick = onClick
+    ) { content() }
 }
 
-/** A 38-40 dp square behind a row's icon: one light glass plate in every settings card. */
+/** A square behind a row's icon: a solid GameHub surface3 plate. */
 @Composable
 fun GlassIconPlate(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(GlassTokens.smallRadius),
     content: @Composable () -> Unit
 ) {
-    if (GlassPrefs.enabled()) {
-        GlassSurface(
-            modifier = modifier,
-            shape = shape,
-            strong = false,
-            flat = true,
-            tint = GlassTokens.plateTint,
-            backdrop = false,
-            fillAlphaOverride = GlassTokens.plateFillAlpha
-        ) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
-        }
-    } else {
-        Surface(modifier, shape = shape, color = MaterialTheme.colorScheme.surfaceVariant) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
-        }
+    GlassSurface(
+        modifier = modifier,
+        shape = shape,
+        flat = true,
+        tint = GlassTokens.plateTint
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { content() }
     }
 }
 
@@ -201,8 +168,8 @@ fun GlassChip(
     enabled: Boolean = GlassPrefs.enabled(),
     onLongClick: (() -> Unit)? = null,
     leadingIcon: (@Composable () -> Unit)? = null,
-    /** Over a game's artwork: keep the glass rim but let the picture tint the plate itself. */
-    onArtwork: Boolean = false
+    /** Over a game's artwork: still a solid GameHub plate, never translucent glass. */
+    @Suppress("UNUSED_PARAMETER") onArtwork: Boolean = false
 ) {
     val shape = RoundedCornerShape(GlassTokens.chipRadius)
     val chipModifier = if (onLongClick != null) {
@@ -212,17 +179,8 @@ fun GlassChip(
         modifier = chipModifier,
         shape = shape,
         enabled = enabled,
-        strong = selected && !onArtwork,
-        tint = when {
-            onArtwork -> Color.White
-            selected -> GlassTokens.tintA
-            else -> Color(0xFF1C1C1E)
-        },
-        backdrop = !onArtwork,
-        fillAlphaOverride = when {
-            onArtwork -> if (selected) 0.96f else 0.34f
-            else -> 1f
-        },
+        strong = selected,
+        tint = if (selected) GlassTokens.tintA else Color(0xFF1C1C1E),
         onClick = if (onLongClick == null) onClick else null
     ) {
         Row(
@@ -272,7 +230,7 @@ fun GlassFab(
         onClick = onClick
     ) {
         Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = contentDescription, tint = Color(0xFF0B0C0E), modifier = Modifier.size(24.dp))
+            Icon(icon, contentDescription = contentDescription, tint = Color(0xFF0A0A0C), modifier = Modifier.size(24.dp))
         }
     }
 }

@@ -415,7 +415,6 @@
     <string name="game_folder">Папка игры</string>
     <string name="magnifier_not_available">Лупа недоступна в режиме DisplayX</string>
     <string name="app_language">Язык приложения</string>
-    <string name="app_language_system">Как в системе</string>
     <string name="env_add_name">Имя переменной</string>
     <string name="env_add_suggestions">Известные переменные</string>
     <string name="env_add_already_added">Уже есть в списке</string>
@@ -524,6 +523,4 @@
     <string name="l_rt_status_unsupported_desc">Proton или Wine 9 и старше. Нужных патчей нет, поэтому OptiScaler, скорее всего, не заработает.</string>
     <string name="l_rt_status_unknown">Неизвестно</string>
     <string name="l_rt_status_unknown_desc">Этой версии нет в локальном списке совместимости, поэтому совместимость неизвестна.</string>
-    <string name="l_thm_liquid_glass">Liquid Glass</string>
-    <string name="l_thm_liquid_glass_hint">Полупрозрачные стеклянные поверхности для библиотеки и навигации. Только визуал.</string>
 </resources>

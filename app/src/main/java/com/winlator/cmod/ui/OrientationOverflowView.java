@@ -17,7 +17,6 @@ import android.widget.TextView;
 
 import androidx.appcompat.widget.AppCompatImageButton;
 import androidx.core.widget.CompoundButtonCompat;
-import androidx.preference.PreferenceManager;
 
 import com.winlator.cmod.MainActivity;
 import com.winlator.cmod.R;
@@ -142,59 +141,11 @@ public final class OrientationOverflowView extends AppCompatImageButton {
     }
 
     private void refreshPalette() {
-        String theme = PreferenceManager.getDefaultSharedPreferences(getContext().getApplicationContext())
-                .getString("winlator_ui_theme", "black");
-        switch (theme) {
-            case "white":
-                surface = Color.rgb(255, 255, 255);
-                onSurface = Color.rgb(24, 25, 29);
-                onSurfaceVariant = Color.rgb(96, 99, 107);
-                primary = Color.rgb(35, 37, 43);
-                outline = Color.rgb(209, 211, 216);
-                break;
-            case "amoled":
-                surface = Color.rgb(5, 5, 5);
-                onSurface = Color.rgb(247, 247, 247);
-                onSurfaceVariant = Color.rgb(170, 170, 170);
-                primary = Color.WHITE;
-                outline = Color.rgb(32, 32, 32);
-                break;
-            case "blue":
-                surface = Color.rgb(12, 19, 32);
-                onSurface = Color.rgb(242, 246, 252);
-                onSurfaceVariant = Color.rgb(169, 185, 205);
-                primary = Color.rgb(130, 184, 255);
-                outline = Color.rgb(37, 56, 79);
-                break;
-            case "red":
-                surface = Color.rgb(22, 11, 13);
-                onSurface = Color.rgb(255, 242, 242);
-                onSurfaceVariant = Color.rgb(205, 176, 178);
-                primary = Color.rgb(255, 138, 143);
-                outline = Color.rgb(69, 41, 44);
-                break;
-            case "purple":
-                surface = Color.rgb(23, 17, 30);
-                onSurface = Color.rgb(233, 225, 236);
-                onSurfaceVariant = Color.rgb(204, 194, 220);
-                primary = Color.rgb(208, 188, 255);
-                outline = Color.rgb(73, 65, 81);
-                break;
-            case "green":
-                surface = Color.rgb(13, 21, 16);
-                onSurface = Color.rgb(240, 245, 241);
-                onSurfaceVariant = Color.rgb(174, 194, 179);
-                primary = Color.rgb(157, 201, 168);
-                outline = Color.rgb(38, 54, 44);
-                break;
-            default:
-                surface = Color.rgb(16, 17, 22);
-                onSurface = Color.rgb(245, 245, 247);
-                onSurfaceVariant = Color.rgb(168, 169, 177);
-                primary = Color.rgb(244, 244, 246);
-                outline = Color.rgb(42, 43, 50);
-                break;
-        }
+        surface = 0xFF1C1C1E;
+        onSurface = 0xFFF2F2F2;
+        onSurfaceVariant = 0xFFBCBCBC;
+        primary = 0xFFD2FF30;
+        outline = 0xFF2C2C2E;
     }
 
     private int dp(int value) {

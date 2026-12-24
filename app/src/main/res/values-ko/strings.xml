@@ -338,5 +338,4 @@
     <string name="l_rt_status_unsupported">지원 안 됨</string>
     <string name="l_rt_status_unknown">알 수 없음</string>
     <string name="app_language">앱 언어</string>
-    <string name="app_language_system">시스템 언어 따르기</string>
 </resources>

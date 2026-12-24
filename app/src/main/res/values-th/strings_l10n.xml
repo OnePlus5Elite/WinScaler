@@ -165,7 +165,6 @@
     <string name="l_ob_installing">กำลังติดตั้ง</string>
     <string name="l_ob_skip">Skip</string>
     <string name="l_gpu_recommended">แนะนำ</string>
-    <string name="l_thm_appearance">Appearance</string>
     <string name="l_lbl_installed">ติดตั้งแล้ว</string>
     <string name="l_wc_installing_1_s">กำลังติดตั้ง %1$s</string>
     <string name="l_wc_installed">ติดตั้งแล้ว</string>
@@ -205,9 +204,6 @@
     <string name="l_upd_allow">อนุญาต</string>
     <string name="l_upd_install">ติดตั้ง</string>
     <string name="l_pst_extreme">สุดขีด</string>
-    <string name="l_thm_brightness">ความสว่าง</string>
-    <string name="l_thm_wheel_ok">ใช้</string>
-    <string name="l_thm_wheel_cancel">ยกเลิก</string>
     <string name="l_frq_gpu">GPU</string>
     <string name="l_frq_bench_all">ทั้งหมด</string>
     <string name="l_sv_title">เซฟ</string>

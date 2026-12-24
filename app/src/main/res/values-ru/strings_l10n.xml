@@ -221,7 +221,6 @@
     <string name="l_set_settings">Настройки</string>
     <string name="l_set_website">Сайт WinScaler</string>
     <string name="l_set_website_summary">Открыть отчёты и новости в приложении, без браузера</string>
-    <string name="l_set_appearance">Оформление</string>
     <string name="l_set_environments">Окружение</string>
     <string name="l_set_input_controls">Управление</string>
     <string name="l_set_on_screen_controls_and_controller_profiles">Экранное управление и профили контроллеров</string>
@@ -761,9 +760,6 @@
     <string name="l_gpu_gpu_profile">Профиль GPU</string>
     <string name="l_gpu_doesn_t_match_your_gpu_games">Не подходит к вашему GPU — игры могут не работать</string>
     <string name="l_gpu_applies_to_containers_you_create_from">Действует для новых контейнеров. Существующие сохраняют свои настройки.</string>
-    <string name="l_thm_appearance">Оформление</string>
-    <string name="l_thm_appearance_summary">Цвет акцента и стекло</string>
-    <string name="l_thm_choose_the_winscaler_theme_changes_are">Выберите тему WinScaler. Изменения применяются сразу.</string>
     <string name="l_lbl_installed">Установленные</string>
     <string name="l_lbl_my_files">Мои файлы</string>
     <string name="l_lbl_download_and_manage_drivers_and_runtimes">Скачивание драйверов и сред выполнения и управление ими.</string>
@@ -974,7 +970,6 @@
     <string name="l_cb_1_s_versions">+ ещё версий: %1$s</string>
     <string name="l_lbl_white">Светлая</string>
     <string name="l_lbl_black">Чёрная</string>
-    <string name="l_lbl_amoled">AMOLED</string>
     <string name="l_lbl_blue">Синяя</string>
     <string name="l_lbl_red">Красная</string>
     <string name="l_lbl_purple">Фиолетовая</string>
@@ -1020,14 +1015,6 @@
     <string name="l_tpl_setup_name">Установка игр</string>
     <string name="l_tpl_setup_summary">Proton 11.0-1 arm64ec · параметры трансляции: Совместимость · транслятор CPU: FEXCore.</string>
     <string name="l_tpl_setup_warning">Эти настройки не универсальны для каждого setup: некоторым установщикам нужен другой Proton или пресет трансляции. Установите игру здесь, а играйте в обычном контейнере.</string>
-    <string name="l_thm_accent">Цвет акцента</string>
-    <string name="l_thm_accent_hint">Кнопки, переключатели и выделение. «A» — по цвету оформления.</string>
-    <string name="l_thm_tint">Цвет оформления</string>
-    <string name="l_thm_tint_hint">Фон, карточки, панели и контуры всего приложения в выбранном цвете. «A» — тема как есть.</string>
-    <string name="l_thm_wheel">Любой цвет</string>
-    <string name="l_thm_brightness">Яркость</string>
-    <string name="l_thm_wheel_ok">Применить</string>
-    <string name="l_thm_wheel_cancel">Отмена</string>
     <string name="l_frq_title">Частоты ЦПУ / ГПУ</string>
     <string name="l_frq_hint">Свои пределы частот для этой игры. Потолок ГПУ пониже и нижняя граница больших ядер ЦПУ повыше отдают ЦПУ больше общего бюджета питания: меньше фризов при том же FPS. Применяется сразу, держится всю игру и возвращается при выходе.</string>
     <string name="l_frq_cpu">ЦПУ %1$s</string>

@@ -10,8 +10,8 @@ import com.winlator.cmod.ui.components.MotionSheet
 import com.winlator.cmod.ui.components.MotionSheetScope
 
 /**
- * The app's bottom sheet shell. [MotionSheet] already paints a glass plate for the default
- * container colour; this wrapper keeps callers on one name and one set of defaults.
+ * The app's bottom sheet shell. [MotionSheet] already paints the fixed solid GameHub plate;
+ * this wrapper keeps callers on one name and one set of defaults.
  */
 @Composable
 fun GlassSheet(

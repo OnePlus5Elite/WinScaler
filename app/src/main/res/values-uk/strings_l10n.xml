@@ -164,7 +164,6 @@
     <string name="l_ob_installing">Встановлення</string>
     <string name="l_ob_skip">Пропустити</string>
     <string name="l_gpu_recommended">Рекомендовано</string>
-    <string name="l_thm_appearance">Вигляд</string>
     <string name="l_lbl_installed">Встановлено</string>
     <string name="l_wc_installing_1_s">Встановлення %1$s</string>
     <string name="l_wc_installed">Встановлено</string>
@@ -204,9 +203,6 @@
     <string name="l_upd_allow">Дозволити</string>
     <string name="l_upd_install">Встановити</string>
     <string name="l_pst_extreme">Екстремальний</string>
-    <string name="l_thm_brightness">Яскравість</string>
-    <string name="l_thm_wheel_ok">Застосувати</string>
-    <string name="l_thm_wheel_cancel">Скасувати</string>
     <string name="l_frq_gpu">GPU</string>
     <string name="l_frq_bench_all">Усі</string>
     <string name="l_sv_title">Збереження</string>

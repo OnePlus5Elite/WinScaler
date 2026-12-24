@@ -338,5 +338,4 @@
     <string name="l_rt_status_unsupported">Nicht unterstützt</string>
     <string name="l_rt_status_unknown">Unbekannt</string>
     <string name="app_language">App-Sprache</string>
-    <string name="app_language_system">Systemsprache folgen</string>
 </resources>

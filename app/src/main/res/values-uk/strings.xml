@@ -338,5 +338,4 @@
     <string name="l_rt_status_unsupported">Не підтримується</string>
     <string name="l_rt_status_unknown">Невідомо</string>
     <string name="app_language">Мова застосунку</string>
-    <string name="app_language_system">Як у системі</string>
 </resources>

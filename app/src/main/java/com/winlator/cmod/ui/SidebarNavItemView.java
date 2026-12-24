@@ -14,7 +14,6 @@ import android.widget.LinearLayout;
 
 import androidx.annotation.Nullable;
 import androidx.core.widget.ImageViewCompat;
-import androidx.preference.PreferenceManager;
 
 import com.winlator.cmod.R;
 
@@ -66,20 +65,9 @@ public class SidebarNavItemView extends LinearLayout {
     }
 
     private void refreshPalette() {
-        int primary = resolveColor(R.attr.ingameSidebarPrimary, Color.WHITE);
-        inactiveTint = resolveColor(R.attr.ingameSidebarOnSurfaceVariant, Color.GRAY);
-
-        String theme = PreferenceManager.getDefaultSharedPreferences(
-                getContext().getApplicationContext()).getString("winlator_ui_theme", "black");
-        neutralDarkTheme = "black".equals(theme) || "amoled".equals(theme);
-
-        if ("black".equals(theme)) {
-            navAccent = Color.rgb(184, 187, 193);
-        } else if ("amoled".equals(theme)) {
-            navAccent = Color.rgb(208, 208, 208);
-        } else {
-            navAccent = primary;
-        }
+        inactiveTint = resolveColor(R.attr.ingameSidebarOnSurfaceVariant, 0xFFA1A1A6);
+        neutralDarkTheme = true;
+        navAccent = 0xFFD2FF30;
         indicatorPaint.setColor(navAccent);
     }
 

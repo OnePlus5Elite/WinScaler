@@ -38,14 +38,11 @@ import androidx.core.view.WindowCompat
 import com.winlator.cmod.ui.AppWindowMode
 import com.winlator.cmod.ui.theme.WinZOverlayTheme
 import com.winlator.cmod.ui.theme.WinZTheme
-import com.winlator.cmod.ui.theme.WinlatorThemeManager
-import com.winlator.cmod.ui.theme.WinlatorThemeType
 import com.winlator.cmod.ui.theme.winlatorColorScheme
 
 internal fun ComponentDialog.showEdgeToEdge(transparentBackground: Boolean = false, content: @Composable () -> Unit) {
     val dialogWindow = checkNotNull(window)
-    val theme = WinlatorThemeManager.currentTheme(context)
-    val background = if (transparentBackground) Color.TRANSPARENT else winlatorColorScheme(theme).background.toArgb()
+    val background = if (transparentBackground) Color.TRANSPARENT else winlatorColorScheme().background.toArgb()
     dialogWindow.setBackgroundDrawable(ColorDrawable(background))
     if (transparentBackground) dialogWindow.setWindowAnimations(0)
     dialogWindow.decorView.setPadding(0, 0, 0, 0)

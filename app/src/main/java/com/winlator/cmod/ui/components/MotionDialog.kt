@@ -41,9 +41,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.winlator.cmod.ui.glass.GlassPrefs
-import com.winlator.cmod.ui.glass.GlassSurface
-import com.winlator.cmod.ui.glass.GlassTokens
 
 /**
  * A dialog that looks like Material's AlertDialog but is drawn inside the current window (see
@@ -86,7 +83,7 @@ fun MotionDialog(
             Box(
                 Modifier.fillMaxSize()
                     .graphicsLayer { alpha = shown.value }
-                    .background(Color(0xFF0B0C0E).copy(alpha = 0.52f))
+                    .background(Color(0xFF000000).copy(alpha = 0.52f))
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onDismissRequest() }
             )
             val dialogModifier = Modifier
@@ -101,7 +98,13 @@ fun MotionDialog(
                     val s = 0.96f + 0.04f * shown.value
                     scaleX = s; scaleY = s
                 }
-            val body: @Composable () -> Unit = {
+            Surface(
+                modifier = dialogModifier,
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = 0.dp,
+                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f))
+            ) {
                 Column(Modifier.padding(24.dp)) {
                     Text(title, style = MaterialTheme.typography.headlineSmall, color = AlertDialogDefaults.titleContentColor)
                     Spacer(Modifier.height(16.dp))
@@ -111,23 +114,6 @@ fun MotionDialog(
                         dismissButton(); confirmButton()
                     }
                 }
-            }
-            val glass = GlassPrefs.enabled()
-            if (glass) {
-                GlassSurface(
-                    modifier = dialogModifier,
-                    shape = RoundedCornerShape(GlassTokens.cornerRadius),
-                    strong = true,
-                    tint = GlassTokens.cardTint,
-                    fillAlphaOverride = GlassTokens.cardFillAlpha
-                ) { body() }
-            } else {
-                Surface(
-                    modifier = dialogModifier,
-                    shape = RoundedCornerShape(28.dp),
-                    color = AlertDialogDefaults.containerColor,
-                    tonalElevation = AlertDialogDefaults.TonalElevation
-                ) { body() }
             }
         }
     }

@@ -12,7 +12,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -45,30 +44,6 @@ fun GlassTextField(
     maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
     shape: Shape = RoundedCornerShape(GlassTokens.smallRadius)
 ) {
-    if (!GlassPrefs.enabled()) {
-        OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = modifier,
-            enabled = enabled,
-            readOnly = readOnly,
-            singleLine = singleLine,
-            label = label?.let { { Text(it) } },
-            placeholder = placeholder?.let { { Text(it) } },
-            leadingIcon = leadingIcon,
-            trailingIcon = trailingIcon,
-            textStyle = textStyle,
-            keyboardOptions = keyboardOptions,
-            visualTransformation = visualTransformation,
-            isError = isError,
-            supportingText = supportingText,
-            minLines = minLines,
-            maxLines = maxLines,
-            shape = shape
-        )
-        return
-    }
-
     Column(modifier) {
         if (label != null) {
             Text(

@@ -164,7 +164,6 @@
     <string name="l_ob_installing">Instalowanie</string>
     <string name="l_ob_skip">Pomiń</string>
     <string name="l_gpu_recommended">Zalecane</string>
-    <string name="l_thm_appearance">Wygląd</string>
     <string name="l_lbl_installed">Zainstalowany</string>
     <string name="l_wc_installing_1_s">Instalowanie %1$s</string>
     <string name="l_wc_installed">Zainstalowany</string>
@@ -204,9 +203,6 @@
     <string name="l_upd_allow">Zezwól</string>
     <string name="l_upd_install">Zainstaluj</string>
     <string name="l_pst_extreme">Ekstremalny</string>
-    <string name="l_thm_brightness">Jasność</string>
-    <string name="l_thm_wheel_ok">Zastosuj</string>
-    <string name="l_thm_wheel_cancel">Anuluj</string>
     <string name="l_frq_gpu">GPU</string>
     <string name="l_frq_bench_all">Wszystkie</string>
     <string name="l_sv_title">Zapisy</string>

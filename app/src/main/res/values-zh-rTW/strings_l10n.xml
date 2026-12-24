@@ -164,7 +164,6 @@
     <string name="l_ob_installing">正在安裝</string>
     <string name="l_ob_skip">跳過</string>
     <string name="l_gpu_recommended">推薦</string>
-    <string name="l_thm_appearance">外觀</string>
     <string name="l_lbl_installed">已安裝</string>
     <string name="l_wc_installing_1_s">正在安裝 %1$s</string>
     <string name="l_wc_installed">已安裝</string>
@@ -204,9 +203,6 @@
     <string name="l_upd_allow">允許</string>
     <string name="l_upd_install">安裝</string>
     <string name="l_pst_extreme">極限</string>
-    <string name="l_thm_brightness">亮度</string>
-    <string name="l_thm_wheel_ok">套用</string>
-    <string name="l_thm_wheel_cancel">取消</string>
     <string name="l_frq_gpu">GPU</string>
     <string name="l_frq_bench_all">全部</string>
     <string name="l_sv_title">存檔</string>

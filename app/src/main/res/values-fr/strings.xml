@@ -338,5 +338,4 @@
     <string name="l_rt_status_unsupported">Non pris en charge</string>
     <string name="l_rt_status_unknown">Inconnu</string>
     <string name="app_language">Langue de l’application</string>
-    <string name="app_language_system">Suivre la langue du système</string>
 </resources>

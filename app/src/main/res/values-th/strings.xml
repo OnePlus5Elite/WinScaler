@@ -338,5 +338,4 @@
     <string name="l_rt_status_unsupported">Unsupported</string>
     <string name="l_rt_status_unknown">ไม่ทราบ</string>
     <string name="app_language">ภาษาของแอป</string>
-    <string name="app_language_system">ใช้ภาษาของระบบ</string>
 </resources>

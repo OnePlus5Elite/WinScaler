@@ -164,7 +164,6 @@
     <string name="l_ob_installing">설치 중</string>
     <string name="l_ob_skip">건너뛰기</string>
     <string name="l_gpu_recommended">추천</string>
-    <string name="l_thm_appearance">외관</string>
     <string name="l_lbl_installed">설치됨</string>
     <string name="l_wc_installing_1_s">%1$s 설치 중</string>
     <string name="l_wc_installed">설치됨</string>
@@ -204,9 +203,6 @@
     <string name="l_upd_allow">허용</string>
     <string name="l_upd_install">설치</string>
     <string name="l_pst_extreme">익스트림</string>
-    <string name="l_thm_brightness">밝기</string>
-    <string name="l_thm_wheel_ok">적용</string>
-    <string name="l_thm_wheel_cancel">취소</string>
     <string name="l_frq_gpu">GPU</string>
     <string name="l_frq_bench_all">전체</string>
     <string name="l_sv_title">저장 데이터</string>

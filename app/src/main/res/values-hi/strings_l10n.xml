@@ -165,7 +165,6 @@
     <string name="l_ob_installing">इंस्टॉल हो रहा है</string>
     <string name="l_ob_skip">Skip</string>
     <string name="l_gpu_recommended">अनुशंसित</string>
-    <string name="l_thm_appearance">Appearance</string>
     <string name="l_lbl_installed">स्थापित</string>
     <string name="l_wc_installing_1_s">%1$s इंस्टॉल हो रहा है</string>
     <string name="l_wc_installed">स्थापित</string>
@@ -205,9 +204,6 @@
     <string name="l_upd_allow">अनुमति दें</string>
     <string name="l_upd_install">इंस्टॉल करें</string>
     <string name="l_pst_extreme">चरम</string>
-    <string name="l_thm_brightness">चमक</string>
-    <string name="l_thm_wheel_ok">लागू करें</string>
-    <string name="l_thm_wheel_cancel">रद्द करें</string>
     <string name="l_frq_gpu">GPU</string>
     <string name="l_frq_bench_all">सभी</string>
     <string name="l_sv_title">सेव</string>

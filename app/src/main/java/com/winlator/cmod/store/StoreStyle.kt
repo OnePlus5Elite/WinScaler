@@ -19,8 +19,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 
 /**
- * Shared GameHub 7.0.1 look for store screens: graphite canvas, dark rounded cards and the neon
- * yellow-green action colour.
+ * Shared fixed GameHub 7.0.1 look for store screens: black canvas, solid graphite cards and the
+ * neon yellow-green action colour.
  */
 data class StoreStyle(
     val background: Brush,
@@ -40,62 +40,37 @@ data class StoreStyle(
 
 val LocalStoreStyle = staticCompositionLocalOf<StoreStyle?> { null }
 
-private val steamStyle = StoreStyle(
-    background = Brush.verticalGradient(listOf(Color(0xFF0B0C0E), Color(0xFF141416))),
+private val gameHubStoreStyle = StoreStyle(
+    background = Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF000000))),
     buttonShape = RoundedCornerShape(16.dp),
     cardShape = RoundedCornerShape(24.dp),
-    positive = Color(0xFFD2FF30), onPositive = Color(0xFF0B0C0E),
-    accent = Color(0xFFD2FF30), onAccent = Color(0xFF0B0C0E),
-    secondary = Color(0xFF1C1C1E), onSecondary = Color(0xFFE6E6E6),
-    title = Color(0xFFF2F2F2),
+    positive = Color(0xFFD2FF30), onPositive = Color(0xFF0A0A0C),
+    accent = Color(0xFFD2FF30), onAccent = Color(0xFF0A0A0C),
+    secondary = Color(0xFF1C1C1E), onSecondary = Color(0xFFFFFFFF),
+    title = Color(0xFFFFFFFF),
 )
 
-private val epicStyle = StoreStyle(
-    background = Brush.verticalGradient(listOf(Color(0xFF0B0C0E), Color(0xFF1C1C1E))),
-    buttonShape = RoundedCornerShape(16.dp),
-    cardShape = RoundedCornerShape(24.dp),
-    positive = Color(0xFFD2FF30), onPositive = Color(0xFF0B0C0E),
-    accent = Color(0xFFD2FF30), onAccent = Color(0xFF0B0C0E),
-    secondary = Color(0xFF1C1C1E), onSecondary = Color(0xFFE6E6E6),
-    title = Color(0xFFF2F2F2),
-)
-
-fun styleOf(store: Store) = if (store == Store.STEAM) steamStyle else epicStyle
+fun styleOf(store: Store) = gameHubStoreStyle
 
 /** Wraps a store's screens: its colors for every Material component, and its background. */
 @Composable
 fun StoreTheme(store: Store, content: @Composable () -> Unit) {
     val b = MaterialTheme.colorScheme
-    val scheme = if (store == Store.STEAM) b.copy(
-        primary = Color(0xFFD2FF30), onPrimary = Color(0xFF0B0C0E),
+    val scheme = b.copy(
+        primary = Color(0xFFD2FF30), onPrimary = Color(0xFF0A0A0C),
         primaryContainer = Color(0xFF1C1C1E), onPrimaryContainer = Color(0xFFD2FF30),
-        secondary = Color(0xFFE6E6E6), onSecondary = Color(0xFF0B0C0E),
+        secondary = Color(0xFFE6E6E6), onSecondary = Color(0xFF0A0A0C),
         secondaryContainer = Color(0xFF1C1C1E), onSecondaryContainer = Color(0xFFE6E6E6),
-        tertiary = Color(0xFF8FE310), onTertiary = Color(0xFF0B0C0E),
-        background = Color(0xFF0B0C0E), onBackground = Color(0xFFF2F2F2),
-        surface = Color(0xFF141416), onSurface = Color(0xFFF2F2F2),
+        tertiary = Color(0xFF8FE310), onTertiary = Color(0xFF0A0A0C),
+        background = Color(0xFF000000), onBackground = Color(0xFFFFFFFF),
+        surface = Color(0xFF141416), onSurface = Color(0xFFFFFFFF),
         surfaceVariant = Color(0xFF1C1C1E), onSurfaceVariant = Color(0xFFA1A1A6),
         surfaceTint = Color(0xFFD2FF30),
-        surfaceBright = Color(0xFF2C2C2E), surfaceDim = Color(0xFF0B0C0E),
-        surfaceContainerLowest = Color(0xFF0B0C0E), surfaceContainerLow = Color(0xFF141416),
+        surfaceBright = Color(0xFF2C2C2E), surfaceDim = Color(0xFF000000),
+        surfaceContainerLowest = Color(0xFF000000), surfaceContainerLow = Color(0xFF141416),
         surfaceContainer = Color(0xFF1C1C1E), surfaceContainerHigh = Color(0xFF2C2C2E), surfaceContainerHighest = Color(0xFF2C2C2E),
         outline = Color(0x1CFFFFFF), outlineVariant = Color(0x1FFFFFFF),
-        error = Color(0xFFE7535D), onError = Color(0xFF0B0C0E),
-    ) else b.copy(
-        primary = Color(0xFFD2FF30), onPrimary = Color(0xFF0B0C0E),
-        primaryContainer = Color(0xFF1C1C1E), onPrimaryContainer = Color(0xFFD2FF30),
-        secondary = Color(0xFFE6E6E6), onSecondary = Color(0xFF0B0C0E),
-        secondaryContainer = Color(0xFF1C1C1E), onSecondaryContainer = Color(0xFFE6E6E6),
-        tertiary = Color(0xFF8FE310), onTertiary = Color(0xFF0B0C0E),
-        background = Color(0xFF0B0C0E), onBackground = Color(0xFFF2F2F2),
-        surface = Color(0xFF141416), onSurface = Color(0xFFF2F2F2),
-        surfaceVariant = Color(0xFF1C1C1E), onSurfaceVariant = Color(0xFFA1A1A6),
-        surfaceTint = Color(0xFFD2FF30),
-        surfaceBright = Color(0xFF2C2C2E), surfaceDim = Color(0xFF0B0C0E),
-        surfaceContainerLowest = Color(0xFF0B0C0E), surfaceContainerLow = Color(0xFF141416),
-        surfaceContainer = Color(0xFF1C1C1E), surfaceContainerHigh = Color(0xFF2C2C2E), surfaceContainerHighest = Color(0xFF2C2C2E),
-        outline = Color(0x1CFFFFFF), outlineVariant = Color(0x1FFFFFFF),
-        error = Color(0xFFE7535D), onError = Color(0xFF0B0C0E),
+        error = Color(0xFFE7535D), onError = Color(0xFF0A0A0C),
     )
     val style = styleOf(store)
     MaterialTheme(colorScheme = scheme, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {

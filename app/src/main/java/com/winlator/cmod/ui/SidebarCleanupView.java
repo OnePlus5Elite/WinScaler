@@ -253,17 +253,11 @@ public class SidebarCleanupView extends View {
     }
 
     private void tuneNeutralRail(View root) {
-        String theme = PreferenceManager.getDefaultSharedPreferences(
-                getContext().getApplicationContext()).getString("winlator_ui_theme", "black");
-        if (!"black".equals(theme) && !"amoled".equals(theme)) return;
-
         View rail = root.findViewById(R.id.IngameSidebarRail);
         if (rail == null) return;
 
-        int surface = resolveColor(R.attr.ingameSidebarSurface,
-                "amoled".equals(theme) ? 0xFF0B0C0E : 0xFF141416);
-        int edge = resolveColor(R.attr.ingameSidebarSurfaceVariant,
-                "amoled".equals(theme) ? 0xFF141416 : 0xFF1C1C1E);
+        int surface = resolveColor(R.attr.ingameSidebarSurface, 0xFF141416);
+        int edge = resolveColor(R.attr.ingameSidebarSurfaceVariant, 0xFF1C1C1E);
 
         GradientDrawable background = new GradientDrawable();
         background.setShape(GradientDrawable.RECTANGLE);

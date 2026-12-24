@@ -33,7 +33,6 @@ class YurnApp : Application() {
             { com.winlator.cmod.contents.WrapperManager.revision },
             { com.winlator.cmod.contents.ContentFileImport.revision },
             { com.winlator.cmod.ui.LandscapeNavRail },
-            { com.winlator.cmod.ui.theme.WinlatorThemeManager },
             { com.winlator.cmod.ui.quickmenu.QuickMenuHost },
         )) runCatching { init() }
         // A driver that crashed the app while being probed is not loaded here again.

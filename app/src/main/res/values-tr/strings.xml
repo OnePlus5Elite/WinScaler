@@ -338,5 +338,4 @@
     <string name="l_rt_status_unsupported">Desteklenmiyor</string>
     <string name="l_rt_status_unknown">Bilinmiyor</string>
     <string name="app_language">Uygulama dili</string>
-    <string name="app_language_system">Sistem dilini kullan</string>
 </resources>

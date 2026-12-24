@@ -596,5 +596,4 @@
     <string name="l_rt_status_unsupported">不支持</string>
     <string name="l_rt_status_unknown">未知</string>
     <string name="app_language">应用语言</string>
-    <string name="app_language_system">跟随系统语言</string>
 </resources>

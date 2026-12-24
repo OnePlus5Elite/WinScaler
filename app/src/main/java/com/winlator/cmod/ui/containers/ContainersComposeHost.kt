@@ -316,7 +316,7 @@ private fun ContainerCard(
                         onClick = { callbacks.onRun(container.id) }
                     ) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Outlined.PlayArrow, uiStr(R.string.l_qm_run), modifier = Modifier.size(27.dp), tint = androidx.compose.ui.graphics.Color(0xFF0B0C0E))
+                            Icon(Icons.Outlined.PlayArrow, uiStr(R.string.l_qm_run), modifier = Modifier.size(27.dp), tint = androidx.compose.ui.graphics.Color(0xFF0A0A0C))
                         }
                     }
                 } else {
@@ -325,7 +325,7 @@ private fun ContainerCard(
                         modifier = Modifier.size(runSize),
                         shape = RoundedCornerShape(com.winlator.cmod.ui.glass.GlassTokens.smallRadius),
                         color = MaterialTheme.colorScheme.primary,
-                        contentColor = androidx.compose.ui.graphics.Color(0xFF0B0C0E)
+                        contentColor = androidx.compose.ui.graphics.Color(0xFF0A0A0C)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(Icons.Outlined.PlayArrow, uiStr(R.string.l_qm_run), modifier = Modifier.size(27.dp))

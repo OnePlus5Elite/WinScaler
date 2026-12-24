@@ -338,5 +338,4 @@
     <string name="l_rt_status_unsupported">Neacceptat</string>
     <string name="l_rt_status_unknown">Necunoscut</string>
     <string name="app_language">Limba aplicației</string>
-    <string name="app_language_system">Urmează limba sistemului</string>
 </resources>

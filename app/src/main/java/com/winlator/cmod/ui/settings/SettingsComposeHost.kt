@@ -106,7 +106,6 @@ import com.winlator.cmod.bench.WinScalerAccount
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Person
 import com.winlator.cmod.ui.theme.WinZTheme
-import com.winlator.cmod.ui.theme.WinlatorThemePreferenceCard
 import kotlin.math.roundToInt
 
 private const val WINSCALER_WEBSITE_URL = "https://oneplus5elite.github.io/WinScaler-web/"
@@ -181,14 +180,7 @@ object SettingsComposeHost {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 WinZTheme {
-                    val glassOn = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
-                    if (glassOn) {
-                        com.winlator.cmod.ui.glass.GlassScene {
-                            SettingsScreen(modelState.value, callbacks)
-                        }
-                    } else {
-                        SettingsScreen(modelState.value, callbacks)
-                    }
+                    SettingsScreen(modelState.value, callbacks)
                 }
             }
         }
@@ -227,7 +219,6 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
         }
     }
 
-    val glass = com.winlator.cmod.ui.glass.GlassPrefs.enabled()
     var profile by remember { mutableStateOf(ProfileStore.load(context)) }
     var accountId by remember { mutableStateOf(WinScalerAccount.getOrCreate(context)) }
     var editingProfile by remember { mutableStateOf(false) }
@@ -251,7 +242,7 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
             onClose = { siteOpen = false }
         )
     }
-    Box(Modifier.fillMaxSize().then(if (glass) Modifier else Modifier.background(MaterialTheme.colorScheme.background))) {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
     Column(Modifier.fillMaxSize()) {
         if (landscape) LandscapeMainNavigation(activity, R.id.main_menu_settings, uiStr(R.string.l_set_settings))
         LazyColumn(
@@ -259,11 +250,7 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp + landscapeRailInset(),
-                top = when {
-                    landscape -> 0.dp
-                    glass -> 70.dp
-                    else -> 10.dp
-                },
+                top = if (landscape) 0.dp else 70.dp,
                 bottom = bottomNavigationContentInset() + 24.dp
             ),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -299,14 +286,8 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
                 ) { siteOpen = true }
             }
 
-            item("appearance-title") {
-                SectionTitle(uiStr(R.string.l_set_appearance), topPadding = if (landscape) 4.dp else 10.dp)
-            }
-            item("language") { AppLanguagePreferenceCard() }
-            item("theme") { WinlatorThemePreferenceCard() }
+            item("environment-title") { SectionTitle(uiStr(R.string.l_set_environments), topPadding = if (landscape) 4.dp else 10.dp) }
             item("gpu-profile") { GpuProfilePreferenceCard() }
-
-            item("environment-title") { SectionTitle(uiStr(R.string.l_set_environments)) }
             // Containers live in the bottom bar; Settings links to Input Controls instead.
             item("input-controls") {
                 NavigationRow(Icons.Outlined.SportsEsports, uiStr(R.string.l_set_input_controls), uiStr(R.string.l_set_on_screen_controls_and_controller_profiles)) {

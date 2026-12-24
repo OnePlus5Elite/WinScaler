@@ -164,7 +164,6 @@
     <string name="l_ob_installing">Se instaleaza</string>
     <string name="l_ob_skip">Sari peste</string>
     <string name="l_gpu_recommended">Recomandat</string>
-    <string name="l_thm_appearance">Aspect</string>
     <string name="l_lbl_installed">Instalat</string>
     <string name="l_wc_installing_1_s">Se instalează %1$s</string>
     <string name="l_wc_installed">Instalat</string>
@@ -204,9 +203,6 @@
     <string name="l_upd_allow">Permite</string>
     <string name="l_upd_install">Instaleaza</string>
     <string name="l_pst_extreme">Extrem</string>
-    <string name="l_thm_brightness">Luminozitate</string>
-    <string name="l_thm_wheel_ok">Aplică</string>
-    <string name="l_thm_wheel_cancel">Anulează</string>
     <string name="l_frq_gpu">GPU</string>
     <string name="l_frq_bench_all">Toate</string>
     <string name="l_sv_title">Salvari</string>

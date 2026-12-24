@@ -164,7 +164,6 @@
     <string name="l_ob_installing">Installiere</string>
     <string name="l_ob_skip">Überspringen</string>
     <string name="l_gpu_recommended">Empfohlen</string>
-    <string name="l_thm_appearance">Aussehen</string>
     <string name="l_lbl_installed">Installiert</string>
     <string name="l_wc_installing_1_s">%1$s wird installiert</string>
     <string name="l_wc_installed">Installiert</string>
@@ -204,9 +203,6 @@
     <string name="l_upd_allow">Erlauben</string>
     <string name="l_upd_install">Installieren</string>
     <string name="l_pst_extreme">Extrem</string>
-    <string name="l_thm_brightness">Helligkeit</string>
-    <string name="l_thm_wheel_ok">Anwenden</string>
-    <string name="l_thm_wheel_cancel">Abbrechen</string>
     <string name="l_frq_gpu">GPU</string>
     <string name="l_frq_bench_all">Alle</string>
     <string name="l_sv_title">Spielstände</string>

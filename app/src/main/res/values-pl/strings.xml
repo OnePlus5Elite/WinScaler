@@ -338,5 +338,4 @@
     <string name="l_rt_status_unsupported">Nieobsługiwane</string>
     <string name="l_rt_status_unknown">Nieznana</string>
     <string name="app_language">Język aplikacji</string>
-    <string name="app_language_system">Użyj języka systemu</string>
 </resources>

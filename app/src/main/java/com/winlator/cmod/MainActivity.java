@@ -577,9 +577,9 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         if (bottomGlassScrim != null) bottomGlassScrim.setVisibility(View.GONE);
     }
 
-    /** Whether the library has lifted the top bar into the glass overlay. */
+    /** Legacy hook kept for callers; header is fixed and non-floating. */
     public boolean isLibraryGlassHeader() {
-        return libraryGlassHeader;
+        return false;
     }
 
     private void tintToolbar(androidx.appcompat.widget.Toolbar toolbar, int color) {
@@ -598,20 +598,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         }
     }
 
-    private void applyGlassToolbarChrome() {
-        if (!(mainToolbar instanceof androidx.appcompat.widget.Toolbar)) return;
-        androidx.appcompat.widget.Toolbar toolbar = (androidx.appcompat.widget.Toolbar) mainToolbar;
-        toolbar.setBackgroundResource(R.drawable.ui_glass_header);
-        toolbar.setTitleTextColor(android.graphics.Color.WHITE);
-        tintToolbar(toolbar, android.graphics.Color.WHITE);
-    }
-
     private void applyThemedToolbarChrome() {
         if (!(mainToolbar instanceof androidx.appcompat.widget.Toolbar)) return;
-        if (com.winlator.cmod.ui.glass.GlassPrefs.INSTANCE.isEnabled(this)) {
-            applyGlassToolbarChrome();
-            return;
-        }
         androidx.appcompat.widget.Toolbar toolbar = (androidx.appcompat.widget.Toolbar) mainToolbar;
         toolbar.setBackgroundColor(com.winlator.cmod.ui.theme.WinlatorLegacyTheme.surface(this));
         int onSurface = com.winlator.cmod.ui.theme.ThemeColors.onSurface(this);
@@ -624,69 +612,25 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         return f instanceof com.winlator.cmod.store.StoresFragment || f instanceof com.winlator.cmod.bench.BenchFragment;
     }
 
-    /**
-     * Library with Liquid Glass: the top bar floats over the list, so games scroll under it with
-     * the glass header's fade; the bar goes back into the layout when the library is left.
-     */
+    /** Legacy no-op: floating header removed in fixed GameHub style. */
     public void setLibraryGlassHeader(boolean enabled) {
-        if (mainToolbar == null) return;
+        libraryGlassHeader = false;
         View topScrim = findViewById(R.id.TopGlassScrim);
-        boolean landscape = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
-        if (enabled && !landscape) {
-            if (topScrim != null) topScrim.setVisibility(View.VISIBLE);
-            if (libraryGlassHeader) {
-                mainToolbar.setVisibility(View.VISIBLE);
-                applyGlassToolbarChrome();
-                return;
-            }
-            android.view.ViewGroup parent = (android.view.ViewGroup) mainToolbar.getParent();
-            android.widget.FrameLayout area = findViewById(R.id.FLMainArea);
-            if (parent == null || area == null) return;
-            libraryToolbarParent = parent;
-            libraryToolbarIndex = parent.indexOfChild(mainToolbar);
-            libraryToolbarParams = mainToolbar.getLayoutParams();
-            libraryToolbarBackground = mainToolbar.getBackground();
-            parent.removeView(mainToolbar);
-            int height = libraryToolbarParams != null && libraryToolbarParams.height > 0
-                    ? libraryToolbarParams.height
-                    : Math.round(58f * getResources().getDisplayMetrics().density);
-            android.widget.FrameLayout.LayoutParams params = new android.widget.FrameLayout.LayoutParams(
-                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, height);
-            params.gravity = android.view.Gravity.TOP;
-            area.addView(mainToolbar, params);
-            applyGlassToolbarChrome();
-            libraryGlassHeader = true;
-        } else if (libraryGlassHeader) {
-            android.view.ViewGroup area = (android.view.ViewGroup) mainToolbar.getParent();
-            if (area != null) area.removeView(mainToolbar);
-            mainToolbar.setBackground(libraryToolbarBackground);
-            if (libraryToolbarParent != null && libraryToolbarParams != null) {
-                libraryToolbarParent.addView(mainToolbar, Math.min(libraryToolbarIndex, libraryToolbarParent.getChildCount()), libraryToolbarParams);
-            }
-            applyThemedToolbarChrome();
-            libraryGlassHeader = false;
-        }
-        if (topScrim != null) topScrim.setVisibility(libraryGlassHeader ? View.VISIBLE : View.GONE);
+        if (topScrim != null) topScrim.setVisibility(View.GONE);
+        applyThemedToolbarChrome();
     }
 
-    /** Recomputes the floating top bar from the screen now shown and the glass setting. */
+    /** Recomputes top bar chrome for the current screen. */
     public void refreshGlassHeader() {
         updateGlassHeader(getSupportFragmentManager().findFragmentById(R.id.FLFragmentContainer));
         updateBottomGlassScrim();
     }
 
-    /**
-     * The floating top bar belongs to the screens that keep the main toolbar (Library, Containers,
-     * Settings, OptiScaler) in portrait with Liquid Glass. Decided here, after the tab swap, so a
-     * screen being disposed can't switch it back on for the screen that just replaced it.
-     */
     private void updateGlassHeader(Fragment fragment) {
-        boolean landscape = getResources().getConfiguration().orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE;
-        boolean eligible = fragment instanceof ShortcutsFragment || fragment instanceof ContainersFragment
-                || fragment instanceof SettingsFragment || fragment instanceof OptiScalerFragment
-                || fragment instanceof InputControlsFragment || fragment instanceof FileManagerFragment;
-        boolean glass = com.winlator.cmod.ui.glass.GlassPrefs.INSTANCE.isEnabled(this);
-        setLibraryGlassHeader(glass && !landscape && eligible);
+        libraryGlassHeader = false;
+        View topScrim = findViewById(R.id.TopGlassScrim);
+        if (topScrim != null) topScrim.setVisibility(View.GONE);
+        applyThemedToolbarChrome();
     }
 
     public void setMainToolbarVisible(boolean visible) {

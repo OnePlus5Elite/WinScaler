@@ -23,24 +23,20 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 
-/**
- * GameHub 7.0.1 surface: a solid dark graphite plate with a thin #2C2C2E border, no specular
- * sheen, refraction or liquid-glass lens. The ambient gradient/blur lives on the screen backdrop
- * (GlassScene / ui_glass_background), not on every card.
- */
+/** Fixed GameHub 7.0.1 surface: a solid graphite plate with a thin border, no glass effects. */
 @Composable
 fun GlassSurface(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(GlassTokens.cornerRadius),
-    enabled: Boolean = GlassPrefs.enabled(),
-    strong: Boolean = false,
+    @Suppress("UNUSED_PARAMETER") enabled: Boolean = GlassPrefs.enabled(),
+    @Suppress("UNUSED_PARAMETER") strong: Boolean = false,
     tint: Color = Color.White,
-    /** Kept for call-site compatibility; the backdrop is painted once behind the screen. */
+    /** Kept for call-site compatibility; all plates are opaque. */
     @Suppress("UNUSED_PARAMETER") backdrop: Boolean = true,
-    /** Overrides the plate fill (0..1); used to give small controls and settings cards one shade. */
-    fillAlphaOverride: Float? = null,
-    /** In-game matte fill override, for controls that need their own density (idle rail, cards). */
-    inGameFillAlpha: Float? = null,
+    /** Kept for call-site compatibility; all plates are opaque. */
+    @Suppress("UNUSED_PARAMETER") fillAlphaOverride: Float? = null,
+    /** Kept for call-site compatibility; in-game plates are opaque too. */
+    @Suppress("UNUSED_PARAMETER") inGameFillAlpha: Float? = null,
     /** Kept for call-site compatibility. */
     @Suppress("UNUSED_PARAMETER") innerShadow: Boolean = true,
     /** Kept for call-site compatibility: all GameHub plates are flat. */
@@ -59,32 +55,17 @@ fun GlassSurface(
         Modifier.clickable(interactionSource = interaction, indication = null, onClick = onClick)
     } else Modifier
 
-    val fillAlpha = fillAlphaOverride ?: when {
-        !enabled -> 0.96f
-        strong -> GlassTokens.fillAlphaStrong
-        else -> GlassTokens.fillAlpha
-    }
-
-    if (LocalInGameOverlay.current && enabled) {
-        val matteAlpha = inGameFillAlpha ?: when {
-            strong -> GlassTokens.inGameMatteStrongFillAlpha
-            else -> GlassTokens.inGameMatteControlFillAlpha
-        }
+    if (LocalInGameOverlay.current) {
         InGameMatteSurface(
             modifier = modifier.then(clickMod),
             shape = shape,
-            fillAlpha = matteAlpha,
             content = content
         )
         return
     }
 
-    val fill = if (!enabled) MaterialTheme.colorScheme.surface.copy(alpha = fillAlpha)
-    else if (tint == Color.White) GlassTokens.cardTint.copy(alpha = fillAlpha)
-    else tint.copy(alpha = fillAlpha)
-
-    val borderColor = if (enabled) GlassTokens.cardBorder
-    else MaterialTheme.colorScheme.outlineVariant
+    val fill = if (tint == Color.White) GlassTokens.cardTint else tint
+    val borderColor = GlassTokens.cardBorder
 
     Box(
         modifier

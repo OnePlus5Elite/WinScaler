@@ -37,8 +37,6 @@ import com.winlator.cmod.ui.L10nDict
 import com.winlator.cmod.ui.components.GlossaryHelpIcon
 import com.winlator.cmod.ui.components.MotionSheet
 import com.winlator.cmod.ui.components.selectionTileBorder
-import com.winlator.cmod.ui.theme.WinlatorThemeManager
-import com.winlator.cmod.ui.theme.WinlatorThemeType
 import com.winlator.cmod.ui.uiStr
 
 @Composable

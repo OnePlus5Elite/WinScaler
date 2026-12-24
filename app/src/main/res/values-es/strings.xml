@@ -556,5 +556,4 @@
     <string name="l_rt_status_verified">Verificado</string>
     <string name="l_rt_status_unsupported">No compatible</string>
     <string name="l_rt_status_unknown">Desconocido</string>
-    <string name="app_language_system">Seguir el idioma del sistema</string>
 </resources>

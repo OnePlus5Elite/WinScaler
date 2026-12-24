@@ -120,8 +120,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.winlator.cmod.ui.theme.WinlatorThemeManager
-import com.winlator.cmod.ui.theme.WinlatorThemeType
 import com.winlator.cmod.ui.theme.winlatorColorScheme
 import com.winlator.cmod.ui.components.SelectionFilterChip
 import com.winlator.cmod.ui.components.selectionTileBorder
@@ -169,8 +167,7 @@ private val QM_TEXT_SHADOW = Shadow(Color.Black.copy(alpha = 0.72f), Offset(0f, 
 @Composable
 private fun QuickMenu(bridge: QuickMenuBridge, opened: Int) {
     val context = LocalContext.current
-    val theme = WinlatorThemeManager.currentTheme(context)
-    MaterialTheme(colorScheme = winlatorColorScheme(theme)) {
+    MaterialTheme(colorScheme = winlatorColorScheme()) {
         var section by remember { mutableStateOf(Section.HUD) }
         var paused by remember(opened) { mutableStateOf(bridge.isPaused()) }
         var confirmExit by remember { mutableStateOf(false) }
@@ -244,7 +241,7 @@ private fun QuickMenu(bridge: QuickMenuBridge, opened: Int) {
 /**
  * The drawer panel itself. In game it is a static matte plate: a dark fill, one cached grain tile,
  * a soft vertical shade, a gradient rim and a top-left highlight. It never captures the game or
- * runs a blur/shader. With Liquid Glass off it is the previous plain background.
+ * runs a blur/shader. 
  */
 @Composable
 private fun QuickMenuPanel(

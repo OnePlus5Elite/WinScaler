@@ -165,7 +165,6 @@
     <string name="l_ob_installing">Asennetaan</string>
     <string name="l_ob_skip">Skip</string>
     <string name="l_gpu_recommended">Suositeltu</string>
-    <string name="l_thm_appearance">Appearance</string>
     <string name="l_lbl_installed">Asennettu</string>
     <string name="l_wc_installing_1_s">Asennetaan %1$s</string>
     <string name="l_wc_installed">Asennettu</string>
@@ -205,9 +204,6 @@
     <string name="l_upd_allow">Salli</string>
     <string name="l_upd_install">Asenna</string>
     <string name="l_pst_extreme">Äärimmäinen</string>
-    <string name="l_thm_brightness">Kirkkaus</string>
-    <string name="l_thm_wheel_ok">Ota käyttöön</string>
-    <string name="l_thm_wheel_cancel">Peruuta</string>
     <string name="l_frq_gpu">GPU</string>
     <string name="l_frq_bench_all">Kaikki</string>
     <string name="l_sv_title">Tallennukset</string>

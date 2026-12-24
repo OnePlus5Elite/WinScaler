@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.compose.ui.graphics.toArgb
 
 object WinlatorLegacyTheme {
-    private fun colors(context: Context) = winlatorColorScheme(WinlatorThemeManager.currentTheme(context))
+    private fun colors(context: Context) = winlatorColorScheme()
 
     @JvmStatic fun background(context: Context): Int = colors(context).background.toArgb()
     @JvmStatic fun surface(context: Context): Int = colors(context).surface.toArgb()

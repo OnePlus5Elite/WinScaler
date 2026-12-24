@@ -80,9 +80,6 @@ import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.view.children
 import com.winlator.cmod.R
 import com.winlator.cmod.ui.Motion
-import com.winlator.cmod.ui.glass.GlassPrefs
-import com.winlator.cmod.ui.glass.GlassSurface
-import com.winlator.cmod.ui.glass.GlassTokens
 import com.winlator.cmod.ui.MotionKind
 import com.winlator.cmod.ui.uiStr
 import kotlinx.coroutines.Job
@@ -409,7 +406,7 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
         if (!side) Box(
             Modifier.fillMaxSize()
                 .graphicsLayer { alpha = fraction }
-                .background(Color(0xFF0B0C0E).copy(alpha = 0.34f))
+                .background(Color(0xFF000000).copy(alpha = 0.34f))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { sheetScope.close() }
         )
         val sheetModifier = Modifier
@@ -474,24 +471,13 @@ private fun SheetBody(onDismissRequest: () -> Unit, registerClose: (() -> Unit) 
                 ScrollViewportRoot { content(sheetScope) }
             }
         }
-        if (GlassPrefs.enabled()) {
-            GlassSurface(
-                modifier = sheetModifier,
-                shape = sheetShape,
-                strong = true,
-                tint = GlassTokens.cardTint,
-                fillAlphaOverride = GlassTokens.cardFillAlpha,
-                innerShadow = !side
-            ) { body() }
-        } else {
-            Surface(
-                modifier = sheetModifier,
-                shape = sheetShape,
-                color = look.containerColor,
-                tonalElevation = if (side) 0.dp else 1.dp,
-                border = if (side) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant) else look.border
-            ) { body() }
-        }
+        Surface(
+            modifier = sheetModifier,
+            shape = sheetShape,
+            color = look.containerColor,
+            tonalElevation = 0.dp,
+            border = look.border ?: BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f))
+        ) { body() }
     }
 }
 

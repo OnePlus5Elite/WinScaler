@@ -338,5 +338,4 @@
     <string name="l_rt_status_unsupported">Unsupported</string>
     <string name="l_rt_status_unknown">Tuntematon</string>
     <string name="app_language">Sovelluksen kieli</string>
-    <string name="app_language_system">Seuraa järjestelmän kieltä</string>
 </resources>
