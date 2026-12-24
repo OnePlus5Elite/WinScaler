@@ -48,7 +48,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.winlator.cmod.R
-import com.winlator.cmod.ui.glass.AmbientBlob
 import com.winlator.cmod.ui.glass.GlassBackground
 import com.winlator.cmod.ui.uiStr
 import kotlinx.coroutines.delay
@@ -57,14 +56,6 @@ import kotlin.math.min
 
 private val HandwritingFamily = FontFamily(Font(R.font.caveat, weight = FontWeight.Normal))
 
-/** Brand palette for the greeting: WinScaler blue, red and green over the dark glass base. */
-private val GreetingPalette = listOf(
-    AmbientBlob(Color(0xFF1D4ED8), Color(0xFF3B82F6), 0.16f, 0.22f, 0.82f, 0.10f, 0.07f, 14_000, 0.0f),
-    AmbientBlob(Color(0xFFDC2626), Color(0xFFF25555), 0.86f, 0.30f, 0.72f, 0.08f, 0.08f, 18_000, 1.3f),
-    AmbientBlob(Color(0xFF16A34A), Color(0xFF34D399), 0.52f, 0.84f, 0.78f, 0.11f, 0.06f, 22_000, 2.1f),
-    AmbientBlob(Color(0xFF2563EB), Color(0xFF60A5FA), 0.10f, 0.88f, 0.62f, 0.09f, 0.07f, 17_000, 3.4f),
-    AmbientBlob(Color(0xFF059669), Color(0xFF10B981), 0.94f, 0.76f, 0.58f, 0.06f, 0.05f, 21_000, 4.7f)
-)
 
 private const val DRAW_MS = 1_800
 private const val HOLD_MS = 900L
@@ -147,9 +138,7 @@ fun GreetingScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
     ) {
         GlassBackground(
             modifier = Modifier.fillMaxSize(),
-            accent = Color(0xFFE11D48),
-            palette = GreetingPalette,
-            blobAlpha = 0.30f
+            accent = Color(0xFFE11D48)
         )
         Box(
             Modifier.fillMaxSize().background(

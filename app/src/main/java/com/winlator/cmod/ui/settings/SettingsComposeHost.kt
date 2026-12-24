@@ -489,7 +489,7 @@ private fun SettingsScreen(model: SettingsModel, callbacks: SettingsCallbacks) {
             }
         }
     }
-        if (glass && !landscape) {
+        if (!landscape) {
             com.winlator.cmod.ui.glass.GlassHeaderScrim()
         }
     }

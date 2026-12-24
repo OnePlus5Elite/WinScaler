@@ -404,8 +404,7 @@ private fun SwitchRow(title: String, subtitle: String? = null, checked: Boolean,
         Spacer(Modifier.width(12.dp))
         com.winlator.cmod.ui.glass.GlassSwitch(
             checked = checked,
-            onCheckedChange = onChange,
-            fallbackColors = qmSwitchColors()
+            onCheckedChange = onChange
         )
     }
 }
@@ -1028,7 +1027,7 @@ private fun ScreenSection(bridge: QuickMenuBridge, opened: Int) {
                         shader = if (on) 10 else 0
                         bridge.setShader(shader)
                         if (shader >= 10) upscaler = -1
-                    }, fallbackColors = qmSwitchColors())
+                    })
                 }
                 if (shader != 0) {
                     Box {
